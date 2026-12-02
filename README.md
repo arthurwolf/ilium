@@ -60,7 +60,7 @@ Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recor
 <td width="50%" valign="top">
 <p><strong>Find the next agent that needs you</strong></p>
 <p><a href="assets/demos/27-attention-queue.gif?raw=true"><img src="assets/demos/27-attention-queue.gif" alt="Two agents need answers. Read the second question in the queue, then open its pane to see the choices." width="100%"></a></p>
-<p><a href="src/docs/demos.md#attention-queue-at-your-own-pace">View one step at a time</a></p>
+<p><a href="https://github.com/arthurwolf/ilium/blob/ace8bc7c/src/docs/demos.md#attention-queue-at-your-own-pace">View one step at a time</a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>AI names agents and organizes the project tree</strong></p>
