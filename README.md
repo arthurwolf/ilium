@@ -60,7 +60,14 @@ Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recor
 <td width="50%" valign="top">
 <p><strong>Find the next agent that needs you</strong></p>
 <p><a href="assets/demos/27-attention-queue.gif?raw=true"><img src="assets/demos/27-attention-queue.gif" alt="Two agents need answers. Read the second question in the queue, then open its pane to see the choices." width="100%"></a></p>
-<p><a href="https://github.com/arthurwolf/ilium/blob/ace8bc7c/src/docs/demos.md#attention-queue-at-your-own-pace">View one step at a time</a></p>
+<details><summary>View one step at a time</summary>
+<p>1. Open the attention queue. Each card is an agent waiting for you.</p>
+<img src="assets/demos/attention-step-1.png" alt="Two agents are waiting for an answer." width="100%">
+<p>2. Read the second card. The agent asks which museum gallery to open first.</p>
+<img src="assets/demos/attention-step-2.png" alt="The card previews the Apollo samples and Rovers choices." width="100%">
+<p>3. Open that pane. The same question is ready for your answer.</p>
+<img src="assets/demos/attention-step-3.png" alt="The agent's prompt shows the two gallery choices." width="100%">
+</details>
 </td>
 <td width="50%" valign="top">
 <p><strong>AI names agents and organizes the project tree</strong></p>
