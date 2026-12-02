@@ -58,7 +58,7 @@ Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recor
 <tbody>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Find the next agent that needs you</strong></p>
+<p><strong>Find the agent waiting for your answer</strong></p>
 <p><a href="assets/demos/27-attention-queue.gif?raw=true"><img src="assets/demos/27-attention-queue.gif" alt="Two agents need answers. Read the second question in the queue, then open its pane to see the choices." width="100%"></a></p>
 <details><summary>View one step at a time</summary>
 <p>1. Click [+] beside “Next: needs you”. Each card is an agent waiting for you.</p>
@@ -70,153 +70,153 @@ Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recor
 </details>
 </td>
 <td width="50%" valign="top">
-<p><strong>AI names agents and organizes the project tree</strong></p>
+<p><strong>Let Ilium group agents working on the same thing</strong></p>
 <p><a href="assets/demos/01-ai-tree.gif?raw=true"><img src="assets/demos/01-ai-tree.gif" alt="Watch Ilium group atlas work together, separate the coffee fund, and give agent panes descriptive titles." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Control Ilium with voice commands</strong></p>
+<p><strong>Open a terminal or change settings by voice</strong></p>
 <p><a href="assets/demos/02-voice-control.gif?raw=true"><img src="assets/demos/02-voice-control.gif" alt="Six spoken commands open a terminal, open Settings and Triggers, close Settings and the terminal, then stop voice mode." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Give agent panes automatic titles</strong></p>
+<p><strong>Find panes by what they’re working on</strong></p>
 <p><a href="assets/demos/03-contextual-titles.gif?raw=true"><img src="assets/demos/03-contextual-titles.gif" alt="Ilium titles one terminal DEPARTMENT LIST and an agent MOTH ADOPTION. The manually named Stamp desk stays as typed." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Transfer a terminal screen between panes</strong></p>
+<p><strong>Send a failed check straight to a review agent</strong></p>
 <p><a href="assets/demos/05-screen-transfer.gif?raw=true"><img src="assets/demos/05-screen-transfer.gif" alt="Click the split arrow to paste the checker output into Codex for review before sending." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Inspect agent usage and recorded costs</strong></p>
+<p><strong>See what an agent session cost</strong></p>
 <p><a href="assets/demos/06-cost-and-stats.gif?raw=true"><img src="assets/demos/06-cost-and-stats.gif" alt="Open Costs and Stats for model usage, recorded spend, turn timing and provider rate limits." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Track agent status and current goals</strong></p>
+<p><strong>See who finished and who needs approval</strong></p>
 <p><a href="assets/demos/08-agent-activity.gif?raw=true"><img src="assets/demos/08-agent-activity.gif" alt="See an unread finished turn, an agent blocked on approval, and the finished agent’s output." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Use agents, editors, and terminals side by side</strong></p>
+<p><strong>Keep two agents, a terminal and an editor in one view</strong></p>
 <p><a href="assets/demos/10-mixed-splits.gif?raw=true"><img src="assets/demos/10-mixed-splits.gif" alt="Select a terminal, editor and two agent panes for one split, then return to the same layout after visiting another pane. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Select and copy terminal output</strong></p>
+<p><strong>Copy one cell from a terminal table</strong></p>
 <p><a href="assets/demos/11-smart-copy.gif?raw=true"><img src="assets/demos/11-smart-copy.gif" alt="Select the recalled ingredient’s lot code with Smart Copy and paste only that code into Codex." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Queue prompts for an agent</strong></p>
+<p><strong>Line up follow-ups while an agent is still working</strong></p>
 <p><a href="assets/demos/13-prompt-queue.gif?raw=true"><img src="assets/demos/13-prompt-queue.gif" alt="Queue two follow-ups for Claude. Ilium sends each one after the preceding turn finishes." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Get results from background tasks</strong></p>
+<p><strong>Let a background job report back to the agent</strong></p>
 <p><a href="assets/demos/14-progress-monitor.gif?raw=true"><img src="assets/demos/14-progress-monitor.gif" alt="Inspect a running background job, watch the progress bar after Claude ends its turn, then see the completed result delivered to Claude. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Search agents, files, and terminals</strong></p>
+<p><strong>Find the same word in shell history, agent output and files</strong></p>
 <p><a href="assets/demos/17-workspace-search.gif?raw=true"><img src="assets/demos/17-workspace-search.gif" alt="Search for retry across terminal history, agents and files. Jump to the matching terminal output or open the editor at the matching line. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>See live agent goals in the project tree</strong></p>
+<p><strong>See whether an agent’s goal is running or paused</strong></p>
 <p><a href="assets/demos/22-goal-indicators.gif?raw=true"><img src="assets/demos/22-goal-indicators.gif" alt="Pause and resume a real Codex goal. The goal icon changes in the tree, and its tooltip explains why." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Recover a session after a simulated reboot</strong></p>
+<p><strong>Recover an agent’s saved note after a restart</strong></p>
 <p><a href="assets/demos/24-agents-survive-reboots.gif?raw=true"><img src="assets/demos/24-agents-survive-reboots.gif" alt="A local fixture saves a note and recovers it after an isolated Ilium server restart. The restart simulates a reboot." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Choose an animation, then watch it play</strong></p>
+<p><strong>Preview 13 animated terminal backgrounds</strong></p>
 <p><a href="assets/demos/26-animations.gif?raw=true"><img src="assets/demos/26-animations.gif" alt="Open Settings, choose Animations, and preview 13 moving backgrounds including moonlit water, 3D pipes and window sunlight. Contrast is raised for the gallery." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Schedule input for a pane</strong></p>
+<p><strong>Send a command to a pane five seconds from now</strong></p>
 <p><a href="assets/demos/04-scheduled-input.gif?raw=true"><img src="assets/demos/04-scheduled-input.gif" alt="Schedule ping for five seconds later. The local terminal fixture receives the line once." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Set interface and board preferences</strong></p>
+<p><strong>Make more room for the terminal or the tree</strong></p>
 <p><a href="assets/demos/07a-settings-tour-a.gif?raw=true"><img src="assets/demos/07a-settings-tour-a.gif" alt="Choose tree width and padding, find keyboard bindings, and adjust an animated background." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Configure voice and AI providers</strong></p>
+<p><strong>Choose a microphone and model for voice control</strong></p>
 <p><a href="assets/demos/07b-settings-tour-b.gif?raw=true"><img src="assets/demos/07b-settings-tour-b.gif" alt="Find voice input and output settings, reset planning, the inference provider picker and the voice instruction editor." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Configure automatic titles</strong></p>
+<p><strong>Choose how Ilium names panes and responds to events</strong></p>
 <p><a href="assets/demos/07c-settings-tour-c.gif?raw=true"><img src="assets/demos/07c-settings-tour-c.gif" alt="Configure automatic titles, event triggers, replies to terminal text, and agent setup instructions." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Move panes without stopping their processes</strong></p>
+<p><strong>Move a running terminal without interrupting it</strong></p>
 <p><a href="assets/demos/09-pane-tree.gif?raw=true"><img src="assets/demos/09-pane-tree.gif" alt="Move the Tests terminal into the Exhibits group while its local heartbeat keeps running." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Request updates from active agents</strong></p>
+<p><strong>Ask a whole group for updates without disturbing approvals</strong></p>
 <p><a href="assets/demos/12-ask-for-update.gif?raw=true"><img src="assets/demos/12-ask-for-update.gif" alt="Ask a group for updates from its idle agents while an agent awaiting approval stays on its approval prompt." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Track work on a Kanban board</strong></p>
+<p><strong>Move a task card and see the change in Markdown</strong></p>
 <p><a href="assets/demos/15-kanban.gif?raw=true"><img src="assets/demos/15-kanban.gif" alt="Drag Add retry into Doing, check it off, add a note, then see the changes saved in Markdown." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Start a Codex agent from a TODO</strong></p>
+<p><strong>Turn a TODO line into a task for Codex</strong></p>
 <p><a href="assets/demos/16-agent-from-line.gif?raw=true"><img src="assets/demos/16-agent-from-line.gif" alt="Right-click a TODO, pre-fill the task from that line, then see Codex add a missing semicolon. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Detach and reconnect while agents keep running</strong></p>
+<p><strong>Disconnect while Claude works, then return to the result</strong></p>
 <p><a href="assets/demos/18-detach-reattach.gif?raw=true"><img src="assets/demos/18-detach-reattach.gif" alt="Detach to the shell, see the file count rise while Ilium is detached, then reattach and read the finished turn." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Edit Markdown in a pane</strong></p>
+<p><strong>Preview a Markdown edit and verify it on disk</strong></p>
 <p><a href="assets/demos/19-markdown-editor.gif?raw=true"><img src="assets/demos/19-markdown-editor.gif" alt="Add a word in Markdown Source, see it in Rendered view, then find the same word in the saved file." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Coordinate local models with Chatroom</strong></p>
+<p><strong>Let one local model review another model’s answer</strong></p>
 <p><a href="assets/demos/20-chatroom.gif?raw=true"><img src="assets/demos/20-chatroom.gif" alt="A local planner posts a garden tip. A second local model reads it and replies. Chatroom shows both messages." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Respond to confirmation prompts automatically</strong></p>
+<p><strong>Answer a recurring confirmation prompt automatically</strong></p>
 <p><a href="assets/demos/21-text-triggers.gif?raw=true"><img src="assets/demos/21-text-triggers.gif" alt="Set a trigger that matches an agent’s confirmation question and sends the configured reply." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Restore a saved session</strong></p>
+<p><strong>Reopen your project tree after a session restart</strong></p>
 <p><a href="assets/demos/23-snapshot-resume.gif?raw=true"><img src="assets/demos/23-snapshot-resume.gif" alt="After an isolated server restart, the project tree and saved agent pane reappear. A local fixture resumes with its saved note." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Create an isolated agent worktree</strong></p>
+<p><strong>Give an agent its own Git branch and checkout</strong></p>
 <p><a href="assets/demos/25-worktree-agent.gif?raw=true"><img src="assets/demos/25-worktree-agent.gif" alt="Right-click the project, choose New agent, pick a provider and select In new worktree. After creation, the tree shows agent/task beneath the agent and a local fixture runs in the separate checkout. Two close-ups from an isolated capture." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
-<p><strong>Convert a session between Claude and Codex</strong></p>
+<p><strong>Switch between Claude and Codex with the conversation intact</strong></p>
 <p><a href="assets/demos/26-convert-session.gif?raw=true"><img src="assets/demos/26-convert-session.gif" alt="Convert Claude to Codex and back. Both sessions recall the fictional lighthouse mascot from the imported conversation. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Queue access to a shared resource</strong></p>
+<p><strong>Let two projects take turns using one shared resource</strong></p>
 <p><a href="assets/demos/28-resource-queue.gif?raw=true"><img src="assets/demos/28-resource-queue.gif" alt="Project A holds a shared slot, project B queues, B takes over after A releases, and B frees the slot." width="100%"></a></p>
 </td>
 <td width="50%" valign="top"></td>

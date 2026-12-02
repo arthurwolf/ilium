@@ -4,40 +4,40 @@ Recorded demonstrations of Ilium. Each animated GIF is stored in [`assets/demos/
 
 ## Contents
 
-- [Find the next agent that needs you](#find-the-next-agent-that-needs-you)
-- [AI names agents and organizes the project tree](#ai-names-agents-and-organizes-the-project-tree)
-- [Control Ilium with voice commands](#control-ilium-with-voice-commands)
-- [Give agent panes automatic titles](#give-agent-panes-automatic-titles)
-- [Transfer a terminal screen between panes](#transfer-a-terminal-screen-between-panes)
-- [Inspect agent usage and recorded costs](#inspect-agent-usage-and-recorded-costs)
-- [Track agent status and current goals](#track-agent-status-and-current-goals)
-- [Use agents, editors, and terminals side by side](#use-agents-editors-and-terminals-side-by-side)
-- [Select and copy terminal output](#select-and-copy-terminal-output)
-- [Queue prompts for an agent](#queue-prompts-for-an-agent)
-- [Get results from background tasks](#get-results-from-background-tasks)
-- [Search agents, files, and terminals](#search-agents-files-and-terminals)
-- [See live agent goals in the project tree](#see-live-agent-goals-in-the-project-tree)
-- [Recover a session after a simulated reboot](#recover-a-session-after-a-simulated-reboot)
-- [Choose an animation, then watch it play](#choose-an-animation-then-watch-it-play)
-- [Schedule input for a pane](#schedule-input-for-a-pane)
-- [Set interface and board preferences](#set-interface-and-board-preferences)
-- [Configure voice and AI providers](#configure-voice-and-ai-providers)
-- [Configure automatic titles](#configure-automatic-titles)
-- [Rearrange panes without stopping their processes](#rearrange-panes-without-stopping-their-processes)
-- [Request updates from active agents](#request-updates-from-active-agents)
-- [Track work on a Kanban board](#track-work-on-a-kanban-board)
-- [Start a Codex agent from a TODO](#start-a-codex-agent-from-a-todo)
-- [Detach and reconnect while agents keep running](#detach-and-reconnect-while-agents-keep-running)
-- [Edit Markdown in a pane](#edit-markdown-in-a-pane)
-- [Coordinate local models with Chatroom](#coordinate-local-models-with-chatroom)
-- [Respond to confirmation prompts automatically](#respond-to-confirmation-prompts-automatically)
-- [Restore a saved session](#restore-a-saved-session)
-- [Run agents in their own worktrees](#run-agents-in-their-own-worktrees)
-- [Convert a session between Claude and Codex](#convert-a-session-between-claude-and-codex)
-- [Queue access to a shared resource](#queue-access-to-a-shared-resource)
+- [Find the agent waiting for your answer](#find-the-agent-waiting-for-your-answer)
+- [Let Ilium group agents working on the same thing](#let-ilium-group-agents-working-on-the-same-thing)
+- [Open a terminal or change settings by voice](#open-a-terminal-or-change-settings-by-voice)
+- [Find panes by what they’re working on](#find-panes-by-what-theyre-working-on)
+- [Send a failed check straight to a review agent](#send-a-failed-check-straight-to-a-review-agent)
+- [See what an agent session cost](#see-what-an-agent-session-cost)
+- [See who finished and who needs approval](#see-who-finished-and-who-needs-approval)
+- [Keep two agents, a terminal and an editor in one view](#keep-two-agents-a-terminal-and-an-editor-in-one-view)
+- [Copy one cell from a terminal table](#copy-one-cell-from-a-terminal-table)
+- [Line up follow-ups while an agent is still working](#line-up-follow-ups-while-an-agent-is-still-working)
+- [Let a background job report back to the agent](#let-a-background-job-report-back-to-the-agent)
+- [Find the same word in shell history, agent output and files](#find-the-same-word-in-shell-history-agent-output-and-files)
+- [See whether an agent’s goal is running or paused](#see-whether-an-agents-goal-is-running-or-paused)
+- [Recover an agent’s saved note after a restart](#recover-an-agents-saved-note-after-a-restart)
+- [Preview 13 animated terminal backgrounds](#preview-13-animated-terminal-backgrounds)
+- [Send a command to a pane five seconds from now](#send-a-command-to-a-pane-five-seconds-from-now)
+- [Make more room for the terminal or the tree](#make-more-room-for-the-terminal-or-the-tree)
+- [Choose a microphone and model for voice control](#choose-a-microphone-and-model-for-voice-control)
+- [Choose how Ilium names panes and responds to events](#choose-how-ilium-names-panes-and-responds-to-events)
+- [Move a running terminal without interrupting it](#move-a-running-terminal-without-interrupting-it)
+- [Ask a whole group for updates without disturbing approvals](#ask-a-whole-group-for-updates-without-disturbing-approvals)
+- [Move a task card and see the change in Markdown](#move-a-task-card-and-see-the-change-in-markdown)
+- [Turn a TODO line into a task for Codex](#turn-a-todo-line-into-a-task-for-codex)
+- [Disconnect while Claude works, then return to the result](#disconnect-while-claude-works-then-return-to-the-result)
+- [Preview a Markdown edit and verify it on disk](#preview-a-markdown-edit-and-verify-it-on-disk)
+- [Let one local model review another model’s answer](#let-one-local-model-review-another-models-answer)
+- [Answer a recurring confirmation prompt automatically](#answer-a-recurring-confirmation-prompt-automatically)
+- [Reopen your project tree after a session restart](#reopen-your-project-tree-after-a-session-restart)
+- [Give an agent its own Git branch and checkout](#give-an-agent-its-own-git-branch-and-checkout)
+- [Switch between Claude and Codex with the conversation intact](#switch-between-claude-and-codex-with-the-conversation-intact)
+- [Let two projects take turns using one shared resource](#let-two-projects-take-turns-using-one-shared-resource)
 - [Recording provenance and review limits](#recording-provenance-and-review-limits)
 
-## Find the next agent that needs you
+## Find the agent waiting for your answer
 
 ![Two agents need answers. Read the second question in the queue, then open its pane to see the choices.](../../assets/demos/27-attention-queue.gif)
 
@@ -57,139 +57,139 @@ Two real Claude sessions are waiting for an answer in a staged workspace. The th
 
    ![The waiting agent asks which gallery to open first and shows the two choices.](../../assets/demos/attention-step-3.png)
 
-## AI names agents and organizes the project tree
+## Let Ilium group agents working on the same thing
 
 ![Watch Ilium group atlas work together, separate the coffee fund, and give agent panes descriptive titles.](../../assets/demos/01-ai-tree.gif)
 
 Three real Claude sessions start in a flat group. Ilium uses OpenAI inference to group atlas work and the coffee fund by topic, and the titles describe the individual tasks. The isolated workspace and prompts are staged. The edit cuts the waits between rearrangements. Explained in [Titles and instructions](titles-and-instructions.md).
 
-## Control Ilium with voice commands
+## Open a terminal or change settings by voice
 
 ![Six spoken commands open a terminal, open Settings and Triggers, close Settings and the terminal, then stop voice mode.](../../assets/demos/02-voice-control.gif)
 
 The isolated capture uses a real OpenAI Realtime session and synthesized speech played into a virtual microphone. Each caption quotes a command and shows its resulting screen. Setup and waits between commands are cut. Explained in [Voice](voice.md).
 
-## Give agent panes automatic titles
+## Find panes by what they’re working on
 
 ![Ilium titles one terminal DEPARTMENT LIST and an agent MOTH ADOPTION. The manually named Stamp desk stays as typed.](../../assets/demos/03-contextual-titles.gif)
 
 A local Ollama model generates titles from shell output and an agent prompt. The close-ups show DEPARTMENT LIST and MOTH ADOPTION alongside the manually named Stamp desk. Two real Claude panes appear in the capture. Setup and detection waits are cut. Explained in [Titles and instructions](titles-and-instructions.md).
 
-## Transfer a terminal screen between panes
+## Send a failed check straight to a review agent
 
 ![Click the split arrow to paste the checker output into Codex for review before sending.](../../assets/demos/05-screen-transfer.gif)
 
 The upper pane runs a haiku checker. Clicking the down arrow on the divider copies the screen into the lower Codex prompt for review. The edit shows the unsent prompt, and local paths are outside the close-ups. Explained in [Panes and layout](panes-and-layout.md).
 
-## Inspect agent usage and recorded costs
+## See what an agent session cost
 
 ![Open Costs and Stats for model usage, recorded spend, turn timing and provider rate limits.](../../assets/demos/06-cost-and-stats.gif)
 
 The close-ups show usage and recorded cost for a retained Claude session, turn timing on Activity, and a rate limit on a retained Codex session whose transcript records no cost. The replay uses retained sessions, and unrelated account and path information is omitted. Explained in [Agent cost](agent-cost.md).
 
-## Track agent status and current goals
+## See who finished and who needs approval
 
 ![See an unread finished turn, an agent blocked on approval, and the finished agent’s output.](../../assets/demos/08-agent-activity.gif)
 
 The tree shows Audit finishing and Permits waiting for approval. Hover to see the approval explanation, or open Audit to clear its unread bell and read the output. The isolated capture uses real Claude and Codex agents with staged pane names. Account and path details are outside the crops. Explained in [Agent monitoring](agent-monitoring.md).
 
-## Use agents, editors, and terminals side by side
+## Keep two agents, a terminal and an editor in one view
 
 ![Select a terminal, editor and two agent panes for one split, then return to the same layout after visiting another pane.](../../assets/demos/10-mixed-splits.gif)
 
 The split picker selects a terminal, editor and two agent panes. See the resulting four-pane workspace, then the same split after returning from another terminal. Account and path lines are masked. Explained in [Panes and layout](panes-and-layout.md).
 
-## Select and copy terminal output
+## Copy one cell from a terminal table
 
 ![Select the recalled ingredient’s lot code with Smart Copy and paste only that code into Codex.](../../assets/demos/11-smart-copy.gif)
 
 Click **Smart copy** above the pane, then click the lot code cell for Aurora vinegar. Paste the result to see only the code in the Codex prompt. The model wait is cut, and identifying details are masked or cropped out. Explained in [Smart Copy](smart-copy.md).
 
-## Queue prompts for an agent
+## Line up follow-ups while an agent is still working
 
 ![Queue two follow-ups for Claude. Ilium sends each one after the preceding turn finishes.](../../assets/demos/13-prompt-queue.gif)
 
 Claude is writing questions when follow-ups for answers and grading are queued. The tree shows a waiting prompt. After the questions finish, Ilium sends the answers prompt, then sends the grading prompt after the answers finish. The edit cuts the waits between real Claude turns. Explained in [Automation](automation.md).
 
-## Get results from background tasks
+## Let a background job report back to the agent
 
 ![Inspect a running background job, watch the progress bar after Claude ends its turn, then see the completed result delivered to Claude.](../../assets/demos/14-progress-monitor.gif)
 
 A task icon explains what Ilium is monitoring. The bar advances after Claude ends its turn, and Ilium delivers the final ten-card count to Claude. The close-ups omit setup and command lines. Explained in [Automation](automation.md).
 
-## Search agents, files, and terminals
+## Find the same word in shell history, agent output and files
 
 ![Search for retry across terminal history, agents and files. Jump to the matching terminal output or open the editor at the matching line.](../../assets/demos/17-workspace-search.gif)
 
 Click **Search** below the tree and type `retry`. Results come from terminal history, agent output and a file. The edit shows jumping to the terminal match and the file match. The local path in the file result is masked. Explained in [Panes and layout](panes-and-layout.md).
 
-## See live agent goals in the project tree
+## See whether an agent’s goal is running or paused
 
 ![Pause and resume a real Codex goal. The goal icon changes in the tree, and its tooltip explains why.](../../assets/demos/22-goal-indicators.gif)
 
 The target icon marks the active goal. After /goal pause, a pause icon and its tooltip show the new state. The target reappears after /goal resume. Setup and waits are cut, and local paths and account notices are outside the close-ups. Explained in [Agent monitoring](agent-monitoring.md).
 
-## Recover a session after a simulated reboot
+## Recover an agent’s saved note after a restart
 
 ![A local fixture saves a note and recovers it after an isolated Ilium server restart. The restart simulates a reboot.](../../assets/demos/24-agents-survive-reboots.gif)
 
 A local fixture saves “Blue lantern remains lit.” After the isolated Ilium server stops and relaunches, the resumed fixture reads the same note. The middle card marks the simulated reboot. No provider or machine reboot is involved. Explained in [Session recovery](session-recovery.md).
 
-## Choose an animation, then watch it play
+## Preview 13 animated terminal backgrounds
 
 ![Open Settings, choose Animations, and preview 13 moving backgrounds including moonlit water, 3D pipes and window sunlight. Contrast is raised for the gallery.](../../assets/demos/26-animations.gif)
 
 The clip opens on Settings → Animations and shows all 13 full-screen previews retained from the original capture. The edit removes navigation between scenes, shortens each preview and raises contrast so the terminal artwork is visible at gallery size. Explained in [Animations](animations.md).
 
-## Schedule input for a pane
+## Send a command to a pane five seconds from now
 
 ![Schedule ping for five seconds later. The local terminal fixture receives the line once.](../../assets/demos/04-scheduled-input.gif)
 
 Open Schedule keystrokes, enter a five-second delay and type `ping`. The last close-up shows the echo fixture receiving it. The edit selects the terminal take from the original recording and cuts the countdown. Explained in [Automation](automation.md).
 
-## Set interface and board preferences
+## Make more room for the terminal or the tree
 
 ![Choose tree width and padding, find keyboard bindings, and adjust an animated background.](../../assets/demos/07a-settings-tour-a.gif)
 
 Four close-ups from Settings show tree sizing, padding previews, keyboard bindings and animation controls. The edit skips scrolling between pages. Explained in [Settings](settings.md).
 
-## Configure voice and AI providers
+## Choose a microphone and model for voice control
 
 ![Find voice input and output settings, reset planning, the inference provider picker and the voice instruction editor.](../../assets/demos/07b-settings-tour-b.gif)
 
 The four close-ups show device selection, reset-time display, provider selection and the voice instruction editor. Provider credentials are unconfigured in the capture. Explained in [Settings](settings.md).
 
-## Configure automatic titles
+## Choose how Ilium names panes and responds to events
 
 ![Configure automatic titles, event triggers, replies to terminal text, and agent setup instructions.](../../assets/demos/07c-settings-tour-c.gif)
 
 The close-ups show title examples, automation events, the entry point for text triggers, and setup scopes for Chatroom and Progress instructions. The edit skips scrolling between pages. Explained in [Settings](settings.md).
 
-## Rearrange panes without stopping their processes
+## Move a running terminal without interrupting it
 
 ![Move the Tests terminal into the Exhibits group while its local heartbeat keeps running.](../../assets/demos/09-pane-tree.gif)
 
 Drag **Tests** onto the **Exhibits** group. In the recording, Tests appears above Build. The heartbeat in the final shot shows the same local fixture process running after the move. Setup is cut. Explained in [Panes and layout](panes-and-layout.md).
 
-## Request updates from active agents
+## Ask a whole group for updates without disturbing approvals
 
 ![Ask a group for updates from its idle agents while an agent awaiting approval stays on its approval prompt.](../../assets/demos/12-ask-for-update.gif)
 
 Choose **Ask for status update** in the group menu. The edit shows a reply from an idle agent and the unchanged approval dialog in another pane. Agent names are staged, and local paths and status lines are outside the crops. Explained in [Agent monitoring](agent-monitoring.md).
 
-## Track work on a Kanban board
+## Move a task card and see the change in Markdown
 
 ![Drag Add retry into Doing, check it off, add a note, then see the changes saved in Markdown.](../../assets/demos/15-kanban.gif)
 
 Drag **Add retry** into Doing, check it off and type a note. Opening the backing Markdown file shows the checked item and note in the Doing section. The capture uses an isolated board fixture. Explained in [Editors and boards](editors-and-boards.md).
 
-## Start a Codex agent from a TODO
+## Turn a TODO line into a task for Codex
 
 ![Right-click a TODO, pre-fill the task from that line, then see Codex add a missing semicolon.](../../assets/demos/16-agent-from-line.gif)
 
 Right-click the TODO and choose **Create agent from line**. The dialog pre-fills the TODO as the task. The operator chooses Codex, and the final close-up shows the resulting source edit. Setup, local paths and status lines are outside the crops. Explained in [Editors and boards](editors-and-boards.md).
 
-## Detach and reconnect while agents keep running
+## Disconnect while Claude works, then return to the result
 
 ![Detach to the shell, see the file count rise while Ilium is detached, then reattach and read the finished turn.](../../assets/demos/18-detach-reattach.gif)
 
@@ -197,43 +197,43 @@ The client detaches while Claude keeps writing. The shell reports the session ru
 
 *Keyboard shortcut for detaching: Ctrl+B, then d.*
 
-## Edit Markdown in a pane
+## Preview a Markdown edit and verify it on disk
 
 ![Add a word in Markdown Source, see it in Rendered view, then find the same word in the saved file.](../../assets/demos/19-markdown-editor.gif)
 
 Add “grumpily” to the sentence, click **Save** above the text, then click **Rendered**. The final close-up shows a terminal search finding the edit on disk. The capture uses a staged document. Explained in [Editors and boards](editors-and-boards.md).
 
-## Coordinate local models with Chatroom
+## Let one local model review another model’s answer
 
 ![A local planner posts a garden tip. A second local model reads it and replies. Chatroom shows both messages.](../../assets/demos/20-chatroom.gif)
 
 A script posts actual local model output to Chatroom. The second model receives the first answer as input and replies “Safety.” The final frame shows both messages. The edit skips generation waits. Explained in [Automation](automation.md).
 
-## Respond to confirmation prompts automatically
+## Answer a recurring confirmation prompt automatically
 
 ![Set a trigger that matches an agent’s confirmation question and sends the configured reply.](../../assets/demos/21-text-triggers.gif)
 
 The staged workflow matches “are you sure?” in Claude output and sends the configured reply. Claude then writes the notice file. The edit cuts the setup and wait between the rule and its match. Explained in [Automation](automation.md).
 
-## Restore a saved session
+## Reopen your project tree after a session restart
 
 ![After an isolated server restart, the project tree and saved agent pane reappear. A local fixture resumes with its saved note.](../../assets/demos/23-snapshot-resume.gif)
 
 The project tree returns after an isolated Ilium server restart. Opening the restored pane shows a local fixture resuming with its saved note. The edit uses the same capture as the simulated reboot demo, with the pane tree in view. Fixture session details are masked. Explained in [Session recovery](session-recovery.md).
 
-## Run agents in their own worktrees
+## Give an agent its own Git branch and checkout
 
 ![Ilium creates a worktree through its native workflow and starts a local fixture in an isolated demo project](../../assets/demos/25-worktree-agent.gif)
 
 Right-click the project and choose **New agent**. Pick a provider, select **In new worktree…**, then create the agent. The second close-up shows the new branch, `agent/task`, under the agent in the tree. The edit cuts directly from the dialog to the result. The original capture used a real worktree and a local fixture in an isolated demo project. Explained in [Worktrees](worktrees.md).
 
-## Convert a session between Claude and Codex
+## Switch between Claude and Codex with the conversation intact
 
 ![Convert Claude to Codex and back. Both sessions recall the fictional lighthouse mascot from the imported conversation.](../../assets/demos/26-convert-session.gif)
 
 The conversion dialog shows Ilium reading the Claude transcript. Codex recalls the fictional lighthouse mascot, then Claude recalls it after the return conversion. The edit uses real sessions and crops account, path and session details out of the selected frames. Explained in [Session recovery](session-recovery.md).
 
-## Queue access to a shared resource
+## Let two projects take turns using one shared resource
 
 ![Project A holds a shared slot, project B queues, B takes over after A releases, and B frees the slot.](../../assets/demos/28-resource-queue.gif)
 
