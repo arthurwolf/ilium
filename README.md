@@ -52,169 +52,169 @@ More: [Getting started](src/docs/getting-started.md) · [Building from source](s
 
 ## See it in action
 
+Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recording notes, and feature guides.
+
 <table width="100%">
 <tbody>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Find the next agent that needs you</strong></p>
-<p><a href="assets/demos/27-attention-queue.gif?raw=true"><img src="assets/demos/27-attention-queue.gif" alt="Three real Claude sessions show two waiting questions and one unread completed turn in the attention queue, jumped to with Ctrl+B i and listed with Ctrl+B O; setup is cut, with reading holds, a redacted status bar and two frames with a blanked header line" width="100%"></a></p>
+<p><a href="assets/demos/27-attention-queue.gif?raw=true"><img src="assets/demos/27-attention-queue.gif" alt="Open the attention queue, jump to an agent waiting for an answer, and find a completed turn with unread output." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>AI names agents and organizes the project tree</strong></p>
-<p><a href="assets/demos/01-ai-tree.gif?raw=true"><img src="assets/demos/01-ai-tree.gif" alt="Three real Claude Code agents (Haiku 5.5) work in an isolated project. When one finishes, Ilium's default trigger regroups the panes by topic using OpenAI gpt-4.1, twice; the three pane titles are then shown matching their content. Staged project and prompts; one wait is cut and two short holds are added; the status bar shows an empty-skipped restructuring message during the first 30 seconds, before the first agent finishes." width="100%"></a></p>
+<p><a href="assets/demos/01-ai-tree.gif?raw=true"><img src="assets/demos/01-ai-tree.gif" alt="Watch Ilium group atlas work together, separate the coffee fund, and give agent panes descriptive titles." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Control Ilium and prompt agents with voice</strong></p>
-<p><a href="assets/demos/02-voice-control.gif?raw=true"><img src="assets/demos/02-voice-control.gif" alt="A real OpenAI Realtime voice session (gpt-realtime-2.1) in an isolated Ilium. The speech is synthesized (OpenAI text-to-speech) and played into a virtual microphone, not spoken live. The model hears six commands and calls Ilium tools: open a new terminal, open Settings, show the Triggers tab, close Settings, close that terminal, stop voice mode. Long waits between commands are cut; setup is skipped." width="100%"></a></p>
+<p><a href="assets/demos/02-voice-control.gif?raw=true"><img src="assets/demos/02-voice-control.gif" alt="Six spoken commands open a terminal, open Settings and Triggers, close Settings and the terminal, then stop voice mode." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Give agent panes automatic titles</strong></p>
-<p><a href="assets/demos/03-contextual-titles.gif?raw=true"><img src="assets/demos/03-contextual-titles.gif" alt="Ilium titles one shell pane and two real Claude Code panes with a local Ollama model (qwen3:8b). The shell titles itself from its output, a name typed by hand stays, and a Claude pane is titled from its first prompt. Codex is not shown (usage limit); the second Claude stands in. The boot and a 45 s detection wait are cut (captioned), with reading holds." width="100%"></a></p>
+<p><a href="assets/demos/03-contextual-titles.gif?raw=true"><img src="assets/demos/03-contextual-titles.gif" alt="Ilium titles one terminal DEPARTMENT LIST and an agent MOTH ADOPTION. The manually named Stamp desk stays as typed." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Transfer a terminal screen between panes</strong></p>
-<p><a href="assets/demos/05-screen-transfer.gif?raw=true"><img src="assets/demos/05-screen-transfer.gif" alt="Ilium transfers terminal output into a real Codex prompt without submitting it. Setup is cut, with reading holds and captions. Local scratch paths were masked frame by frame, so the affected lines are blank." width="100%"></a></p>
+<p><a href="assets/demos/05-screen-transfer.gif?raw=true"><img src="assets/demos/05-screen-transfer.gif" alt="Click the split arrow to paste the checker output into Codex for review before sending." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Inspect agent usage and recorded costs</strong></p>
-<p><a href="assets/demos/06-cost-and-stats.gif?raw=true"><img src="assets/demos/06-cost-and-stats.gif" alt="Costs and Stats for retained Claude and Codex sessions in current Ilium. Setup is cut, and a local file-link target and an account notice are redacted. Claude is logged out during the replay. An account login notice was masked frame by frame (a floating ACCOUNT NOTICE REDACTED box also appears briefly), so the affected lines are blank." width="100%"></a></p>
+<p><a href="assets/demos/06-cost-and-stats.gif?raw=true"><img src="assets/demos/06-cost-and-stats.gif" alt="Open Costs and Stats for model usage, recorded spend, turn timing and provider rate limits." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Track agent status and current goals</strong></p>
-<p><a href="assets/demos/08-agent-activity.gif?raw=true"><img src="assets/demos/08-agent-activity.gif" alt="Real Claude and Codex agents show a goal, approval wait and unread completion. Pane names are staged; setup and part of a wait are cut, with a reading hold and a labelled status redaction. Local scratch paths and a notice were masked frame by frame, so the affected lines are blank; the status area shows a labelled redaction." width="100%"></a></p>
+<p><a href="assets/demos/08-agent-activity.gif?raw=true"><img src="assets/demos/08-agent-activity.gif" alt="See an unread finished turn, an agent blocked on approval, and the finished agent’s output." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Use agents, editors, and terminals side by side</strong></p>
-<p><a href="assets/demos/10-mixed-splits.gif?raw=true">Historical recording, not embedded (one frame shows an unredacted login-expiry account notice and some frames show scratch-path fragments; keyframe review 2026-11-05). A terminal, editor, and two idle agent panes remain in a split after visiting another pane; setup is cut and an account notice is redacted.</a></p>
+<p><a href="assets/demos/10-mixed-splits.gif?raw=true"><img src="assets/demos/10-mixed-splits.gif" alt="Select a terminal, editor and two agent panes for one split, then return to the same layout after visiting another pane. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Select and copy terminal output</strong></p>
-<p><a href="assets/demos/11-smart-copy.gif?raw=true"><img src="assets/demos/11-smart-copy.gif" alt="Smart Copy uses local inference to select and paste a code from real Codex output. Setup and a model wait are cut, with reading holds and labelled redactions; automatic pane naming did not apply." width="100%"></a></p>
+<p><a href="assets/demos/11-smart-copy.gif?raw=true"><img src="assets/demos/11-smart-copy.gif" alt="Select the recalled ingredient’s lot code with Smart Copy and paste only that code into Codex." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Queue prompts for an agent</strong></p>
-<p><a href="assets/demos/13-prompt-queue.gif?raw=true"><img src="assets/demos/13-prompt-queue.gif" alt="Queue two prompts for a real Claude agent; Ilium sends each one after the previous turn ends, in order. Idle waits are cut; only a sampled review was completed." width="100%"></a></p>
+<p><a href="assets/demos/13-prompt-queue.gif?raw=true"><img src="assets/demos/13-prompt-queue.gif" alt="Queue two follow-ups for Claude. Ilium sends each one after the preceding turn finishes." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Get results from background tasks</strong></p>
-<p><a href="assets/demos/14-progress-monitor.gif?raw=true">Historical recording, not embedded: a scan found local scratch-path text in some frames and no full review was made (see the demo gallery). A real Claude agent monitors a ten-card task.</a></p>
+<p><a href="assets/demos/14-progress-monitor.gif?raw=true"><img src="assets/demos/14-progress-monitor.gif" alt="Inspect a running background job, watch the progress bar after Claude ends its turn, then see the completed result delivered to Claude. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Search agents, files, and terminals</strong></p>
-<p><a href="assets/demos/17-workspace-search.gif?raw=true">Historical recording, not embedded: a scan found local scratch-path text in some frames and no full review was made (see the demo gallery). Searches real agent output, a shell history and a file.</a></p>
+<p><a href="assets/demos/17-workspace-search.gif?raw=true"><img src="assets/demos/17-workspace-search.gif" alt="Search for retry across terminal history, agents and files. Jump to the matching terminal output or open the editor at the matching line. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>See live agent goals in the project tree</strong></p>
-<p><a href="assets/demos/22-goal-indicators.gif?raw=true"><img src="assets/demos/22-goal-indicators.gif" alt="A real Codex goal changes from active to paused and back in the project tree. Setup is cut; captions, a closing hold and labelled account and path redactions are added." width="100%"></a></p>
+<p><a href="assets/demos/22-goal-indicators.gif?raw=true"><img src="assets/demos/22-goal-indicators.gif" alt="Pause and resume a real Codex goal. The goal icon changes in the tree, and its tooltip explains why." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Recover a session after a simulated reboot</strong></p>
-<p><a href="assets/demos/24-agents-survive-reboots.gif?raw=true"><img src="assets/demos/24-agents-survive-reboots.gif" alt="A simulated reboot card precedes an isolated Ilium server shutdown and relaunch; a local fixture recovers a saved note. No machine reboot or provider is used." width="100%"></a></p>
+<p><a href="assets/demos/24-agents-survive-reboots.gif?raw=true"><img src="assets/demos/24-agents-survive-reboots.gif" alt="A local fixture saves a note and recovers it after an isolated Ilium server restart. The restart simulates a reboot." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Choose an animation, then watch it play</strong></p>
-<p><a href="assets/demos/26-animations.gif?raw=true"><img src="assets/demos/26-animations.gif" alt="Thirteen of the 60 background animations, each shown first in Settings and then in its full-screen preview on the 2026-11-05 release build. Real capture in isolated state; scene-navigation steps are cut; chapter numbers skip 5 and 9 because two scenes were removed after review; the other scenes were not captured or were left out as too faint." width="100%"></a></p>
+<p><a href="assets/demos/26-animations.gif?raw=true"><img src="assets/demos/26-animations.gif" alt="Open Settings, choose Animations, and preview 13 moving backgrounds including moonlit water, 3D pipes and window sunlight. Contrast is raised for the gallery." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Schedule input for a pane</strong></p>
-<p><a href="assets/demos/04-scheduled-input.gif?raw=true"><img src="assets/demos/04-scheduled-input.gif" alt="Schedule input for a real Claude agent and a local terminal fixture in separate takes; setup is cut, reading holds are added, local paths are redacted, and captions were retimed to their actions." width="100%"></a></p>
+<p><a href="assets/demos/04-scheduled-input.gif?raw=true"><img src="assets/demos/04-scheduled-input.gif" alt="Schedule ping for five seconds later. The local terminal fixture receives the line once." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Set interface and board preferences</strong></p>
-<p><a href="assets/demos/07a-settings-tour-a.gif?raw=true"><img src="assets/demos/07a-settings-tour-a.gif" alt="Ilium Settings: interface, terminal, editor, animation and board controls. Agent Cost, Optimization and Remote are omitted to protect local data; setup is cut and reading holds are added." width="100%"></a></p>
+<p><a href="assets/demos/07a-settings-tour-a.gif?raw=true"><img src="assets/demos/07a-settings-tour-a.gif" alt="Choose tree width and padding, find keyboard bindings, and adjust an animated background." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Configure voice and AI providers</strong></p>
-<p><a href="assets/demos/07b-settings-tour-b.gif?raw=true"><img src="assets/demos/07b-settings-tour-b.gif" alt="Ilium Settings: voice, reset, inference, and instruction pages. Provider credentials are unconfigured; setup is cut and reading holds are added." width="100%"></a></p>
+<p><a href="assets/demos/07b-settings-tour-b.gif?raw=true"><img src="assets/demos/07b-settings-tour-b.gif" alt="Find voice input and output settings, reset planning, the inference provider picker and the voice instruction editor." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Configure automatic titles</strong></p>
-<p><a href="assets/demos/07c-settings-tour-c.gif?raw=true"><img src="assets/demos/07c-settings-tour-c.gif" alt="Ilium Settings: titles, triggers, custom agents, debugging, API, and setup. Setup paths belong to the isolated demo; other pages are cut and reading holds are added. A local scratch path on the Setup page was masked in the late frames, so that line is blank." width="100%"></a></p>
+<p><a href="assets/demos/07c-settings-tour-c.gif?raw=true"><img src="assets/demos/07c-settings-tour-c.gif" alt="Configure automatic titles, event triggers, replies to terminal text, and agent setup instructions." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Move panes without stopping their processes</strong></p>
-<p><a href="assets/demos/09-pane-tree.gif?raw=true"><img src="assets/demos/09-pane-tree.gif" alt="Ilium moves a running fixture pane; setup is cut, captions and a hold are added, and automatic naming and restructuring are disabled." width="100%"></a></p>
+<p><a href="assets/demos/09-pane-tree.gif?raw=true"><img src="assets/demos/09-pane-tree.gif" alt="Move the Tests terminal into the Exhibits group while its local heartbeat keeps running." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Request updates from active agents</strong></p>
-<p><a href="assets/demos/12-ask-for-update.gif?raw=true"><img src="assets/demos/12-ask-for-update.gif" alt="Ilium asks idle Claude and Codex agents for updates while skipping an agent awaiting approval; pane names were staged, setup and waits were cut, and a reading pause was added. Local scratch paths and title-inference error text were masked frame by frame, so the affected lines are blank." width="100%"></a></p>
+<p><a href="assets/demos/12-ask-for-update.gif?raw=true"><img src="assets/demos/12-ask-for-update.gif" alt="Ask a group for updates from its idle agents while an agent awaiting approval stays on its approval prompt." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Track work on a Kanban board</strong></p>
-<p><a href="assets/demos/15-kanban.gif?raw=true"><img src="assets/demos/15-kanban.gif" alt="Move a staged Kanban card to Doing, mark it complete, add a note, then reopen the board and verify the saved Markdown file. Setup is cut; column width is 15 cells, with added captions, pointer, arrows and holds. A local scratch path in the file-picker title was masked frame by frame; the masked callout area in the last scene is blank." width="100%"></a></p>
+<p><a href="assets/demos/15-kanban.gif?raw=true"><img src="assets/demos/15-kanban.gif" alt="Drag Add retry into Doing, check it off, add a note, then see the changes saved in Markdown." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Start a Codex agent from a TODO</strong></p>
-<p><a href="assets/demos/16-agent-from-line.gif?raw=true">Historical recording, not embedded (a scratch path with the local username and a title-inference error are visible; keyframe review 2026-11-05). Start Codex from a TODO line and repair the source. Setup is cut and reading holds are added; automatic title inference reports no user transcript.</a></p>
+<p><a href="assets/demos/16-agent-from-line.gif?raw=true"><img src="assets/demos/16-agent-from-line.gif" alt="Right-click a TODO, pre-fill the task from that line, then see Codex add a missing semicolon. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Detach and reconnect while agents keep running</strong></p>
-<p><a href="assets/demos/18-detach-reattach.gif?raw=true"><img src="assets/demos/18-detach-reattach.gif" alt="A real Claude agent continues writing files while Ilium is detached, then reappears on reconnect. Setup and waiting are cut, an account notice is redacted, and automatic naming and restructuring are disabled." width="100%"></a></p>
+<p><a href="assets/demos/18-detach-reattach.gif?raw=true"><img src="assets/demos/18-detach-reattach.gif" alt="Detach to the shell, see the file count rise while Ilium is detached, then reattach and read the finished turn." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Edit Markdown in a pane</strong></p>
-<p><a href="assets/demos/19-markdown-editor.gif?raw=true"><img src="assets/demos/19-markdown-editor.gif" alt="Edit and preview a staged Markdown note in Ilium, then read the saved file in a terminal. Setup is cut; captions, pointer, arrows and holds are added." width="100%"></a></p>
+<p><a href="assets/demos/19-markdown-editor.gif?raw=true"><img src="assets/demos/19-markdown-editor.gif" alt="Add a word in Markdown Source, see it in Rendered view, then find the same word in the saved file." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Coordinate local models with Chatroom</strong></p>
-<p><a href="assets/demos/20-chatroom.gif?raw=true"><img src="assets/demos/20-chatroom.gif" alt="Two local models generate messages that a script posts to Ilium Chatroom; waits are shortened. The local username and host name in the shell prompt are masked." width="100%"></a></p>
+<p><a href="assets/demos/20-chatroom.gif?raw=true"><img src="assets/demos/20-chatroom.gif" alt="A local planner posts a garden tip. A second local model reads it and replies. Chatroom shows both messages." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Respond to confirmation prompts automatically</strong></p>
-<p><a href="assets/demos/21-text-triggers.gif?raw=true"><img src="assets/demos/21-text-triggers.gif" alt="A real Claude agent receives an automatic text-trigger reply. Setup and an idle wait are cut, with reading holds added; automatic naming and restructuring are disabled in the isolated demo." width="100%"></a></p>
+<p><a href="assets/demos/21-text-triggers.gif?raw=true"><img src="assets/demos/21-text-triggers.gif" alt="Set a trigger that matches an agent’s confirmation question and sends the configured reply." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Restore a saved session</strong></p>
-<p><a href="assets/demos/23-snapshot-resume.gif?raw=true"><img src="assets/demos/23-snapshot-resume.gif" alt="An isolated Ilium server shuts down and relaunches; a local session fixture recovers a saved note. The reboot card is simulated; no provider or machine reboot is used." width="100%"></a></p>
+<p><a href="assets/demos/23-snapshot-resume.gif?raw=true"><img src="assets/demos/23-snapshot-resume.gif" alt="After an isolated server restart, the project tree and saved agent pane reappear. A local fixture resumes with its saved note." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Create an isolated agent worktree</strong></p>
-<p><a href="assets/demos/25-worktree-agent.gif?raw=true"><img src="assets/demos/25-worktree-agent.gif" alt="Ilium creates a real worktree through its native workflow and starts a local fixture in an isolated demo project; terminal states are held, captions added and a path redacted." width="100%"></a></p>
+<p><a href="assets/demos/25-worktree-agent.gif?raw=true"><img src="assets/demos/25-worktree-agent.gif" alt="Open New agent in a worktree with Ctrl+B, then W. After creation, the tree shows agent/task beneath the agent and a local fixture runs in the separate checkout. Two close-ups from an isolated capture." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Convert a session between Claude and Codex</strong></p>
-<p><a href="assets/demos/26-convert-session.gif?raw=true">Historical recording, not embedded: local scratch paths and a plan label are visible in its frames (see the demo gallery). Real Claude and Codex sessions recall a fictional mascot after conversion in both directions.</a></p>
+<p><a href="assets/demos/26-convert-session.gif?raw=true"><img src="assets/demos/26-convert-session.gif" alt="Convert Claude to Codex and back. Both sessions recall the fictional lighthouse mascot from the imported conversation. Edited close-ups from the original capture." width="100%"></a></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <p><strong>Queue access to a shared resource</strong></p>
-<p><a href="assets/demos/28-resource-queue.gif?raw=true"><img src="assets/demos/28-resource-queue.gif" alt="Two isolated projects reserve, queue for, take and release a shared resource in the full interface; local fixtures, captions and path redactions are used." width="100%"></a></p>
+<p><a href="assets/demos/28-resource-queue.gif?raw=true"><img src="assets/demos/28-resource-queue.gif" alt="Project A holds a shared slot, project B queues, B takes over after A releases, and B frees the slot." width="100%"></a></p>
 </td>
 <td width="50%" valign="top"></td>
 </tr>
 </tbody>
 </table>
-
-See the full [Demo gallery](src/docs/demos.md) for recording notes and feature guides.
 
 ## Daily use
 
