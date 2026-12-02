@@ -5,3 +5,5 @@
 ### Fixed
 
 - Restore inline playback for the mixed splits, progress monitor, workspace search, agent from line, and session conversion demos.
+
+- Use motion from the original captures in the first ten gallery demos to show pane changes, voice commands, screen transfers and queued turns as they happen.
