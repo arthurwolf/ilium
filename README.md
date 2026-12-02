@@ -61,11 +61,11 @@ Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recor
 <p><strong>Find the next agent that needs you</strong></p>
 <p><a href="assets/demos/27-attention-queue.gif?raw=true"><img src="assets/demos/27-attention-queue.gif" alt="Two agents need answers. Read the second question in the queue, then open its pane to see the choices." width="100%"></a></p>
 <details><summary>View one step at a time</summary>
-<p>1. Open the attention queue. Each card is an agent waiting for you.</p>
+<p>1. Click [+] beside “Next: needs you”. Each card is an agent waiting for you.</p>
 <img src="assets/demos/attention-step-1.png" alt="Two agents are waiting for an answer." width="100%">
 <p>2. Read the second card. The agent asks which museum gallery to open first.</p>
 <img src="assets/demos/attention-step-2.png" alt="The card previews the Apollo samples and Rovers choices." width="100%">
-<p>3. Open that pane. The same question is ready for your answer.</p>
+<p>3. Click the second card to open its pane. The same question is ready for your answer.</p>
 <img src="assets/demos/attention-step-3.png" alt="The agent's prompt shows the two gallery choices." width="100%">
 </details>
 </td>
@@ -207,7 +207,7 @@ Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recor
 <tr>
 <td width="50%" valign="top">
 <p><strong>Create an isolated agent worktree</strong></p>
-<p><a href="assets/demos/25-worktree-agent.gif?raw=true"><img src="assets/demos/25-worktree-agent.gif" alt="Open New agent in a worktree with Ctrl+B, then W. After creation, the tree shows agent/task beneath the agent and a local fixture runs in the separate checkout. Two close-ups from an isolated capture." width="100%"></a></p>
+<p><a href="assets/demos/25-worktree-agent.gif?raw=true"><img src="assets/demos/25-worktree-agent.gif" alt="Right-click the project, choose New agent, pick a provider and select In new worktree. After creation, the tree shows agent/task beneath the agent and a local fixture runs in the separate checkout. Two close-ups from an isolated capture." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>Convert a session between Claude and Codex</strong></p>
@@ -226,7 +226,14 @@ Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recor
 
 ## Daily use
 
-Prefix: `Ctrl+B`.
+Click a pane in the tree to open it. Right-click a project or group to add a terminal, editor or agent. Drag a pane onto a group to move it there. To find earlier output, click **Search** below the tree.
+
+Run `ilium` in the project directory to reattach to a running session. See [Getting started](src/docs/getting-started.md) and [Panes and layout](src/docs/panes-and-layout.md) for more.
+
+<details>
+<summary>Keyboard shortcuts</summary>
+
+Press `Ctrl+B`, then the key for the action you want.
 
 | After prefix | Action |
 | --- | --- |
@@ -239,9 +246,9 @@ Prefix: `Ctrl+B`.
 | `:` / `?` | Settings / key reference |
 | `d` / `&` | Detach / kill the session |
 
-Run `ilium` in the project directory to reattach. Press the prefix twice to send a literal prefix key to the focused pane. Remap it in Settings; `&` ends the session at once, without confirmation.
+Press the prefix twice to send a literal prefix key to the focused pane. Remap it in Settings; `&` ends the session at once, without confirmation.
 
-All keys, mouse use and remapping: [Getting started](src/docs/getting-started.md) and [Panes and layout](src/docs/panes-and-layout.md).
+</details>
 
 ## What Ilium does
 
@@ -252,7 +259,7 @@ All keys, mouse use and remapping: [Getting started](src/docs/getting-started.md
 
 Also included:
 
-- An [attention queue](src/docs/attention-queue.md): one list of the agents that ask you a question, keep failing, wait on another agent, or changed, with a jump button and shortcut.
+- An [attention queue](src/docs/attention-queue.md): one list of the agents that ask you a question, keep failing, wait on another agent, or changed, with a button to jump to the next waiting agent.
 - Agent [cost tracking](src/docs/agent-cost.md) and [notifications](src/docs/notifications.md).
 - Optional remote compaction of Claude and Codex sessions through your Inference model, configured in [Settings](src/docs/settings.md#remote-compaction).
 - A compaction optimizer (**Settings → Optimization**) that scans your Codex and Claude Code transcripts and recommends the cheapest auto-compaction threshold, applied to the agent's own config only after you confirm, with one-click revert. See [Settings](src/docs/settings.md#optimization).
@@ -264,7 +271,7 @@ Also included:
 - [Editors, boards](src/docs/editors-and-boards.md) and [Smart Copy](src/docs/smart-copy.md).
 - Ambient [animated backgrounds](src/docs/animations.md): landscapes, space, maps, live data, video and more, all sharing one look.
 
-Agent worktrees and recovery in short: start an agent with `Ctrl+B W` or
+To give an agent its own checkout, right-click the project, choose **New agent**, pick a provider, then choose **In new worktree…**. From the command line, run
 
 ```sh
 ilium new-pane --worktree --branch agent/fix-login -- codex
@@ -293,7 +300,7 @@ Every command and flag: [Command-line reference](src/docs/cli-reference.md).
 
 ## Settings and data
 
-Open Settings with `Ctrl+B :` and the key map with `Ctrl+B ?`. Global settings live in `~/.config/ilium/config.toml` on Linux. Terminals, agent detection and session storage work without an LLM; AI titles, tree organization and optional Smart Copy suggestions use the provider you choose. File logging is off by default. See [Settings](src/docs/settings.md) and [How it works](src/docs/how-it-works.md).
+Click **Settings** in the tree toolbar to change preferences. Global settings live in `~/.config/ilium/config.toml` on Linux. Terminals, agent detection and session storage work without an LLM; AI titles, tree organization and optional Smart Copy suggestions use the provider you choose. File logging is off by default. See [Settings](src/docs/settings.md) and [How it works](src/docs/how-it-works.md).
 
 ## Project, help, and licence
 

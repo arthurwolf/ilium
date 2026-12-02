@@ -45,7 +45,7 @@ Two real Claude sessions are waiting for an answer in a staged workspace. The th
 
 ### Attention queue at your own pace
 
-1. **Find the waiting agents.** Press Ctrl+B, then Shift+O. Each card is a pane waiting for your attention.
+1. **Find the waiting agents.** Click **[+]** beside **Next: needs you** below the tree. Each card is a pane waiting for your attention.
 
    ![The queue lists two questions from separate Claude panes.](../../assets/demos/attention-step-1.png)
 
@@ -53,7 +53,7 @@ Two real Claude sessions are waiting for an answer in a staged workspace. The th
 
    ![The second card previews the Apollo samples and Rovers choices.](../../assets/demos/attention-step-2.png)
 
-3. **Open that pane.** The same choices appear in the agent’s prompt, where you can answer.
+3. **Click the second card to open its pane.** The same choices appear in the agent’s prompt, where you can answer.
 
    ![The waiting agent asks which gallery to open first and shows the two choices.](../../assets/demos/attention-step-3.png)
 
@@ -103,7 +103,7 @@ The split picker selects a terminal, editor and two agent panes. See the resulti
 
 ![Select the recalled ingredient’s lot code with Smart Copy and paste only that code into Codex.](../../assets/demos/11-smart-copy.gif)
 
-Open Smart Copy and select the lot code cell for Aurora vinegar. Paste the result to see only the code in the Codex prompt. The model wait is cut, and identifying details are masked or cropped out. Explained in [Smart Copy](smart-copy.md).
+Click **Smart copy** above the pane, then click the lot code cell for Aurora vinegar. Paste the result to see only the code in the Codex prompt. The model wait is cut, and identifying details are masked or cropped out. Explained in [Smart Copy](smart-copy.md).
 
 ## Queue prompts for an agent
 
@@ -121,7 +121,7 @@ A task icon explains what Ilium is monitoring. The bar advances after Claude end
 
 ![Search for retry across terminal history, agents and files. Jump to the matching terminal output or open the editor at the matching line.](../../assets/demos/17-workspace-search.gif)
 
-Press Ctrl+B, then f, and search for `retry`. Results come from terminal history, agent output and a file. The edit shows jumping to the terminal match and the file match. The local path in the file result is masked. Explained in [Panes and layout](panes-and-layout.md).
+Click **Search** below the tree and type `retry`. Results come from terminal history, agent output and a file. The edit shows jumping to the terminal match and the file match. The local path in the file result is masked. Explained in [Panes and layout](panes-and-layout.md).
 
 ## See live agent goals in the project tree
 
@@ -169,7 +169,7 @@ The close-ups show title examples, automation events, the entry point for text t
 
 ![Move the Tests terminal into the Exhibits group while its local heartbeat keeps running.](../../assets/demos/09-pane-tree.gif)
 
-Move Tests into Exhibits and place it above Build. The heartbeat in the final shot shows the same local fixture process running after the move. Setup is cut. Explained in [Panes and layout](panes-and-layout.md).
+Drag **Tests** onto the **Exhibits** group. In the recording, Tests appears above Build. The heartbeat in the final shot shows the same local fixture process running after the move. Setup is cut. Explained in [Panes and layout](panes-and-layout.md).
 
 ## Request updates from active agents
 
@@ -193,13 +193,15 @@ Right-click the TODO and choose **Create agent from line**. The dialog pre-fills
 
 ![Detach to the shell, see the file count rise while Ilium is detached, then reattach and read the finished turn.](../../assets/demos/18-detach-reattach.gif)
 
-Detach with Ctrl+B, then d. The shell reports the session running and shows the file count rise before reattaching. The same Claude turn finishes all 24 files. Setup and the remaining work time are cut. Explained in [Panes and layout](panes-and-layout.md).
+The client detaches while Claude keeps writing. The shell reports the session running and shows the file count rise before reattaching. The same Claude turn finishes all 24 files. Setup and the remaining work time are cut. Explained in [Panes and layout](panes-and-layout.md).
+
+*Keyboard shortcut for detaching: Ctrl+B, then d.*
 
 ## Edit Markdown in a pane
 
 ![Add a word in Markdown Source, see it in Rendered view, then find the same word in the saved file.](../../assets/demos/19-markdown-editor.gif)
 
-Add “grumpily” to the sentence, save with Ctrl+B, then s, and switch to Rendered. The final close-up shows a terminal search finding the edit on disk. The capture uses a staged document. Explained in [Editors and boards](editors-and-boards.md).
+Add “grumpily” to the sentence, click **Save** above the text, then click **Rendered**. The final close-up shows a terminal search finding the edit on disk. The capture uses a staged document. Explained in [Editors and boards](editors-and-boards.md).
 
 ## Coordinate local models with Chatroom
 
@@ -223,7 +225,7 @@ The project tree returns after an isolated Ilium server restart. Opening the res
 
 ![Ilium creates a worktree through its native workflow and starts a local fixture in an isolated demo project](../../assets/demos/25-worktree-agent.gif)
 
-Press Ctrl+B, then W to open the worktree dialog. Choose **New worktree** and create the agent. The second close-up shows the new branch, `agent/task`, under the agent in the tree. The edit cuts directly from the dialog to the result. The original capture used a real worktree and a local fixture in an isolated demo project. Explained in [Worktrees](worktrees.md).
+Right-click the project and choose **New agent**. Pick a provider, select **In new worktree…**, then create the agent. The second close-up shows the new branch, `agent/task`, under the agent in the tree. The edit cuts directly from the dialog to the result. The original capture used a real worktree and a local fixture in an isolated demo project. Explained in [Worktrees](worktrees.md).
 
 ## Convert a session between Claude and Codex
 
