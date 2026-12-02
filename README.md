@@ -59,7 +59,8 @@ Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recor
 <tr>
 <td width="50%" valign="top">
 <p><strong>Find the next agent that needs you</strong></p>
-<p><a href="assets/demos/27-attention-queue.gif?raw=true"><img src="assets/demos/27-attention-queue.gif" alt="Open the attention queue, jump to an agent waiting for an answer, and find a completed turn with unread output." width="100%"></a></p>
+<p><a href="assets/demos/27-attention-queue.gif?raw=true"><img src="assets/demos/27-attention-queue.gif" alt="Two agents need answers. Read the second question in the queue, then open its pane to see the choices." width="100%"></a></p>
+<p><a href="src/docs/demos.md#attention-queue-at-your-own-pace">View one step at a time</a></p>
 </td>
 <td width="50%" valign="top">
 <p><strong>AI names agents and organizes the project tree</strong></p>
@@ -68,7 +69,7 @@ Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recor
 </tr>
 <tr>
 <td width="50%" valign="top">
-<p><strong>Control Ilium and prompt agents with voice</strong></p>
+<p><strong>Control Ilium with voice commands</strong></p>
 <p><a href="assets/demos/02-voice-control.gif?raw=true"><img src="assets/demos/02-voice-control.gif" alt="Six spoken commands open a terminal, open Settings and Triggers, close Settings and the terminal, then stop voice mode." width="100%"></a></p>
 </td>
 <td width="50%" valign="top">

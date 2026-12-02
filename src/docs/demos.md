@@ -6,7 +6,7 @@ Recorded demonstrations of Ilium. Each animated GIF is stored in [`assets/demos/
 
 - [Find the next agent that needs you](#find-the-next-agent-that-needs-you)
 - [AI names agents and organizes the project tree](#ai-names-agents-and-organizes-the-project-tree)
-- [Control Ilium and prompt agents with voice](#control-ilium-and-prompt-agents-with-voice)
+- [Control Ilium with voice commands](#control-ilium-with-voice-commands)
 - [Give agent panes automatic titles](#give-agent-panes-automatic-titles)
 - [Transfer a terminal screen between panes](#transfer-a-terminal-screen-between-panes)
 - [Inspect agent usage and recorded costs](#inspect-agent-usage-and-recorded-costs)
@@ -39,9 +39,23 @@ Recorded demonstrations of Ilium. Each animated GIF is stored in [`assets/demos/
 
 ## Find the next agent that needs you
 
-![Open the attention queue, jump to an agent waiting for an answer, and find a completed turn with unread output.](../../assets/demos/27-attention-queue.gif)
+![Two agents need answers. Read the second question in the queue, then open its pane to see the choices.](../../assets/demos/27-attention-queue.gif)
 
-Two real Claude sessions need answers, and a third has fresh output. Open the list with Ctrl+B, then Shift+O. Use Ctrl+B, then i to jump to a pane that needs attention. The edit selects close-ups from a staged workspace. Explained in [Attention queue](attention-queue.md).
+Two real Claude sessions are waiting for an answer in a staged workspace. The three views follow the same question from the queue into its pane. Explained in [Attention queue](attention-queue.md).
+
+### Attention queue at your own pace
+
+1. **Find the waiting agents.** Press Ctrl+B, then Shift+O. Each card is a pane waiting for your attention.
+
+   ![The queue lists two questions from separate Claude panes.](../../assets/demos/attention-step-1.png)
+
+2. **Read the second card.** The agent wants to know which museum gallery to open first. You can read its question here before switching panes.
+
+   ![The second card previews the Apollo samples and Rovers choices.](../../assets/demos/attention-step-2.png)
+
+3. **Open that pane.** The same choices appear in the agent’s prompt, where you can answer.
+
+   ![The waiting agent asks which gallery to open first and shows the two choices.](../../assets/demos/attention-step-3.png)
 
 ## AI names agents and organizes the project tree
 
@@ -49,7 +63,7 @@ Two real Claude sessions need answers, and a third has fresh output. Open the li
 
 Three real Claude sessions start in a flat group. Ilium uses OpenAI inference to group atlas work and the coffee fund by topic, and the titles describe the individual tasks. The isolated workspace and prompts are staged. The edit cuts the waits between rearrangements. Explained in [Titles and instructions](titles-and-instructions.md).
 
-## Control Ilium and prompt agents with voice
+## Control Ilium with voice commands
 
 ![Six spoken commands open a terminal, open Settings and Triggers, close Settings and the terminal, then stop voice mode.](../../assets/demos/02-voice-control.gif)
 
