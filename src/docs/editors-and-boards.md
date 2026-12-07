@@ -26,7 +26,7 @@ This page explains how to open and use each, every related setting, how boards a
 
 Related pages: [Panes and layout](panes-and-layout.md) (split views mixing terminals, editors and boards), [Settings](settings.md), [Automation](automation.md) (create an agent from an editor line), [Smart Copy](smart-copy.md), [Session recovery](session-recovery.md).
 
-Demos: [Markdown editor](../../assets/demos/19-markdown-editor.gif), [Kanban board](../../assets/demos/15-kanban.gif), [mixed splits](../../assets/demos/10-mixed-splits.gif). See [Demos](demos.md).
+Demos: [Markdown editor](../../assets/demos/19-markdown-editor.gif) and [Kanban board](../../assets/demos/15-kanban.gif). See [Demos](demos.md).
 
 ---
 
