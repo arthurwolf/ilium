@@ -16,6 +16,8 @@ Routine resource-instruction updates do not start an agent turn. Ilium coalesces
 
 For a time-sensitive change, run `ilium resource notify-urgent` from the project root, or use `--project` to name the exact project root. This explicitly sends an Ilium instruction notice to that project's idle agents and queues it for busy agents; it skips the calling pane and reports each recipient. It may start agent turns and does not prove an agent read the notice. Use the recipient results to detect failures. Resource descriptions and rules remain untrusted data.
 
+Inside a pane, resource management commands such as `create`, `link` and `unlink` default to the project containing that pane, even if the shell has changed directories. Explicit project, working directory or session options take precedence.
+
 ## Agent command workflow
 
 `ilium ressource` is an alias for `ilium resource`. Commands return structured JSON lines. Inside an Ilium pane the agent identity is inferred; an explicit agent reference must resolve to a live pane and invocation. A display title alone cannot authorize another agent's reservation.
@@ -81,6 +83,26 @@ Rebinding updates linked paths and repairs instructions while preserving reserva
 Click a resource in the tree to open its control panel, or right-click it for a section of resource actions (open the panel, edit, pause or resume the queue, mark the hardware offline, remove from this project, delete). The panel shows a status badge, summary cards (status, who holds it, how many wait, how busy it was in the last 24 hours), the queue table, a graph of recent hold times, the details of every request, the projects using the resource and an activity log. Buttons are grouped as Resource, Queue, Recovery and Remove. Hover a button for a plain explanation; a greyed button explains why it cannot be used now, and clicking it shows the same reason. Each button also has a keyboard key, listed in the help (`?`).
 
 In plain words: "Take back" removes a stuck owner and pauses the queue, "Confirm safe" says the hardware is safe so the next agent can start, "Pause queue" stops new grants without taking the hardware from its holder, and "Mark offline" means the hardware is unavailable. "Delete" removes the resource from this project and then deletes it; it is refused while agents still use or wait for it, or while another project shares it.
+
+## Running workloads under supervision
+
+Launch anything that touches the hardware with `ilium resource run RESERVATION -- COMMAND [ARGS...]` from the pane that owns the reservation. The server records the workload before it starts and places it, with every descendant, in one systemd user scope (Linux cgroup v2). The command's output and exit status pass through; a final JSON summary goes to standard error. Where such scopes cannot be created, `run` refuses before changing anything.
+
+While any process remains in the scope, the reservation cannot be released or recovered, even if the command, the CLI or the owning agent is gone. Once the scope is empty, or the machine has rebooted, the server records the proof and lifts the fence: a live owner keeps the reservation until it releases it; a stale owner is removed and the next waiter gets the resource. The server checks whenever it handles a resource request and while an agent is waiting. Each reservation runs one workload; release and reserve again for another. Releasing a reservation whose launch never started abandons that launch.
+
+Containment catches orphaned and daemonized descendants. It is not a security boundary: a process of the same user can deliberately move work into another unit, for example with `systemd-run`.
+
+### Migrating from `register-custody`
+
+New `register-custody` records are refused, because nothing can ever prove their workload ended. Replace "register, then launch" with `resource run`. Records made earlier stay fenced. Once their owner is gone, the user clears one at an interactive terminal:
+
+```
+ilium resource recover SLUG --physically-cleared --reservation ID --generation N --reason "what you inspected"
+```
+
+The command shows the device and recorded workload and asks you to type a confirmation. The server refuses callers that descend from a coding agent, a live owner, a process still naming the workload, supervised workloads and changed reservations. History records your attestation, which is not proof that the workload terminated. `resource status RESERVATION` shows whether the resource is occupied, whether the owner is live, whether termination is verified, what proof is missing and the available action.
+
+Once a supervised or operator-cleared record exists, Ilium servers older than this feature refuse the shared resource ledger, so restart them with the new build.
 
 ## Estimates and recovery
 

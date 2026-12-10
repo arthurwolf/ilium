@@ -474,6 +474,16 @@ fn detail_lines(app: &App, record: &ResourceRecord, width: u16) -> Vec<Line<'sta
                 format!("  {}", safe(reason)),
                 Style::default().fg(Color::Yellow),
             )));
+            let status = ilium_core::resource_queue::describe_custody(record, reservation);
+            if let Some(missing) = status.missing_evidence {
+                lines.push(Line::from(Span::styled(
+                    format!(
+                        "  Still occupying: {missing}. Next: {}",
+                        status.available_action.replace('_', " ")
+                    ),
+                    Style::default().fg(Color::Yellow),
+                )));
+            }
         }
     }
     lines.push(Line::default());

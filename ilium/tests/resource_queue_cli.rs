@@ -151,6 +151,118 @@ async fn explicit_cwd_never_routes_resource_commands_to_inherited_pane() {
     assert_eq!(record["code"], "service_unavailable");
 }
 
+#[tokio::test]
+async fn create_targets_the_pane_project_even_from_a_scratch_directory() {
+    use ilium_core::{resource_queue::*, PaneContentKind, Tree};
+    use ilium_ipc::resource::{ResourceError, ResourceOperation, ResourceReply};
+    use ilium_ipc::{read_frame, write_frame, ClientRequest, ServerEvent};
+
+    let directory = tempfile::tempdir().unwrap();
+    let socket = directory.path().join("resource.sock");
+    let mut listener = ilium_transport::SessionEndpoint::from_path(&socket)
+        .bind()
+        .await
+        .unwrap();
+    let mut tree = Tree::new();
+    tree.add_project(directory.path().join("session-root"))
+        .unwrap();
+    let project_path = directory.path().join("firmware");
+    let project = tree.add_project(project_path.clone()).unwrap();
+    let pane = tree
+        .add_pane(project, "Firmware test", PaneContentKind::Terminal)
+        .unwrap();
+
+    let server = tokio::spawn(async move {
+        let mut stream = listener.accept().await.unwrap();
+        let _: ClientRequest = read_frame(&mut stream).await.unwrap();
+        write_frame(&mut stream, &ServerEvent::TreeSnapshot(tree))
+            .await
+            .unwrap();
+        write_frame(&mut stream, &ServerEvent::InitialStateSyncComplete)
+            .await
+            .unwrap();
+        let ClientRequest::Resource {
+            request_id,
+            request,
+        } = read_frame(&mut stream).await.unwrap()
+        else {
+            panic!("expected resource snapshot");
+        };
+        assert_eq!(request.operation, ResourceOperation::Snapshot);
+        assert_eq!(request.project_id, Some(project));
+        write_frame(
+            &mut stream,
+            &ServerEvent::ResourceResult {
+                request_id,
+                result: Ok(Box::new(ResourceReply {
+                    active_waits: vec![],
+                    wait_revision: 0,
+                    local_invocations: vec![],
+                    navigable_reservations: vec![],
+                    catalog: ResourceCatalog::default(),
+                    clock: ResourceClock {
+                        unix_millis: 1000,
+                        monotonic_millis: 1000,
+                        boot_id: "synthetic-boot".into(),
+                    },
+                    result: None,
+                    reservation: None,
+                    recovery_token: None,
+                    message: None,
+                })),
+            },
+        )
+        .await
+        .unwrap();
+        let ClientRequest::Resource {
+            request_id,
+            request,
+        } = read_frame(&mut stream).await.unwrap()
+        else {
+            panic!("expected resource creation");
+        };
+        assert_eq!(request.project_id, Some(project));
+        assert_eq!(request.pane_id, None);
+        let ResourceOperation::Mutate(ResourceCommand::Create { link, .. }) = request.operation
+        else {
+            panic!("expected resource creation");
+        };
+        assert_eq!(std::path::Path::new(&link.project_path), project_path);
+        write_frame(
+            &mut stream,
+            &ServerEvent::ResourceResult {
+                request_id,
+                result: Err(ResourceError {
+                    code: "synthetic_verified".into(),
+                    message: "Correct project reached".into(),
+                }),
+            },
+        )
+        .await
+        .unwrap();
+    });
+
+    let output = tokio::time::timeout(
+        std::time::Duration::from_secs(10),
+        tokio::process::Command::new(env!("CARGO_BIN_EXE_ilium"))
+            .current_dir(directory.path())
+            .args([
+                "resource", "create", "--name", "Fixture", "--slug", "fixture",
+            ])
+            .env(ilium_ipc::pane_env::PANE_ID, pane.0.to_string())
+            .env(ilium_ipc::pane_env::SESSION_NAME, "default")
+            .env(ilium_ipc::pane_env::SESSION_SOCKET, &socket)
+            .kill_on_drop(true)
+            .output(),
+    )
+    .await
+    .expect("resource command must terminate")
+    .unwrap();
+    server.await.unwrap();
+    let record: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(record["code"], "synthetic_verified");
+}
+
 /// This fixture verifies the CLI wire contract only; it is not hardware or
 /// cross-process authority qualification.
 #[tokio::test]

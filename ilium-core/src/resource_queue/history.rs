@@ -190,6 +190,11 @@ pub(super) fn record_lifecycle(
             ResourceLifecycleKind::RecoveryConfirmed,
             "User confirmed physical clearance and reopened the resource",
         )),
+        ResourceCommand::OperatorClearCustody { resource_id, .. } => Some((
+            resource_id.clone(),
+            ResourceLifecycleKind::RecoveryConfirmed,
+            "User attested physical clearance of a legacy workload; termination was not verified",
+        )),
         ResourceCommand::RecoverStaleOwner { resource_id, .. } => Some((
             resource_id.clone(),
             ResourceLifecycleKind::RecoveryConfirmed,

@@ -68,6 +68,22 @@ enum ResourceCommandArgs {
         #[arg(long)]
         workload: String,
     },
+    /// Run a hardware workload in a server-supervised unit. Custody is recorded
+    /// before the command starts and cleared once every descendant has stopped.
+    Run {
+        reservation: String,
+        #[arg(last = true, required = true)]
+        command: Vec<std::ffi::OsString>,
+    },
+    /// Internal first process of a workload unit; started by `run`.
+    #[command(hide = true)]
+    Admit {
+        reservation: String,
+        #[arg(long)]
+        generation: u64,
+        #[arg(last = true, required = true)]
+        command: Vec<std::ffi::OsString>,
+    },
     /// Release a reservation, optionally fencing it to a previously observed ownership generation.
     Release {
         reservation: String,
@@ -147,6 +163,14 @@ enum ResourceCommandArgs {
         expected_revision: Option<u64>,
         #[arg(long)]
         reason: String,
+        /// User only: attest that a stale legacy grant's hardware is safe. This
+        /// records your attestation, not proof that its workload terminated.
+        #[arg(long, requires_all = ["reservation", "generation"])]
+        physically_cleared: bool,
+        #[arg(long, requires = "physically_cleared")]
+        reservation: Option<String>,
+        #[arg(long, requires = "physically_cleared")]
+        generation: Option<u64>,
     },
     /// Pause or mark unavailable without releasing physical occupancy.
     Gate {
@@ -390,6 +414,9 @@ fn result_json(
         // Recovery must match both the original claim and its durable workload intent.
         value["reservation_request_id"] = json!(reservation.request_id);
         value["custody"] = json!(reservation.custody);
+        if let Some(record) = reply.catalog.resources.get(&reservation.resource_id) {
+            value["status"] = json!(describe_custody(record, reservation));
+        }
         value["resource_slug"] = json!(reply
             .catalog
             .links
@@ -437,6 +464,15 @@ pub(crate) async fn run(
     cwd: &Path,
     cwd_explicit: bool,
 ) -> Result<(), CliError> {
+    let mut args = args;
+    // `create` and `edit` take their own `--name` (the resource title), which
+    // clap also delivers to the global external-participant option.
+    if matches!(
+        args.command,
+        ResourceCommandArgs::Create { .. } | ResourceCommandArgs::Edit { .. }
+    ) {
+        args.name = None;
+    }
     if matches!(&args.command, ResourceCommandArgs::NotifyUrgent) {
         if args.session.is_some()
             || args.agent.is_some()
@@ -466,6 +502,8 @@ pub(crate) async fn run(
         ResourceCommandArgs::Wait { .. } => "resource_wait",
         ResourceCommandArgs::Status { .. } => "resource_status",
         ResourceCommandArgs::RegisterCustody { .. } => "resource_register_custody",
+        ResourceCommandArgs::Run { .. } => "resource_run",
+        ResourceCommandArgs::Admit { .. } => "resource_admit",
         ResourceCommandArgs::Release { .. } => "resource_release",
         ResourceCommandArgs::Cancel { .. } => "resource_cancel",
         ResourceCommandArgs::Estimate { .. } => "resource_estimate",
@@ -506,10 +544,27 @@ pub(crate) async fn run(
         .map_err(|e| error(operation, &key, "invalid_identity", e, 2))?;
     let inherited = pane_identity_from_env().ok();
     let project = args.project.as_deref().unwrap_or(cwd);
-    let project_path = ilium_platform::paths::canonicalize(project)
+    let mut project_path = ilium_platform::paths::canonicalize(project)
         .map_err(|e| error(operation, &key, "invalid_project", e, 2))?
         .to_string_lossy()
         .into_owned();
+    let mut forwarded: Vec<std::ffi::OsString> = Vec::new();
+    if cwd_explicit {
+        forwarded.extend(["--cwd".into(), cwd.into()]);
+    }
+    forwarded.push("resource".into());
+    if let Some(project) = &args.project {
+        forwarded.extend(["--project".into(), project.into()]);
+    }
+    for (flag, value) in [
+        ("--session", &args.session),
+        ("--agent", &args.agent),
+        ("--name", &args.name),
+    ] {
+        if let Some(value) = value {
+            forwarded.extend([flag.into(), value.into()]);
+        }
+    }
     let selected_session = args
         .session
         .as_deref()
@@ -577,6 +632,7 @@ pub(crate) async fn run(
             ResourceCommandArgs::Reserve { .. }
                 | ResourceCommandArgs::Wait { .. }
                 | ResourceCommandArgs::RegisterCustody { .. }
+                | ResourceCommandArgs::Run { .. }
                 | ResourceCommandArgs::Release { .. }
                 | ResourceCommandArgs::Cancel { .. }
                 | ResourceCommandArgs::Estimate { .. }
@@ -590,11 +646,51 @@ pub(crate) async fn run(
             2,
         ));
     }
-    let mut connection = Connection::connect(&socket, session_name)
-        .await
-        .map_err(|e| error(operation, &key, "service_unavailable", e, 4))?;
-    let mut snapshot_request = ResourceRequest::new(None, ResourceOperation::Snapshot);
-    snapshot_request.pane_id = pane;
+    // Management requests have no reservation actor. Carry a project node
+    // explicitly so dropping the pane identity cannot fall back to the session root.
+    let management = matches!(
+        args.command,
+        ResourceCommandArgs::Create { .. }
+            | ResourceCommandArgs::Link { .. }
+            | ResourceCommandArgs::Edit { .. }
+            | ResourceCommandArgs::Unlink { .. }
+            | ResourceCommandArgs::Archive { .. }
+            | ResourceCommandArgs::Gate { .. }
+            | ResourceCommandArgs::Repair { .. }
+    );
+    let inherited_project = inherited.as_ref().filter(|_| management && use_inherited);
+    let (mut connection, project_node) = if let Some(identity) = inherited_project {
+        let attached = crate::pane_scan::attach_as(&socket, &session_name, None)
+            .await
+            .map_err(|e| error(operation, &key, "service_unavailable", e, 4))?;
+        let (node, path) = attached
+            .tree
+            .project_ancestor(identity.pane_id)
+            .and_then(|node| {
+                attached
+                    .tree
+                    .project_path_for(node)
+                    .map(|path| (node, path))
+            })
+            .ok_or_else(|| {
+                error(
+                    operation,
+                    &key,
+                    "invalid_project",
+                    "The calling pane has no project. Select a project explicitly.",
+                    2,
+                )
+            })?;
+        project_path = path.to_string_lossy().into_owned();
+        (attached.connection, Some(node))
+    } else {
+        let connection = Connection::connect(&socket, session_name)
+            .await
+            .map_err(|e| error(operation, &key, "service_unavailable", e, 4))?;
+        (connection, None)
+    };
+    let mut snapshot_request = ResourceRequest::new(project_node, ResourceOperation::Snapshot);
+    snapshot_request.pane_id = if management { None } else { pane };
     let snapshot = exchange(&mut connection, snapshot_request, &key, operation, false).await?;
     let resolve = |name: &str| {
         resolve_resource(&snapshot, name, &project_path, args.name.is_some())
@@ -609,7 +705,7 @@ pub(crate) async fn run(
         desired_instruction_revision: 0,
         sync_debt: None,
     };
-    let mut request = ResourceRequest::new(None, ResourceOperation::Snapshot);
+    let mut request = ResourceRequest::new(project_node, ResourceOperation::Snapshot);
     request.request_key = Some(key.clone());
     request.external_name = args.name.clone();
     request.pane_id = if agent_command || matches!(args.command, ResourceCommandArgs::Status { .. })
@@ -735,6 +831,33 @@ pub(crate) async fn run(
                 stage_id: stage,
                 workload_invocation_id: workload,
             })
+        }
+        ResourceCommandArgs::Run {
+            reservation: id,
+            command,
+        } => {
+            let launch = Launch {
+                reservation: ReservationId(id),
+                command,
+                forwarded,
+            };
+            return run_workload(&mut connection, &snapshot, request, launch, &key).await;
+        }
+        ResourceCommandArgs::Admit {
+            reservation: id,
+            generation,
+            command,
+        } => {
+            request.operation = ResourceOperation::AdmitWorkload {
+                reservation_id: ReservationId(id),
+                ownership_generation: generation,
+            };
+            exchange(&mut connection, request, &key, operation, false).await?;
+            drop(connection);
+            let mut workload = std::process::Command::new(&command[0]);
+            workload.args(&command[1..]);
+            let failure = ilium_platform::process_control::replace_current_process(&mut workload);
+            return Err(error(operation, &key, "launch_failed", failure, 127));
         }
         ResourceCommandArgs::Release {
             reservation: id,
@@ -963,8 +1086,36 @@ pub(crate) async fn run(
             resource,
             expected_revision,
             reason,
+            physically_cleared,
+            reservation,
+            generation,
         } => {
             let id = resolve(&resource)?;
+            if physically_cleared {
+                let (Some(reservation), Some(generation)) = (reservation, generation) else {
+                    return Err(error(
+                        operation,
+                        &key,
+                        "invalid_input",
+                        "--physically-cleared needs --reservation and --generation",
+                        2,
+                    ));
+                };
+                let target = LegacyGrant {
+                    resource_id: id,
+                    reservation_id: ReservationId(reservation),
+                    generation,
+                    reason,
+                };
+                return physically_clear(
+                    &mut connection,
+                    &snapshot,
+                    target,
+                    expected_revision,
+                    &key,
+                )
+                .await;
+            }
             recover(
                 &mut connection,
                 &snapshot,
@@ -1021,6 +1172,212 @@ pub(crate) async fn run(
     Ok(())
 }
 
+struct Launch {
+    reservation: ReservationId,
+    command: Vec<std::ffi::OsString>,
+    forwarded: Vec<std::ffi::OsString>,
+}
+
+/// Fence the grant, then start the command through a launcher that must be
+/// admitted from inside the unit. Losing this CLI leaves the fence in place;
+/// the server lifts it only after observing the whole unit stopped.
+async fn run_workload(
+    connection: &mut Connection,
+    snapshot: &ResourceReply,
+    mut request: ResourceRequest,
+    launch: Launch,
+    key: &str,
+) -> Result<(), CliError> {
+    const OP: &str = "resource_run";
+    let generation = find_reservation(snapshot, &launch.reservation.0)
+        .ok_or_else(|| error(OP, key, "reservation_not_found", "Reservation missing", 5))?
+        .ownership_generation;
+    ilium_platform::resource_containment::containment_available()
+        .map_err(|e| error(OP, key, "containment_unavailable", e, 4))?;
+    let program = std::env::current_exe().map_err(|e| error(OP, key, "launch_failed", e, 4))?;
+    request.operation = ResourceOperation::Mutate(ResourceCommand::PrepareSupervision {
+        reservation_id: launch.reservation.clone(),
+        ownership_generation: generation,
+    });
+    let pane = request.pane_id;
+    let external_name = request.external_name.clone();
+    let reply = exchange(connection, request, key, OP, false).await?;
+    let unit = find_reservation(&reply, &launch.reservation.0)
+        .and_then(|q| q.custody.as_ref())
+        .and_then(|intent| intent.supervision.as_ref())
+        .filter(|supervision| supervision.activation.is_none() && !reply_reused(&reply))
+        .map(|supervision| supervision.unit.clone())
+        .ok_or_else(|| {
+            error(
+                OP,
+                key,
+                "already_launched",
+                "This request already launched a workload; nothing was started",
+                2,
+            )
+        })?;
+    let mut command =
+        ilium_platform::resource_containment::contained_command(&unit, program.as_os_str());
+    command
+        .args(&launch.forwarded)
+        .arg("admit")
+        .arg(&launch.reservation.0)
+        .arg("--generation")
+        .arg(generation.to_string())
+        .arg("--")
+        .args(&launch.command);
+    let status = tokio::task::spawn_blocking(move || command.status())
+        .await
+        .map_err(|e| error(OP, key, "supervision_lost", e, 4))?
+        .map_err(|e| error(OP, key, "launch_failed", e, 4))?;
+    // Any request makes the server observe the unit and lift the fence.
+    let mut observe = ResourceRequest::new(None, ResourceOperation::Snapshot);
+    observe.pane_id = pane;
+    observe.external_name = external_name;
+    let after = exchange(connection, observe, key, OP, false).await?;
+    let reservation = find_reservation(&after, &launch.reservation.0);
+    let admitted_end = reservation
+        .and_then(|q| q.custody.as_ref())
+        .is_some_and(|intent| intent.cleared);
+    // Standard output belongs to the workload.
+    eprintln!(
+        "{}",
+        json!({"type":"summary","operation":OP,"request_id":key,"reservation_id":launch.reservation,"unit":unit,"exit_code":status.code(),"workload_termination_verified":admitted_end,"next":if admitted_end {"release the reservation when the hardware is safe"} else {"custody is held: descendants still run, or the launch was never admitted (release abandons it)"}})
+    );
+    match status.code() {
+        Some(0) => Ok(()),
+        Some(code) => Err(CliError::ExitStatus(code.try_into().unwrap_or(1))),
+        None => Err(CliError::ExitStatus(1)),
+    }
+}
+
+fn reply_reused(reply: &ResourceReply) -> bool {
+    reply.result.as_ref().is_some_and(|result| result.reused)
+}
+
+struct LegacyGrant {
+    resource_id: ResourceId,
+    reservation_id: ReservationId,
+    generation: u64,
+    reason: String,
+}
+
+/// The server decides whether this process may speak for the user.
+async fn physically_clear(
+    connection: &mut Connection,
+    snapshot: &ResourceReply,
+    target: LegacyGrant,
+    expected_revision: Option<u64>,
+    key: &str,
+) -> Result<(), CliError> {
+    const OP: &str = "resource_recover";
+    let record = snapshot
+        .catalog
+        .resources
+        .get(&target.resource_id)
+        .ok_or_else(|| error(OP, key, "resource_not_found", "Resource missing", 5))?;
+    let claim = record
+        .reservations
+        .iter()
+        .find(|q| q.id == target.reservation_id && q.ownership_generation == target.generation)
+        .ok_or_else(|| {
+            error(
+                OP,
+                key,
+                "stale_generation",
+                "No such reservation generation on this resource",
+                5,
+            )
+        })?;
+    if claim
+        .custody
+        .as_ref()
+        .is_some_and(|i| matches!(i.clearance, Some(CustodyClearance::Operator { .. })))
+    {
+        println!(
+            "{}",
+            json!({"type":"result","operation":OP,"request_id":key,"outcome":"already_cleared","reservation_id":claim.id,"revision":snapshot.catalog.revision})
+        );
+        return Ok(());
+    }
+    if !std::io::stdin().is_terminal() || !std::io::stderr().is_terminal() {
+        return Err(error(
+            OP,
+            key,
+            "interactive_confirmation_required",
+            "Physical clearance is typed by the user at an interactive terminal",
+            2,
+        ));
+    }
+    let mut prepare = ResourceRequest::new(
+        None,
+        ResourceOperation::PrepareRecovery {
+            resource_id: target.resource_id.clone(),
+        },
+    );
+    prepare.request_key = Some(key.into());
+    let mut prepared = exchange(connection, prepare, key, OP, false).await?;
+    let revision = expected_revision.unwrap_or(snapshot.catalog.revision);
+    if prepared.catalog.revision != revision {
+        return Err(error(
+            OP,
+            key,
+            "stale_revision",
+            "Resource changed; inspect it and retry",
+            2,
+        ));
+    }
+    eprintln!(
+        "Resource: {} ({})\nDevice identity: {}\nReservation: {} generation {} held by {}\nRecorded workload: {}\nNo proof exists that this workload stopped. Confirm only after inspecting the hardware.",
+        target.resource_id,
+        record.definition.title,
+        record.definition.physical_identity.as_deref().unwrap_or("not recorded"),
+        claim.id,
+        claim.ownership_generation,
+        claim.agent.label,
+        claim.custody.as_ref().map_or_else(
+            || "none".into(),
+            |i| format!("job {} stage {} invocation {}", i.job_id, i.stage_id, i.workload_invocation_id),
+        ),
+    );
+    let phrase = format!("PHYSICALLY CLEARED {}", claim.id);
+    eprint!("Type {phrase} to confirm: ");
+    std::io::stderr()
+        .flush()
+        .map_err(|e| error(OP, key, "confirmation_failed", e, 2))?;
+    let mut typed = String::new();
+    std::io::stdin()
+        .read_line(&mut typed)
+        .map_err(|e| error(OP, key, "confirmation_failed", e, 2))?;
+    if typed.trim() != phrase {
+        return Err(error(
+            OP,
+            key,
+            "confirmation_declined",
+            "Recovery was not performed",
+            2,
+        ));
+    }
+    let mut request = ResourceRequest::new(
+        None,
+        ResourceOperation::Mutate(ResourceCommand::OperatorClearCustody {
+            resource_id: target.resource_id,
+            reservation_id: target.reservation_id,
+            ownership_generation: target.generation,
+            reason: target.reason,
+        }),
+    );
+    request.expected_revision = Some(revision);
+    request.recovery_token = prepared.recovery_token.take();
+    request.request_key = Some(key.into());
+    let reply = exchange(connection, request, key, OP, false).await?;
+    println!(
+        "{}",
+        result_json(&reply, OP, key, reply.reservation.as_ref())
+    );
+    Ok(())
+}
+
 async fn recover(
     connection: &mut Connection,
     snapshot: &ResourceReply,
@@ -1051,6 +1408,26 @@ async fn recover(
                 .collect()
         })
         .unwrap_or_default();
+    if let Some(record) = snapshot.catalog.resources.get(&resource_id) {
+        // The snapshot request already reconciled every provably ended workload.
+        if occupied.is_empty() && !record.clearance_required {
+            println!(
+                "{}",
+                json!({"type":"result","operation":OP,"request_id":key,"outcome":"nothing_to_recover","revision":snapshot.catalog.revision,"resource_id":resource_id,"current_owner":null})
+            );
+            return Ok(());
+        }
+        if let Some(claim) = occupied.iter().find(|q| {
+            matches!(q.state, ReservationState::NeedsAttention { .. })
+                && q.custody.as_ref().is_some_and(|i| !i.cleared)
+        }) {
+            println!(
+                "{}",
+                json!({"type":"result","operation":OP,"request_id":key,"outcome":"blocked","revision":snapshot.catalog.revision,"resource_id":resource_id,"reservation_id":claim.id,"generation":claim.ownership_generation,"status":describe_custody(record, claim)})
+            );
+            return Err(CliError::ExitStatus(5));
+        }
+    }
     // The server already proved these claims ownerless (boot change or dead
     // invocation); the project's own agent may clear them without a human.
     let only_stale = !occupied.is_empty()

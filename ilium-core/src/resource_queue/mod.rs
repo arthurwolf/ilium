@@ -1,12 +1,16 @@
 //! Pure exclusive hardware queue authority. No clocks, randomness or I/O are read here.
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+mod custody;
+pub use custody::*;
 mod allocation;
 mod estimate;
 mod history;
 mod transition;
 pub use estimate::*;
 pub use transition::*;
+#[cfg(test)]
+mod custody_tests;
 #[cfg(test)]
 mod tests;
 macro_rules! id { ($($name:ident),*) => {$ (
@@ -149,6 +153,10 @@ pub struct CustodyIntent {
     pub workload_invocation_id: String,
     pub ownership_generation: u64,
     pub cleared: bool,
+    #[serde(default)]
+    pub supervision: Option<SupervisedWorkload>,
+    #[serde(default)]
+    pub clearance: Option<CustodyClearance>,
 }
 /// Implemented only by the trusted host authority, after checking the entire
 /// isolated workload. Never construct this verifier from an IPC caller's claim.
@@ -158,6 +166,7 @@ pub trait CustodyProofVerifier {
         resource: &ResourceId,
         reservation: &Reservation,
         intent: &CustodyIntent,
+        evidence: &TerminalEvidence,
     ) -> bool;
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -295,6 +304,25 @@ pub enum ResourceCommand {
     ClearCustody {
         reservation_id: ReservationId,
         ownership_generation: u64,
+        evidence: Box<TerminalEvidence>,
+    },
+    /// The owner asks the authority to fence a contained launch.
+    PrepareSupervision {
+        reservation_id: ReservationId,
+        ownership_generation: u64,
+    },
+    /// Authority only: the unit was observed holding the launcher.
+    ActivateSupervision {
+        reservation_id: ReservationId,
+        ownership_generation: u64,
+        activation: WorkloadActivation,
+    },
+    /// User only: stale legacy grant physically cleared. Not stop evidence.
+    OperatorClearCustody {
+        resource_id: ResourceId,
+        reservation_id: ReservationId,
+        ownership_generation: u64,
+        reason: String,
     },
     Release {
         reservation_id: ReservationId,

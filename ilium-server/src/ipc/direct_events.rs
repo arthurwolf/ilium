@@ -16,6 +16,7 @@ pub(crate) struct DirectEventSender {
     sender: mpsc::Sender<QueuedServerEvent>,
     execution: Option<crate::execution::ExecutionClient>,
     error_scope: Option<RequestErrorScope>,
+    origin: crate::resources::RequestOrigin,
 }
 
 #[derive(Clone)]
@@ -46,6 +47,15 @@ impl DirectEventReceiver {
 }
 
 impl DirectEventSender {
+    /// Record the transport's own view of who sends requests on this connection.
+    pub(crate) fn with_origin(mut self, origin: crate::resources::RequestOrigin) -> Self {
+        self.origin = origin;
+        self
+    }
+    pub(crate) fn origin(&self) -> crate::resources::RequestOrigin {
+        self.origin
+    }
+
     /// Exact envelope needed to transfer producer-owned event storage.
     pub(crate) fn required_storage_bytes(event: &ServerEvent) -> Option<usize> {
         direct_event_storage_bytes(event)
@@ -196,6 +206,7 @@ impl DirectEventSender {
                 sender,
                 execution: None,
                 error_scope: None,
+                origin: Default::default(),
             },
             DirectEventReceiver(receiver),
         )
@@ -211,6 +222,7 @@ impl DirectEventSender {
                 sender,
                 execution: Some(execution),
                 error_scope: None,
+                origin: Default::default(),
             },
             DirectEventReceiver(receiver),
         )

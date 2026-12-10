@@ -2,12 +2,12 @@
 use super::*;
 use crate::config::{DetectionConfig, NotificationsConfig};
 use crate::state::ServerStateOptions;
-struct Fixture {
+pub(super) struct Fixture {
     // Read only by the Linux-only queue tests; elsewhere it just keeps the directory alive.
     #[cfg_attr(not(target_os = "linux"), expect(dead_code))]
     directory: tempfile::TempDir,
-    state: Arc<ServerState>,
-    project: NodeId,
+    pub(super) state: Arc<ServerState>,
+    pub(super) project: NodeId,
     playback: tokio::task::JoinHandle<()>,
 }
 impl Drop for Fixture {
@@ -15,7 +15,7 @@ impl Drop for Fixture {
         self.playback.abort();
     }
 }
-async fn fixture(shared: Option<PathBuf>) -> Fixture {
+pub(super) async fn fixture(shared: Option<PathBuf>) -> Fixture {
     let directory = store::durable_test_directory();
     let root = directory.path().canonicalize().unwrap();
     let (sound_requests, playback) = crate::sounds::spawn(
@@ -90,14 +90,14 @@ fn link() -> ProjectResourceLink {
 }
 // Linux-only helper: used only by the Linux-only resource queue tests.
 #[cfg(target_os = "linux")]
-fn request(f: &Fixture, command: ResourceCommand) -> ResourceRequest {
+pub(super) fn request(f: &Fixture, command: ResourceCommand) -> ResourceRequest {
     let mut r = ResourceRequest::new(Some(f.project), ResourceOperation::Mutate(command));
     r.request_key = Some(key(&clock().unwrap()).0);
     r
 }
 // Linux-only helper: used only by the Linux-only resource queue tests.
 #[cfg(target_os = "linux")]
-async fn create(f: &Fixture) -> ResourceMemory<ResourceReply> {
+pub(super) async fn create(f: &Fixture) -> ResourceMemory<ResourceReply> {
     execute(
         &f.state,
         request(
@@ -113,7 +113,7 @@ async fn create(f: &Fixture) -> ResourceMemory<ResourceReply> {
 }
 // Linux-only helper: used only by the Linux-only resource queue tests.
 #[cfg(target_os = "linux")]
-fn store(f: &Fixture) -> store::ResourceStore {
+pub(super) fn store(f: &Fixture) -> store::ResourceStore {
     store::ResourceStore::new(service(&f.state).unwrap().path.clone()).unwrap()
 }
 #[cfg(target_os = "linux")]
@@ -151,7 +151,7 @@ async fn resource_snapshot_when_admitted(f: &Fixture) {
 }
 // Linux-only helper: used only by the Linux-only resource queue tests.
 #[cfg(target_os = "linux")]
-fn synthetic_agent(f: &Fixture) -> AgentIdentity {
+pub(super) fn synthetic_agent(f: &Fixture) -> AgentIdentity {
     AgentIdentity {
         project_id: project_identity(f.directory.path()).unwrap(),
         session_id: "synthetic-provider-session".into(),
@@ -252,7 +252,7 @@ fn resource_observation_changes_when_navigation_evidence_changes_without_a_catal
 }
 // Linux-only helper: used only by the Linux-only resource queue tests.
 #[cfg(target_os = "linux")]
-fn reserve_synthetic(f: &Fixture) {
+pub(super) fn reserve_synthetic(f: &Fixture) {
     let now = clock().unwrap();
     let agent = synthetic_agent(f);
     store(f)

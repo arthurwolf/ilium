@@ -1293,6 +1293,7 @@ impl CustodyProofVerifier for ExactProof {
         resource: &ResourceId,
         reservation: &Reservation,
         intent: &CustodyIntent,
+        _evidence: &TerminalEvidence,
     ) -> bool {
         resource.0 == "gpu"
             && reservation.id.0 == "a"
@@ -1333,6 +1334,7 @@ fn custody_survives_serialization_and_blocks_release_and_user_override() {
     let command = ResourceCommand::ClearCustody {
         reservation_id: "a".into(),
         ownership_generation: 1,
+        evidence: legacy_evidence(),
     };
     let mut system = context(7, None);
     system.actor = ResourceActor::System;
@@ -1399,6 +1401,7 @@ fn custody_blocks_owner_death_and_boot_recovery_until_exact_proof() {
     let clear = ResourceCommand::ClearCustody {
         reservation_id: "a".into(),
         ownership_generation: 1,
+        evidence: legacy_evidence(),
     };
     let c = apply_resource_command_with_verifier(&c, clear, &system, Some(&ExactProof))
         .unwrap()
@@ -1434,6 +1437,7 @@ fn custody_registration_fences_relaunch_and_wrong_generation() {
     let wrong = ResourceCommand::ClearCustody {
         reservation_id: "a".into(),
         ownership_generation: 2,
+        evidence: legacy_evidence(),
     };
     assert_eq!(
         apply_resource_command_with_verifier(&c, wrong, &system, Some(&ExactProof))
@@ -1451,6 +1455,7 @@ fn custody_allows_sequential_stages_of_one_job_without_reusing_worker_identity()
     let clear = ResourceCommand::ClearCustody {
         reservation_id: "a".into(),
         ownership_generation: 1,
+        evidence: legacy_evidence(),
     };
     let c = apply_resource_command_with_verifier(&c, clear, &system, Some(&ExactProof))
         .unwrap()
@@ -1516,6 +1521,7 @@ fn custody_fences_survive_terminal_retention_and_reject_reused_job_stage() {
         ResourceCommand::ClearCustody {
             reservation_id: "a".into(),
             ownership_generation: 1,
+            evidence: legacy_evidence(),
         },
         &system,
         Some(&ExactProof),
@@ -1596,6 +1602,7 @@ fn duplicate_job_stage_is_rejected_when_loading_catalog() {
         ResourceCommand::ClearCustody {
             reservation_id: "a".into(),
             ownership_generation: 1,
+            evidence: legacy_evidence(),
         },
         &system,
         Some(&ExactProof),
@@ -1637,4 +1644,20 @@ fn duplicate_job_stage_is_rejected_when_loading_catalog() {
         validate_resource_catalog(&c).unwrap_err().code,
         "corrupt_catalog"
     );
+}
+
+/// Legacy intents carry no supervision; only the injected verifier decides.
+fn legacy_evidence() -> Box<TerminalEvidence> {
+    Box::new(TerminalEvidence {
+        resource_id: "gpu".into(),
+        reservation_id: "a".into(),
+        ownership_generation: 1,
+        job_id: "job-1".into(),
+        stage_id: "stage-1".into(),
+        workload_invocation_id: "worker-1".into(),
+        activation: None,
+        observed_boot_id: "boot".into(),
+        observed_at_unix_millis: 1,
+        proof: WorkloadEndProof::NeverActivated,
+    })
 }

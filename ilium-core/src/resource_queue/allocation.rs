@@ -105,8 +105,44 @@ fields!(CustodyIntent {
     stage_id,
     workload_invocation_id,
     ownership_generation,
-    cleared
+    cleared,
+    supervision,
+    clearance
 });
+fields!(SupervisedWorkload { unit, activation });
+fields!(WorkloadActivation {
+    cgroup_path,
+    boot_id,
+    process_id,
+    process_started_at
+});
+fields!(TerminalEvidence {
+    resource_id,
+    reservation_id,
+    ownership_generation,
+    job_id,
+    stage_id,
+    workload_invocation_id,
+    activation,
+    observed_boot_id,
+    observed_at_unix_millis,
+    proof
+});
+impl AllocationSize for WorkloadEndProof {
+    fn heap_bytes(&self) -> usize {
+        0
+    }
+}
+impl AllocationSize for CustodyClearance {
+    fn heap_bytes(&self) -> usize {
+        match self {
+            Self::Verified(evidence) => evidence.heap_bytes(),
+            Self::Operator {
+                reason, operator, ..
+            } => reason.heap_bytes().saturating_add(operator.heap_bytes()),
+        }
+    }
+}
 fields!(Reservation {
     id,
     request_id,
@@ -188,10 +224,29 @@ impl AllocationSize for ResourceCommand {
                 .saturating_add(workload_invocation_id.heap_bytes()),
             Self::ClearCustody {
                 reservation_id,
-                ownership_generation,
+                evidence,
+                ..
             } => reservation_id
                 .heap_bytes()
-                .saturating_add(ownership_generation.heap_bytes()),
+                .saturating_add(std::mem::size_of::<TerminalEvidence>())
+                .saturating_add(evidence.heap_bytes()),
+            Self::PrepareSupervision { reservation_id, .. } => reservation_id.heap_bytes(),
+            Self::ActivateSupervision {
+                reservation_id,
+                activation,
+                ..
+            } => reservation_id
+                .heap_bytes()
+                .saturating_add(activation.heap_bytes()),
+            Self::OperatorClearCustody {
+                resource_id,
+                reservation_id,
+                reason,
+                ..
+            } => resource_id
+                .heap_bytes()
+                .saturating_add(reservation_id.heap_bytes())
+                .saturating_add(reason.heap_bytes()),
             Self::Release {
                 reservation_id,
                 ownership_generation,
