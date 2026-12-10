@@ -298,12 +298,14 @@ pub fn apply(app: &mut App, event: ServerEvent) -> Option<TriggerOccurrence> {
                 return None;
             }
             if let Err(event) = app.submit_terminal_event(event) {
-                app.pending_terminal_events.push_front(
-                    crate::connection::Received::with_retention(
-                        *event,
-                        app.processing_event_retention.clone(),
-                    ),
-                );
+                if !app.release_refused_hidden_terminal_event(&event) {
+                    app.pending_terminal_events.push_front(
+                        crate::connection::Received::with_retention(
+                            *event,
+                            app.processing_event_retention.clone(),
+                        ),
+                    );
+                }
             }
             None
         }

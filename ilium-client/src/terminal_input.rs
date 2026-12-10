@@ -178,6 +178,9 @@ impl TerminalInput {
             })
             .collect()
     }
+    pub(crate) fn has_pending_pane(&self, pane: NodeId) -> bool {
+        self.panes.contains_key(&pane)
+    }
     pub(crate) fn pending_panes(&self) -> Vec<NodeId> {
         self.panes.keys().copied().collect()
     }

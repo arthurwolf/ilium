@@ -2798,6 +2798,7 @@ pub struct App {
     pub terminal_parsing: Option<crate::terminal_parsing::TerminalParsing>,
     pub(crate) pending_terminal_events:
         std::collections::VecDeque<crate::connection::Received<ilium_ipc::ServerEvent>>,
+    pub(crate) last_pending_terminal_pane: Option<NodeId>,
     pub(crate) projection_admission_wake:
         Option<std::pin::Pin<Box<tokio::sync::futures::OwnedNotified>>>,
     pub(crate) projection_busy_retry_at: Option<tokio::time::Instant>,
@@ -3394,6 +3395,7 @@ impl App {
             pending_source_styles: Vec::with_capacity(4),
             terminal_parsing: None,
             pending_terminal_events: std::collections::VecDeque::with_capacity(2),
+            last_pending_terminal_pane: None,
             projection_admission_wake: None,
             projection_busy_retry_at: None,
             projection_admission_failure: None,
@@ -12882,19 +12884,20 @@ impl App {
     /// A hidden pane whose parser refuses output keeps its event at the head of
     /// the pending list, and that event blocks every pane queued behind it. Its
     /// parser is released and the event dropped instead; the server journal
-    /// rebuilds the pane when it is displayed again. Returns false (keep the
-    /// event pending) for displayed panes.
+    /// rebuilds the pane when it is displayed again. Keep the event pending
+    /// for displayed panes and panes whose accepted input owns a barrier.
     pub(crate) fn release_refused_hidden_terminal_event(
         &mut self,
         event: &ilium_ipc::ServerEvent,
     ) -> bool {
         let (ilium_ipc::ServerEvent::ScreenUpdate { pane_id, .. }
-        | ilium_ipc::ServerEvent::TerminalReplay { pane_id, .. }) = event
+        | ilium_ipc::ServerEvent::TerminalReplay { pane_id, .. }
+        | ilium_ipc::ServerEvent::TerminalSnapshot { pane_id, .. }) = event
         else {
             return false;
         };
         let pane_id = *pane_id;
-        if self.is_pane_displayed(pane_id) {
+        if self.is_pane_displayed(pane_id) || self.terminal_input.has_pending_pane(pane_id) {
             return false;
         }
         let Some(PaneRuntime::Terminal(view)) = self.panes.get_mut(&pane_id) else {
@@ -13412,6 +13415,7 @@ impl App {
                     .iter()
                     .filter(|(id, pane)| {
                         !displayed.contains(id)
+                            && !input_targets.contains(id)
                             && matches!(pane, PaneRuntime::Terminal(view) if view.frontend.is_some())
                     })
                     .map(|(id, _)| id)
@@ -13487,6 +13491,33 @@ impl App {
     #[cfg(test)]
     pub(crate) fn terminal_input_pending_count(&self) -> usize {
         self.terminal_input.pending_count()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn test_start_terminal_input_barrier(&mut self, pane: NodeId) {
+        let Some(PaneRuntime::Terminal(view)) = self.panes.get(&pane) else {
+            panic!("missing terminal")
+        };
+        let identity = view.identity.clone();
+        assert!(self
+            .terminal_input
+            .admit(
+                pane,
+                identity,
+                crate::terminal_input::InputIntent::Paste("hello".into()),
+            )
+            .is_ok());
+        let generation = self.terminal_input.next_generation().unwrap();
+        let Some(PaneRuntime::Terminal(view)) = self.panes.get_mut(&pane) else {
+            panic!("missing terminal")
+        };
+        assert!(view
+            .frontend
+            .as_mut()
+            .unwrap()
+            .submit_intent(crate::terminal_parsing::PaneCommand::InputBarrier { generation })
+            .is_ok());
+        self.terminal_input.barrier_started(pane, generation);
     }
 
     pub(crate) fn terminal_pending_work(&self) -> (usize, usize, Option<(usize, usize)>) {

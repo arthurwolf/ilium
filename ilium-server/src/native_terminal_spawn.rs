@@ -254,6 +254,14 @@ pub(crate) async fn spawn(
             .map(|workspace| workspace.worktree_root.clone())
     };
     let (cost, completion_bytes) = spawn_cost(state, &request, worktree_root.as_ref())?;
+    // Competing launchers must not repeatedly take and release each other's
+    // partial credits while trying to acquire the whole conjunction.
+    let admission_guard =
+        tokio::time::timeout_at(deadline, state.native_spawn_admission_lock.lock())
+            .await
+            .map_err(|_| {
+                NativeSpawnError::Admission("terminal spawn admission queue timed out".into())
+            })?;
     // Acquire General and owned completion storage as a conjunction. Neither
     // credit may wait while retaining the other: a queue holder can itself
     // need owned storage before releasing its General result.
@@ -301,6 +309,7 @@ pub(crate) async fn spawn(
                     ))
                 })?;
                 drop(turn);
+                tokio::task::yield_now().await;
                 continue;
             }
             Err(error) => {
@@ -320,6 +329,7 @@ pub(crate) async fn spawn(
                         NativeSpawnError::Admission("terminal spawn fence wait timed out".into())
                     })?;
                 drop(turn);
+                tokio::task::yield_now().await;
                 continue;
             }
         };
@@ -335,6 +345,7 @@ pub(crate) async fn spawn(
                         NativeSpawnError::Admission("terminal spawn tree wait timed out".into())
                     })?;
                 drop(turn);
+                tokio::task::yield_now().await;
                 continue;
             }
         };
@@ -371,6 +382,7 @@ pub(crate) async fn spawn(
             quota: execution.pty_quota_group(),
             scope,
         };
+        drop(admission_guard);
         return match execution.client.run_reserved(reservation, job).await {
             Ok(retained) => {
                 let (spawned, general_retention) = retained.into_parts();

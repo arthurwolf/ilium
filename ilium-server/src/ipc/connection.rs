@@ -1131,6 +1131,7 @@ async fn write_replies_inner<W, E>(
                             state,
                             &mut delivered_terminal_sequences,
                             &terminal_stream_selection,
+                            Some(&mut direct_rx),
                         )
                         .await
                         {
@@ -1219,6 +1220,7 @@ async fn write_replies_inner<W, E>(
                     state,
                     &mut delivered_terminal_sequences,
                     &terminal_stream_selection,
+                    Some(&mut direct_rx),
                 )
                 .await
                 {
@@ -1359,22 +1361,52 @@ async fn write_resynchronization<W>(
     state: &ServerState,
     delivered_terminal_sequences: &mut HashMap<ilium_core::NodeId, u64>,
     terminal_stream_selection: &TerminalStreamSelection,
+    mut direct_rx: Option<&mut DirectEventReceiver>,
 ) -> bool
 where
     W: AsyncWrite + Unpin,
 {
     let no_visible_panes = HashSet::new();
-    let (events, producer_storage) = match handlers::admitted_resynchronization_events(
-        state,
-        delivered_terminal_sequences,
-        match terminal_stream_selection {
-            TerminalStreamSelection::All => None,
-            TerminalStreamSelection::Visible(panes) => Some(panes),
-            TerminalStreamSelection::None => Some(&no_visible_panes),
-        },
-    )
-    .await
-    {
+    // Queued direct replies retain storage until this writer flushes them.
+    // Admission must not wait for that storage while preventing its owner
+    // from draining the queue. Cancel and rebuild the candidate after a
+    // direct reply so its terminal watermarks remain current.
+    let batch = loop {
+        let next = {
+            let candidate = handlers::admitted_resynchronization_events(
+                state,
+                delivered_terminal_sequences,
+                match terminal_stream_selection {
+                    TerminalStreamSelection::All => None,
+                    TerminalStreamSelection::Visible(panes) => Some(panes),
+                    TerminalStreamSelection::None => Some(&no_visible_panes),
+                },
+            );
+            tokio::pin!(candidate);
+            tokio::select! {
+                result = &mut candidate => break result,
+                queued = async {
+                    match &mut direct_rx {
+                        Some(receiver) => receiver.recv_queued().await,
+                        None => std::future::pending().await,
+                    }
+                } => queued,
+            }
+        };
+        let Some(queued) = next else { return false };
+        if let Err(error) = write_queued_server_event(
+            frame_writer,
+            queued,
+            delivered_terminal_sequences,
+            Some(state),
+        )
+        .await
+        {
+            tracing::warn!(%error, "connection write failed while admitting lag resynchronization");
+            return false;
+        }
+    };
+    let (events, producer_storage) = match batch {
         Ok(batch) => batch,
         Err(error) => {
             tracing::warn!(%error, "terminal output admission failed during lag resynchronization");
@@ -1494,12 +1526,40 @@ where
             }
         }
 
+        // Publish each visible screen before waiting for any replay storage.
+        // Otherwise one pane's blocked history hides every later split pane.
+        // A preview never advances the ordered history watermark.
+        for pane_id in &ordered_pane_ids {
+            let Some(target_sequence) = target_sequences.get(pane_id) else {
+                continue;
+            };
+            if delivered_terminal_sequences
+                .get(pane_id)
+                .is_some_and(|sequence| sequence >= target_sequence)
+            {
+                continue;
+            }
+            if let Some(preview) = handlers::terminal_screen_preview(state, *pane_id).await {
+                if let Err(error) = write_server_event(
+                    frame_writer,
+                    preview,
+                    delivered_terminal_sequences,
+                    Some(state),
+                )
+                .await
+                {
+                    tracing::warn!("connection write failed during pane preview: {error}");
+                    for applied in applied_controls {
+                        let _ = applied.send(());
+                    }
+                    return false;
+                }
+            }
+        }
+
         // Send one bounded frame per visible pane per round. A newer
         // selection can replace this replay while it waits for admission;
         // once a frame write begins, it always finishes before cancellation.
-        // One live-screen preview per pane and selection: it shows content
-        // while that pane's backlog parses, and never changes history.
-        let mut previewed_panes: HashSet<ilium_core::NodeId> = HashSet::new();
         let mut pending_panes: Vec<_> = ordered_pane_ids
             .iter()
             .copied()
@@ -1554,24 +1614,6 @@ where
                     }
                     return false;
                 };
-                if previewed_panes.insert(pane_id) {
-                    if let Some(preview) = handlers::terminal_screen_preview(state, pane_id).await {
-                        if let Err(error) = write_server_event(
-                            frame_writer,
-                            preview,
-                            delivered_terminal_sequences,
-                            Some(state),
-                        )
-                        .await
-                        {
-                            tracing::warn!("connection write failed during pane preview: {error}");
-                            for applied in applied_controls {
-                                let _ = applied.send(());
-                            }
-                            return false;
-                        }
-                    }
-                }
                 let result = write_server_event_with_storage(
                     frame_writer,
                     event,
@@ -3581,6 +3623,139 @@ mod text_trigger_writer_tests {
     }
 
     #[tokio::test]
+    async fn visible_preview_arrives_before_recovery_storage_is_available() {
+        use crate::pane::{PaneResource, TerminalOrigin, TerminalPaneRuntime};
+        use ilium_core::{PaneContentKind, ROOT_ID};
+
+        let directory = tempfile::tempdir().unwrap();
+        let (state, _sound) = state_at(directory.path());
+        let pane_id = {
+            let mut tree = state.tree.write().await;
+            let group = tree.add_group(ROOT_ID, "fixture").unwrap();
+            tree.add_pane(group, "terminal", PaneContentKind::Terminal)
+                .unwrap()
+        };
+        let terminal = ilium_pty::PtySession::spawn(
+            ilium_pty::PtyCommand::new("/bin/sh", directory.path(), 24, 80)
+                .arg("-c")
+                .arg("read gate; printf preview-ready; read hold"),
+        )
+        .unwrap();
+        let mut output = terminal.subscribe_output_bytes();
+        terminal
+            .input_handle()
+            .write(b"go\n")
+            .unwrap()
+            .wait()
+            .await
+            .unwrap();
+        timeout(WAIT, async {
+            loop {
+                if output
+                    .recv()
+                    .await
+                    .unwrap()
+                    .bytes
+                    .windows(b"preview-ready".len())
+                    .any(|bytes| bytes == b"preview-ready")
+                {
+                    break;
+                }
+            }
+        })
+        .await
+        .unwrap();
+        state.panes.write().await.insert(
+            pane_id,
+            PaneResource::Terminal(Box::new(TerminalPaneRuntime::new(
+                terminal,
+                TerminalOrigin::Command("fixture".into()),
+                None,
+                Duration::from_secs(1),
+            ))),
+        );
+        let recovery = &state.execution.get().unwrap().visible_recovery;
+        let limit = recovery.quota_group().snapshot().limits.worker_bytes;
+        let pressure = recovery.reserve_storage(limit).await.unwrap();
+        let (server, mut client) = duplex(1024 * 1024);
+        let (control_tx, mut control_rx) = mpsc::channel(1);
+        let (applied, _applied_rx) = oneshot::channel();
+        let writer_state = Arc::clone(&state);
+        let mut task = Task(tokio::spawn(async move {
+            let mut writer = FrameWriter::new(server);
+            let mut sequences = HashMap::new();
+            let mut selection = TerminalStreamSelection::None;
+            let mut pending = None;
+            let mut open = true;
+            apply_visible_pane_selection(
+                &mut writer,
+                &writer_state,
+                &mut sequences,
+                &mut selection,
+                vec![pane_id],
+                applied,
+                &mut control_rx,
+                &mut pending,
+                &mut open,
+            )
+            .await
+        }));
+        assert!(matches!(
+            read(&mut client).await,
+            ServerEvent::NodeActivityChanged { .. }
+        ));
+        assert!(
+            matches!(timeout(Duration::from_secs(1), read(&mut client)).await.expect("preview must not wait behind replay storage"), ServerEvent::ScreenPreview { pane_id: id, .. } if id == pane_id)
+        );
+        drop(pressure);
+        assert!(task.joined().await);
+        drop(control_tx);
+        state.panes.write().await.clear();
+    }
+
+    #[tokio::test]
+    async fn lag_recovery_drains_reply_holding_admission_storage() {
+        let directory = tempfile::tempdir().unwrap();
+        let (state, _sound) = state_at(directory.path());
+        let execution = state.execution.get().unwrap();
+        let quota = execution.client.quota_group().snapshot();
+        let held = execution
+            .client
+            .try_reserve_storage(quota.limits.worker_bytes - quota.worker_bytes)
+            .unwrap();
+        let (direct_tx, mut direct_rx) =
+            DirectEventSender::admitted_channel(1, execution.client.clone());
+        direct_tx
+            .send_with_storage(
+                ServerEvent::Error {
+                    message: "synthetic queued reply".into(),
+                },
+                Some(held),
+            )
+            .await
+            .unwrap();
+        let (server, mut client) = duplex(1024 * 1024);
+        let mut writer = FrameWriter::new(server);
+        let mut sequences = HashMap::new();
+        assert!(timeout(
+            WAIT,
+            write_resynchronization(
+                &mut writer,
+                &state,
+                &mut sequences,
+                &TerminalStreamSelection::None,
+                Some(&mut direct_rx),
+            )
+        )
+        .await
+        .expect("recovery must drain its own storage holder"));
+        assert!(
+            matches!(read(&mut client).await, ServerEvent::Error { message } if message == "synthetic queued reply")
+        );
+        assert!(execution.client.quota_group().snapshot().worker_bytes < quota.limits.worker_bytes);
+    }
+
+    #[tokio::test]
     async fn text_trigger_lag_repair_then_old_event_cannot_regress_settings() {
         let directory = tempfile::tempdir().unwrap();
         let (state, _sound) = state_at(directory.path());
@@ -3597,7 +3772,8 @@ mod text_trigger_writer_tests {
                 &mut writer,
                 &state,
                 &mut sequences,
-                &TerminalStreamSelection::None
+                &TerminalStreamSelection::None,
+                None
             )
         )
         .await
@@ -3635,7 +3811,8 @@ mod text_trigger_writer_tests {
                 &mut writer,
                 &state,
                 &mut sequences,
-                &TerminalStreamSelection::None
+                &TerminalStreamSelection::None,
+                None
             )
             .await
         );

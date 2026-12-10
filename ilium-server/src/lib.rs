@@ -676,17 +676,9 @@ pub(crate) fn boxed_snapshot_restore_future(
 /// longer resolves to a pane in the new tree or, worse, now resolves to an
 /// unrelated node the snapshot introduced.
 ///
-/// A pane that fails to respawn (most commonly: its command's binary no
-/// longer exists) is logged and dropped from the restored tree rather than
-/// kept as a node with no resource behind it -- `ilium_core::PaneStatus`
-/// has no "broken" variant to represent that state, and every other place
-/// in this crate that ends up with a tree node it cannot back with a live
-/// resource (see `handle_new_pane`'s own failure path) removes the node
-/// rather than inventing one, so this does the same for consistency rather
-/// than introducing a new kind of pane status only this one caller would
-/// ever produce. A single pane failing to respawn must never abort the
-/// rest of the restore, matching this crate's top-level error-boundary
-/// rule.
+/// A pane that fails to respawn remains in the tree as an unrestored
+/// placeholder, retaining its command for a later retry. One failed pane
+/// never aborts restoration of the others.
 pub(crate) async fn restore_snapshot(
     state: &Arc<ServerState>,
     snapshot: crate::snapshot_io::LoadedSnapshot,
@@ -889,46 +881,76 @@ async fn restore_snapshot_data(
     state.recovery.after_restore_publication.notify_waiters();
     state.workspace_git_status_cache.write().await.clear();
 
-    let mut failed_panes: Vec<(ilium_core::NodeId, String)> = Vec::new();
-    let mut missing_workspace_pane_ids = Vec::new();
-    for (restored_count, pane_snapshot) in snapshot.panes.into_iter().enumerate() {
-        let node_id = pane_snapshot.node_id;
-        if let Some(phase) = &startup {
-            phase
-                .publish_pane(state, node_id, restored_count, pane_count)
-                .await;
-        }
-        match start_snapshot_pane(state, node_id, pane_snapshot.kind).await {
-            SnapshotPaneStart::Started { missing_workspace } => {
-                if missing_workspace {
-                    missing_workspace_pane_ids.push(node_id);
-                }
-                let _ = crate::agent_debug::record(
-                    state,
-                    node_id,
-                    ilium_agent_debug::AgentDebugSource::Persistence,
-                    ilium_agent_debug::AgentDebugEventDraft::information(
-                        ilium_agent_debug::AgentDebugEventKind::PaneRestored,
-                        "Pane restored from the project session snapshot",
-                    ),
-                )
-                .await;
+    // A malformed snapshot may repeat a pane ID. Preserve the old serial
+    // handling in that case instead of launching the same pane concurrently.
+    let duplicate_pane_id = snapshot.panes.iter().enumerate().any(|(index, pane)| {
+        snapshot.panes[..index]
+            .iter()
+            .any(|earlier| earlier.node_id == pane.node_id)
+    });
+    let mut panes = snapshot.panes;
+    if !duplicate_pane_id {
+        // Interleave launch directories before assigning lanes. A backlog in
+        // one directory should not consume every lane ahead of an unrelated
+        // directory; within each directory the saved order is retained.
+        let tree = state.tree.read().await;
+        let estimate = panes.iter().try_fold(0_usize, |total, pane| {
+            let directory = tree
+                .pane_cwd(pane.node_id)
+                .filter(|path| !path.as_os_str().is_empty())
+                .unwrap_or(&state.session_cwd);
+            total
+                .checked_add(512)?
+                .checked_add(directory.as_os_str().len())
+        });
+        let storage = estimate.and_then(|bytes| {
+            state
+                .execution
+                .get()?
+                .client
+                .try_reserve_storage(bytes)
+                .ok()
+        });
+        if let Some(_storage) = storage {
+            let mut directory_counts = std::collections::HashMap::new();
+            let mut ranked = Vec::with_capacity(panes.len());
+            for pane in panes {
+                let directory = tree
+                    .pane_cwd(pane.node_id)
+                    .filter(|path| !path.as_os_str().is_empty())
+                    .unwrap_or(&state.session_cwd)
+                    .to_path_buf();
+                let count = directory_counts.entry(directory).or_insert(0_usize);
+                ranked.push((*count, pane));
+                *count += 1;
             }
-            // A concurrent request (e.g. `ClosePane`) removed the node while
-            // this restore loop was mid-flight on it. The remover already
-            // broadcast the tree without it; nothing is left to report.
-            SnapshotPaneStart::Removed => {}
-            SnapshotPaneStart::Failed(reason) => {
-                tracing::warn!(
-                    pane_id = node_id.0,
-                    %reason,
-                    "failed to start pane from crash-recovery snapshot; keeping it for retry"
-                );
-                unrestored::record_start_failure(state, node_id, &reason).await;
-                failed_panes.push((node_id, reason));
-            }
+            ranked.sort_by_key(|(rank, _)| *rank);
+            panes = ranked.into_iter().map(|(_, pane)| pane).collect();
         }
+        drop(tree);
     }
+    let work = tokio::sync::Mutex::new(RestorePaneWork {
+        pending: panes.into_iter(),
+        completed: 0,
+        failed: Vec::new(),
+        missing_workspace: Vec::new(),
+    });
+    // These lanes are part of the pre-admitted restore future, not detached
+    // tasks: cancellation and destruction retain the existing CPU owner.
+    // Repository custody still serializes launches that share a repository.
+    if duplicate_pane_id {
+        restore_pane_lane(state, &work, startup.as_ref(), pane_count).await;
+    } else {
+        tokio::join!(
+            restore_pane_lane(state, &work, startup.as_ref(), pane_count),
+            restore_pane_lane(state, &work, startup.as_ref(), pane_count),
+            restore_pane_lane(state, &work, startup.as_ref(), pane_count),
+            restore_pane_lane(state, &work, startup.as_ref(), pane_count),
+        );
+    }
+    let work = work.into_inner();
+    let failed_panes = work.failed;
+    let missing_workspace_pane_ids = work.missing_workspace;
 
     lifecycle_log::record(
         state,
@@ -1013,6 +1035,68 @@ async fn restore_snapshot_data(
     state.scheduled_input_changed.notify_one();
     if let Some(phase) = &startup {
         phase.finish().await;
+    }
+}
+
+struct RestorePaneWork {
+    pending: std::vec::IntoIter<persistence::PaneSnapshot>,
+    completed: usize,
+    failed: Vec<(ilium_core::NodeId, String)>,
+    missing_workspace: Vec<ilium_core::NodeId>,
+}
+
+async fn restore_pane_lane(
+    state: &Arc<ServerState>,
+    work: &tokio::sync::Mutex<RestorePaneWork>,
+    startup: Option<&startup_progress::Phase>,
+    pane_count: usize,
+) {
+    loop {
+        let (pane_snapshot, completed) = {
+            let mut work = work.lock().await;
+            let Some(pane_snapshot) = work.pending.next() else {
+                break;
+            };
+            (pane_snapshot, work.completed)
+        };
+        let node_id = pane_snapshot.node_id;
+        if let Some(phase) = startup {
+            phase
+                .publish_pane(state, node_id, completed, pane_count)
+                .await;
+        }
+        let outcome = start_snapshot_pane(state, node_id, pane_snapshot.kind).await;
+        match &outcome {
+            SnapshotPaneStart::Started { .. } => {
+                let _ = crate::agent_debug::record(
+                    state,
+                    node_id,
+                    ilium_agent_debug::AgentDebugSource::Persistence,
+                    ilium_agent_debug::AgentDebugEventDraft::information(
+                        ilium_agent_debug::AgentDebugEventKind::PaneRestored,
+                        "Pane restored from the project session snapshot",
+                    ),
+                )
+                .await;
+            }
+            SnapshotPaneStart::Failed(reason) => {
+                tracing::warn!(pane_id = node_id.0, %reason, "failed to start pane from crash-recovery snapshot; keeping it for retry");
+                unrestored::record_start_failure(state, node_id, reason).await;
+            }
+            SnapshotPaneStart::Removed => {}
+        }
+        let mut work = work.lock().await;
+        work.completed += 1;
+        match outcome {
+            SnapshotPaneStart::Started {
+                missing_workspace: true,
+            } => work.missing_workspace.push(node_id),
+            SnapshotPaneStart::Failed(reason) => work.failed.push((node_id, reason)),
+            SnapshotPaneStart::Started {
+                missing_workspace: false,
+            }
+            | SnapshotPaneStart::Removed => {}
+        }
     }
 }
 
@@ -1498,6 +1582,201 @@ mod restore_tests {
         assert!(matches!(result, SnapshotPaneStart::Started { .. }));
         let resource = state.panes.write().await.remove(&pane_id).unwrap();
         crate::ipc::handlers::teardown_pane_resource(pane_id, resource);
+    }
+
+    #[tokio::test]
+    async fn restore_starts_an_unrelated_pane_while_repository_admission_is_held() {
+        let directory = tempfile::tempdir().expect("create isolated session");
+        let repository = directory.path().join("repository");
+        let unrelated = directory.path().join("unrelated");
+        std::fs::create_dir(&repository).unwrap();
+        std::fs::create_dir(&unrelated).unwrap();
+        assert!(std::process::Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(&repository)
+            .status()
+            .unwrap()
+            .success());
+        let repository = ilium_platform::paths::canonicalize(&repository).unwrap();
+        let unrelated = ilium_platform::paths::canonicalize(&unrelated).unwrap();
+        let (sound_requests, _playback_task) = crate::sounds::spawn(
+            Arc::new(NoopSoundPlayer),
+            crate::execution::test_general_client(),
+        );
+        let state = Arc::new(ServerState::new(crate::state::ServerStateOptions {
+            session_name: "independent-restore-test".into(),
+            session_cwd: unrelated.clone(),
+            home_dir: directory.path().to_path_buf(),
+            snapshot_path: directory.path().join("snapshot.json"),
+            socket_path: directory.path().join("session.sock"),
+            detection_config: DetectionConfig::default(),
+            notifications_config: crate::config::NotificationsConfig::default(),
+            sound_settings: crate::sounds::test_settings(ilium_sound::SoundSettings::default()),
+            sound_requests,
+            custom_signatures: Vec::new(),
+            agent_debug_menu_enabled: false,
+            progress_monitor_enabled: true,
+        }));
+        assert!(state
+            .execution
+            .set(crate::execution::ServerExecution::start().unwrap())
+            .is_ok());
+        let repository_lock = state
+            .workspace_repository_lock(&repository.join(".git"))
+            .await;
+        let held = repository_lock.lock().await;
+        let mut tree = Tree::new();
+        let group = tree.add_group(ROOT_ID, "work").unwrap();
+        let blocked: Vec<_> = (0..4)
+            .map(|index| {
+                tree.add_pane(
+                    group,
+                    format!("Repository {index}"),
+                    PaneContentKind::Terminal,
+                )
+                .unwrap()
+            })
+            .collect();
+        let healthy = tree
+            .add_pane(group, "Unrelated", PaneContentKind::Terminal)
+            .unwrap();
+        for &pane_id in &blocked {
+            tree.set_pane_launch_cwd(pane_id, repository.clone())
+                .unwrap();
+        }
+        tree.set_pane_launch_cwd(healthy, unrelated).unwrap();
+        let snapshot = SessionSnapshot {
+            version: 3,
+            tree,
+            panes: blocked
+                .iter()
+                .copied()
+                .chain(std::iter::once(healthy))
+                .map(|node_id| PaneSnapshot {
+                    node_id,
+                    kind: PaneSnapshotKind::Terminal(TerminalOrigin::Command(
+                        long_running_pane_command(),
+                    )),
+                })
+                .collect(),
+            agent_debug_logs: Vec::new(),
+            progress_monitors: Vec::new(),
+            workspace_close_preferences: Vec::new(),
+            recaps: Vec::new(),
+        };
+        let restore_state = Arc::clone(&state);
+        let restore =
+            tokio::spawn(async move { restore_snapshot_data(&restore_state, snapshot).await });
+        let independent = tokio::time::timeout(Duration::from_secs(3), async {
+            loop {
+                if matches!(
+                    state.panes.read().await.get(&healthy),
+                    Some(crate::pane::PaneResource::Terminal(_))
+                ) {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .is_ok();
+        drop(held);
+        tokio::time::timeout(Duration::from_secs(15), restore)
+            .await
+            .unwrap()
+            .unwrap();
+        let mut panes = state.panes.write().await;
+        for pane_id in blocked.into_iter().chain(std::iter::once(healthy)) {
+            if let Some(resource) = panes.remove(&pane_id) {
+                crate::ipc::handlers::teardown_pane_resource(pane_id, resource);
+            }
+        }
+        assert!(
+            independent,
+            "an unrelated pane must start while repository admission is blocked"
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn concurrent_restore_does_not_starve_native_spawn_admission() {
+        let directory = tempfile::tempdir().unwrap();
+        let (sound_requests, _playback_task) = crate::sounds::spawn(
+            Arc::new(NoopSoundPlayer),
+            crate::execution::test_general_client(),
+        );
+        let state = Arc::new(ServerState::new(crate::state::ServerStateOptions {
+            session_name: "concurrent-spawn-admission".into(),
+            session_cwd: ilium_platform::paths::canonicalize(directory.path()).unwrap(),
+            home_dir: directory.path().to_path_buf(),
+            snapshot_path: directory.path().join("snapshot.json"),
+            socket_path: directory.path().join("session.sock"),
+            detection_config: DetectionConfig::default(),
+            notifications_config: crate::config::NotificationsConfig::default(),
+            sound_settings: crate::sounds::test_settings(ilium_sound::SoundSettings::default()),
+            sound_requests,
+            custom_signatures: Vec::new(),
+            agent_debug_menu_enabled: false,
+            progress_monitor_enabled: true,
+        }));
+        assert!(state
+            .execution
+            .set(crate::execution::ServerExecution::start().unwrap())
+            .is_ok());
+        let mut tree = Tree::new();
+        let group = tree.add_group(ROOT_ID, "work").unwrap();
+        let pane_ids: Vec<_> = (0..8)
+            .map(|index| {
+                tree.add_pane(group, format!("pane {index}"), PaneContentKind::Terminal)
+                    .unwrap()
+            })
+            .collect();
+        let snapshot = SessionSnapshot {
+            version: 3,
+            tree,
+            panes: pane_ids
+                .iter()
+                .copied()
+                .map(|node_id| PaneSnapshot {
+                    node_id,
+                    kind: PaneSnapshotKind::Terminal(TerminalOrigin::Command(
+                        long_running_pane_command(),
+                    )),
+                })
+                .collect(),
+            agent_debug_logs: Vec::new(),
+            progress_monitors: Vec::new(),
+            workspace_close_preferences: Vec::new(),
+            recaps: Vec::new(),
+        };
+        let restore_state = Arc::clone(&state);
+        let mut restore =
+            tokio::spawn(async move { restore_snapshot_data(&restore_state, snapshot).await });
+        let completed = tokio::time::timeout(Duration::from_secs(5), &mut restore)
+            .await
+            .is_ok();
+        if !completed {
+            restore.abort();
+            let _ = restore.await;
+        }
+        state.stop_unrestored_retry_task();
+        let mut panes = state.panes.write().await;
+        let started = pane_ids
+            .iter()
+            .filter(|id| matches!(panes.get(id), Some(crate::pane::PaneResource::Terminal(_))))
+            .count();
+        for pane_id in pane_ids {
+            if let Some(resource) = panes.remove(&pane_id) {
+                crate::ipc::handlers::teardown_pane_resource(pane_id, resource);
+            }
+        }
+        assert!(
+            completed,
+            "eight ordinary panes must not starve each other's spawn admission"
+        );
+        assert_eq!(
+            started, 8,
+            "every saved pane must start without admission timeout"
+        );
     }
 
     /// A saved pane that cannot start must never be deleted by the restore:
