@@ -308,7 +308,8 @@ pub(crate) fn request_retained_bytes(request: &ilium_ipc::ClientRequest) -> usiz
                 ResourceOperation::Snapshot => 0,
                 ResourceOperation::Mutate(command) => command.heap_bytes(),
                 ResourceOperation::ValidateInvocation { agent } => agent.heap_bytes(),
-                ResourceOperation::Status { reservation_id }
+                ResourceOperation::AdmitWorkload { reservation_id, .. }
+                | ResourceOperation::Status { reservation_id }
                 | ResourceOperation::Wait { reservation_id } => reservation_id.heap_bytes(),
                 ResourceOperation::PrepareRecovery { resource_id }
                 | ResourceOperation::RepairInstructions { resource_id } => resource_id.heap_bytes(),

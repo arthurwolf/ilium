@@ -159,6 +159,38 @@ fn every_resource_operation_and_event_roundtrips_with_owned_capacity() {
         ResourceCommand::ClearCustody {
             reservation_id: id.clone(),
             ownership_generation: 4,
+            evidence: Box::new(ilium_core::resource_queue::TerminalEvidence {
+                resource_id: "gpu".into(),
+                reservation_id: id.clone(),
+                ownership_generation: 4,
+                job_id: "fixture-job".into(),
+                stage_id: "fixture-stage".into(),
+                workload_invocation_id: "fixture-worker".into(),
+                activation: None,
+                observed_boot_id: "fixture-boot".into(),
+                observed_at_unix_millis: 1,
+                proof: ilium_core::resource_queue::WorkloadEndProof::NeverActivated,
+            }),
+        },
+        ResourceCommand::PrepareSupervision {
+            reservation_id: id.clone(),
+            ownership_generation: 4,
+        },
+        ResourceCommand::ActivateSupervision {
+            reservation_id: id.clone(),
+            ownership_generation: 4,
+            activation: ilium_core::resource_queue::WorkloadActivation {
+                cgroup_path: "/fixture.scope".into(),
+                boot_id: "fixture-boot".into(),
+                process_id: 2,
+                process_started_at: 3,
+            },
+        },
+        ResourceCommand::OperatorClearCustody {
+            resource_id: "gpu".into(),
+            reservation_id: id.clone(),
+            ownership_generation: 4,
+            reason: "fixture".into(),
         },
         ResourceCommand::Release {
             reservation_id: id.clone(),
@@ -218,6 +250,10 @@ fn every_resource_operation_and_event_roundtrips_with_owned_capacity() {
         },
         ResourceOperation::Wait {
             reservation_id: id.clone(),
+        },
+        ResourceOperation::AdmitWorkload {
+            reservation_id: id.clone(),
+            ownership_generation: 4,
         },
         ResourceOperation::PrepareRecovery { resource_id },
     ];

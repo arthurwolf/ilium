@@ -1,10 +1,14 @@
 //! Native shared-user resource service. The catalog is the sole authority.
+mod custody;
 mod identity;
 mod memory;
 mod projections;
 pub mod store;
+pub(crate) use custody::RequestOrigin;
 use identity::project_identity;
 use memory::{committed_catalog, io, Catalog, Eligibility, ResourceMemory};
+#[cfg(all(test, target_os = "linux"))]
+mod custody_service_tests;
 #[cfg(test)]
 mod service_tests;
 use crate::{ipc::DirectEventSender, pane::PaneResource, state::ServerState};
@@ -631,6 +635,7 @@ async fn reconcile_once(state: &ServerState) -> Result<(Catalog, ResourceClock),
         )
         .0;
     }
+    catalog = custody::reconcile(state, catalog, &now, &eligibility, None).await?;
     Ok((catalog, now))
 }
 async fn local_invocations(
@@ -899,7 +904,7 @@ async fn handle_inner(
     let result = if waiting {
         wait(state, &request, replies).await
     } else {
-        execute(state, request).await
+        execute_from(state, request, replies.origin()).await
     };
     tracing::debug!(request_id, ?operation_kind, error = ?result.as_ref().err(), "resource request diagnostic: executed");
     match result {
@@ -934,7 +939,14 @@ async fn handle_inner(
 }
 async fn execute(
     state: &ServerState,
+    request: ResourceRequest,
+) -> Result<ResourceMemory<ResourceReply>, ResourceError> {
+    execute_from(state, request, RequestOrigin::InProcess).await
+}
+async fn execute_from(
+    state: &ServerState,
     mut request: ResourceRequest,
+    origin: RequestOrigin,
 ) -> Result<ResourceMemory<ResourceReply>, ResourceError> {
     if let ResourceOperation::ValidateInvocation { agent } = &request.operation {
         if service(state)?.incarnation != agent.runtime_generation
@@ -978,6 +990,22 @@ async fn execute(
             return Err(err("operation", "Invocation validation dispatch failed"))
         }
         ResourceOperation::Snapshot => {}
+        ResourceOperation::AdmitWorkload {
+            reservation_id,
+            ownership_generation,
+        } => {
+            catalog = custody::admit(
+                state,
+                &catalog,
+                &now,
+                origin,
+                &reservation_id,
+                ownership_generation,
+            )
+            .await?;
+            service(state)?.changed.send_replace(catalog.revision);
+            reservation = Some(locate(&catalog, &reservation_id)?.clone());
+        }
         ResourceOperation::RepairInstructions { resource_id } => {
             if request.pane_id.is_some() {
                 return Err(err(
@@ -1070,6 +1098,7 @@ async fn execute(
                     | ResourceCommand::ReconcileInvocation { .. }
                     | ResourceCommand::SetSyncDebt { .. }
                     | ResourceCommand::ClearCustody { .. }
+                    | ResourceCommand::ActivateSupervision { .. }
             ) {
                 return Err(err(
                     "system_required",
@@ -1124,14 +1153,29 @@ async fn execute(
                 .as_ref()
                 .and_then(|key| catalog.receipts.get(&RequestId(key.clone())))
                 .is_some_and(|receipt| receipt.command == *command && receipt.actor == who);
+            if !replay && matches!(command, ResourceCommand::RegisterCustody { .. }) {
+                return Err(err(
+                    "custody_provider_required",
+                    "A custody record without server-verifiable lifecycle evidence can never be cleared; launch the workload with `ilium resource run <reservation-id> -- <command>`",
+                ));
+            }
+            if !replay && matches!(command, ResourceCommand::PrepareSupervision { .. }) {
+                io(state, || {
+                    ilium_platform::resource_containment::containment_available()
+                        .map_err(|e| err("containment_unavailable", e))
+                })
+                .await?;
+            }
             if !replay
                 && matches!(
                     command,
                     ResourceCommand::Revoke { .. }
                         | ResourceCommand::ConfirmClear { .. }
                         | ResourceCommand::CancelByUser { .. }
+                        | ResourceCommand::OperatorClearCustody { .. }
                 )
             {
+                custody::require_user_process(state, origin).await?;
                 if !matches!(who, ResourceActor::User) {
                     return Err(err(
                         "confirmation",
@@ -1140,6 +1184,20 @@ async fn execute(
                 }
                 let resource = match command {
                     ResourceCommand::ConfirmClear { resource_id, .. } => resource_id.clone(),
+                    ResourceCommand::OperatorClearCustody {
+                        resource_id,
+                        reservation_id,
+                        ..
+                    } => {
+                        custody::refuse_live_legacy_workload(
+                            state,
+                            &catalog,
+                            origin,
+                            reservation_id,
+                        )
+                        .await?;
+                        resource_id.clone()
+                    }
                     ResourceCommand::Revoke { reservation_id, .. }
                     | ResourceCommand::CancelByUser { reservation_id, .. } => {
                         locate(&catalog, reservation_id)?.resource_id.clone()
@@ -1187,6 +1245,7 @@ async fn execute(
                 command,
                 ResourceCommand::Reserve { .. }
                     | ResourceCommand::RegisterCustody { .. }
+                    | ResourceCommand::PrepareSupervision { .. }
                     | ResourceCommand::Release { .. }
                     | ResourceCommand::Cancel { .. }
                     | ResourceCommand::Estimate { .. }
@@ -1210,6 +1269,26 @@ async fn execute(
                     })
                     .await?,
                 );
+            }
+            if let ResourceCommand::Release { reservation_id, .. } = command {
+                // The releasing owner abandons any launch that never started.
+                let owns = matches!(&who, ResourceActor::Agent(a) | ResourceActor::External(a)
+                    if locate(&catalog, reservation_id).is_ok_and(|q| a.same_invocation(&q.agent)));
+                if owns {
+                    let before = catalog.revision;
+                    catalog = custody::reconcile(
+                        state,
+                        catalog,
+                        &now,
+                        &eligibility,
+                        Some(reservation_id),
+                    )
+                    .await?;
+                    // Our own clearance must not make a current request stale.
+                    if request.expected_revision == Some(before) {
+                        request.expected_revision = Some(catalog.revision);
+                    }
+                }
             }
             let committed = commit(
                 state,

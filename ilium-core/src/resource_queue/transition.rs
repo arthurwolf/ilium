@@ -75,7 +75,7 @@ fn validate_agent(a: &AgentIdentity) -> Result<(), ResourceDomainError> {
 }
 /// Validate untrusted decoded catalogs before allowing any mutation.
 pub fn validate_resource_catalog(c: &ResourceCatalog) -> Result<(), ResourceDomainError> {
-    if c.schema_version != 1 && c.schema_version != 2 {
+    if !(1..=3).contains(&c.schema_version) {
         return Err(error(
             "unsupported_schema",
             "resource catalog schema is not supported",
@@ -197,7 +197,10 @@ pub fn validate_resource_catalog(c: &ResourceCatalog) -> Result<(), ResourceDoma
                 validate_id(&intent.job_id)?;
                 validate_id(&intent.stage_id)?;
                 validate_id(&intent.workload_invocation_id)?;
-                if c.schema_version != 2
+                if c.schema_version < 2
+                    || (c.schema_version < 3
+                        && (intent.supervision.is_some() || intent.clearance.is_some()))
+                    || (intent.clearance.is_some() && !intent.cleared)
                     || intent.ownership_generation == 0
                     || intent.ownership_generation > q.ownership_generation
                     || !custody_workloads.insert(intent.workload_invocation_id.clone())
@@ -827,15 +830,97 @@ pub fn apply_resource_command_with_verifier(
                 workload_invocation_id: workload_invocation_id.clone(),
                 ownership_generation: *ownership_generation,
                 cleared: false,
+                supervision: None,
+                clearance: None,
             });
             resource_id = Some(r.definition.id.clone());
             reservation_id = Some(id.clone());
             // Older authorities reject this catalog rather than silently ignoring the fence.
-            c.schema_version = 2;
+            c.schema_version = c.schema_version.max(2);
+        }
+        ResourceCommand::PrepareSupervision {
+            reservation_id: id,
+            ownership_generation,
+        } => {
+            // The authority derives the identity from the unique request, so a
+            // requester can neither choose nor reuse a workload unit.
+            let nonce: String = ctx
+                .request_id
+                .0
+                .chars()
+                .map(|ch| if ch.is_ascii_alphanumeric() { ch } else { '-' })
+                .collect();
+            let unit = format!("ilium-resource-{nonce}");
+            let (r, i) = find_mut(&mut c, id)?;
+            let q = &mut r.reservations[i];
+            own(q, ctx)?;
+            if q.state != ReservationState::Owned || q.ownership_generation != *ownership_generation
+            {
+                return Err(error(
+                    "stale_generation",
+                    "supervision requires the current owned grant",
+                ));
+            }
+            if q.custody.is_some() {
+                return Err(error(
+                    "custody_exists",
+                    "grant already ran a workload; release it and reserve again",
+                ));
+            }
+            q.custody = Some(CustodyIntent {
+                registration_request_id: ctx.request_id.clone(),
+                job_id: unit.clone(),
+                stage_id: format!("generation-{ownership_generation}"),
+                workload_invocation_id: unit.clone(),
+                ownership_generation: *ownership_generation,
+                cleared: false,
+                supervision: Some(SupervisedWorkload {
+                    unit,
+                    activation: None,
+                }),
+                clearance: None,
+            });
+            resource_id = Some(r.definition.id.clone());
+            reservation_id = Some(id.clone());
+            c.schema_version = 3;
+        }
+        ResourceCommand::ActivateSupervision {
+            reservation_id: id,
+            ownership_generation,
+            activation,
+        } => {
+            if !matches!(ctx.actor, ResourceActor::System) {
+                return Err(error(
+                    "system_required",
+                    "workload admission requires trusted authority",
+                ));
+            }
+            validate_id(&activation.boot_id)?;
+            bounded(&activation.cgroup_path, 2048, true)?;
+            let (r, i) = find_mut(&mut c, id)?;
+            let q = &mut r.reservations[i];
+            let owned = q.state == ReservationState::Owned
+                && q.ownership_generation == *ownership_generation;
+            let supervision = q
+                .custody
+                .as_mut()
+                .filter(|intent| !intent.cleared && owned)
+                .and_then(|intent| intent.supervision.as_mut())
+                .filter(|supervision| supervision.activation.is_none())
+                .ok_or_else(|| {
+                    error(
+                        "stale_generation",
+                        "admission requires an unstarted launch on the current owned grant",
+                    )
+                })?;
+            supervision.activation = Some(activation.clone());
+            resource_id = Some(r.definition.id.clone());
+            reservation_id = Some(id.clone());
         }
         ResourceCommand::ClearCustody {
             reservation_id: id,
             ownership_generation,
+            evidence,
         } => {
             if !matches!(ctx.actor, ResourceActor::System) {
                 return Err(error(
@@ -858,15 +943,99 @@ pub fn apply_resource_command_with_verifier(
                     "clearance must name the unresolved original grant",
                 ));
             }
-            if !verifier.is_some_and(|v| v.verify_stopped(&r.definition.id, q, intent)) {
+            if !verifier.is_some_and(|v| v.verify_stopped(&r.definition.id, q, intent, evidence)) {
                 return Err(error(
                     "custody_unverified",
                     "exact workload stop proof unavailable",
                 ));
             }
-            q.custody.as_mut().expect("intent checked above").cleared = true;
+            let supervised = intent.supervision.is_some();
+            if supervised && !evidence.matches(&r.definition.id, q, intent) {
+                return Err(error(
+                    "evidence_mismatch",
+                    "terminal evidence names a different workload",
+                ));
+            }
+            let intent = q.custody.as_mut().expect("intent checked above");
+            intent.cleared = true;
+            if supervised {
+                intent.clearance = Some(CustodyClearance::Verified((**evidence).clone()));
+            }
             resource_id = Some(r.definition.id.clone());
             reservation_id = Some(id.clone());
+        }
+        ResourceCommand::OperatorClearCustody {
+            resource_id: id,
+            reservation_id: target,
+            ownership_generation,
+            reason: why,
+        } => {
+            if !matches!(ctx.actor, ResourceActor::User) {
+                return Err(error(
+                    "user_required",
+                    "physical clearance requires the user",
+                ));
+            }
+            reason(why)?;
+            if ctx.expected_revision.is_none() {
+                return Err(error(
+                    "revision_required",
+                    "physical clearance needs a fresh expected revision",
+                ));
+            }
+            let r = record_mut(&mut c, id)?;
+            let q = r
+                .reservations
+                .iter_mut()
+                .find(|q| q.id == *target)
+                .ok_or_else(|| error("not_found", "reservation not on this resource"))?;
+            if q.state == ReservationState::Owned {
+                return Err(error("owner_live", "the owner is not proven gone"));
+            }
+            if !matches!(q.state, ReservationState::NeedsAttention { .. })
+                || q.ownership_generation != *ownership_generation
+            {
+                return Err(error(
+                    "stale_generation",
+                    "clearance must name the current stale grant",
+                ));
+            }
+            let intent = q
+                .custody
+                .as_mut()
+                .filter(|intent| !intent.cleared)
+                .ok_or_else(|| {
+                    error(
+                        "custody_missing",
+                        "no unresolved custody; use plain recover",
+                    )
+                })?;
+            if intent.supervision.is_some() {
+                return Err(error(
+                    "supervised_workload",
+                    "supervised workloads are cleared only by verified evidence",
+                ));
+            }
+            intent.cleared = true;
+            intent.clearance = Some(CustodyClearance::Operator {
+                reason: why.clone(),
+                operator: "interactive-user".into(),
+                unix_millis: ctx.clock.unix_millis,
+            });
+            q.state = ReservationState::Revoked {
+                reason: why.clone(),
+            };
+            q.terminal_at = Some(ctx.clock.unix_millis);
+            q.acquisition_pending = false;
+            if r.clearance_required {
+                r.clearance_required = false;
+                r.gate = ResourceGate::Open;
+            }
+            c.schema_version = 3;
+            let r = record_mut(&mut c, id)?;
+            promote(r, ctx)?;
+            resource_id = Some(id.clone());
+            reservation_id = Some(target.clone());
         }
         ResourceCommand::Release {
             reservation_id: id,
@@ -1084,12 +1253,6 @@ pub fn apply_resource_command_with_verifier(
             // Agents may clear only claims the server already proved ownerless
             // (boot change or dead invocation both produce NeedsAttention);
             // a live Owned claim still needs the user's guarded revoke.
-            if matches!(ctx.actor, ResourceActor::System) {
-                return Err(error(
-                    "agent_or_user_required",
-                    "stale-owner recovery is requested by an agent or the user",
-                ));
-            }
             reason(why)?;
             if ctx.expected_revision.is_none() {
                 return Err(error(
@@ -1105,6 +1268,22 @@ pub fn apply_resource_command_with_verifier(
                 return Err(error(
                     "owner_live",
                     "the owner is not proven gone; a user must revoke a live owner",
+                ));
+            }
+            // The authority itself may only hand off grants whose workload it proved ended.
+            if matches!(ctx.actor, ResourceActor::System)
+                && r.reservations
+                    .iter()
+                    .filter(|q| matches!(q.state, ReservationState::NeedsAttention { .. }))
+                    .any(|q| {
+                        !q.custody.as_ref().is_some_and(|i| {
+                            matches!(i.clearance, Some(CustodyClearance::Verified(_)))
+                        })
+                    })
+            {
+                return Err(error(
+                    "agent_or_user_required",
+                    "stale-owner recovery is requested by an agent or the user",
                 ));
             }
             if !r

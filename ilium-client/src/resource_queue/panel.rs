@@ -499,6 +499,16 @@ fn detail_lines(
                 format!("  {}", safe(reason)),
                 Style::default().fg(crate::theme::status_tones().warning),
             )));
+            let status = ilium_core::resource_queue::describe_custody(record, reservation);
+            if let Some(missing) = status.missing_evidence {
+                lines.push(Line::from(Span::styled(
+                    format!(
+                        "  Still occupying: {missing}. Next: {}",
+                        status.available_action.replace('_', " ")
+                    ),
+                    Style::default().fg(Color::Yellow),
+                )));
+            }
         }
     }
     if !lines.is_empty() {

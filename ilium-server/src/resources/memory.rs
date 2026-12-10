@@ -87,6 +87,23 @@ pub(super) trait ResourceBytes {
 }
 macro_rules! domain{($($kind:ty),* $(,)?)=>{$(impl ResourceBytes for $kind{fn resource_bytes(&self)->usize{self.retained_bytes()}})*};}
 domain!(ResourceProjectId,ResourceCatalog,(),PathBuf,BTreeMap<InvocationId,InvocationEligibility>,Vec<PathBuf>,Vec<AgentIdentity>,Vec<ReservationId>,Vec<ProjectResourceLink>);
+impl ResourceBytes for bool {
+    fn resource_bytes(&self) -> usize {
+        size_of::<Self>()
+    }
+}
+impl ResourceBytes for Option<u32> {
+    fn resource_bytes(&self) -> usize {
+        size_of::<Self>()
+    }
+}
+impl ResourceBytes for ilium_core::resource_queue::WorkloadActivation {
+    fn resource_bytes(&self) -> usize {
+        size_of::<Self>()
+            .saturating_add(self.cgroup_path.capacity())
+            .saturating_add(self.boot_id.capacity())
+    }
+}
 impl ResourceBytes for ResourceProcessIdentity {
     fn resource_bytes(&self) -> usize {
         size_of::<Self>().saturating_add(self.boot_id.capacity())

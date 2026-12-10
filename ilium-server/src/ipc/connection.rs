@@ -231,7 +231,8 @@ pub(crate) async fn handle_session(
     stream: ilium_transport::SessionStream,
 ) {
     let peer_process_id = stream.peer_process_id();
-    handle_with_peer(state, stream, peer_process_id).await;
+    let origin = crate::resources::RequestOrigin::Socket(peer_process_id);
+    handle_with_peer(state, stream, peer_process_id, origin).await;
 }
 
 #[cfg(test)]
@@ -239,11 +240,15 @@ pub async fn handle<S>(state: Arc<ServerState>, stream: S)
 where
     S: AsyncRead + AsyncWrite + Send + 'static,
 {
-    handle_with_peer(state, stream, None).await;
+    handle_with_peer(state, stream, None, Default::default()).await;
 }
 
-async fn handle_with_peer<S>(state: Arc<ServerState>, stream: S, peer_process_id: Option<u32>)
-where
+async fn handle_with_peer<S>(
+    state: Arc<ServerState>,
+    stream: S,
+    peer_process_id: Option<u32>,
+    origin: crate::resources::RequestOrigin,
+) where
     S: AsyncRead + AsyncWrite + Send + 'static,
 {
     let (read_half, write_half) = tokio::io::split(stream);
@@ -253,6 +258,7 @@ where
     };
     let (direct_tx, direct_rx) =
         DirectEventSender::admitted_channel(DIRECT_CHANNEL_CAPACITY, execution.client.clone());
+    let direct_tx = direct_tx.with_origin(origin);
     let (stream_control_tx, stream_control_rx) = mpsc::channel(STREAM_CONTROL_CHANNEL_CAPACITY);
     let broadcast_rx = state.events.subscribe_shared();
     let ordered_subscription = match state.events.subscribe_ordered() {

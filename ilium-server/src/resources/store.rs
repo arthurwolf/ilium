@@ -122,7 +122,7 @@ impl ResourceStore {
         validate_resource_catalog(&catalog)?;
         check_catalog_capacity(&catalog)?;
         match (witnessed, catalog.schema_version) {
-            (true, 2) | (false, 1) => {}
+            (true, 2 | 3) | (false, 1) => {}
             _ => {
                 return Err(std::io::Error::other(
                     "custody catalog witness missing or mismatched; explicit recovery required",
@@ -149,6 +149,7 @@ impl ResourceStore {
         &self,
         reservation_id: ReservationId,
         ownership_generation: u64,
+        evidence: TerminalEvidence,
         context: MutationContext,
         verifier: &dyn CustodyProofVerifier,
     ) -> Result<CommittedResourceChange, ResourceStoreError> {
@@ -156,6 +157,7 @@ impl ResourceStore {
             ResourceCommand::ClearCustody {
                 reservation_id,
                 ownership_generation,
+                evidence: Box::new(evidence),
             },
             context,
             Some(verifier),
@@ -192,7 +194,7 @@ impl ResourceStore {
             // Advance the witness first: an interrupted or uncertain write makes
             // the next read refuse both old and missing catalog state. Recovery
             // requires an audited external procedure; never silently roll back.
-            if transition.catalog.schema_version == 2 {
+            if transition.catalog.schema_version >= 2 {
                 self.custody_witness()?
                     .replace(&bytes.0)
                     .map_err(ResourceStoreError::OutcomeUnknown)?;
@@ -619,6 +621,7 @@ mod process_tests {
                 resource: &ResourceId,
                 reservation: &Reservation,
                 intent: &CustodyIntent,
+                _evidence: &TerminalEvidence,
             ) -> bool {
                 resource.0 == "gpu"
                     && reservation.id.0 == "a"
@@ -686,16 +689,29 @@ mod process_tests {
         );
         let mut system = context("clear", true);
         system.actor = ResourceActor::System;
+        let evidence = TerminalEvidence {
+            resource_id: "gpu".into(),
+            reservation_id: "a".into(),
+            ownership_generation: 1,
+            job_id: "job-1".into(),
+            stage_id: "stage-1".into(),
+            workload_invocation_id: "worker-1".into(),
+            activation: None,
+            observed_boot_id: "test-boot".into(),
+            observed_at_unix_millis: 0,
+            proof: WorkloadEndProof::NeverActivated,
+        };
         let clear = ResourceCommand::ClearCustody {
             reservation_id: "a".into(),
             ownership_generation: 1,
+            evidence: Box::new(evidence.clone()),
         };
         let error = reopened.transact(clear, system.clone()).unwrap_err();
         assert!(
             matches!(error, ResourceStoreError::Domain(ref domain) if domain.code == "custody_unverified")
         );
         reopened
-            .clear_verified_custody("a".into(), 1, system, &ExactStopped)
+            .clear_verified_custody("a".into(), 1, evidence, system, &ExactStopped)
             .unwrap();
         let final_catalog = ResourceStore::new(&path).unwrap().snapshot().unwrap();
         assert!(

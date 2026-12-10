@@ -15,6 +15,12 @@ pub enum ResourceOperation {
         agent: ilium_core::resource_queue::AgentIdentity,
     },
     Mutate(ResourceCommand),
+    /// Sent by a launcher already inside its workload unit. The server
+    /// identifies that process from the transport before admitting it.
+    AdmitWorkload {
+        reservation_id: ReservationId,
+        ownership_generation: u64,
+    },
     Status {
         reservation_id: ReservationId,
     },
