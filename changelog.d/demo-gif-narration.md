@@ -1,2 +1,25 @@
 ### Changed
 - The README demo GIFs have new captions written the way a person would walk a colleague through the feature: first person, plain words, naming the annoyance first and the payoff after. The Settings tours now skip scrolling and show each tab's first page. Four demos had local file paths blacked out.
+- Replaced the pane-tree demo with a wider-screen walkthrough and reworded captions and image descriptions in the redone demos.
+- Replaced the split-view demo with a wider-screen walkthrough, and realigned task-board demo captions with what is on screen.
+- Re-recorded the three settings-tour demos on the larger screen as page-by-page walkthroughs.
+- Re-recorded the shared-chatroom demo with real Codex and Claude sessions.
+- Re-recorded the animated-backgrounds demo as a narrated walkthrough on a larger screen.
+- Re-recorded the shared-resource-queue demo as a narrated walkthrough on a larger screen.
+- Re-recorded the screen-transfer README demo on the larger screen with a first-person walkthrough.
+- Re-recorded the Smart copy README demo on the larger screen with a first-person walkthrough.
+- Re-recorded the goal indicator README demo on the larger screen with a first-person walkthrough.
+- Re-recorded the workspace search README demo on the larger screen with a first-person walkthrough.
+- Re-recorded the worktree agent README demo as one continuous right-click walkthrough with a real Claude Code start.
+- Re-recorded the agent activity README demo with a real Claude agent finishing while you work elsewhere.
+- Re-recorded the agent-from-a-TODO README demo with a real Codex agent.
+- Re-recorded the AI project-tree demo with a clearer walkthrough.
+- Re-recorded the three settings tour README demos live on the larger screen.
+- Re-recorded the Claude-to-Codex session conversion README demo with real agents.
+- Re-recorded the agent costs and statistics README demo with a real Claude agent.
+- Re-recorded the two restart-survival README demos with a real Claude agent.
+- Re-recorded the voice-control README demo on the larger screen with typed requests and a scripted stand-in for the speech model.
+- Reworded README demo captions and titles that read as labels, rhetorical questions or repeated closing lines.
+- Progress-monitor README demo re-recorded on the 144x45 screen with a fresh take; the contextual-titles and text-triggers demos no longer end on the post-exit "resume this session" screen, and the markdown-editor demo no longer opens on a rename dialog.
+- Detach-and-reattach README demo re-recorded again: it now ends on the reopened agent pane instead of "no pane selected"; the settings tour (c) captions are full sentences.
+- Re-recorded the Smart copy demo GIF end to end: it now shows the copy click and the clipboard result (model is a disclosed loopback stand-in).
