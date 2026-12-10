@@ -267,6 +267,7 @@ impl ProgressMonitorSlot {
 /// per terminal pane (see `crate::persistence`), since it's exactly the
 /// information needed to respawn the same kind of pane later.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "SavedTerminalOrigin")]
 pub enum TerminalOrigin {
     /// The user's default shell (`$SHELL`, falling back to `/bin/sh`).
     PlainShell,
@@ -284,6 +285,57 @@ pub enum TerminalOrigin {
         command_line: String,
         frozen: bool,
     },
+}
+
+// Read snapshots produced before and during the restore rollout. Unknown
+// routes remain stopped, so a rollback cannot silently choose an account.
+#[derive(Deserialize)]
+enum SavedTerminalOrigin {
+    PlainShell,
+    Command(String),
+    Frozen {
+        resume_command: String,
+    },
+    DirectAgent {
+        command_line: String,
+        frozen: bool,
+    },
+    UnboundAgentResume {
+        resume_command: String,
+    },
+    CustomAgent {
+        identity: ilium_core::custom_agent::CustomAgentIdentity,
+        command_line: String,
+        frozen: bool,
+    },
+}
+
+impl From<SavedTerminalOrigin> for TerminalOrigin {
+    fn from(saved: SavedTerminalOrigin) -> Self {
+        match saved {
+            SavedTerminalOrigin::PlainShell => Self::PlainShell,
+            SavedTerminalOrigin::Command(command)
+            | SavedTerminalOrigin::DirectAgent {
+                command_line: command,
+                frozen: false,
+            } => Self::Command(command),
+            SavedTerminalOrigin::Frozen { resume_command }
+            | SavedTerminalOrigin::UnboundAgentResume { resume_command }
+            | SavedTerminalOrigin::DirectAgent {
+                command_line: resume_command,
+                frozen: true,
+            } => Self::Frozen { resume_command },
+            SavedTerminalOrigin::CustomAgent {
+                identity,
+                command_line,
+                frozen,
+            } => Self::CustomAgent {
+                identity,
+                command_line,
+                frozen,
+            },
+        }
+    }
 }
 
 impl TerminalOrigin {

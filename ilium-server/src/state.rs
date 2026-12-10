@@ -454,6 +454,9 @@ pub struct ServerState {
     /// Acquire this before tree/pane locks and never hold those locks across
     /// a Git command.
     pub(crate) workspace_repository_locks: Mutex<HashMap<PathBuf, std::sync::Arc<Mutex<()>>>>,
+    /// One contender at a time acquires the native spawn's combined credits
+    /// and workspace fence. Never held while the spawn job executes.
+    pub(crate) native_spawn_admission_lock: Mutex<()>,
     /// Serializes the shared PTY spawn path with workspace removal in this
     /// server. Cooperating processes additionally take the repository lease.
     /// This mutex does not exclude arbitrary external file access or tree edits.
@@ -710,6 +713,7 @@ impl ServerState {
             repo_discovery_cache: Default::default(),
             repo_facts_cache: Default::default(),
             workspace_repository_locks: Mutex::new(HashMap::new()),
+            native_spawn_admission_lock: Mutex::new(()),
             workspace_spawn_lock: Arc::new(Mutex::new(())),
             replacing_panes: std::sync::Mutex::new(HashSet::new()),
             workspace_git_status_cache: RwLock::new(HashMap::new()),

@@ -4421,6 +4421,7 @@ fn terminal_event_pane(event: &ilium_ipc::ServerEvent) -> Option<ilium_core::Nod
     use ilium_ipc::ServerEvent;
     match event {
         ServerEvent::ScreenUpdate { pane_id, .. }
+        | ServerEvent::ScreenPreview { pane_id, .. }
         | ServerEvent::TerminalSnapshot { pane_id, .. }
         | ServerEvent::TerminalReplay { pane_id, .. }
         | ServerEvent::TerminalHistory { pane_id, .. } => Some(*pane_id),
@@ -4453,18 +4454,38 @@ fn take_pending_server_event(
     // pane may still have enough credit, but retrying that same head waits for
     // notification instead of spinning. Keyboard focus may be in the tree or
     // a menu while the active terminal still needs its first visible screen.
-    if let Some(index) =
-        focused_terminal_event_index(&app.pending_terminal_events, app.active_pane_id())
-    {
-        if index != 0 || app.projection_admission_wake.is_none() {
-            return app.pending_terminal_events.remove(index);
+    let blocked_pane = app.projection_admission_wake.as_ref().and_then(|_| {
+        app.pending_terminal_events
+            .front()
+            .and_then(|event| terminal_event_pane(event.view()))
+    });
+    // Alternate visible panes when a retained event is retried. Scan only
+    // the terminal-only prefix and take each pane's first event, so neither
+    // lifecycle fences nor per-pane order can be bypassed.
+    let mut alternate = None;
+    for (index, event) in app.pending_terminal_events.iter().enumerate() {
+        let Some(pane_id) = terminal_event_pane(event.view()) else {
+            break;
+        };
+        if Some(pane_id) != blocked_pane
+            && Some(pane_id) != app.last_pending_terminal_pane
+            && app.is_pane_displayed(pane_id)
+        {
+            alternate = Some(index);
+            break;
         }
     }
-    if app.projection_admission_wake.is_none() {
-        app.pending_terminal_events.pop_front()
-    } else {
-        None
+    let focused = focused_terminal_event_index(&app.pending_terminal_events, app.active_pane_id())
+        .filter(|index| *index != 0 || app.projection_admission_wake.is_none());
+    let selected = match alternate.or(focused) {
+        Some(index) => app.pending_terminal_events.remove(index),
+        None if app.projection_admission_wake.is_none() => app.pending_terminal_events.pop_front(),
+        None => None,
+    };
+    if let Some(event) = &selected {
+        app.last_pending_terminal_pane = terminal_event_pane(event.view());
     }
+    selected
 }
 
 /// Intake retains FIFO custody; admission may bypass only unrelated terminal
@@ -5379,6 +5400,82 @@ mod responsiveness_tests {
             },
             None,
         )
+    }
+
+    #[test]
+    fn focused_preview_bypasses_an_unrelated_terminal_backlog() {
+        let background = ilium_core::NodeId(11);
+        let focused = ilium_core::NodeId(12);
+        let queue = std::collections::VecDeque::from([
+            queued_output(background, 1),
+            crate::connection::Received::with_retention(
+                ilium_ipc::ServerEvent::ScreenPreview {
+                    pane_id: focused,
+                    through_sequence: 3,
+                    bytes: b"preview".to_vec(),
+                },
+                None,
+            ),
+        ]);
+        assert_eq!(focused_terminal_event_index(&queue, Some(focused)), Some(1));
+    }
+
+    #[test]
+    fn stalled_focused_split_pane_does_not_block_other_displayed_pane() {
+        let mut app = App::new("split-delivery".into(), std::env::temp_dir());
+        let group = app.tree.add_group(ilium_core::ROOT_ID, "work").unwrap();
+        let first = app
+            .tree
+            .add_pane(group, "first", ilium_core::PaneContentKind::Terminal)
+            .unwrap();
+        let second = app
+            .tree
+            .add_pane(group, "second", ilium_core::PaneContentKind::Terminal)
+            .unwrap();
+        app.tree
+            .create_split_view(
+                group,
+                "split",
+                ilium_core::SplitOrientation::Vertical,
+                &[first, second],
+            )
+            .unwrap();
+        app.focus_pane(first);
+        assert!(app.is_pane_displayed(second));
+        app.pending_terminal_events
+            .push_back(queued_output(first, 1));
+        app.pending_terminal_events
+            .push_back(queued_output(first, 2));
+        app.pending_terminal_events
+            .push_back(queued_output(second, 1));
+        app.projection_admission_wake = Some(Box::pin(
+            crate::execution::admission_notification().notified_owned(),
+        ));
+        let selected =
+            take_pending_server_event(&mut app).expect("other displayed pane must make progress");
+        assert!(
+            matches!(selected.view(), ilium_ipc::ServerEvent::ScreenUpdate { pane_id, sequence: 1, .. } if *pane_id == second)
+        );
+        assert_eq!(app.pending_terminal_events.len(), 2);
+        app.projection_admission_wake = None;
+        app.pending_terminal_events
+            .push_back(queued_output(second, 2));
+        let retried = take_pending_server_event(&mut app).expect("retry the retained head fairly");
+        assert!(
+            matches!(retried.view(), ilium_ipc::ServerEvent::ScreenUpdate { pane_id, sequence: 1, .. } if *pane_id == first)
+        );
+        app.pending_terminal_events.push_front(retried); // parser refuses it again
+        let selected =
+            take_pending_server_event(&mut app).expect("parser refusal must not block a sibling");
+        assert!(
+            matches!(selected.view(), ilium_ipc::ServerEvent::ScreenUpdate { pane_id, sequence: 2, .. } if *pane_id == second)
+        );
+        assert!(
+            matches!(app.pending_terminal_events.front().unwrap().view(), ilium_ipc::ServerEvent::ScreenUpdate { pane_id, sequence: 1, .. } if *pane_id == first)
+        );
+        assert!(
+            matches!(app.pending_terminal_events.back().unwrap().view(), ilium_ipc::ServerEvent::ScreenUpdate { pane_id, sequence: 2, .. } if *pane_id == first)
+        );
     }
 
     #[test]

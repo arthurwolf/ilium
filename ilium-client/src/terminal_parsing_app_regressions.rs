@@ -118,6 +118,26 @@ pub(crate) fn initialized_app(
     budget_mib: u32,
     select: fn(&mut App, NodeId),
 ) -> (Bank, App, Vec<NodeId>) {
+    let (bank, mut app, ids) = app_with_terminal_parsers(count, budget_mib, select, true);
+    pump(&mut app, |app| {
+        ids.iter().enumerate().all(|(index, id)| {
+            let terminal = view(app, *id);
+            terminal.can_evict_parser()
+                && terminal.with_screen(|screen| screen.contents()) == format!("pane-{index:03}")
+        })
+    });
+    pump(&mut app, |app| {
+        app.terminal_parsing.as_ref().unwrap().pending_work() == Some((0, 0))
+    });
+    (bank, app, ids)
+}
+
+fn app_with_terminal_parsers(
+    count: usize,
+    budget_mib: u32,
+    select: fn(&mut App, NodeId),
+    seed_output: bool,
+) -> (Bank, App, Vec<NodeId>) {
     let disabled = LaneConfig {
         threads: 0,
         queue_slots: 0,
@@ -178,19 +198,21 @@ pub(crate) fn initialized_app(
             assert!(Instant::now() < deadline, "registration stalled");
             std::thread::sleep(Duration::from_millis(1));
         }
-        let mut command = PaneCommand::Output {
-            first: 1,
-            sequence: 1,
-            bytes: label.into_bytes(),
-            track: true,
-        };
-        loop {
-            match terminal.frontend.as_mut().unwrap().submit(command) {
-                Ok(_) => break,
-                Err(returned) => command = returned,
+        if seed_output {
+            let mut command = PaneCommand::Output {
+                first: 1,
+                sequence: 1,
+                bytes: label.into_bytes(),
+                track: true,
+            };
+            loop {
+                match terminal.frontend.as_mut().unwrap().submit(command) {
+                    Ok(_) => break,
+                    Err(returned) => command = returned,
+                }
+                assert!(Instant::now() < deadline, "output admission stalled");
+                std::thread::sleep(Duration::from_millis(1));
             }
-            assert!(Instant::now() < deadline, "output admission stalled");
-            std::thread::sleep(Duration::from_millis(1));
         }
         app.panes
             .insert(id, PaneRuntime::Terminal(Box::new(terminal)));
@@ -199,16 +221,6 @@ pub(crate) fn initialized_app(
     app.terminal_parsing = Some(parsing);
     select(&mut app, ids[0]);
     app.set_screen_area(ratatui::layout::Rect::new(0, 0, 120, 40));
-    pump(&mut app, |app| {
-        ids.iter().enumerate().all(|(index, id)| {
-            let terminal = view(app, *id);
-            terminal.can_evict_parser()
-                && terminal.with_screen(|screen| screen.contents()) == format!("pane-{index:03}")
-        })
-    });
-    pump(&mut app, |app| {
-        app.terminal_parsing.as_ref().unwrap().pending_work() == Some((0, 0))
-    });
     (bank, app, ids)
 }
 
@@ -216,6 +228,85 @@ pub(crate) fn initialized_app(
 enum ProbeEvent {
     Accepted(u8),
     Applied(u64),
+}
+
+#[test]
+fn refused_hidden_terminal_snapshot_releases_shared_intake() {
+    use ilium_ipc::ServerEvent;
+
+    let (_bank, mut app, panes) = app_with_terminal_parsers(2, 0, App::focus_pane, false);
+    let [visible, hidden] = [panes[0], panes[1]];
+    let shared = Arc::clone(&app.terminal_parsing.as_ref().unwrap().shared);
+    let snapshot = |pane_id| ServerEvent::TerminalSnapshot {
+        pane_id,
+        through_sequence: 1,
+        bytes: b"screen".to_vec(),
+        is_complete: true,
+    };
+    // Hold parser admission while the client applies in-flight output for
+    // the previous pane. The input path uses this same parser queue.
+    let queue = shared.queue.lock().unwrap();
+    assert!(app.submit_terminal_event(snapshot(hidden)).is_err());
+    crate::render_cache::apply(&mut app, snapshot(hidden));
+    assert!(app.pending_terminal_events.is_empty());
+    assert!(view(&app, hidden).frontend.is_none());
+
+    // A visible pane has no replacement stream until it changes selection,
+    // so custody of its refused snapshot must be retained for retry.
+    crate::render_cache::apply(&mut app, snapshot(visible));
+    assert!(matches!(
+        app.pending_terminal_events.front().unwrap().view(),
+        ServerEvent::TerminalSnapshot { pane_id, .. } if *pane_id == visible
+    ));
+    drop(queue);
+}
+
+#[test]
+fn hidden_snapshot_refusal_preserves_parser_with_accepted_input() {
+    use ilium_ipc::ServerEvent;
+
+    let (_bank, mut app, panes) = app_with_terminal_parsers(2, 0, App::focus_pane, false);
+    let hidden = panes[1];
+    let shared = Arc::clone(&app.terminal_parsing.as_ref().unwrap().shared);
+    let queue = shared.queue.lock().unwrap();
+    app.test_start_terminal_input_barrier(hidden);
+    crate::render_cache::apply(
+        &mut app,
+        ServerEvent::TerminalSnapshot {
+            pane_id: hidden,
+            through_sequence: 1,
+            bytes: b"screen".to_vec(),
+            is_complete: true,
+        },
+    );
+    assert!(
+        view(&app, hidden).frontend.is_some(),
+        "accepted input still owns its parser barrier"
+    );
+    assert_eq!(app.terminal_input_pending_count(), 1);
+    assert!(
+        !app.pending_terminal_events.is_empty(),
+        "refused output must remain ordered before input"
+    );
+    drop(queue);
+    pump(&mut app, |app| app.terminal_input_pending_count() == 0);
+    let requests = app.take_outbound_requests();
+    assert_eq!(
+        requests
+            .iter()
+            .filter(|request| matches!(request,
+        ilium_ipc::ClientRequest::UserKeyInput { pane_id, bytes, .. }
+            if *pane_id == hidden && bytes == b"hello"))
+            .count(),
+        1
+    );
+    app.collect_terminal_parsing();
+    assert!(app
+        .take_outbound_requests()
+        .iter()
+        .all(|request| !matches!(request,
+        ilium_ipc::ClientRequest::UserKeyInput { pane_id, bytes, .. }
+            if *pane_id == hidden && bytes == b"hello")));
 }
 
 thread_local! {
