@@ -1,5 +1,5 @@
-//! Twins of `ilium-server/tests/debug_logging_process.rs`, `ilium-server/tests/smoke.rs` (resize cause) and
-//! `ilium/tests/pty_tui_smoke.rs` (debug log view and save). The service `ilium.core.diagnostics/agent-debug`
+//! Twins of `src/ilium-server/tests/debug_logging_process.rs`, `src/ilium-server/tests/smoke.rs` (resize cause) and
+//! `src/ilium/tests/pty_tui_smoke.rs` (debug log view and save). The service `ilium.core.diagnostics/agent-debug`
 //! is assumed as in the feature tests; the new method shapes are listed in API_GAPS_ports.md.
 
 use ilium_plugin_sdk::testing::FakeSession;
@@ -25,7 +25,7 @@ fn log_text(session: &mut FakeSession) -> String {
         .to_string()
 }
 
-/// REQ: PORT:ilium-server/tests/debug_logging_process.rs::detached_server_process_logs_major_ipc_actions_and_errors
+/// REQ: PORT:src/ilium-server/tests/debug_logging_process.rs::detached_server_process_logs_major_ipc_actions_and_errors
 #[test]
 fn port_001_server_log_records_major_ipc_actions_and_errors_privately() {
     let mut session = session();
@@ -73,7 +73,7 @@ fn port_001_server_log_records_major_ipc_actions_and_errors_privately() {
     );
 }
 
-/// REQ: PORT:ilium-server/tests/smoke.rs::successful_resize_records_its_typed_client_cause_in_the_debug_journal
+/// REQ: PORT:src/ilium-server/tests/smoke.rs::successful_resize_records_its_typed_client_cause_in_the_debug_journal
 #[test]
 fn port_002_successful_resize_records_its_typed_client_cause_in_the_journal() {
     let mut session = session();
@@ -142,7 +142,7 @@ fn exported(session: &mut FakeSession, path: &str) -> String {
         .to_string()
 }
 
-/// REQ: PORT:ilium/tests/pty_tui_smoke.rs::agent_debug_log_filters_panel_resizes_and_saves_the_active_view
+/// REQ: PORT:src/ilium/tests/pty_tui_smoke.rs::agent_debug_log_filters_panel_resizes_and_saves_the_active_view
 #[test]
 fn port_003_debug_log_filters_panel_resizes_and_saves_the_active_view() {
     let mut session = session();

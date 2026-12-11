@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/editor_pane.rs through the buffers service and the rendered pane
+//! Twins of src/ilium-client/src/editor_pane.rs through the buffers service and the rendered pane
 //! (F-019, F-020, F-022). Wheel-scroll viewport tests have no plugin channel (API_GAPS).
 
 use crate::helpers::plain_host;
@@ -15,7 +15,7 @@ fn first_buffer(editor: &mut ilium_plugin_core_editor::EditorClient) -> serde_js
         .unwrap_or(serde_json::Value::Null)
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::empty_buffer_has_no_path_and_is_not_dirty
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::empty_buffer_has_no_path_and_is_not_dirty
 #[test]
 fn port_pane_empty_buffer_has_no_path_and_is_not_dirty() {
     let mut editor = direct("{}");
@@ -37,7 +37,7 @@ fn port_pane_empty_buffer_has_no_path_and_is_not_dirty() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::load_missing_file_starts_empty_but_remembers_path
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::load_missing_file_starts_empty_but_remembers_path
 #[test]
 fn port_pane_missing_file_opens_empty_but_remembers_its_path() {
     let mut host = plain_host("new/file.txt", None, "", &[]);
@@ -54,7 +54,7 @@ fn port_pane_missing_file_opens_empty_but_remembers_its_path() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::load_errors_on_directory_path
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::load_errors_on_directory_path
 #[test]
 fn port_pane_opening_a_directory_path_is_rejected() {
     let mut editor = direct("{}");
@@ -66,7 +66,7 @@ fn port_pane_opening_a_directory_path_is_rejected() {
     assert!(reply.get("error").is_some(), "{reply}");
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::save_then_load_round_trips_contents
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::save_then_load_round_trips_contents
 #[test]
 fn port_pane_buffer_contents_round_trip_through_the_buffers_service() {
     let mut editor = direct("{}");
@@ -80,7 +80,7 @@ fn port_pane_buffer_contents_round_trip_through_the_buffers_service() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::input_returns_and_tracks_modification
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::input_returns_and_tracks_modification
 #[test]
 fn port_pane_input_marks_the_buffer_dirty() {
     let mut editor = direct("{}");
@@ -90,7 +90,7 @@ fn port_pane_input_marks_the_buffer_dirty() {
     assert_eq!(buffer.get("dirty"), Some(&json!(true)), "{buffer}");
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::heading_rendering_switches_between_graphics_and_plain_text
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::heading_rendering_switches_between_graphics_and_plain_text
 #[test]
 fn port_pane_heading_rendering_toggle_changes_the_rendered_heading() {
     let mut host = plain_host(
@@ -110,7 +110,7 @@ fn port_pane_heading_rendering_toggle_changes_the_rendered_heading() {
     assert_ne!(before.text(), after.text());
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::wrapping_tracks_visual_rows_without_changing_the_buffer, PORT:ilium-client/src/editor_pane.rs::replace_contents_preserves_wrap_mode
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::wrapping_tracks_visual_rows_without_changing_the_buffer, PORT:src/ilium-client/src/editor_pane.rs::replace_contents_preserves_wrap_mode
 #[test]
 fn port_pane_wrapping_adds_visual_rows_and_keeps_buffer_text_and_wrap_mode() {
     let long = "abcdefghij";

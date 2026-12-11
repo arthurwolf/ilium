@@ -1,5 +1,5 @@
 //! F-047 Sound alerts: one sound per event kind, the six sound switches and their defaults
-//! (src/docs/notifications.md "Two channels, many events" and "Sounds").
+//! (docs/user/notifications.md "Two channels, many events" and "Sounds").
 
 use ilium_plugin_sdk::types::AgentActivity;
 use serde_json::json;

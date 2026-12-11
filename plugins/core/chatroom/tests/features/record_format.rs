@@ -159,7 +159,7 @@ fn record_format_b02_an_escaped_message_stays_on_one_physical_line() {
     assert!(!text.trim_end_matches('\n').ends_with('\n'));
 }
 
-/// REQ: chatroom-B02, PORT:ilium-client/src/chatroom.rs::append_and_read_preserve_multiline_message_content
+/// REQ: chatroom-B02, PORT:src/ilium-client/src/chatroom.rs::append_and_read_preserve_multiline_message_content
 #[test]
 fn record_format_b02_multiline_message_with_pipe_reads_back_unchanged_through_tail() {
     let mut host = host_with_room();
@@ -190,7 +190,7 @@ fn record_format_b02_multiline_message_with_pipe_reads_back_unchanged_through_ta
         .contains("Do not post routine progress narration"));
 }
 
-/// REQ: chatroom-B02, PORT:ilium-client/src/chatroom.rs::hand_edited_records_cannot_smuggle_raw_terminal_escapes
+/// REQ: chatroom-B02, PORT:src/ilium-client/src/chatroom.rs::hand_edited_records_cannot_smuggle_raw_terminal_escapes
 #[test]
 fn record_format_b02_hand_edited_record_with_a_raw_escape_is_neutralised_when_read() {
     let mut host = host_with_room();
@@ -257,7 +257,7 @@ fn record_format_b03_a_message_of_4001_characters_is_refused_with_exit_1() {
     assert!(room_records(&mut host).is_empty());
 }
 
-/// REQ: chatroom-B03, PORT:ilium-server/src/chatroom_router.rs::append_reader_accepts_the_writer_limit_of_four_byte_unicode_messages
+/// REQ: chatroom-B03, PORT:src/ilium-server/src/chatroom_router.rs::append_reader_accepts_the_writer_limit_of_four_byte_unicode_messages
 #[test]
 fn record_format_b03_the_limit_counts_characters_not_bytes() {
     let mut host = host_with_room();

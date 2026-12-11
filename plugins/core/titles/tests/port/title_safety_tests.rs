@@ -4,7 +4,7 @@ use ilium_plugin_sdk::types::*;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-server/src/ipc/title_safety_tests.rs::an_unknown_submission_revokes_the_prior_receipt_and_title_observation, PORT:ilium-server/src/ipc/title_safety_tests.rs::empty_history_repair_requires_proof_and_preserves_delivered_tasks_and_manual_names
+/// REQ: PORT:src/ilium-server/src/ipc/title_safety_tests.rs::an_unknown_submission_revokes_the_prior_receipt_and_title_observation, PORT:src/ilium-server/src/ipc/title_safety_tests.rs::empty_history_repair_requires_proof_and_preserves_delivered_tasks_and_manual_names
 #[test]
 fn port_041_refused_rename_is_not_retried() {
     let mut host = activated_server();
@@ -24,7 +24,7 @@ fn port_041_refused_rename_is_not_retried() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-server/src/ipc/title_safety_tests.rs::all_inference_apply_lanes_preserve_an_unasked_agent_bundle
+/// REQ: PORT:src/ilium-server/src/ipc/title_safety_tests.rs::all_inference_apply_lanes_preserve_an_unasked_agent_bundle
 #[test]
 fn port_043_restructure_renames_stay_inferred() {
     let host = organised_host(&plan_reply());

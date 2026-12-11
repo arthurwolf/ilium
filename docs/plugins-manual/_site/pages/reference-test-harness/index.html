@@ -463,7 +463,7 @@
 <li><strong>[DEV-404]</strong> <code>host.mode()</code> MUST return <code>native</code> under <code>cargo test</code> and <code>bun test</code>, and <code>component</code> under <code>ilium plugin test</code> (<code>--component &lt;file&gt;</code> only picks the wasm file) or <code>ILIUM_PLUGIN_TEST_MODE=component</code>. <code>assert_within_budget</code> MUST be skipped with the reason <code>needs-component</code> when <code>host.mode()</code> is <code>native</code>.</li>
 </ul>
 <h2 id="setup-the-builder">Setup: the builder</h2>
-<p>A host is built in steps, then activated. Setup is complete at <code>activate</code>. Grants and tier cannot change the builder after that, except through the runtime calls below.</p>
+<p>A host is built in steps, then activated. Setup is complete at <code>build</code> or <code>activate</code>. Grants and tier cannot change the builder after that, except through the runtime calls below.</p>
 <table>
 <thead>
 <tr>
@@ -481,7 +481,7 @@
 <tr>
 <td><code>FakeHost::for_manifest(path)</code></td>
 <td><code>createFakeHost().forManifest(path)</code></td>
-<td>Takes id, side, grants and tier from a manifest. Returns <code>Result</code> in Rust.</td>
+<td>Takes id and side grants from a manifest. Trust tier defaults to T1 until explicitly set. Returns <code>Result</code> in Rust.</td>
 </tr>
 <tr>
 <td><code>.grant(name)</code></td>
@@ -526,12 +526,16 @@
 </tbody>
 </table>
 <ul>
-<li><strong>[DEV-410]</strong> Every builder method MUST return the builder, so calls chain. Calling a builder method after <code>activate</code> MUST fail with <code>harness.setup-closed</code>.</li>
+<li><strong>[DEV-410]</strong> Every builder method MUST return the builder, so calls chain. Calling a builder method after <code>build</code> or <code>activate</code> MUST fail with <code>harness.setup-closed</code>.</li>
 <li><strong>[DEV-411]</strong> A host built with <code>for_manifest</code> MUST take its grants from the <code>capabilities</code> object of the manifest for the chosen side. A grant not in the manifest MUST be refused by <code>.grant</code> and by <code>host.grant_now</code> with <code>harness.grant-not-declared</code>, because a plugin can never hold a grant its manifest does not request. <code>FakeHost::new()</code> has no manifest and accepts any grant name that exists in the grant catalogue.</li>
 <li><strong>[DEV-412]</strong> An unknown grant name MUST fail with <code>harness.grant-unknown</code>.</li>
 <li><strong>[DEV-413]</strong> The default seed MUST be 1. <code>ILIUM_PLUGIN_TEST_SEED</code> overrides the default. An explicit <code>.seed</code> call wins.</li>
 <li><strong>[DEV-414]</strong> The default clock MUST be the fake clock at <code>2030-01-01 00:00:00</code> UTC. Wall time never leaks into a test.</li>
 </ul>
+<p><code>build()</code> closes the builder but leaves the host inactive; <code>activate</code> remains valid afterwards. Activation closes setup even when it returns an error. <code>for_manifest</code> initially selects the first declared component in server, client, scene order; <code>.side</code> selects a declared component and replaces the initial grants with that side's list. A manifest has no package trust-tier field: <code>limits_tier</code> is a resource class, so it does not override T1. The platform defaults to the running system's supported platform name; explicit tier, side and platform names are case-sensitive and validated.</p>
+<p>The environment seed is unsigned decimal text within <code>u64</code>, and mode is exactly <code>native</code> or <code>component</code>. Invalid, empty or non-UTF-8 values fail with <code>harness.config-invalid</code> when read, built or activated. An explicit <code>.seed</code> or <code>.mode</code> before setup closes replaces its environment value, including an invalid value. These are harness diagnostics, not plugin errors. Grant lists are validated before mutation, deduplicated and sorted. A manifest-backed host accepts only exact grant strings requested by the selected side.</p>
+<p>Manifest reads fail with <code>harness.manifest-read</code>. Invalid UTF-8 is <code>manifest.json-invalid</code>; strict parser/schema errors retain the first canonical diagnostic code and include all returned codes, JSON pointers and messages. This is source-manifest parsing, without install-only file inventory, signatures or trust checks.</p>
+<p>Implementation status of the first Rust native kernel: component mode is selectable and reported faithfully, but activation returns <code>PluginError{code: unsupported}</code> and never calls native code in that mode. The native lifecycle and SDK macros forward callbacks, and the native harness delivers events and tracks pending submissions. Host imports, fixture execution, general effect fakes, timer delivery and automatic failure recovery still require implementation. An activation error is returned and recorded and leaves the native host inactive; it does not yet schedule the recovery required by DEV-490.</p>
 <h3 id="grants">Grants</h3>
 <table>
 <thead>
@@ -1818,7 +1822,31 @@ test('badge then outcome', async () =&gt; {
 <tbody>
 <tr>
 <td><code>harness.setup-closed</code></td>
-<td>Builder call after activation</td>
+<td>Builder call after build or activation</td>
+</tr>
+<tr>
+<td><code>harness.config-invalid</code></td>
+<td>Invalid setup name or environment value</td>
+</tr>
+<tr>
+<td><code>harness.manifest-read</code></td>
+<td>Manifest file could not be read</td>
+</tr>
+<tr>
+<td><code>manifest.*</code></td>
+<td>Source-manifest parser/schema code, preserved with all returned diagnostics</td>
+</tr>
+<tr>
+<td><code>harness.activation-failed</code></td>
+<td>Grant change committed but the new activation returned a plugin error; message includes its enum code and message</td>
+</tr>
+<tr>
+<td><code>harness.instance-type</code></td>
+<td><code>instance_mut</code> requested a different type from the stored native plugin</td>
+</tr>
+<tr>
+<td><code>harness.instance-exhausted</code></td>
+<td>Activation instance counter cannot increment beyond <code>u64::MAX</code></td>
 </tr>
 <tr>
 <td><code>harness.grant-not-declared</code></td>

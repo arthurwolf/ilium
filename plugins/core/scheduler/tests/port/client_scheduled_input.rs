@@ -1,11 +1,11 @@
-//! Twins of ilium-client/src/scheduled_input.rs (dialog state, validation, geometry).
+//! Twins of src/ilium-client/src/scheduled_input.rs (dialog state, validation, geometry).
 
 use ilium_plugin_sdk::types::Delivery;
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/scheduled_input.rs::validates_text_only_text_and_enter_and_enter_only, scheduler-B08
+/// REQ: PORT:src/ilium-client/src/scheduled_input.rs::validates_text_only_text_and_enter_and_enter_only, scheduler-B08
 #[test]
 fn port_scheduled_input_validates_text_only_text_and_enter_and_enter_only() {
     // Text only: default 30 s, no Enter.
@@ -33,7 +33,7 @@ fn port_scheduled_input_validates_text_only_text_and_enter_and_enter_only() {
     assert_eq!(sent[0].0, plain_spec(pane, "", Delivery::Submitted));
 }
 
-/// REQ: PORT:ilium-client/src/scheduled_input.rs::rejects_zero_invalid_clock_fields_and_empty_payload, scheduler-B04, scheduler-B05, scheduler-B06
+/// REQ: PORT:src/ilium-client/src/scheduled_input.rs::rejects_zero_invalid_clock_fields_and_empty_payload, scheduler-B04, scheduler-B05, scheduler-B06
 #[test]
 fn port_scheduled_input_rejects_zero_invalid_clock_fields_and_empty_payload() {
     let (mut session, _pane) = schedule_dialog("shell");
@@ -64,7 +64,7 @@ fn port_scheduled_input_rejects_zero_invalid_clock_fields_and_empty_payload() {
     assert_eq!(send_count(&mut session), 0);
 }
 
-/// REQ: PORT:ilium-client/src/scheduled_input.rs::numeric_input_filters_letters_and_duration_uses_checked_units, scheduler-B06
+/// REQ: PORT:src/ilium-client/src/scheduled_input.rs::numeric_input_filters_letters_and_duration_uses_checked_units, scheduler-B06
 #[test]
 fn port_scheduled_input_numeric_input_filters_letters_and_duration_uses_checked_units() {
     let (mut session, _pane) = schedule_dialog("shell");
@@ -79,7 +79,7 @@ fn port_scheduled_input_numeric_input_filters_letters_and_duration_uses_checked_
     assert_eq!(sent_after(&mut session, 1), 1);
 }
 
-/// REQ: PORT:ilium-client/src/scheduled_input.rs::dialog_layout_is_aerated_and_clamped_to_small_screens, scheduler-B02
+/// REQ: PORT:src/ilium-client/src/scheduled_input.rs::dialog_layout_is_aerated_and_clamped_to_small_screens, scheduler-B02
 #[test]
 fn port_scheduled_input_dialog_layout_is_aerated_and_clamped_to_small_screens() {
     let (mut session, _pane) = schedule_dialog("shell");
@@ -100,7 +100,7 @@ fn port_scheduled_input_dialog_layout_is_aerated_and_clamped_to_small_screens() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/scheduled_input.rs::clock_steps_saturate_and_empty_is_zero, scheduler-B02, scheduler-B06
+/// REQ: PORT:src/ilium-client/src/scheduled_input.rs::clock_steps_saturate_and_empty_is_zero, scheduler-B02, scheduler-B06
 #[test]
 fn port_scheduled_input_clock_steps_saturate_and_empty_is_zero() {
     let (mut session, _pane) = schedule_dialog("shell");
@@ -125,7 +125,7 @@ fn port_scheduled_input_clock_steps_saturate_and_empty_is_zero() {
         .ends_with("59 │"));
 }
 
-/// REQ: PORT:ilium-client/src/scheduled_input.rs::star_keeps_invalid_draft_and_step_rejects_it, scheduler-B06
+/// REQ: PORT:src/ilium-client/src/scheduled_input.rs::star_keeps_invalid_draft_and_step_rejects_it, scheduler-B06
 #[test]
 fn port_scheduled_input_star_keeps_invalid_draft_and_step_rejects_it() {
     let (mut session, _pane) = schedule_dialog("shell");
@@ -145,7 +145,7 @@ fn port_scheduled_input_star_keeps_invalid_draft_and_step_rejects_it() {
     assert_eq!(send_count(&mut session), 0);
 }
 
-/// REQ: PORT:ilium-client/src/scheduled_input.rs::aggregate_overflow_does_not_mutate_any_draft, scheduler-B02
+/// REQ: PORT:src/ilium-client/src/scheduled_input.rs::aggregate_overflow_does_not_mutate_any_draft, scheduler-B02
 #[test]
 fn port_scheduled_input_aggregate_overflow_does_not_mutate_any_draft() {
     let (mut session, _pane) = schedule_dialog("shell");
@@ -170,7 +170,7 @@ fn port_scheduled_input_aggregate_overflow_does_not_mutate_any_draft() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/scheduled_input.rs::numeric_fields_share_inner_row_and_preserve_empty_keyboard_draft, scheduler-B02
+/// REQ: PORT:src/ilium-client/src/scheduled_input.rs::numeric_fields_share_inner_row_and_preserve_empty_keyboard_draft, scheduler-B02
 #[test]
 fn port_scheduled_input_numeric_fields_share_inner_row_and_preserve_empty_keyboard_draft() {
     let (mut session, _pane) = schedule_dialog("shell");
@@ -188,7 +188,7 @@ fn port_scheduled_input_numeric_fields_share_inner_row_and_preserve_empty_keyboa
     );
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::scheduled_input_keyboard_edits_toggles_and_submits_the_form
+/// REQ: PORT:src/ilium-client/src/keys.rs::scheduled_input_keyboard_edits_toggles_and_submits_the_form
 #[test]
 fn port_002_scheduled_input_keyboard_edits_toggles_and_submits_the_form() {
     let (mut session, pane) = schedule_dialog("shell");

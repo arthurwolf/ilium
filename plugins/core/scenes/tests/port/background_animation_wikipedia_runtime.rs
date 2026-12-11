@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/wikipedia/runtime.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/wikipedia/runtime.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::an_article_loaded_while_motion_is_off_starts_at_the_top_on_resume
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::an_article_loaded_while_motion_is_off_starts_at_the_top_on_resume
 #[test]
 fn port_an_article_loaded_while_motion_is_off_starts_at_the_top_on_resume() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -30,7 +30,7 @@ fn port_an_article_loaded_while_motion_is_off_starts_at_the_top_on_resume() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::article_storage_follows_current_and_prefetched_ownership
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::article_storage_follows_current_and_prefetched_ownership
 #[test]
 fn port_article_storage_follows_current_and_prefetched_ownership() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -59,7 +59,7 @@ fn port_article_storage_follows_current_and_prefetched_ownership() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::common_speed_multiplies_travel_without_shortening_dwell
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::common_speed_multiplies_travel_without_shortening_dwell
 #[test]
 fn port_common_speed_multiplies_travel_without_shortening_dwell() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -88,7 +88,7 @@ fn port_common_speed_multiplies_travel_without_shortening_dwell() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::delayed_initial_layout_and_admission_do_not_spend_unseen_reading_time
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::delayed_initial_layout_and_admission_do_not_spend_unseen_reading_time
 #[test]
 fn port_delayed_initial_layout_and_admission_do_not_spend_unseen_reading_time() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -117,7 +117,7 @@ fn port_delayed_initial_layout_and_admission_do_not_spend_unseen_reading_time() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::motion_off_clock_rewind_cannot_skip_unseen_content_on_resume
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::motion_off_clock_rewind_cannot_skip_unseen_content_on_resume
 #[test]
 fn port_motion_off_clock_rewind_cannot_skip_unseen_content_on_resume() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -146,7 +146,7 @@ fn port_motion_off_clock_rewind_cannot_skip_unseen_content_on_resume() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::motion_off_holds_a_finished_article_when_its_prefetch_arrives
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::motion_off_holds_a_finished_article_when_its_prefetch_arrives
 #[test]
 fn port_motion_off_holds_a_finished_article_when_its_prefetch_arrives() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -175,7 +175,7 @@ fn port_motion_off_holds_a_finished_article_when_its_prefetch_arrives() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::pause_and_missing_prefetch_keep_the_current_article
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::pause_and_missing_prefetch_keep_the_current_article
 #[test]
 fn port_pause_and_missing_prefetch_keep_the_current_article() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -204,7 +204,7 @@ fn port_pause_and_missing_prefetch_keep_the_current_article() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::prefetch_waits_for_full_scroll_and_bottom_dwell
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::prefetch_waits_for_full_scroll_and_bottom_dwell
 #[test]
 fn port_prefetch_waits_for_full_scroll_and_bottom_dwell() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -233,7 +233,7 @@ fn port_prefetch_waits_for_full_scroll_and_bottom_dwell() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::reflow_wait_keeps_the_last_visible_position_and_dwell_state
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::reflow_wait_keeps_the_last_visible_position_and_dwell_state
 #[test]
 fn port_reflow_wait_keeps_the_last_visible_position_and_dwell_state() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -262,7 +262,7 @@ fn port_reflow_wait_keeps_the_last_visible_position_and_dwell_state() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/runtime.rs::warnings_survive_prefetch_status_and_repeated_frame_buckets
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/runtime.rs::warnings_survive_prefetch_status_and_repeated_frame_buckets
 #[test]
 fn port_warnings_survive_prefetch_status_and_repeated_frame_buckets() {
     let mut scene = fake_scene("waves", 24, 12);

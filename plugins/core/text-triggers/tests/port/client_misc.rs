@@ -6,7 +6,7 @@ use serde_json::json;
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/trigger_execution_lease.rs::only_one_client_executes_and_another_takes_over_after_drop
+/// REQ: PORT:src/ilium-client/src/trigger_execution_lease.rs::only_one_client_executes_and_another_takes_over_after_drop
 #[test]
 fn port_001_only_one_client_executes_and_another_takes_over_after_drop() {
     let (mut first, pane) = armed("go", "yes");
@@ -27,7 +27,7 @@ fn port_001_only_one_client_executes_and_another_takes_over_after_drop() {
     assert_eq!(texts(&takeover), ["yes"]);
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::text_trigger_actual_delete_key_persists_an_explicit_empty_list
+/// REQ: PORT:src/ilium-client/src/keys.rs::text_trigger_actual_delete_key_persists_an_explicit_empty_list
 #[test]
 fn port_002_text_trigger_actual_delete_key_persists_an_explicit_empty_list() {
     let mut host = client_host();
@@ -48,7 +48,7 @@ fn port_002_text_trigger_actual_delete_key_persists_an_explicit_empty_list() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::text_trigger_save_refusal_keeps_the_actual_draft_and_parent_settings
+/// REQ: PORT:src/ilium-client/src/keys.rs::text_trigger_save_refusal_keeps_the_actual_draft_and_parent_settings
 #[test]
 fn port_003_text_trigger_save_refusal_keeps_the_actual_draft_and_parent_settings() {
     let mut host = client_host();
@@ -87,7 +87,7 @@ fn port_003_text_trigger_save_refusal_keeps_the_actual_draft_and_parent_settings
     );
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::same_id_concurrent_change_refuses_actual_save_and_preserves_both_versions
+/// REQ: PORT:src/ilium-client/src/keys.rs::same_id_concurrent_change_refuses_actual_save_and_preserves_both_versions
 #[test]
 fn port_004_same_id_concurrent_change_refuses_actual_save_and_preserves_both_versions() {
     let mut host = client_host();

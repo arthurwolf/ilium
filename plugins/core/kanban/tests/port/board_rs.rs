@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/board.rs tests, on the board file channel and the drawn screen.
+//! Twins of src/ilium-client/src/board.rs tests, on the board file channel and the drawn screen.
 
 use ilium_plugin_sdk::types::ViewTarget;
 
@@ -8,7 +8,7 @@ use crate::common::{
 
 const THREE: &str = "# Board\n\n## To do\n- First\n- Second\n- Third\n\n## Doing\n\n## Done\n";
 
-/// REQ: PORT:ilium-client/src/board.rs::create_missing_board_does_not_replace_a_dangling_symlink
+/// REQ: PORT:src/ilium-client/src/board.rs::create_missing_board_does_not_replace_a_dangling_symlink
 #[test]
 fn port_board_create_missing_board_keeps_an_existing_unreadable_target_untouched() {
     let mut host = crate::common::client_host_with(Some("not a board \u{0}"));
@@ -21,7 +21,7 @@ fn port_board_create_missing_board_keeps_an_existing_unreadable_target_untouched
     );
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::board_text_extract_renders_columns_and_cards_with_nonempty_bodies_inline
+/// REQ: PORT:src/ilium-client/src/board.rs::board_text_extract_renders_columns_and_cards_with_nonempty_bodies_inline
 #[test]
 fn port_board_text_extract_shows_columns_cards_and_bodies() {
     let (mut host, node) = board_host(
@@ -36,7 +36,7 @@ fn port_board_text_extract_shows_columns_cards_and_bodies() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::markdown_storage_round_trips_columns_and_cards
+/// REQ: PORT:src/ilium-client/src/board.rs::markdown_storage_round_trips_columns_and_cards
 #[test]
 fn port_board_markdown_storage_round_trips_columns_and_cards() {
     let (mut host, node) = board_host(SAMPLE_BOARD);
@@ -48,7 +48,7 @@ fn port_board_markdown_storage_round_trips_columns_and_cards() {
     assert_eq!(sections(&board_file(&mut again)), saved);
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::existing_todo_markdown_imports_heading_columns_and_common_list_markers
+/// REQ: PORT:src/ilium-client/src/board.rs::existing_todo_markdown_imports_heading_columns_and_common_list_markers
 #[test]
 fn port_board_existing_todo_markdown_imports_heading_columns_and_list_markers() {
     let (mut host, node) = board_host(
@@ -67,7 +67,7 @@ fn port_board_existing_todo_markdown_imports_heading_columns_and_list_markers() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::markdown_import_ignores_document_title_and_fenced_list_examples
+/// REQ: PORT:src/ilium-client/src/board.rs::markdown_import_ignores_document_title_and_fenced_list_examples
 #[test]
 fn port_board_markdown_import_ignores_title_and_fenced_examples() {
     let (mut host, node) = board_host(
@@ -84,7 +84,7 @@ fn port_board_markdown_import_ignores_title_and_fenced_examples() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::markdown_card_details_round_trip_as_indented_continuation_lines
+/// REQ: PORT:src/ilium-client/src/board.rs::markdown_card_details_round_trip_as_indented_continuation_lines
 #[test]
 fn port_board_card_details_round_trip_as_indented_continuation_lines() {
     let source =
@@ -105,7 +105,7 @@ fn port_board_card_details_round_trip_as_indented_continuation_lines() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::folder_storage_creates_a_column_directory_and_markdown_card, PORT:ilium-client/src/board.rs::folder_save_preserves_non_markdown_files_in_column, PORT:ilium-client/src/board.rs::detail_editor_uses_the_same_title_body_contract_for_folder_storage
+/// REQ: PORT:src/ilium-client/src/board.rs::folder_storage_creates_a_column_directory_and_markdown_card, PORT:src/ilium-client/src/board.rs::folder_save_preserves_non_markdown_files_in_column, PORT:src/ilium-client/src/board.rs::detail_editor_uses_the_same_title_body_contract_for_folder_storage
 #[test]
 fn port_board_folder_storage_keeps_cards_as_markdown_files_and_other_files() {
     let (mut host, _node) = board_host(SAMPLE_BOARD);
@@ -123,7 +123,7 @@ fn port_board_folder_storage_keeps_cards_as_markdown_files_and_other_files() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::detail_editor_persists_each_title_and_body_change_to_markdown
+/// REQ: PORT:src/ilium-client/src/board.rs::detail_editor_persists_each_title_and_body_change_to_markdown
 #[test]
 fn port_board_detail_panel_shows_title_and_body_of_the_selected_card() {
     let (mut host, node) = board_host("# Board\n\n## To do\n- Task!\n  N\n");
@@ -134,7 +134,7 @@ fn port_board_detail_panel_shows_title_and_body_of_the_selected_card() {
     assert!(board_file(&mut host).contains("- Task!\n  N\n"));
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::task_checkbox_toggle_persists_immediately_for_both_backends
+/// REQ: PORT:src/ilium-client/src/board.rs::task_checkbox_toggle_persists_immediately_for_both_backends
 #[test]
 fn port_board_task_checkbox_toggle_persists_immediately() {
     let (mut host, node) = board_host("## To do\n- [ ] Done\n");
@@ -146,7 +146,7 @@ fn port_board_task_checkbox_toggle_persists_immediately() {
     assert_eq!(sections(&board_file(&mut host))[0].1, ["[x] Done"]);
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::rename_and_delete_keep_markdown_storage_in_sync, PORT:ilium-client/src/board.rs::populated_column_header_can_be_selected_and_renamed
+/// REQ: PORT:src/ilium-client/src/board.rs::rename_and_delete_keep_markdown_storage_in_sync, PORT:src/ilium-client/src/board.rs::populated_column_header_can_be_selected_and_renamed
 #[test]
 fn port_board_selecting_a_populated_column_header_keeps_its_cards_in_the_file() {
     let (mut host, node) = board_host(SAMPLE_BOARD);
@@ -157,7 +157,7 @@ fn port_board_selecting_a_populated_column_header_keeps_its_cards_in_the_file() 
     assert_eq!(sections(&before)[0].1, ["Write docs", "Add tests"]);
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::cards_reorder_vertically_and_to_an_exact_cross_column_position
+/// REQ: PORT:src/ilium-client/src/board.rs::cards_reorder_vertically_and_to_an_exact_cross_column_position
 #[test]
 fn port_board_cards_reorder_vertically_and_move_to_an_exact_position() {
     let (mut host, node) = board_host(THREE);
@@ -185,7 +185,7 @@ fn port_board_cards_reorder_vertically_and_move_to_an_exact_position() {
     assert_eq!(saved[1].1, ["Second"]);
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::visual_same_column_insertion_is_converted_after_source_removal
+/// REQ: PORT:src/ilium-client/src/board.rs::visual_same_column_insertion_is_converted_after_source_removal
 #[test]
 fn port_board_same_column_visual_insertion_index_is_taken_after_source_removal() {
     let (mut host, node) = board_host(THREE);
@@ -206,7 +206,7 @@ fn port_board_same_column_visual_insertion_index_is_taken_after_source_removal()
     );
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::stale_markdown_edit_is_rejected_and_in_memory_mutation_is_rolled_back
+/// REQ: PORT:src/ilium-client/src/board.rs::stale_markdown_edit_is_rejected_and_in_memory_mutation_is_rolled_back
 #[test]
 fn port_board_stale_edit_is_rejected_and_the_foreign_file_stays() {
     let (mut host, node) = board_host(THREE);
@@ -229,7 +229,7 @@ fn port_board_stale_edit_is_rejected_and_the_foreign_file_stays() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/board.rs::reload_advances_revision_only_for_external_semantic_changes
+/// REQ: PORT:src/ilium-client/src/board.rs::reload_advances_revision_only_for_external_semantic_changes
 #[test]
 fn port_board_reload_shows_external_changes_and_is_idempotent() {
     let (mut host, node) = board_host(THREE);

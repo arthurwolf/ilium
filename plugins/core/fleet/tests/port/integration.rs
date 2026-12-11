@@ -1,10 +1,10 @@
-//! Twins of the integration tests under `ilium-server/tests` and `ilium/tests`.
+//! Twins of the integration tests under `src/ilium-server/tests` and `src/ilium/tests`.
 
 use ilium_plugin_sdk::types::{AgentActivity, NodeId};
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-server/tests/smoke.rs::new_pane_creates_a_shell_and_broadcasts_a_tree_snapshot_containing_it
+/// REQ: PORT:src/ilium-server/tests/smoke.rs::new_pane_creates_a_shell_and_broadcasts_a_tree_snapshot_containing_it
 #[test]
 fn smoke_new_pane_creates_one_terminal_pane() {
     let mut host = server_host();
@@ -16,7 +16,7 @@ fn smoke_new_pane_creates_one_terminal_pane() {
     assert_eq!(specs[0].content_kind, "ilium.terminal");
 }
 
-/// REQ: PORT:ilium/tests/broadcast_e2e.rs::broadcast_reaches_selected_agents_across_projects_and_never_shells
+/// REQ: PORT:src/ilium/tests/broadcast_e2e.rs::broadcast_reaches_selected_agents_across_projects_and_never_shells
 #[test]
 fn broadcast_e2e_reaches_selected_agents_and_never_shells() {
     let mut host = server_host();

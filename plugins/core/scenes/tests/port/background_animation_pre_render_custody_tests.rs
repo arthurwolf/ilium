@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/pre_render_custody_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/pre_render_custody_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::actual_live_native_text_publication_keeps_wide_glyph_and_continuation
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::actual_live_native_text_publication_keeps_wide_glyph_and_continuation
 #[test]
 fn port_actual_live_native_text_publication_keeps_wide_glyph_and_continuation() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -30,7 +30,7 @@ fn port_actual_live_native_text_publication_keeps_wide_glyph_and_continuation() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::actual_prerender_native_text_clip_disk_playback_and_revocation
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::actual_prerender_native_text_clip_disk_playback_and_revocation
 #[test]
 fn port_actual_prerender_native_text_clip_disk_playback_and_revocation() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -59,7 +59,7 @@ fn port_actual_prerender_native_text_clip_disk_playback_and_revocation() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::actual_recorded_bundle_video_replay_keeps_source_pixels_until_decoder_and_helper_retire
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::actual_recorded_bundle_video_replay_keeps_source_pixels_until_decoder_and_helper_retire
 #[test]
 fn port_actual_recorded_bundle_video_replay_keeps_source_pixels_until_decoder_and_helper_retire() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -88,7 +88,7 @@ fn port_actual_recorded_bundle_video_replay_keeps_source_pixels_until_decoder_an
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::cached_preparation_branch_retires_second_actual_helper
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::cached_preparation_branch_retires_second_actual_helper
 #[test]
 fn port_cached_preparation_branch_retires_second_actual_helper() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -117,7 +117,7 @@ fn port_cached_preparation_branch_retires_second_actual_helper() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::cancelled_queued_producer_retains_original_workflow_until_not_started_wake
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::cancelled_queued_producer_retains_original_workflow_until_not_started_wake
 #[test]
 fn port_cancelled_queued_producer_retains_original_workflow_until_not_started_wake() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -146,7 +146,7 @@ fn port_cancelled_queued_producer_retains_original_workflow_until_not_started_wa
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::client_replay_sequence_cancellation_drains_source_and_discards_partial_recording
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::client_replay_sequence_cancellation_drains_source_and_discards_partial_recording
 #[test]
 fn port_client_replay_sequence_cancellation_drains_source_and_discards_partial_recording() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -175,7 +175,7 @@ fn port_client_replay_sequence_cancellation_drains_source_and_discards_partial_r
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::client_replay_sequence_renders_captured_feed_revisions_after_helper_retirement
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::client_replay_sequence_renders_captured_feed_revisions_after_helper_retirement
 #[test]
 fn port_client_replay_sequence_renders_captured_feed_revisions_after_helper_retirement() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -204,7 +204,7 @@ fn port_client_replay_sequence_renders_captured_feed_revisions_after_helper_reti
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::cold_disk_index_retires_accepted_helper_before_player_publication
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::cold_disk_index_retires_accepted_helper_before_player_publication
 #[test]
 fn port_cold_disk_index_retires_accepted_helper_before_player_publication() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -233,7 +233,7 @@ fn port_cold_disk_index_retires_accepted_helper_before_player_publication() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::decoded_image_allocation_survives_until_physical_helper_exit
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::decoded_image_allocation_survives_until_physical_helper_exit
 #[test]
 fn port_decoded_image_allocation_survives_until_physical_helper_exit() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -262,7 +262,7 @@ fn port_decoded_image_allocation_survives_until_physical_helper_exit() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::failed_producer_keeps_original_workflow_until_native_retirement_wake
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::failed_producer_keeps_original_workflow_until_native_retirement_wake
 #[test]
 fn port_failed_producer_keeps_original_workflow_until_native_retirement_wake() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -291,7 +291,7 @@ fn port_failed_producer_keeps_original_workflow_until_native_retirement_wake() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::live_replay_freeze_acknowledges_an_explicit_empty_source_set
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::live_replay_freeze_acknowledges_an_explicit_empty_source_set
 #[test]
 fn port_live_replay_freeze_acknowledges_an_explicit_empty_source_set() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -320,7 +320,7 @@ fn port_live_replay_freeze_acknowledges_an_explicit_empty_source_set() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/pre_render_custody_tests.rs::presentation_settles_two_pure_create_yields_before_procedural_replay
+/// REQ: PORT:src/ilium-client/src/background_animation/pre_render_custody_tests.rs::presentation_settles_two_pure_create_yields_before_procedural_replay
 #[test]
 fn port_presentation_settles_two_pure_create_yields_before_procedural_replay() {
     let mut scene = fake_scene("waves", 24, 12);

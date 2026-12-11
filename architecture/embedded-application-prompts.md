@@ -1,6 +1,6 @@
 ## Embedded application prompts
 
-`ilium-prompts` owns the application prompt catalog, editable `.hbs` sources, build validation and shared plain-text Handlebars rendering. Client, inference, server and session conversion depend on this pure crate; it performs no runtime file I/O. Typed contracts, serialization, clipping and runtime user values remain with their callers. See [`ilium-prompts/README.md`](../ilium-prompts/README.md) for maintenance and [`ilium-prompts/CATALOG.md`](../ilium-prompts/CATALOG.md) for the extraction mapping.
+`ilium-prompts` owns the application prompt catalog, editable `.hbs` sources, build validation and shared plain-text Handlebars rendering. Client, inference, server and session conversion depend on this pure crate; it performs no runtime file I/O. Typed contracts, serialization, clipping and runtime user values remain with their callers. See [`ilium-prompts/README.md`](../src/ilium-prompts/README.md) for maintenance and [`src/ilium-prompts/CATALOG.md`](../src/ilium-prompts/CATALOG.md) for the extraction mapping.
 
 ### Additive user instructions
 

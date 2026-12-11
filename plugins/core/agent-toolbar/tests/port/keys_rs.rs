@@ -1,4 +1,4 @@
-//! Twins of the icon picker key tests of ilium-client/src/keys.rs. Request/reply shape: see API_GAPS_ports.md
+//! Twins of the icon picker key tests of src/ilium-client/src/keys.rs. Request/reply shape: see API_GAPS_ports.md
 //! (ops `icon-picker.status-controls` and `icon-picker.semantic-search`).
 use crate::common::{ask, Place};
 use serde_json::Value;
@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: F-081, PORT:ilium-client/src/keys.rs::plus_opens_the_full_catalog_for_the_selected_status_icon
+/// REQ: F-081, PORT:src/ilium-client/src/keys.rs::plus_opens_the_full_catalog_for_the_selected_status_icon
 #[test]
 fn port_keys_plus_opens_the_full_catalog_for_the_selected_status_icon() {
     check(
@@ -28,7 +28,7 @@ fn port_keys_plus_opens_the_full_catalog_for_the_selected_status_icon() {
     );
 }
 
-/// REQ: F-081, PORT:ilium-client/src/keys.rs::icon_picker_queues_cpu_semantic_search_and_selects_its_result
+/// REQ: F-081, PORT:src/ilium-client/src/keys.rs::icon_picker_queues_cpu_semantic_search_and_selects_its_result
 #[test]
 fn port_keys_icon_picker_queues_cpu_semantic_search_and_selects_its_result() {
     check(

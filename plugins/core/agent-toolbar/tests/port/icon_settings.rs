@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/icon_settings.rs::catalogue_contains_thousands_of_named_icons_in_detailed_categories
+/// REQ: PORT:src/ilium-client/src/icon_settings.rs::catalogue_contains_thousands_of_named_icons_in_detailed_categories
 #[test]
 fn port_icon_settings_catalogue_contains_thousands_of_named_icons_in_detailed_categories() {
     check(
@@ -28,7 +28,7 @@ fn port_icon_settings_catalogue_contains_thousands_of_named_icons_in_detailed_ca
     );
 }
 
-/// REQ: PORT:ilium-client/src/icon_settings.rs::every_goal_phase_has_a_named_configurable_default_icon
+/// REQ: PORT:src/ilium-client/src/icon_settings.rs::every_goal_phase_has_a_named_configurable_default_icon
 #[test]
 fn port_icon_settings_every_goal_phase_has_a_named_configurable_default_icon() {
     check(
@@ -39,7 +39,7 @@ fn port_icon_settings_every_goal_phase_has_a_named_configurable_default_icon() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/icon_settings.rs::frozen_agent_marker_is_a_separately_configurable_snowflake
+/// REQ: PORT:src/ilium-client/src/icon_settings.rs::frozen_agent_marker_is_a_separately_configurable_snowflake
 #[test]
 fn port_icon_settings_frozen_agent_marker_is_a_separately_configurable_snowflake() {
     check(
@@ -50,7 +50,7 @@ fn port_icon_settings_frozen_agent_marker_is_a_separately_configurable_snowflake
     );
 }
 
-/// REQ: PORT:ilium-client/src/icon_settings.rs::full_browse_document_preserves_family_order
+/// REQ: PORT:src/ilium-client/src/icon_settings.rs::full_browse_document_preserves_family_order
 #[test]
 fn port_icon_settings_full_browse_document_preserves_family_order() {
     check(
@@ -61,7 +61,7 @@ fn port_icon_settings_full_browse_document_preserves_family_order() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/icon_settings.rs::semantic_hits_group_without_reintroducing_lexical_filtering
+/// REQ: PORT:src/ilium-client/src/icon_settings.rs::semantic_hits_group_without_reintroducing_lexical_filtering
 #[test]
 fn port_icon_settings_semantic_hits_group_without_reintroducing_lexical_filtering() {
     check(
@@ -72,7 +72,7 @@ fn port_icon_settings_semantic_hits_group_without_reintroducing_lexical_filterin
     );
 }
 
-/// REQ: PORT:ilium-client/src/icon_settings.rs::stable_glyph_preference_maps_status_defaults_and_preserves_custom_icons
+/// REQ: PORT:src/ilium-client/src/icon_settings.rs::stable_glyph_preference_maps_status_defaults_and_preserves_custom_icons
 #[test]
 fn port_icon_settings_stable_glyph_preference_maps_status_defaults_and_preserves_custom_icons() {
     check(
@@ -83,7 +83,7 @@ fn port_icon_settings_stable_glyph_preference_maps_status_defaults_and_preserves
     );
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::icon_picker_v_switches_between_dense_and_single_column_modes
+/// REQ: PORT:src/ilium-client/src/keys.rs::icon_picker_v_switches_between_dense_and_single_column_modes
 #[test]
 fn port_icon_settings_icon_picker_v_switches_between_dense_and_single_column_modes() {
     // Assumed op `icons.picker-keys`: replays chords on an open picker and answers its column mode and openness.

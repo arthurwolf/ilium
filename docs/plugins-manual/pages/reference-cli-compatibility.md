@@ -56,7 +56,7 @@ The current `cli` contract allows one subcommand per plugin and one output form 
 
 [COR-040] A plugin MUST declare every `ilium` subcommand it owns in the `cli` key. A built-in command that has no declared owner MUST NOT exist after the move.
 
-[COR-041] The arguments, option names, defaults, output records, exit codes and error codes of every command in the table MUST equal those in the CLI reference of the user documentation (`src/docs/cli-reference.md`) at the baseline commit.
+[COR-041] The arguments, option names, defaults, output records, exit codes and error codes of every command in the table MUST equal those in the CLI reference of the user documentation (`docs/user/cli-reference.md`) at the baseline commit.
 
 ### Disabled owner
 

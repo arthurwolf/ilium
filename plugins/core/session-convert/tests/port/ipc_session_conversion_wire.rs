@@ -1,4 +1,4 @@
-//! Twins of `ilium-ipc/tests/session_conversion_wire.rs`. The bincode wire is gone in the plugin world: what
+//! Twins of `src/ilium-ipc/tests/session_conversion_wire.rs`. The bincode wire is gone in the plugin world: what
 //! remains observable is that the plugin submits the stop, replace and unfreeze intents of the conversion
 //! flow, each exactly once, and never touches the Antigravity status line.
 
@@ -6,7 +6,7 @@ use ilium_plugin_sdk::types::{Intent, Outcome};
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-ipc/tests/session_conversion_wire.rs::terminate_and_replace_requests_round_trip_with_stable_names
+/// REQ: PORT:src/ilium-ipc/tests/session_conversion_wire.rs::terminate_and_replace_requests_round_trip_with_stable_names
 #[test]
 fn port_session_conversion_wire_terminate_and_replace_intents_are_submitted_for_the_pane() {
     let (mut host, pane) = server_with_pane("codex", true);
@@ -27,7 +27,7 @@ fn port_session_conversion_wire_terminate_and_replace_intents_are_submitted_for_
     assert_eq!(replaced(&resumed).len(), 1);
 }
 
-/// REQ: PORT:ilium-ipc/tests/session_conversion_wire.rs::unfreeze_request_round_trips_at_the_append_only_request_tail
+/// REQ: PORT:src/ilium-ipc/tests/session_conversion_wire.rs::unfreeze_request_round_trips_at_the_append_only_request_tail
 #[test]
 fn port_session_conversion_wire_unfreeze_intent_is_submitted_for_the_pane() {
     let (mut host, pane) = server_with_pane("claude", true);
@@ -36,7 +36,7 @@ fn port_session_conversion_wire_unfreeze_intent_is_submitted_for_the_pane() {
     assert_eq!(unfrozen(&closed_by_user), [pane]);
 }
 
-/// REQ: PORT:ilium-ipc/tests/session_conversion_wire.rs::new_variants_do_not_shift_the_previous_last_variant
+/// REQ: PORT:src/ilium-ipc/tests/session_conversion_wire.rs::new_variants_do_not_shift_the_previous_last_variant
 #[test]
 fn port_session_conversion_wire_the_intent_set_of_one_conversion_is_stable() {
     // The append-only wire order has no plugin equivalent; the equivalent contract is that one start
@@ -57,7 +57,7 @@ fn port_session_conversion_wire_the_intent_set_of_one_conversion_is_stable() {
     assert_eq!(lifecycle, ["freeze", "terminate"]);
 }
 
-/// REQ: PORT:ilium-ipc/tests/session_conversion_wire.rs::pane_process_terminated_round_trips_success_and_failure
+/// REQ: PORT:src/ilium-ipc/tests/session_conversion_wire.rs::pane_process_terminated_round_trips_success_and_failure
 #[test]
 fn port_session_conversion_wire_a_terminate_answer_of_success_and_of_failure_is_handled() {
     let (mut ok_host, ok_pane) = server_with_pane("codex", true);
@@ -80,7 +80,7 @@ fn port_session_conversion_wire_a_terminate_answer_of_success_and_of_failure_is_
     assert!(failed_payload(&reply).is_some());
 }
 
-/// REQ: PORT:ilium-ipc/tests/session_conversion_wire.rs::antigravity_statusline_actions_round_trip_after_the_existing_request_tail
+/// REQ: PORT:src/ilium-ipc/tests/session_conversion_wire.rs::antigravity_statusline_actions_round_trip_after_the_existing_request_tail
 #[test]
 fn port_session_conversion_wire_an_antigravity_pane_is_never_converted_or_stopped() {
     let (mut host, pane) = server_with_pane("antigravity", true);
@@ -94,7 +94,7 @@ fn port_session_conversion_wire_an_antigravity_pane_is_never_converted_or_stoppe
     }
 }
 
-/// REQ: PORT:ilium-ipc/tests/session_conversion_wire.rs::antigravity_statusline_completion_round_trips_at_the_append_only_event_tail
+/// REQ: PORT:src/ilium-ipc/tests/session_conversion_wire.rs::antigravity_statusline_completion_round_trips_at_the_append_only_event_tail
 #[test]
 fn port_session_conversion_wire_an_antigravity_pane_gets_no_menu_entry() {
     let mut host = client_host();

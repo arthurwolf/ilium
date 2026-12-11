@@ -1,5 +1,5 @@
-//! Twins of the voice tool executor and policy tests (`ilium-client/src/control/*`, `tests/voice_control_live.rs`).
-//! The rules come from src/docs/voice.md (What you can ask for; Confirmations and safety).
+//! Twins of the voice tool executor and policy tests (`src/ilium-client/src/control/*`, `tests/voice_control_live.rs`).
+//! The rules come from docs/user/voice.md (What you can ask for; Confirmations and safety).
 
 use crate::host_ext::*;
 use ilium_plugin_sdk::testing::FakeHost;
@@ -32,7 +32,7 @@ fn docs_host() -> FakeHost {
     host
 }
 
-/// REQ: PORT:ilium-client/src/control/tools.rs::every_tool_name_is_unique_namespaced_and_openai_compatible
+/// REQ: PORT:src/ilium-client/src/control/tools.rs::every_tool_name_is_unique_namespaced_and_openai_compatible
 #[test]
 fn tools_050_every_tool_name_is_unique_namespaced_and_openai_compatible() {
     let mut host = enabled_client("semantic_vad");
@@ -54,7 +54,7 @@ fn tools_050_every_tool_name_is_unique_namespaced_and_openai_compatible() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/control/tools.rs::every_tool_rejects_unknown_arguments
+/// REQ: PORT:src/ilium-client/src/control/tools.rs::every_tool_rejects_unknown_arguments
 #[test]
 fn tools_050_every_tool_rejects_unknown_arguments_with_invalid_argument() {
     let mut host = enabled_client("semantic_vad");
@@ -67,7 +67,7 @@ fn tools_050_every_tool_rejects_unknown_arguments_with_invalid_argument() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/control/tools.rs::focused_dictation_has_one_explicit_required_text_tool
+/// REQ: PORT:src/ilium-client/src/control/tools.rs::focused_dictation_has_one_explicit_required_text_tool
 #[test]
 fn tools_050_focused_dictation_has_one_tool_with_a_required_text_argument() {
     let mut host = enabled_client("semantic_vad");
@@ -81,7 +81,7 @@ fn tools_050_focused_dictation_has_one_tool_with_a_required_text_argument() {
     assert_eq!(schema["required"], json!(["text"]));
 }
 
-/// REQ: PORT:ilium-client/src/control/tools.rs::voice_self_stop_has_one_argument_free_explicit_tool
+/// REQ: PORT:src/ilium-client/src/control/tools.rs::voice_self_stop_has_one_argument_free_explicit_tool
 #[test]
 fn tools_050_voice_self_stop_has_one_tool_without_arguments() {
     let mut host = enabled_client("semantic_vad");
@@ -95,8 +95,8 @@ fn tools_050_voice_self_stop_has_one_tool_without_arguments() {
     assert_eq!(schema["properties"], json!({}));
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::dedicated_stop_tool_disables_voice_and_finishes_after_its_result
-/// REQ: PORT:ilium-client/tests/voice_control_live.rs::stop_voice_request_calls_the_dedicated_tool_and_ends_the_session
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::dedicated_stop_tool_disables_voice_and_finishes_after_its_result
+/// REQ: PORT:src/ilium-client/tests/voice_control_live.rs::stop_voice_request_calls_the_dedicated_tool_and_ends_the_session
 #[test]
 fn tools_050_the_stop_tool_disables_voice_after_returning_its_result() {
     let mut host = enabled_client("semantic_vad");
@@ -109,7 +109,7 @@ fn tools_050_the_stop_tool_disables_voice_after_returning_its_result() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::stop_tool_rejects_unknown_arguments_without_disabling_voice
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::stop_tool_rejects_unknown_arguments_without_disabling_voice
 #[test]
 fn tools_050_the_stop_tool_with_an_unknown_argument_leaves_voice_on() {
     let mut host = enabled_client("semantic_vad");
@@ -125,7 +125,7 @@ fn tools_050_the_stop_tool_with_an_unknown_argument_leaves_voice_on() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::duplicate_call_ids_return_the_original_output_without_reexecution
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::duplicate_call_ids_return_the_original_output_without_reexecution
 #[test]
 fn tools_050_a_repeated_call_id_returns_the_first_output_and_runs_once() {
     let mut host = docs_host();
@@ -143,8 +143,8 @@ fn tools_050_a_repeated_call_id_returns_the_first_output_and_runs_once() {
     assert_eq!(host.realtime().executions("call-1"), 1);
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::diagnostic_tool_arguments_redact_direct_and_path_addressed_credentials
-/// REQ: PORT:ilium-client/src/control/mod.rs::settings_results_redact_both_inference_and_voice_credentials
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::diagnostic_tool_arguments_redact_direct_and_path_addressed_credentials
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::settings_results_redact_both_inference_and_voice_credentials
 #[test]
 fn tools_050_the_api_key_never_appears_in_logs_or_tool_results() {
     let mut host = enabled_client("semantic_vad");
@@ -163,8 +163,8 @@ fn tools_050_the_api_key_never_appears_in_logs_or_tool_results() {
     guide_has(&["API keys are never exposed to the settings tool."]);
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::built_in_agent_tool_can_request_a_server_derived_worktree
-/// REQ: PORT:ilium-client/src/control/mod.rs::built_in_agent_tool_uses_the_registered_provider_command
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::built_in_agent_tool_can_request_a_server_derived_worktree
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::built_in_agent_tool_uses_the_registered_provider_command
 #[test]
 fn tools_050_the_agent_creation_tool_offers_claude_codex_antigravity_and_a_worktree() {
     guide_has(&[
@@ -181,7 +181,7 @@ fn tools_050_the_agent_creation_tool_offers_claude_codex_antigravity_and_a_workt
     assert!(schema["properties"].get("provider").is_some());
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::custom_prompt_cannot_replace_the_safety_contract
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::custom_prompt_cannot_replace_the_safety_contract
 #[test]
 fn prompt_050_a_custom_prompt_refines_and_keeps_the_built_in_tool_rules() {
     guide_has(&["It refines the assistant and does not replace the built-in tool rules."]);
@@ -196,7 +196,7 @@ fn prompt_050_a_custom_prompt_refines_and_keeps_the_built_in_tool_rules() {
     assert!(prompt.contains("confirm"), "{prompt}");
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::non_agent_prompt_explicitly_disables_bare_utterance_fallback
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::non_agent_prompt_explicitly_disables_bare_utterance_fallback
 #[test]
 fn prompt_050_outside_an_agent_pane_a_bare_utterance_is_not_forwarded_as_text() {
     let mut host = enabled_client("push_to_talk");
@@ -205,7 +205,7 @@ fn prompt_050_outside_an_agent_pane_a_bare_utterance_is_not_forwarded_as_text() 
     assert!(host.realtime().typed_text().is_empty());
 }
 
-/// REQ: PORT:ilium-client/tests/voice_control_live.rs::bare_utterance_is_forwarded_verbatim_after_agent_context_update
+/// REQ: PORT:src/ilium-client/tests/voice_control_live.rs::bare_utterance_is_forwarded_verbatim_after_agent_context_update
 #[test]
 fn live_050_a_bare_utterance_in_an_agent_pane_is_forwarded_verbatim() {
     let mut host = enabled_client("push_to_talk");
@@ -214,7 +214,7 @@ fn live_050_a_bare_utterance_in_an_agent_pane_is_forwarded_verbatim() {
     assert_eq!(host.realtime().typed_text(), ["refactor the parser please"]);
 }
 
-/// REQ: PORT:ilium-client/tests/voice_control_live.rs::explicit_ilium_command_takes_priority_inside_agent_context
+/// REQ: PORT:src/ilium-client/tests/voice_control_live.rs::explicit_ilium_command_takes_priority_inside_agent_context
 #[test]
 fn live_050_an_explicit_ilium_command_wins_inside_an_agent_pane() {
     let mut host = enabled_client("push_to_talk");
@@ -225,7 +225,7 @@ fn live_050_an_explicit_ilium_command_wins_inside_an_agent_pane() {
     assert!(host.realtime().typed_text().is_empty());
 }
 
-/// REQ: PORT:ilium-client/tests/voice_control_live.rs::explicit_enter_phrase_calls_the_dedicated_submission_tool
+/// REQ: PORT:src/ilium-client/tests/voice_control_live.rs::explicit_enter_phrase_calls_the_dedicated_submission_tool
 #[test]
 fn live_050_press_enter_by_voice_calls_the_submission_tool() {
     let mut host = enabled_client("push_to_talk");
@@ -234,7 +234,7 @@ fn live_050_press_enter_by_voice_calls_the_submission_tool() {
     assert_eq!(host.realtime().tool_calls(), ["ilium_press_key"]);
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::voice_target_context_follows_only_the_active_detected_agent
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::voice_target_context_follows_only_the_active_detected_agent
 #[test]
 fn live_050_text_goes_to_the_active_pane_unless_another_is_named() {
     guide_has(&["\"tell the agent\" goes to the currently active pane unless you name another."]);
@@ -245,9 +245,9 @@ fn live_050_text_goes_to_the_active_pane_unless_another_is_named() {
     assert_eq!(host.realtime().target_context(), None);
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::dictated_terminal_submission_sends_immediately_by_default
-/// REQ: PORT:ilium-client/src/control/policy.rs::terminal_submission_confirmation_defaults_to_immediate_execution
-/// REQ: PORT:ilium-client/src/control/mod.rs::voice_model_cannot_disable_enter_for_immediate_text
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::dictated_terminal_submission_sends_immediately_by_default
+/// REQ: PORT:src/ilium-client/src/control/policy.rs::terminal_submission_confirmation_defaults_to_immediate_execution
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::voice_model_cannot_disable_enter_for_immediate_text
 #[test]
 fn policy_051_confirm_terminal_submissions_is_off_and_text_is_sent_with_enter() {
     guide_has(&["By default an explicit request such as \"send this to the agent\" forwards the text and presses Enter immediately."]);
@@ -265,8 +265,8 @@ fn policy_051_confirm_terminal_submissions_is_off_and_text_is_sent_with_enter() 
     assert_eq!(host.realtime().last_submit_enter(), Some(true));
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::enabled_terminal_confirmation_stages_without_enter_then_submits_on_yes
-/// REQ: PORT:ilium-client/src/control/policy.rs::enabled_terminal_confirmation_stages_text_and_guards_only_enter
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::enabled_terminal_confirmation_stages_without_enter_then_submits_on_yes
+/// REQ: PORT:src/ilium-client/src/control/policy.rs::enabled_terminal_confirmation_stages_text_and_guards_only_enter
 #[test]
 fn policy_051_with_confirmation_on_text_is_staged_without_enter_and_enter_waits_for_yes() {
     guide_has(&[
@@ -282,7 +282,7 @@ fn policy_051_with_confirmation_on_text_is_staged_without_enter_and_enter_waits_
     assert!(host.realtime().pending_confirmation().is_some());
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::rejected_terminal_confirmation_leaves_staged_text_unsubmitted
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::rejected_terminal_confirmation_leaves_staged_text_unsubmitted
 #[test]
 fn policy_051_any_answer_but_yes_cancels_and_leaves_the_staged_text() {
     guide_has(&[
@@ -299,7 +299,7 @@ fn policy_051_any_answer_but_yes_cancels_and_leaves_the_staged_text() {
     assert_eq!(host.realtime().last_submit_enter(), Some(false));
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::explicit_terminal_typing_preserves_unsubmitted_text_without_weakening_send
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::explicit_terminal_typing_preserves_unsubmitted_text_without_weakening_send
 #[test]
 fn policy_051_typing_without_enter_stays_unsubmitted_and_send_still_presses_enter() {
     guide_has(&["type text without Enter"]);
@@ -314,8 +314,8 @@ fn policy_051_typing_without_enter_stays_unsubmitted_and_send_still_presses_ente
     assert_eq!(host.realtime().last_submit_enter(), Some(true));
 }
 
-/// REQ: PORT:ilium-client/src/control/policy.rs::enabled_terminal_confirmation_guards_forever_queued_prompts
-/// REQ: PORT:ilium-client/src/control/mod.rs::scheduled_voice_text_always_requests_enter_submission
+/// REQ: PORT:src/ilium-client/src/control/policy.rs::enabled_terminal_confirmation_guards_forever_queued_prompts
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::scheduled_voice_text_always_requests_enter_submission
 #[test]
 fn policy_051_with_confirmation_on_queued_and_scheduled_prompts_ask_first() {
     guide_has(&["With confirmation on, pressing Enter by voice, scheduling terminal input and queueing a prompt for automatic submission (once, several times or forever) also ask first"]);
@@ -330,7 +330,7 @@ fn policy_051_with_confirmation_on_queued_and_scheduled_prompts_ask_first() {
     assert!(host.realtime().pending_confirmation().is_some());
 }
 
-/// REQ: PORT:ilium-client/src/control/policy.rs::ordinary_terminal_creation_does_not_require_confirmation
+/// REQ: PORT:src/ilium-client/src/control/policy.rs::ordinary_terminal_creation_does_not_require_confirmation
 #[test]
 fn policy_051_creating_a_terminal_is_not_in_the_always_confirm_list() {
     let guide = user_guide();
@@ -356,8 +356,8 @@ fn policy_051_creating_a_terminal_is_not_in_the_always_confirm_list() {
     assert!(host.popups().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/control/policy.rs::killing_a_session_always_requires_confirmation
-/// REQ: PORT:ilium-client/src/control/mod.rs::high_impact_command_cannot_execute_without_one_time_confirmation
+/// REQ: PORT:src/ilium-client/src/control/policy.rs::killing_a_session_always_requires_confirmation
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::high_impact_command_cannot_execute_without_one_time_confirmation
 #[test]
 fn policy_051_killing_the_session_waits_for_one_confirmation_and_runs_once() {
     guide_has(&["Killing the Ilium session and every pane, and restarting the detached server."]);
@@ -371,7 +371,7 @@ fn policy_051_killing_the_session_waits_for_one_confirmation_and_runs_once() {
     assert!(invoked_commands(&second).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/control/policy.rs::closing_with_an_empty_target_pins_the_resolved_node_for_confirmation
+/// REQ: PORT:src/ilium-client/src/control/policy.rs::closing_with_an_empty_target_pins_the_resolved_node_for_confirmation
 #[test]
 fn policy_051_the_closing_target_is_fixed_before_asking() {
     guide_has(&["the target is resolved once and fixed before asking, so changing focus while the question is pending cannot redirect the action"]);
@@ -383,8 +383,8 @@ fn policy_051_the_closing_target_is_fixed_before_asking() {
     assert!(text.contains("docs") && !text.contains("logs"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/control/policy.rs::board_delete_confirmation_pins_the_board_and_names_the_card
-/// REQ: PORT:ilium-client/src/control/policy.rs::board_delete_confirmation_rejects_an_out_of_range_card_before_asking
+/// REQ: PORT:src/ilium-client/src/control/policy.rs::board_delete_confirmation_pins_the_board_and_names_the_card
+/// REQ: PORT:src/ilium-client/src/control/policy.rs::board_delete_confirmation_rejects_an_out_of_range_card_before_asking
 #[test]
 fn policy_051_a_board_card_delete_names_the_exact_card_and_refuses_a_missing_one() {
     guide_has(&["Deleting a board card or column (the exact item is named in the question)."]);
@@ -398,7 +398,7 @@ fn policy_051_a_board_card_delete_names_the_exact_card_and_refuses_a_missing_one
     assert!(host.popups().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/control/resolver.rs::duplicate_names_require_an_id_or_path
+/// REQ: PORT:src/ilium-client/src/control/resolver.rs::duplicate_names_require_an_id_or_path
 #[test]
 fn resolver_050_two_panes_with_one_name_are_ambiguous_and_nothing_runs() {
     let mut host = docs_host();
@@ -408,7 +408,7 @@ fn resolver_050_two_panes_with_one_name_are_ambiguous_and_nothing_runs() {
     assert!(invoked_commands(&host.submitted()).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/control/resolver.rs::names_with_surrounding_whitespace_resolve_by_trimmed_name_and_path
+/// REQ: PORT:src/ilium-client/src/control/resolver.rs::names_with_surrounding_whitespace_resolve_by_trimmed_name_and_path
 #[test]
 fn resolver_050_a_name_with_surrounding_space_resolves_by_its_trimmed_form() {
     let mut host = enabled_client("push_to_talk");
@@ -417,7 +417,7 @@ fn resolver_050_a_name_with_surrounding_space_resolves_by_its_trimmed_form() {
     assert_eq!(host.popups(), [CONFIRM_POPUP]);
 }
 
-/// REQ: PORT:ilium-client/src/control/resolver.rs::node_path_and_resolve_path_round_trip_a_name_containing_a_slash
+/// REQ: PORT:src/ilium-client/src/control/resolver.rs::node_path_and_resolve_path_round_trip_a_name_containing_a_slash
 #[test]
 fn resolver_050_a_pane_name_with_a_slash_is_resolved_by_name() {
     let mut host = enabled_client("push_to_talk");
@@ -428,7 +428,7 @@ fn resolver_050_a_pane_name_with_a_slash_is_resolved_by_name() {
     assert!(format!("{:?}", submissions[0].intent).contains("api/v2"));
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::semantic_search_returns_local_content_and_opens_the_exact_result
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::semantic_search_returns_local_content_and_opens_the_exact_result
 #[test]
 fn search_050_the_search_tools_query_step_and_open_a_result() {
     guide_has(&["| Search | Query, step through results, open a result, close |"]);
@@ -439,7 +439,7 @@ fn search_050_the_search_tools_query_step_and_open_a_result() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/control/settings.rs::setting_values_are_normalized_without_accepting_unknown_paths
+/// REQ: PORT:src/ilium-client/src/control/settings.rs::setting_values_are_normalized_without_accepting_unknown_paths
 #[test]
 fn settings_050_values_are_normalized_and_unknown_keys_refused() {
     let mut host = enabled_client("semantic_vad");
@@ -459,7 +459,7 @@ fn settings_050_values_are_normalized_and_unknown_keys_refused() {
     );
 }
 
-/// REQ: PORT:ilium/tests/voice_say_e2e.rs::voice_say_reaches_a_terminal_through_the_real_voice_pipeline
+/// REQ: PORT:src/ilium/tests/voice_say_e2e.rs::voice_say_reaches_a_terminal_through_the_real_voice_pipeline
 #[test]
 fn e2e_052_a_say_request_from_the_server_is_accepted_by_the_client_and_comes_back() {
     let mut server = crate::common::server_host();

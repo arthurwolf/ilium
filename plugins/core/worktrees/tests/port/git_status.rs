@@ -1,4 +1,4 @@
-//! Twins of ilium-server/src/git_status.rs: the probe schedule and the status the server side
+//! Twins of src/ilium-server/src/git_status.rs: the probe schedule and the status the server side
 //! publishes on the `changed` topic (the originals tested the private probe state).
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -21,7 +21,7 @@ fn git_calls(host: &mut FakeHost) -> usize {
     host.process().calls().len()
 }
 
-/// REQ: F-069, PORT:ilium-server/src/git_status.rs::retry_delay_doubles_and_caps
+/// REQ: F-069, PORT:src/ilium-server/src/git_status.rs::retry_delay_doubles_and_caps
 #[test]
 fn port_069_after_failed_probes_the_delay_doubles_from_10_seconds_and_caps_at_300() {
     let mut host = host_with_worktree();
@@ -46,7 +46,7 @@ fn port_069_after_failed_probes_the_delay_doubles_from_10_seconds_and_caps_at_30
     }
 }
 
-/// REQ: F-069, PORT:ilium-server/src/git_status.rs::cheap_head_refresh_preserves_last_full_dirty_counts, PORT:ilium-server/src/git_status.rs::fingerprint_detects_reflog_change_and_missing_head
+/// REQ: F-069, PORT:src/ilium-server/src/git_status.rs::cheap_head_refresh_preserves_last_full_dirty_counts, PORT:src/ilium-server/src/git_status.rs::fingerprint_detects_reflog_change_and_missing_head
 #[test]
 fn port_069_a_head_change_publishes_the_new_branch_and_keeps_the_dirty_count() {
     let mut host = host_with_worktree();
@@ -70,7 +70,7 @@ fn port_069_a_head_change_publishes_the_new_branch_and_keeps_the_dirty_count() {
     assert_eq!(published["modified"], json!(3));
 }
 
-/// REQ: F-069, PORT:ilium-server/src/git_status.rs::initial_cheap_status_is_not_claimed_as_full
+/// REQ: F-069, PORT:src/ilium-server/src/git_status.rs::initial_cheap_status_is_not_claimed_as_full
 #[test]
 fn port_069_the_first_publication_before_any_probe_is_not_claimed_as_fully_checked() {
     let mut host = host_with_worktree();
@@ -83,7 +83,7 @@ fn port_069_the_first_publication_before_any_probe_is_not_claimed_as_fully_check
     );
 }
 
-/// REQ: F-069, PORT:ilium-server/src/git_status.rs::initial_cheap_status_is_not_claimed_as_full
+/// REQ: F-069, PORT:src/ilium-server/src/git_status.rs::initial_cheap_status_is_not_claimed_as_full
 #[test]
 fn port_069_a_completed_probe_claims_a_full_check() {
     let mut host = host_with_worktree();
@@ -96,7 +96,7 @@ fn port_069_a_completed_probe_claims_a_full_check() {
     );
 }
 
-/// REQ: F-069, PORT:ilium-server/src/git_status.rs::first_cheap_baseline_keeps_full_commit_subject_until_head_changes
+/// REQ: F-069, PORT:src/ilium-server/src/git_status.rs::first_cheap_baseline_keeps_full_commit_subject_until_head_changes
 #[test]
 fn port_069_the_commit_subject_is_kept_while_head_is_unchanged_and_not_reused_after_a_head_change()
 {
@@ -135,7 +135,7 @@ fn port_069_the_commit_subject_is_kept_while_head_is_unchanged_and_not_reused_af
     );
 }
 
-/// REQ: F-069, PORT:ilium-server/src/git_status.rs::disappearance_and_return_do_not_reuse_old_full_counts
+/// REQ: F-069, PORT:src/ilium-server/src/git_status.rs::disappearance_and_return_do_not_reuse_old_full_counts
 #[test]
 fn port_069_a_missing_worktree_is_published_with_zero_counts_and_no_subject() {
     let mut host = host_with_worktree();
@@ -157,7 +157,7 @@ fn port_069_a_missing_worktree_is_published_with_zero_counts_and_no_subject() {
     assert!(published["last_commit_subject"].is_null(), "{published}");
 }
 
-/// REQ: F-069, PORT:ilium-server/src/git_status.rs::disappearance_and_return_do_not_reuse_old_full_counts
+/// REQ: F-069, PORT:src/ilium-server/src/git_status.rs::disappearance_and_return_do_not_reuse_old_full_counts
 #[test]
 fn port_069_a_worktree_that_returns_does_not_reuse_the_old_counts() {
     let mut host = host_with_worktree();

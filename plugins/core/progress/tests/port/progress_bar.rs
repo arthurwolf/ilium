@@ -1,4 +1,4 @@
-//! Footer rows (original ilium-client/src/progress_bar.rs).
+//! Footer rows (original src/ilium-client/src/progress_bar.rs).
 
 use serde_json::{json, Value};
 
@@ -12,7 +12,7 @@ fn one(status: &str, percent: f64, message: &str, details: &str, error: Value) -
 const DETAILS: &str = "What: compile the app for release\nWhy: you asked for a deployable build\nNext: install and verify it";
 const MESSAGE: &str = "Building the release binaries - crate 4 of 10";
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::footer_advertises_hover_details_only_when_details_exist
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::footer_advertises_hover_details_only_when_details_exist
 #[test]
 fn port_061_the_footer_advertises_hover_details_only_when_details_exist() {
     let mut host = activated_client();
@@ -28,7 +28,7 @@ fn port_061_the_footer_advertises_hover_details_only_when_details_exist() {
     assert!(!footer(&mut host, 100, 12).contains("hover for details"));
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::footer_never_prints_the_long_description
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::footer_never_prints_the_long_description
 #[test]
 fn port_061_the_footer_never_prints_the_long_details_text() {
     let mut host = activated_client();
@@ -43,7 +43,7 @@ fn port_061_the_footer_never_prints_the_long_details_text() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::hover_tooltip_carries_message_details_and_identity
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::hover_tooltip_carries_message_details_and_identity
 #[test]
 fn port_061_the_hover_tooltip_carries_message_details_and_identity() {
     let mut host = activated_client();
@@ -62,7 +62,7 @@ fn port_061_the_hover_tooltip_carries_message_details_and_identity() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::identity_is_omitted_before_critical_evidence_when_space_is_tight
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::identity_is_omitted_before_critical_evidence_when_space_is_tight
 #[test]
 fn port_061_identity_is_dropped_before_the_error_evidence_when_rows_are_tight() {
     let mut host = activated_client();
@@ -76,7 +76,7 @@ fn port_061_identity_is_dropped_before_the_error_evidence_when_rows_are_tight() 
     assert!(text.contains("exit status 7"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::monitor_failure_is_not_rendered_as_task_error
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::monitor_failure_is_not_rendered_as_task_error
 #[test]
 fn port_061_a_failed_monitor_is_shown_as_monitor_failed_and_not_as_a_task_error() {
     let mut host = activated_client();
@@ -96,7 +96,7 @@ fn port_061_a_failed_monitor_is_shown_as_monitor_failed_and_not_as_a_task_error(
     assert!(!text.contains("Task error:"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::monitors_that_do_not_fit_are_counted_on_the_last_row
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::monitors_that_do_not_fit_are_counted_on_the_last_row
 #[test]
 fn port_061_monitors_that_do_not_fit_are_counted_on_the_last_row() {
     let mut host = activated_client();
@@ -113,7 +113,7 @@ fn port_061_monitors_that_do_not_fit_are_counted_on_the_last_row() {
     assert!(text.contains("+3 more monitors"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::progress_slot_exists_before_a_report
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::progress_slot_exists_before_a_report
 #[test]
 fn port_061_the_footer_view_exists_before_any_report_and_draws_no_gauge() {
     let mut host = activated_client();
@@ -121,7 +121,7 @@ fn port_061_the_footer_view_exists_before_any_report_and_draws_no_gauge() {
     assert!(!text.contains('%') && !text.contains("RUNNING"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::several_monitors_share_the_footer_one_gauge_row_each
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::several_monitors_share_the_footer_one_gauge_row_each
 #[test]
 fn port_061_several_monitors_share_the_footer_one_gauge_row_each() {
     let mut host = activated_client();
@@ -139,7 +139,7 @@ fn port_061_several_monitors_share_the_footer_one_gauge_row_each() {
     assert!(text.contains("build") && text.contains("tests"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::small_progress_slot_retains_the_end_of_task_details
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::small_progress_slot_retains_the_end_of_task_details
 #[test]
 fn port_061_a_narrow_footer_keeps_the_start_and_the_end_of_the_message() {
     let mut host = activated_client();
@@ -154,7 +154,7 @@ fn port_061_a_narrow_footer_keeps_the_start_and_the_end_of_the_message() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::terminal_statuses_have_distinct_labels_and_details
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::terminal_statuses_have_distinct_labels_and_details
 #[test]
 fn port_061_done_and_error_have_distinct_labels_and_details() {
     let mut host = activated_client();
@@ -177,7 +177,7 @@ fn port_061_done_and_error_have_distinct_labels_and_details() {
     assert!(text.contains("Task error: exit status 7"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::the_footer_reserves_status_plus_the_configured_detail_budget
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::the_footer_reserves_status_plus_the_configured_detail_budget
 #[test]
 fn port_061_the_footer_is_limited_to_the_configured_line_budget() {
     let mut host = activated_client();
@@ -203,7 +203,7 @@ fn port_061_the_footer_is_limited_to_the_configured_line_budget() {
     assert_eq!(rows, 2, "{rows}");
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::the_gauge_uses_distinct_filled_and_unfilled_glyphs
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::the_gauge_uses_distinct_filled_and_unfilled_glyphs
 #[test]
 fn port_061_the_gauge_uses_distinct_filled_and_unfilled_glyphs() {
     let mut host = activated_client();
@@ -215,7 +215,7 @@ fn port_061_the_gauge_uses_distinct_filled_and_unfilled_glyphs() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/progress_bar.rs::zero_detail_budget_reserves_only_the_status_row
+/// REQ: PORT:src/ilium-client/src/progress_bar.rs::zero_detail_budget_reserves_only_the_status_row
 #[test]
 fn port_061_a_line_budget_of_one_draws_one_row_and_a_budget_of_zero_is_rejected_out_of_range() {
     let mut host = activated_client();

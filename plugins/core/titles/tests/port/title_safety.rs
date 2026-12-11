@@ -4,7 +4,7 @@ use ilium_plugin_sdk::types::*;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-core/tests/title_safety.rs::ai_restructure_does_not_claim_user_title_ownership, PORT:ilium-core/tests/title_safety.rs::regrouping_keeps_genuine_manual_title_ownership
+/// REQ: PORT:src/ilium-core/tests/title_safety.rs::ai_restructure_does_not_claim_user_title_ownership, PORT:src/ilium-core/tests/title_safety.rs::regrouping_keeps_genuine_manual_title_ownership
 #[test]
 fn port_041_refused_rename_is_not_retried() {
     let mut host = activated_server();

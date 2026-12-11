@@ -1,4 +1,4 @@
-//! Twin of the cost-related test in ilium-client/src/filesystem/ordered.rs: the ordered filesystem writer's
+//! Twin of the cost-related test in src/ilium-client/src/filesystem/ordered.rs: the ordered filesystem writer's
 //! admission of configuration writes.
 
 use serde_json::{json, Value};
@@ -7,7 +7,7 @@ use crate::common::client;
 
 const MIB: u64 = 1024 * 1024;
 
-/// REQ: PORT:ilium-client/src/filesystem/ordered.rs::original_configuration_cost_refuses_seventh_write_locally_before_capture
+/// REQ: PORT:src/ilium-client/src/filesystem/ordered.rs::original_configuration_cost_refuses_seventh_write_locally_before_capture
 #[test]
 fn port_ordered_original_configuration_cost_refuses_seventh_write_locally_before_capture() {
     let reply = client(

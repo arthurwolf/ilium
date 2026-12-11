@@ -60,14 +60,14 @@ class native_fixture:  # Model synthetic custody.
                 output.write_text('[workspace.package]\nversion = "0.1.0"\n', encoding='utf-8')  # Write valid source metadata.
             elif name == 'Cargo.lock':  # Provide distinct lock bytes.
                 output.write_text('# Synthetic test lock; no build or licence proof.\n', encoding='utf-8')  # Label synthetic build evidence.
-            elif name == 'release/targets.toml' or name.startswith('release/scripts/') or name.startswith('ilium-animation-js/assets/packages/'):  # Use exact current policy, helpers and binary packages.
+            elif name == 'release/targets.toml' or name.startswith('release/scripts/') or name.startswith('src/ilium-animation-js/assets/packages/'):  # Use exact current policy, helpers and binary packages.
                 shutil.copyfile(original, output)  # Copy without executing source.
             else:  # Supply inert custody inputs.
                 output.write_text('# Synthetic acceptance wrapper; never invoked.\n' if name.endswith('.py') else '{}\n', encoding='utf-8')  # Keep wrapper inert/JSON valid.
         self.target = release_tool.selected_target(self.manifest, arch + '-apple-darwin')  # Use unchanged target manifest.
         self.archive = self.native / self.target['archive']  # Preserve native archive name.
         self.runtime_name = 'libonnxruntime.1.24.2.dylib'  # Use versioned ORT name.
-        self.payload = {'ilium': fixture_macho(arch, True, b'client'), 'ilium-server': fixture_macho(arch, True, b'server'), 'ilium-animation-helper': fixture_macho(arch, True, b'helper'), **{name: (root / 'ilium-animation-js/assets/packages' / name).read_bytes() for name in release_tool.APPROVED_PACKAGES}, self.runtime_name: fixture_macho(arch, False, b'packaged-runtime'), 'VERSION': b'0.1.0\n', 'THIRD-PARTY.txt': b'Reviewed synthetic licence fixture; no redistribution proof.\n'}  # Define exact synthetic payload.
+        self.payload = {'ilium': fixture_macho(arch, True, b'client'), 'ilium-server': fixture_macho(arch, True, b'server'), 'ilium-animation-helper': fixture_macho(arch, True, b'helper'), **{name: (root / 'src/ilium-animation-js/assets/packages' / name).read_bytes() for name in release_tool.APPROVED_PACKAGES}, self.runtime_name: fixture_macho(arch, False, b'packaged-runtime'), 'VERSION': b'0.1.0\n', 'THIRD-PARTY.txt': b'Reviewed synthetic licence fixture; no redistribution proof.\n'}  # Define exact synthetic payload.
         self.files = {name: hashlib.sha256(data).hexdigest() for name, data in self.payload.items()}  # Hash post-relocation payload.
         candidate = self.native / 'candidate'  # Retain separate candidate tree.
         candidate.mkdir()  # Create flat candidate root.

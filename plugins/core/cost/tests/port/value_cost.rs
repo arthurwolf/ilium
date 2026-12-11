@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/value_cost.rs: value-dialog targets for the cost settings rows.
+//! Twins of src/ilium-client/src/value_cost.rs: value-dialog targets for the cost settings rows.
 //!
 //! Request: `{settings:{...overrides}, row, ...}`; reply carries `ok`, the `settings` after the edit and,
 //! for choice dialogs, `options` (count) and `selected_id`.
@@ -11,7 +11,7 @@ fn edit(request: Value) -> Value {
     client("value-cost.edit", request)
 }
 
-/// REQ: PORT:ilium-client/src/value_cost.rs::budget_rejects_changed_units_and_keeps_exact_valid_intermediates
+/// REQ: PORT:src/ilium-client/src/value_cost.rs::budget_rejects_changed_units_and_keeps_exact_valid_intermediates
 #[test]
 fn port_value_cost_budget_rejects_changed_units_and_keeps_exact_valid_intermediates() {
     let settings = json!({ "calibration": "budget" });
@@ -27,7 +27,7 @@ fn port_value_cost_budget_rejects_changed_units_and_keeps_exact_valid_intermedia
     assert_eq!(rejected["settings"]["metric"], json!("quota"));
 }
 
-/// REQ: PORT:ilium-client/src/value_cost.rs::custom_thresholds_and_every_preset_are_recoverable_without_cycling
+/// REQ: PORT:src/ilium-client/src/value_cost.rs::custom_thresholds_and_every_preset_are_recoverable_without_cycling
 #[test]
 fn port_value_cost_custom_thresholds_and_every_preset_are_recoverable_without_cycling() {
     let settings = json!({ "calibration": "fixed_bands", "fixed_cuts": [1.1, 2.2, 3.3, 4.4] });
@@ -50,7 +50,7 @@ fn port_value_cost_custom_thresholds_and_every_preset_are_recoverable_without_cy
     assert_eq!(back["ok"], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/value_cost.rs::hidden_rows_invalid_numbers_and_unknown_options_never_mutate
+/// REQ: PORT:src/ilium-client/src/value_cost.rs::hidden_rows_invalid_numbers_and_unknown_options_never_mutate
 #[test]
 fn port_value_cost_hidden_rows_invalid_numbers_and_unknown_options_never_mutate() {
     let settings = json!({});
@@ -72,7 +72,7 @@ fn port_value_cost_hidden_rows_invalid_numbers_and_unknown_options_never_mutate(
     assert_eq!(reply["settings"], settings);
 }
 
-/// REQ: PORT:ilium-client/src/value_cost.rs::selectors_offer_the_full_metric_and_calibration_catalogs
+/// REQ: PORT:src/ilium-client/src/value_cost.rs::selectors_offer_the_full_metric_and_calibration_catalogs
 #[test]
 fn port_value_cost_selectors_offer_the_full_metric_and_calibration_catalogs() {
     let metric = edit(json!({ "settings": {}, "row": "metric", "set_choice": "quota" }));

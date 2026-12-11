@@ -8,7 +8,7 @@ The snapshot files, the rolling backups, the ordered event journal and the `iliu
 
 ### What it covers
 
-- JSON snapshots and rolling snapshot backups, described in the user documentation page `session-recovery.md` ("Session recovery" in the Ilium user docs, `src/docs/session-recovery.md`).
+- JSON snapshots and rolling snapshot backups, described in the user documentation page `session-recovery.md` ("Session recovery" in the Ilium user docs, `docs/user/session-recovery.md`).
 - Restore after a restart and the recovery policy.
 - Resuming verified agent sessions, so an agent pane continues its own conversation.
 - Detach and reattach, and sessions per project.

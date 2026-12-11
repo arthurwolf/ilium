@@ -50,7 +50,7 @@ class LinuxTarballTests(unittest.TestCase):
                         'VERSION': b'0.1.1-linux.1\n', 'THIRD-PARTY.txt': b'reviewed synthetic licence text',
                         'libonnxruntime.so.1': b'synthetic runtime; never loaded'}
         for name in self.target['packages']:
-            self.content[name] = (ROOT / 'ilium-animation-js/assets/packages' / name).read_bytes()
+            self.content[name] = (ROOT / 'src/ilium-animation-js/assets/packages' / name).read_bytes()
         files = {name: release_tool.digest(data) for name, data in self.content.items()}
         self.audit = {'schema': 1, 'state': 'passed', 'publication_allowed': True,
                       'target': gate.TARGET, 'tag': gate.TAG, 'version': gate.TAG[1:],

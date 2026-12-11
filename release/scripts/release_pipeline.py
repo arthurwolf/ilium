@@ -617,7 +617,7 @@ def native(arguments):
     if target['os'] == 'linux':
         sandbox_receipt = retain_native_sandbox_artifact(sandbox_log, output / 'evidence/sandbox')
         sandbox_receipt.update(target=arguments.target, tag=arguments.tag,
-                               source_sha256=sha(root / 'ilium-platform/tests/native_animation_sandbox.rs'),
+                               source_sha256=sha(root / 'src/ilium-platform/tests/native_animation_sandbox.rs'),
                                helper_sha256=audit['files']['ilium-animation-helper'])
         write_json(output / 'evidence/native-sandbox-artifact.json', sandbox_receipt)
     runtimes = release_tool.read_json(output / 'runtime-inventory.json')['files']

@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::a_budget_of_one_keeps_only_the_first_line_marked_as_the_seam
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::a_budget_of_one_keeps_only_the_first_line_marked_as_the_seam
 #[test]
 fn port_last_prompt_banner_a_budget_of_one_keeps_only_the_first_line_marked_as_the_seam() {
     check(
@@ -28,7 +28,7 @@ fn port_last_prompt_banner_a_budget_of_one_keeps_only_the_first_line_marked_as_t
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::a_long_single_line_word_wraps_instead_of_being_clipped
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::a_long_single_line_word_wraps_instead_of_being_clipped
 #[test]
 fn port_last_prompt_banner_a_long_single_line_word_wraps_instead_of_being_clipped() {
     check(
@@ -39,7 +39,7 @@ fn port_last_prompt_banner_a_long_single_line_word_wraps_instead_of_being_clippe
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::a_narrow_width_of_zero_does_not_panic
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::a_narrow_width_of_zero_does_not_panic
 #[test]
 fn port_last_prompt_banner_a_narrow_width_of_zero_does_not_panic() {
     check(
@@ -50,7 +50,7 @@ fn port_last_prompt_banner_a_narrow_width_of_zero_does_not_panic() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::a_prompt_exactly_at_the_wrap_boundary_stays_on_one_row
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::a_prompt_exactly_at_the_wrap_boundary_stays_on_one_row
 #[test]
 fn port_last_prompt_banner_a_prompt_exactly_at_the_wrap_boundary_stays_on_one_row() {
     check(
@@ -61,7 +61,7 @@ fn port_last_prompt_banner_a_prompt_exactly_at_the_wrap_boundary_stays_on_one_ro
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::a_word_wider_than_the_column_hard_breaks_at_grapheme_boundaries
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::a_word_wider_than_the_column_hard_breaks_at_grapheme_boundaries
 #[test]
 fn port_last_prompt_banner_a_word_wider_than_the_column_hard_breaks_at_grapheme_boundaries() {
     check(
@@ -72,7 +72,7 @@ fn port_last_prompt_banner_a_word_wider_than_the_column_hard_breaks_at_grapheme_
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::a_zero_budget_is_treated_as_one
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::a_zero_budget_is_treated_as_one
 #[test]
 fn port_last_prompt_banner_a_zero_budget_is_treated_as_one() {
     check(
@@ -83,7 +83,7 @@ fn port_last_prompt_banner_a_zero_budget_is_treated_as_one() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::a_zero_prompt_budget_still_reserves_one_row
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::a_zero_prompt_budget_still_reserves_one_row
 #[test]
 fn port_last_prompt_banner_a_zero_prompt_budget_still_reserves_one_row() {
     check(
@@ -94,7 +94,7 @@ fn port_last_prompt_banner_a_zero_prompt_budget_still_reserves_one_row() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::blank_lines_inside_a_multiline_prompt_survive_wrapping_as_empty_rows
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::blank_lines_inside_a_multiline_prompt_survive_wrapping_as_empty_rows
 #[test]
 fn port_last_prompt_banner_blank_lines_inside_a_multiline_prompt_survive_wrapping_as_empty_rows() {
     check(
@@ -105,7 +105,7 @@ fn port_last_prompt_banner_blank_lines_inside_a_multiline_prompt_survive_wrappin
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::lone_carriage_returns_split_lines_same_as_line_feeds
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::lone_carriage_returns_split_lines_same_as_line_feeds
 #[test]
 fn port_last_prompt_banner_lone_carriage_returns_split_lines_same_as_line_feeds() {
     check(
@@ -116,7 +116,7 @@ fn port_last_prompt_banner_lone_carriage_returns_split_lines_same_as_line_feeds(
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::odd_budgets_give_the_extra_kept_line_to_the_head
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::odd_budgets_give_the_extra_kept_line_to_the_head
 #[test]
 fn port_last_prompt_banner_odd_budgets_give_the_extra_kept_line_to_the_head() {
     check(
@@ -127,7 +127,7 @@ fn port_last_prompt_banner_odd_budgets_give_the_extra_kept_line_to_the_head() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::over_budget_keeps_first_two_and_last_two_at_the_default_of_four
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::over_budget_keeps_first_two_and_last_two_at_the_default_of_four
 #[test]
 fn port_last_prompt_banner_over_budget_keeps_first_two_and_last_two_at_the_default_of_four() {
     check(
@@ -138,7 +138,7 @@ fn port_last_prompt_banner_over_budget_keeps_first_two_and_last_two_at_the_defau
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::small_prompt_slot_retains_the_end_of_the_prompt
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::small_prompt_slot_retains_the_end_of_the_prompt
 #[test]
 fn port_last_prompt_banner_small_prompt_slot_retains_the_end_of_the_prompt() {
     check(
@@ -149,7 +149,7 @@ fn port_last_prompt_banner_small_prompt_slot_retains_the_end_of_the_prompt() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::text_at_or_under_budget_keeps_every_line_untouched
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::text_at_or_under_budget_keeps_every_line_untouched
 #[test]
 fn port_last_prompt_banner_text_at_or_under_budget_keeps_every_line_untouched() {
     check(
@@ -160,7 +160,7 @@ fn port_last_prompt_banner_text_at_or_under_budget_keeps_every_line_untouched() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::the_prompt_slot_reserves_the_full_configured_budget
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::the_prompt_slot_reserves_the_full_configured_budget
 #[test]
 fn port_last_prompt_banner_the_prompt_slot_reserves_the_full_configured_budget() {
     check(
@@ -171,7 +171,7 @@ fn port_last_prompt_banner_the_prompt_slot_reserves_the_full_configured_budget()
     );
 }
 
-/// REQ: PORT:ilium-client/src/last_prompt_banner.rs::wrapping_that_still_exceeds_max_lines_is_middle_truncated_over_wrapped_rows
+/// REQ: PORT:src/ilium-client/src/last_prompt_banner.rs::wrapping_that_still_exceeds_max_lines_is_middle_truncated_over_wrapped_rows
 #[test]
 fn port_last_prompt_banner_wrapping_that_still_exceeds_max_lines_is_middle_truncated_over_wrapped_rows(
 ) {

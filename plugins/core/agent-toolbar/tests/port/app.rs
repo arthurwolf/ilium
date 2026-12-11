@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::agent_toolbar_actions_send_the_bytes_their_tooltip_promises
+/// REQ: PORT:src/ilium-client/src/app.rs::agent_toolbar_actions_send_the_bytes_their_tooltip_promises
 #[test]
 fn port_app_agent_toolbar_actions_send_the_bytes_their_tooltip_promises() {
     check(
@@ -28,7 +28,7 @@ fn port_app_agent_toolbar_actions_send_the_bytes_their_tooltip_promises() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::closing_the_agent_toolbar_hides_it_and_resizes_the_pty_back_up
+/// REQ: PORT:src/ilium-client/src/app.rs::closing_the_agent_toolbar_hides_it_and_resizes_the_pty_back_up
 #[test]
 fn port_app_closing_the_agent_toolbar_hides_it_and_resizes_the_pty_back_up() {
     check(
@@ -39,7 +39,7 @@ fn port_app_closing_the_agent_toolbar_hides_it_and_resizes_the_pty_back_up() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::open_agent_toolbar_model_submenu_anchors_below_the_clicked_tier_button
+/// REQ: PORT:src/ilium-client/src/app.rs::open_agent_toolbar_model_submenu_anchors_below_the_clicked_tier_button
 #[test]
 fn port_app_open_agent_toolbar_model_submenu_anchors_below_the_clicked_tier_button() {
     check(
@@ -50,7 +50,7 @@ fn port_app_open_agent_toolbar_model_submenu_anchors_below_the_clicked_tier_butt
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::pixel_header_toolbar_action_rebuilds_rendered_markdown_as_plain_text
+/// REQ: PORT:src/ilium-client/src/app.rs::pixel_header_toolbar_action_rebuilds_rendered_markdown_as_plain_text
 #[test]
 fn port_app_pixel_header_toolbar_action_rebuilds_rendered_markdown_as_plain_text() {
     check(
@@ -61,7 +61,7 @@ fn port_app_pixel_header_toolbar_action_rebuilds_rendered_markdown_as_plain_text
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::toolbar_agent_actions_explain_themselves_on_a_dead_agent_pane
+/// REQ: PORT:src/ilium-client/src/app.rs::toolbar_agent_actions_explain_themselves_on_a_dead_agent_pane
 #[test]
 fn port_app_toolbar_agent_actions_explain_themselves_on_a_dead_agent_pane() {
     check(

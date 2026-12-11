@@ -1,10 +1,10 @@
-//! Twin of the startup-offer test in ilium-client/src/app.rs. The plugin replaces the startup offer dialog
+//! Twin of the startup-offer test in src/ilium-client/src/app.rs. The plugin replaces the startup offer dialog
 //! with the Setup tab (manual page "Setup tab"), so "no offer is queued" is observed as: no confirm dialog
 //! is open and every row reports set up once all targets carry the current blocks.
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/app.rs::fully_configured_targets_do_not_queue_setup_prompts
+/// REQ: PORT:src/ilium-client/src/app.rs::fully_configured_targets_do_not_queue_setup_prompts
 #[test]
 fn port_app_01_fully_configured_targets_do_not_queue_setup_prompts() {
     let mut host = project_host();

@@ -400,7 +400,7 @@
 <li>No grant. <code>codec</code> is always granted in the server, client and scene worlds, and in job instances.</li>
 <li>Rust: the <code>ilium-plugin-sdk</code> crate, module <code>ilium_plugin_sdk::host::codec</code>.</li>
 <li>TypeScript: the <code>@ilium/plugin-sdk</code> package, subpath <code>@ilium/plugin-sdk/host/codec</code>.</li>
-<li>Inputs of up to 16 MiB per call. Larger work belongs in a job, see <a href="/pages/background-jobs/">background jobs</a>.</li>
+<li>Compression and image inputs are limited to 16 MiB per call. SHA-256 has no codec-specific input limit.</li>
 </ul>
 <h3 id="interface">Interface</h3>
 <p>Interface version: <code>ilium:host/codec@0.1.0</code>.</p>
@@ -435,7 +435,7 @@ rasterize-text: func(request: raster-text) -&gt; result&lt;decoded-image, plugin
 <td><code>inflate</code></td>
 <td><code>format</code>, <code>data</code>, <code>max-output: u32</code></td>
 <td>bytes</td>
-<td>Decompresses zlib, gzip or raw deflate data. Refused if the output is longer than <code>max-output</code>, which may be at most 64 MiB.</td>
+<td>Decompresses one complete zlib, gzip or raw deflate stream. Trailing bytes, including additional gzip members, are refused. Refused if the output is longer than <code>max-output</code>, which may be at most 64 MiB.</td>
 </tr>
 <tr>
 <td><code>deflate</code></td>
@@ -459,7 +459,7 @@ rasterize-text: func(request: raster-text) -&gt; result&lt;decoded-image, plugin
 <td><code>sha256</code></td>
 <td><code>data</code></td>
 <td>32 bytes</td>
-<td>Returns the SHA-256 digest. It fails with <code>invalid-argument</code> for input above 16 MiB.</td>
+<td>Returns the SHA-256 digest.</td>
 </tr>
 <tr>
 <td><code>rasterize-text</code></td>
@@ -509,7 +509,7 @@ rasterize-text: func(request: raster-text) -&gt; result&lt;decoded-image, plugin
 </thead>
 <tbody>
 <tr>
-<td>Input of any function</td>
+<td>Compression or image input</td>
 <td>16 MiB</td>
 <td><code>invalid-argument</code></td>
 </tr>
@@ -520,7 +520,12 @@ rasterize-text: func(request: raster-text) -&gt; result&lt;decoded-image, plugin
 </tr>
 <tr>
 <td>Pixels in <code>decode-image</code></td>
-<td><code>max-pixels</code>, and never more than 67,108,864</td>
+<td><code>max-pixels</code></td>
+<td><code>quota-exceeded</code></td>
+</tr>
+<tr>
+<td><code>decode-image</code> <code>max-pixels</code></td>
+<td>at most 67,108,864</td>
 <td><code>invalid-argument</code></td>
 </tr>
 <tr>
@@ -537,6 +542,11 @@ rasterize-text: func(request: raster-text) -&gt; result&lt;decoded-image, plugin
 <td><code>rasterize-text</code> <code>max-width-px</code></td>
 <td>1 to 16,384</td>
 <td><code>invalid-argument</code></td>
+</tr>
+<tr>
+<td><code>rasterize-text</code> output</td>
+<td>at most 1 GiB of RGBA bytes</td>
+<td><code>quota-exceeded</code></td>
 </tr>
 </tbody>
 </table>
@@ -654,7 +664,7 @@ export function inflateAndHash(path: FsPath): { plain: Uint8Array; digest: Uint8
 <line x1="96" y1="79" x2="150" y2="58" stroke="currentColor" marker-end="url(#codec-arrow)"/>
 <rect x="152" y="36" width="110" height="38" rx="6" fill="none" stroke="currentColor"/>
 <text x="207" y="52" font-size="11" text-anchor="middle" fill="currentColor">codec</text>
-<text x="207" y="66" font-size="9" text-anchor="middle" fill="currentColor">sync, 16 MiB in</text>
+<text x="207" y="66" font-size="9" text-anchor="middle" fill="currentColor">sync codec calls</text>
 <line x1="262" y1="55" x2="316" y2="55" stroke="currentColor" marker-end="url(#codec-arrow)"/>
 <text x="289" y="48" font-size="9" text-anchor="middle" fill="currentColor">rgba, digest</text>
 <rect x="318" y="14" width="116" height="34" rx="6" fill="none" stroke="currentColor"/>
@@ -686,13 +696,18 @@ export function inflateAndHash(path: FsPath): { plain: Uint8Array; digest: Uint8
 <tbody>
 <tr>
 <td><code>invalid-argument</code></td>
-<td>every function</td>
+<td>compression and image functions</td>
 <td>Input over 16 MiB.</td>
 </tr>
 <tr>
 <td><code>invalid-argument</code></td>
 <td><code>inflate</code></td>
-<td><code>max-output</code> over 64 MiB, output longer than <code>max-output</code>, or corrupt data.</td>
+<td><code>max-output</code> over 64 MiB, or corrupt data.</td>
+</tr>
+<tr>
+<td><code>quota-exceeded</code></td>
+<td><code>inflate</code></td>
+<td>Output longer than <code>max-output</code>.</td>
 </tr>
 <tr>
 <td><code>invalid-argument</code></td>
@@ -702,7 +717,12 @@ export function inflateAndHash(path: FsPath): { plain: Uint8Array; digest: Uint8
 <tr>
 <td><code>invalid-argument</code></td>
 <td><code>image-info</code>, <code>decode-image</code></td>
-<td>Corrupt data, <code>frame</code> out of range, or more pixels than <code>max-pixels</code> or 67,108,864.</td>
+<td>Corrupt data, <code>frame</code> out of range, or a <code>max-pixels</code> argument above 67,108,864.</td>
+</tr>
+<tr>
+<td><code>quota-exceeded</code></td>
+<td><code>decode-image</code></td>
+<td>Width times height exceeds <code>max-pixels</code>.</td>
 </tr>
 <tr>
 <td><code>invalid-argument</code></td>

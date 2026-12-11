@@ -19,7 +19,7 @@ fn choose(host: &mut ilium_plugin_sdk::testing::FakeHost, index: u32) {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::freezing_stores_the_provider_session_resume_command
+/// REQ: PORT:src/ilium-client/src/app.rs::freezing_stores_the_provider_session_resume_command
 #[test]
 fn port_085_the_chosen_provider_is_stored_in_the_plugin_settings() {
     let mut host = client_host(json!({}));
@@ -27,7 +27,7 @@ fn port_085_the_chosen_provider_is_stored_in_the_plugin_settings() {
     assert!(host.settings().section_value("provider").is_some());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::freezing_stores_the_provider_session_resume_command
+/// REQ: PORT:src/ilium-client/src/app.rs::freezing_stores_the_provider_session_resume_command
 #[test]
 fn port_085_the_stored_provider_is_the_last_one_chosen() {
     let mut host = client_host(json!({}));
@@ -38,7 +38,7 @@ fn port_085_the_stored_provider_is_the_last_one_chosen() {
     assert_eq!(host.settings().section_value("provider"), first);
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::line_provider_pointer_cycles_both_directions_and_picker_retains_prompt
+/// REQ: PORT:src/ilium-client/src/mouse.rs::line_provider_pointer_cycles_both_directions_and_picker_retains_prompt
 #[test]
 fn port_085_choosing_index_zero_then_one_then_zero_returns_to_the_first_value() {
     let mut host = client_host(json!({}));
@@ -51,7 +51,7 @@ fn port_085_choosing_index_zero_then_one_then_zero_returns_to_the_first_value() 
     assert_eq!(host.settings().section_value("provider"), first);
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::line_provider_pointer_cycles_both_directions_and_picker_retains_prompt
+/// REQ: PORT:src/ilium-client/src/mouse.rs::line_provider_pointer_cycles_both_directions_and_picker_retains_prompt
 #[test]
 fn port_085_each_choice_writes_exactly_one_provider_key() {
     let mut host = client_host(json!({}));
@@ -62,7 +62,7 @@ fn port_085_each_choice_writes_exactly_one_provider_key() {
     assert!(writes.iter().all(|write| write.0 == "provider"));
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::recorded_model_icon_overrides_provider_icon_only_for_icon_identifiers
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::recorded_model_icon_overrides_provider_icon_only_for_icon_identifiers
 #[test]
 fn port_085_the_model_row_text_is_not_replaced_by_a_provider_value() {
     let mut host = client_host(json!({}));
@@ -73,7 +73,7 @@ fn port_085_the_model_row_text_is_not_replaced_by_a_provider_value() {
     assert!(after.contains("Model"));
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::rendered_tree_rows_match_supported_model_glyphs_and_provider_fallbacks
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::rendered_tree_rows_match_supported_model_glyphs_and_provider_fallbacks
 #[test]
 fn port_085_every_provider_choice_renders_a_provider_row_within_the_width() {
     let mut host = client_host(json!({}));
@@ -88,7 +88,7 @@ fn port_085_every_provider_choice_renders_a_provider_row_within_the_width() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::rendered_tree_rows_show_mixed_provider_models_for_more_than_sixteen_sessions
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::rendered_tree_rows_show_mixed_provider_models_for_more_than_sixteen_sessions
 #[test]
 fn port_085_twenty_repeated_choices_keep_one_write_each_and_the_last_value() {
     let mut host = client_host(json!({}));
@@ -102,7 +102,7 @@ fn port_085_twenty_repeated_choices_keep_one_write_each_and_the_last_value() {
     assert_ne!(host.settings().section_value("provider"), zero);
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::wide_toolbar_exposes_every_registered_agent_provider
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::wide_toolbar_exposes_every_registered_agent_provider
 #[test]
 fn port_085_the_wide_tab_offers_the_provider_chooser_and_the_test_button() {
     let mut host = client_host(json!({}));
@@ -111,7 +111,7 @@ fn port_085_the_wide_tab_offers_the_provider_chooser_and_the_test_button() {
     assert!(text.contains("Test provider"));
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::wide_toolbar_exposes_every_registered_agent_provider
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::wide_toolbar_exposes_every_registered_agent_provider
 #[test]
 fn port_085_the_chooser_accepts_each_of_the_first_four_indices_without_unknown_key_loss() {
     let mut host = client_host(json!({}));

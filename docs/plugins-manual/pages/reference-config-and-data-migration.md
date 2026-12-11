@@ -87,7 +87,7 @@ The 25 frozen tab ids and their owners. The owner is the only plugin that may ho
 | `about` | About | none | Settings | none | none |
 | `setup` | Setup | `[agent_setup]` | Agent setup | none | `[agent_setup]` |
 
-The table order is the rail order, equal to `src/docs/settings.md`: User Interface, Icons, Agent Monitoring, Agent Cost, Optimization, Remote compaction, Keyboard, Terminal, Editor, Session, Git, Kanban Board, Animations, Sound, Voice control, Reset planning, Inference, LLM Instructions, Titles, Triggers, Text Triggers, Debug, API, About, Setup. Plugin tabs follow after About and Setup. The labels are the baseline labels. The high-risk marking of the API tab is a notice row inside the tab, not part of the label.
+The table order is the rail order, equal to `docs/user/settings.md`: User Interface, Icons, Agent Monitoring, Agent Cost, Optimization, Remote compaction, Keyboard, Terminal, Editor, Session, Git, Kanban Board, Animations, Sound, Voice control, Reset planning, Inference, LLM Instructions, Titles, Triggers, Text Triggers, Debug, API, About, Setup. Plugin tabs follow after About and Setup. The labels are the baseline labels. The high-risk marking of the API tab is a notice row inside the tab, not part of the label.
 
 **[COR-034]** The "Keys written" column is enforced by the host. A write through `settings.write-kernel:<tab>` that names a key outside the column fails with `settings.key-not-owned` and nothing is written, even when another tab of the same table holds that key. Several tabs share the `[ui]`, `[inference]` and `[voice]` tables; each tab rewrites only its own keys, as the baseline Settings screen does.
 
@@ -124,9 +124,9 @@ The tables below are the complete list of keys the kernel knows today (see the [
 | `[reset_planning]` | `monitor_claude`, `monitor_codex`, `time_style` | Cost | yes |
 | `[inference]` | `selected_provider`, `title_style`, `restructure_prompt_token_limit`, the sub-table `[inference.instructions]` (next row), and the provider tables `kilo_gateway`, `ollama`, `openai`, `anthropic`, `openrouter` | Inference, Titles | yes |
 | `[inference.instructions]` | seven instruction inputs | Inference, Titles, Recap, Smart copy | yes |
-| `[triggers]` | eight event keys, each with an action list; the key names are the event names in the Triggers tab of `src/docs/settings.md` | Titles | yes |
+| `[triggers]` | eight event keys, each with an action list; the key names are the event names in the Triggers tab of `docs/user/settings.md` | Titles | yes |
 | `[text_triggers]` | rule list | Text triggers | yes (server-owned) |
-| `[agent_setup]` | the global instruction file paths and the never-ask choices; the field names are those of the Setup tab in `src/docs/settings.md` | Agent setup | yes |
+| `[agent_setup]` | the global instruction file paths and the never-ask choices; the field names are those of the Setup tab in `docs/user/settings.md` | Agent setup | yes |
 | `[debug]` | `file_logging_enabled` | Kernel logger, Diagnostics | yes |
 | `[api]` | `port` | Kernel HTTP listener | at next server start |
 | `[onboarding]` | guided-setup progress, no credentials | Settings | yes |

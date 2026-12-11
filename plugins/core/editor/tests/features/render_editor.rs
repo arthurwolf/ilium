@@ -1,5 +1,5 @@
 //! Editor pane renders: line numbers, minimap column, long lines, highlighting, cursor line
-//! (core-plugin-editor.md "What the user sees", src/docs/editors-and-boards.md).
+//! (core-plugin-editor.md "What the user sees", docs/user/editors-and-boards.md).
 
 use crate::fixtures::{count_char, nodes_where, pane_tree, MAIN_RS};
 use crate::support::{active_host, open_file, render_pane};

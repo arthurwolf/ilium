@@ -33,10 +33,10 @@ pub fn traceability_text() -> String {
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("page {path:?}: {error}"))
 }
 
-/// A captured screen of the existing detector suite (ilium-detect/tests/fixtures).
+/// A captured screen of the existing detector suite (src/ilium-detect/tests/fixtures).
 pub fn fixture(name: &str) -> String {
     let path = workspace_root()
-        .join("ilium-detect/tests/fixtures")
+        .join("src/ilium-detect/tests/fixtures")
         .join(name);
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("fixture {path:?}: {error}"))
 }

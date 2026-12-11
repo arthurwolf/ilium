@@ -8,7 +8,7 @@ use serde_json::json;
 use crate::common::*;
 use crate::helpers::*;
 
-/// REQ: PORT:ilium-client/src/value_control.rs::clipping_keeps_unicode_whole_and_single_line, PORT:ilium-client/src/value_control.rs::empty_and_extreme_allocations_have_no_phantom_cells, PORT:ilium-client/src/value_control.rs::long_label_and_wide_grapheme_share_the_bounded_row, PORT:ilium-client/src/value_control.rs::wide_and_combining_value_cells_share_the_painted_geometry, PORT:ilium-client/src/value_control.rs::labels_outer_spaces_and_non_left_buttons_do_not_fall_through, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_control.rs::clipping_keeps_unicode_whole_and_single_line, PORT:src/ilium-client/src/value_control.rs::empty_and_extreme_allocations_have_no_phantom_cells, PORT:src/ilium-client/src/value_control.rs::long_label_and_wide_grapheme_share_the_bounded_row, PORT:src/ilium-client/src/value_control.rs::wide_and_combining_value_cells_share_the_painted_geometry, PORT:src/ilium-client/src/value_control.rs::labels_outer_spaces_and_non_left_buttons_do_not_fall_through, F-089, F-090
 #[test]
 fn port_089_tiny_and_huge_allocations_draw_no_phantom_cells() {
     let mut host = client_host();
@@ -36,7 +36,7 @@ fn port_089_tiny_and_huge_allocations_draw_no_phantom_cells() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/value_control.rs::five_cells_keep_all_numeric_controls_visible, PORT:ilium-client/src/value_control.rs::seven_cells_render_single_cell_numeric_step_targets, PORT:ilium-client/src/value_control.rs::narrow_numbers_keep_step_and_entry_targets_visible, PORT:ilium-client/src/value_control.rs::narrow_layouts_paint_only_their_actual_targets, PORT:ilium-client/src/value_control.rs::narrow_choice_borrows_blank_label_cells_without_changing_actions, PORT:ilium-client/src/value_control.rs::eighty_column_settings_keep_short_numbers_and_units_readable, PORT:ilium-client/src/value_control.rs::short_numeric_values_keep_their_units_in_narrow_settings_rows, PORT:ilium-client/src/value_control.rs::number_buttons_use_ascii_glyphs_and_single_cell_targets, PORT:ilium-client/src/value_control.rs::number_is_centered_and_padding_is_inert, PORT:ilium-client/src/value_control.rs::internal_value_spaces_belong_to_the_clickable_value, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_control.rs::five_cells_keep_all_numeric_controls_visible, PORT:src/ilium-client/src/value_control.rs::seven_cells_render_single_cell_numeric_step_targets, PORT:src/ilium-client/src/value_control.rs::narrow_numbers_keep_step_and_entry_targets_visible, PORT:src/ilium-client/src/value_control.rs::narrow_layouts_paint_only_their_actual_targets, PORT:src/ilium-client/src/value_control.rs::narrow_choice_borrows_blank_label_cells_without_changing_actions, PORT:src/ilium-client/src/value_control.rs::eighty_column_settings_keep_short_numbers_and_units_readable, PORT:src/ilium-client/src/value_control.rs::short_numeric_values_keep_their_units_in_narrow_settings_rows, PORT:src/ilium-client/src/value_control.rs::number_buttons_use_ascii_glyphs_and_single_cell_targets, PORT:src/ilium-client/src/value_control.rs::number_is_centered_and_padding_is_inert, PORT:src/ilium-client/src/value_control.rs::internal_value_spaces_belong_to_the_clickable_value, F-089, F-090
 #[test]
 fn port_089_numeric_rows_stay_drawn_at_five_seven_forty_and_eighty_columns() {
     let mut host = client_host();
@@ -58,7 +58,7 @@ fn port_089_numeric_rows_stay_drawn_at_five_seven_forty_and_eighty_columns() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/value_control.rs::disabled_actions_are_inert_for_mouse_and_keyboard, PORT:ilium-client/src/value_control.rs::keyboard_actions_require_focus_and_keep_their_distinct_meanings, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_control.rs::disabled_actions_are_inert_for_mouse_and_keyboard, PORT:src/ilium-client/src/value_control.rs::keyboard_actions_require_focus_and_keep_their_distinct_meanings, F-089, F-090
 #[test]
 fn port_089_keys_without_a_focused_row_change_nothing() {
     let mut host = client_host();
@@ -80,7 +80,7 @@ fn port_089_keys_without_a_focused_row_change_nothing() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/value_number.rs::integer_buttons_move_monotonically_and_stop_at_bounds, PORT:ilium-client/src/value_number.rs::buttons_reject_invalid_contracts_and_values, PORT:ilium-client/src/value_number.rs::integer_buttons_do_not_overflow_at_storage_limits, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_number.rs::integer_buttons_move_monotonically_and_stop_at_bounds, PORT:src/ilium-client/src/value_number.rs::buttons_reject_invalid_contracts_and_values, PORT:src/ilium-client/src/value_number.rs::integer_buttons_do_not_overflow_at_storage_limits, F-089, F-090
 #[test]
 fn port_090_integer_steps_stop_at_both_bounds_and_never_wrap() {
     assert_integer_range("ui.left_panel_fixed_width", 16, 80);
@@ -91,7 +91,7 @@ fn port_090_integer_steps_stop_at_both_bounds_and_never_wrap() {
     assert_refused("ui.last_prompt_max_lines", json!(u64::MAX));
 }
 
-/// REQ: PORT:ilium-client/src/value_number.rs::integer_entry_accepts_exact_values_without_slider_quantization, PORT:ilium-client/src/value_number.rs::integer_entry_does_not_round_clamp_or_overflow, PORT:ilium-client/src/value_number.rs::invalid_bounds_are_errors_instead_of_panics_or_accepted_input, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_number.rs::integer_entry_accepts_exact_values_without_slider_quantization, PORT:src/ilium-client/src/value_number.rs::integer_entry_does_not_round_clamp_or_overflow, PORT:src/ilium-client/src/value_number.rs::invalid_bounds_are_errors_instead_of_panics_or_accepted_input, F-089, F-090
 #[test]
 fn port_090_typed_integers_are_exact_and_never_rounded_clamped_or_overflowed() {
     let mut host = client_host();
@@ -123,7 +123,7 @@ fn port_090_typed_integers_are_exact_and_never_rounded_clamped_or_overflowed() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/value_number.rs::decimal_buttons_preserve_fractional_steps_and_clamp, PORT:ilium-client/src/value_number.rs::decimal_entry_accepts_fractional_and_scientific_values, PORT:ilium-client/src/value_number.rs::decimal_entry_rejects_nonfinite_and_out_of_range_values, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_number.rs::decimal_buttons_preserve_fractional_steps_and_clamp, PORT:src/ilium-client/src/value_number.rs::decimal_entry_accepts_fractional_and_scientific_values, PORT:src/ilium-client/src/value_number.rs::decimal_entry_rejects_nonfinite_and_out_of_range_values, F-089, F-090
 #[test]
 fn port_090_decimal_entries_are_validated_by_the_schema_not_rounded() {
     let mut host = client_host();
@@ -150,7 +150,7 @@ fn port_090_decimal_entries_are_validated_by_the_schema_not_rounded() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_number.rs::integer_buttons_move_monotonically_and_stop_at_bounds, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_number.rs::integer_buttons_move_monotonically_and_stop_at_bounds, F-089, F-090
 #[test]
 fn port_090_every_value_in_a_range_is_accepted_and_one_outside_is_refused() {
     proptest!(ProptestConfig::with_cases(48), |(value in 16i64..=80, outside in prop_oneof![-1000i64..16, 81i64..1000])| {
@@ -166,7 +166,7 @@ fn port_090_every_value_in_a_range_is_accepted_and_one_outside_is_refused() {
     });
 }
 
-/// REQ: PORT:ilium-client/src/value_config.rs::invalid_panel_entry_preserves_every_field, PORT:ilium-client/src/value_config.rs::panel_direct_entry_uses_fresh_related_widths_and_keeps_other_policies, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_config.rs::invalid_panel_entry_preserves_every_field, PORT:src/ilium-client/src/value_config.rs::panel_direct_entry_uses_fresh_related_widths_and_keeps_other_policies, F-089, F-090
 #[test]
 fn port_090_an_invalid_panel_width_leaves_all_four_widths_untouched() {
     let keys = [
@@ -209,7 +209,7 @@ fn port_090_an_invalid_panel_width_leaves_all_four_widths_untouched() {
     assert_eq!(value_of(&mut host, "ui.left_panel_sizing_mode"), before[4]);
 }
 
-/// REQ: PORT:ilium-client/src/value_config.rs::numeric_configuration_preserves_intermediates_and_rejects_clamping, PORT:ilium-client/src/value_config.rs::scalar_inventory_accepts_own_limits_and_rejects_outside_values, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_config.rs::numeric_configuration_preserves_intermediates_and_rejects_clamping, PORT:src/ilium-client/src/value_config.rs::scalar_inventory_accepts_own_limits_and_rejects_outside_values, F-089, F-090
 #[test]
 fn port_090_numeric_configuration_keeps_intermediate_edits_and_rejects_instead_of_clamping() {
     for (key, low, high) in [
@@ -250,7 +250,7 @@ fn port_090_numeric_configuration_keeps_intermediate_edits_and_rejects_instead_o
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_settings.rs::direct_settings_number_preserves_exact_draft_after_failure_and_retries, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_settings.rs::direct_settings_number_preserves_exact_draft_after_failure_and_retries, F-089, F-090
 #[test]
 fn port_090_a_failed_direct_number_keeps_its_draft_and_the_retry_saves_it() {
     let mut host = client_host();
@@ -274,7 +274,7 @@ fn port_090_a_failed_direct_number_keeps_its_draft_and_the_retry_saves_it() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_settings.rs::numeric_settings_validation_and_changed_parent_cannot_mutate_or_enqueue, PORT:ilium-client/src/value_settings.rs::remote_numbers_validate_bounds_and_preserve_original_ladders, PORT:ilium-client/src/value_settings.rs::every_numeric_settings_binding_renders_centered_value_and_live_pointer_targets, PORT:ilium-client/src/value_settings.rs::auto_freeze_delay_supports_exact_seconds_and_original_arrow_steps, PORT:ilium-client/src/value_settings.rs::exact_voice_volume_reconciles_once_and_notification_limits_do_not_wrap, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_settings.rs::numeric_settings_validation_and_changed_parent_cannot_mutate_or_enqueue, PORT:src/ilium-client/src/value_settings.rs::remote_numbers_validate_bounds_and_preserve_original_ladders, PORT:src/ilium-client/src/value_settings.rs::every_numeric_settings_binding_renders_centered_value_and_live_pointer_targets, PORT:src/ilium-client/src/value_settings.rs::auto_freeze_delay_supports_exact_seconds_and_original_arrow_steps, PORT:src/ilium-client/src/value_settings.rs::exact_voice_volume_reconciles_once_and_notification_limits_do_not_wrap, F-089, F-090
 #[test]
 fn port_090_numeric_bindings_validate_bounds_and_a_changed_parent_cannot_mutate() {
     let mut host = client_host();
@@ -296,7 +296,7 @@ fn port_090_numeric_bindings_validate_bounds_and_a_changed_parent_cannot_mutate(
     }
 }
 
-/// REQ: PORT:ilium-client/src/value_settings_choice.rs::every_settings_choice_retains_its_full_catalog_and_current_identity, PORT:ilium-client/src/value_settings_choice.rs::settings_choice_value_left_advances_right_reverses_and_plus_opens_catalog, PORT:ilium-client/src/value_settings_choice.rs::display_mode_selectors_share_pointer_direction_and_full_dialogs, PORT:ilium-client/src/value_settings_choice.rs::display_modes_use_full_catalogs_and_persist_through_ui_settings, PORT:ilium-client/src/value_settings_choice.rs::title_style_choice_uses_full_catalog_and_persists_without_changing_provider, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_settings_choice.rs::every_settings_choice_retains_its_full_catalog_and_current_identity, PORT:src/ilium-client/src/value_settings_choice.rs::settings_choice_value_left_advances_right_reverses_and_plus_opens_catalog, PORT:src/ilium-client/src/value_settings_choice.rs::display_mode_selectors_share_pointer_direction_and_full_dialogs, PORT:src/ilium-client/src/value_settings_choice.rs::display_modes_use_full_catalogs_and_persist_through_ui_settings, PORT:src/ilium-client/src/value_settings_choice.rs::title_style_choice_uses_full_catalog_and_persists_without_changing_provider, F-089, F-090
 #[test]
 fn port_090_a_choice_is_saved_at_once_and_each_catalog_option_round_trips() {
     let cases = [
@@ -313,7 +313,7 @@ fn port_090_a_choice_is_saved_at_once_and_each_catalog_option_round_trips() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/value_settings_choice.rs::device_list_retains_unavailable_current_and_rejects_disappeared_selection, PORT:ilium-client/src/value_settings_choice.rs::git_validation_and_closed_writer_do_not_apply_unsaved_choice, PORT:ilium-client/src/value_settings_choice.rs::managed_tree_sort_is_visible_but_cannot_bypass_its_owner, PORT:ilium-client/src/value_settings_choice.rs::empty_model_catalog_explains_manual_entry_without_saving_placeholder, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_settings_choice.rs::device_list_retains_unavailable_current_and_rejects_disappeared_selection, PORT:src/ilium-client/src/value_settings_choice.rs::git_validation_and_closed_writer_do_not_apply_unsaved_choice, PORT:src/ilium-client/src/value_settings_choice.rs::managed_tree_sort_is_visible_but_cannot_bypass_its_owner, PORT:src/ilium-client/src/value_settings_choice.rs::empty_model_catalog_explains_manual_entry_without_saving_placeholder, F-089, F-090
 #[test]
 fn port_090_choosing_an_option_outside_the_catalog_is_refused_and_keeps_the_value() {
     let mut host = client_host();
@@ -335,7 +335,7 @@ fn port_090_choosing_an_option_outside_the_catalog_is_refused_and_keeps_the_valu
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_settings_choice.rs::settings_choice_failure_keeps_dialog_and_retry_preserves_other_fields, PORT:ilium-client/src/value_settings_choice.rs::session_catalog_failed_write_retains_selection_then_retries_without_silent_success, PORT:ilium-client/src/value_settings_choice.rs::lost_session_receipt_keeps_matching_child_and_obsolete_token_cannot_finish_reopen, PORT:ilium-client/src/value_settings_choice.rs::session_catalog_durable_merge_keeps_concurrent_backup_setting_and_closes_own_child, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_settings_choice.rs::settings_choice_failure_keeps_dialog_and_retry_preserves_other_fields, PORT:src/ilium-client/src/value_settings_choice.rs::session_catalog_failed_write_retains_selection_then_retries_without_silent_success, PORT:src/ilium-client/src/value_settings_choice.rs::lost_session_receipt_keeps_matching_child_and_obsolete_token_cannot_finish_reopen, PORT:src/ilium-client/src/value_settings_choice.rs::session_catalog_durable_merge_keeps_concurrent_backup_setting_and_closes_own_child, F-089, F-090
 #[test]
 fn port_090_a_failed_choice_write_keeps_the_dialog_state_and_the_retry_saves_only_that_choice() {
     let mut host = client_host();
@@ -365,7 +365,7 @@ fn port_090_a_failed_choice_write_keeps_the_dialog_state_and_the_retry_saves_onl
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_settings_choice.rs::discovered_model_catalogs_are_complete_deduplicated_and_keep_authored_current, PORT:ilium-client/src/value_settings_choice.rs::git_session_and_modifier_catalogs_keep_authored_fields_and_persist_every_option, PORT:ilium-client/src/value_settings_choice.rs::progress_style_catalog_retains_authored_frames_until_explicit_preset_and_persists, PORT:ilium-client/src/value_settings_choice.rs::reset_time_catalog_persists_display_without_changing_monitors, PORT:ilium-client/src/value_settings_choice.rs::sound_catalog_retains_authored_file_and_selection_updates_disk_and_server, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_settings_choice.rs::discovered_model_catalogs_are_complete_deduplicated_and_keep_authored_current, PORT:src/ilium-client/src/value_settings_choice.rs::git_session_and_modifier_catalogs_keep_authored_fields_and_persist_every_option, PORT:src/ilium-client/src/value_settings_choice.rs::progress_style_catalog_retains_authored_frames_until_explicit_preset_and_persists, PORT:src/ilium-client/src/value_settings_choice.rs::reset_time_catalog_persists_display_without_changing_monitors, PORT:src/ilium-client/src/value_settings_choice.rs::sound_catalog_retains_authored_file_and_selection_updates_disk_and_server, F-089, F-090
 #[test]
 fn port_090_catalogs_of_discovered_models_hold_every_option_once_with_the_current_one() {
     let mut host = client_host();
@@ -384,7 +384,7 @@ fn port_090_catalogs_of_discovered_models_hold_every_option_once_with_the_curren
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/value_plugin.rs::plugin_option_ids_are_native_values_and_retry_rebases_only_own_admitted_selection, PORT:ilium-client/src/value_plugin.rs::playback_catalog_lists_all_declared_modes_and_preserves_authored_settings, PORT:ilium-client/src/value_plugin.rs::schema_choice_and_number_paint_exact_shared_targets_with_native_bounds, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_plugin.rs::plugin_option_ids_are_native_values_and_retry_rebases_only_own_admitted_selection, PORT:src/ilium-client/src/value_plugin.rs::playback_catalog_lists_all_declared_modes_and_preserves_authored_settings, PORT:src/ilium-client/src/value_plugin.rs::schema_choice_and_number_paint_exact_shared_targets_with_native_bounds, F-089, F-090
 #[test]
 fn port_090_plugin_choice_options_use_their_native_values_and_validate() {
     let mut host = client_host();
@@ -403,7 +403,7 @@ fn port_090_plugin_choice_options_use_their_native_values_and_validate() {
     assert_refused("density", json!(7));
 }
 
-/// REQ: PORT:ilium-client/src/value_plugin.rs::text_and_toggle_controls_keep_native_editors_without_fake_numeric_chrome, PORT:ilium-client/src/value_plugin.rs::plugin_fractional_entry_preserves_exact_values_and_native_schema_validation, PORT:ilium-client/src/value_plugin.rs::plugin_number_preserves_native_integer_validation_and_all_other_authored_fields, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_plugin.rs::text_and_toggle_controls_keep_native_editors_without_fake_numeric_chrome, PORT:src/ilium-client/src/value_plugin.rs::plugin_fractional_entry_preserves_exact_values_and_native_schema_validation, PORT:src/ilium-client/src/value_plugin.rs::plugin_number_preserves_native_integer_validation_and_all_other_authored_fields, F-089, F-090
 #[test]
 fn port_090_plugin_text_and_toggle_rows_keep_their_native_editors() {
     let mut host = client_host();
@@ -428,7 +428,7 @@ fn port_090_plugin_text_and_toggle_rows_keep_their_native_editors() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_plugin.rs::plugin_number_receipts_keep_draft_on_failure_and_ignore_superseded_tokens, PORT:ilium-client/src/value_plugin.rs::app_plugin_receipts_retain_child_and_parent_and_cannot_settle_reopened_dialog, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_plugin.rs::plugin_number_receipts_keep_draft_on_failure_and_ignore_superseded_tokens, PORT:src/ilium-client/src/value_plugin.rs::app_plugin_receipts_retain_child_and_parent_and_cannot_settle_reopened_dialog, F-089, F-090
 #[test]
 fn port_090_receipts_keep_the_draft_on_failure_and_a_superseded_edit_cannot_settle_a_newer_one() {
     let mut host = client_host();
@@ -462,7 +462,7 @@ fn port_090_receipts_keep_the_draft_on_failure_and_a_superseded_edit_cannot_sett
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_dialog.rs::outside_left_click_cancels_without_submitting, PORT:ilium-client/src/value_dialog.rs::disabled_choice_stays_open_with_reason_and_enabled_choice_emits_id, PORT:ilium-client/src/value_dialog.rs::ids_are_unique_and_selection_survives_filtering_and_catalog_refresh, PORT:ilium-client/src/value_dialog.rs::long_choice_labels_wrap_without_losing_the_option_id, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_dialog.rs::outside_left_click_cancels_without_submitting, PORT:src/ilium-client/src/value_dialog.rs::disabled_choice_stays_open_with_reason_and_enabled_choice_emits_id, PORT:src/ilium-client/src/value_dialog.rs::ids_are_unique_and_selection_survives_filtering_and_catalog_refresh, PORT:src/ilium-client/src/value_dialog.rs::long_choice_labels_wrap_without_losing_the_option_id, F-089, F-090
 #[test]
 fn port_089_choosing_never_leaves_a_dialog_state_that_changes_the_value_on_cancel() {
     let mut host = client_host();
@@ -489,7 +489,7 @@ fn port_089_choosing_never_leaves_a_dialog_state_that_changes_the_value_on_cance
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_dialog.rs::page_navigation_and_scrolling_reach_the_last_option, PORT:ilium-client/src/value_dialog.rs::narrow_or_empty_screens_never_create_hidden_targets, PORT:ilium-client/src/value_dialog.rs::rendering_and_pointer_hit_use_the_same_scrolled_document, PORT:ilium-client/src/value_dialog.rs::wrapped_reason_rows_hit_the_same_stable_choice_id, PORT:ilium-client/src/value_dialog.rs::compact_value_dialog_keeps_its_title_when_the_border_is_too_narrow, PORT:ilium-client/src/value_dialog.rs::search_includes_disabled_reasons_and_never_drops_full_options, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_dialog.rs::page_navigation_and_scrolling_reach_the_last_option, PORT:src/ilium-client/src/value_dialog.rs::narrow_or_empty_screens_never_create_hidden_targets, PORT:src/ilium-client/src/value_dialog.rs::rendering_and_pointer_hit_use_the_same_scrolled_document, PORT:src/ilium-client/src/value_dialog.rs::wrapped_reason_rows_hit_the_same_stable_choice_id, PORT:src/ilium-client/src/value_dialog.rs::compact_value_dialog_keeps_its_title_when_the_border_is_too_narrow, PORT:src/ilium-client/src/value_dialog.rs::search_includes_disabled_reasons_and_never_drops_full_options, F-089, F-090
 #[test]
 fn port_089_dialog_navigation_keys_reach_the_last_option_and_never_hide_a_target() {
     let mut host = client_host();
@@ -511,7 +511,7 @@ fn port_089_dialog_navigation_keys_reach_the_last_option_and_never_hide_a_target
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/value_dialog.rs::numeric_rejection_keeps_exact_draft_cursor_and_dialog, PORT:ilium-client/src/value_dialog.rs::paste_is_atomic_on_multiline_input_and_preserves_exact_single_line, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_dialog.rs::numeric_rejection_keeps_exact_draft_cursor_and_dialog, PORT:src/ilium-client/src/value_dialog.rs::paste_is_atomic_on_multiline_input_and_preserves_exact_single_line, F-089, F-090
 #[test]
 fn port_089_numeric_dialog_rejection_keeps_the_exact_draft_and_paste_is_atomic() {
     let mut host = client_host();
@@ -543,7 +543,7 @@ fn port_089_numeric_dialog_rejection_keeps_the_exact_draft_and_paste_is_atomic()
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_dialog_host.rs::agent_from_line_catalog_preserves_authored_prompt_source_and_destination, PORT:ilium-client/src/value_dialog_host.rs::board_catalog_keeps_authored_fields_and_rejects_changed_destination, PORT:ilium-client/src/value_dialog_host.rs::changed_parent_and_unknown_choice_are_rejected_without_mutation, PORT:ilium-client/src/value_dialog_host.rs::full_delivery_list_keeps_current_and_updates_only_parent_choice, PORT:ilium-client/src/value_dialog_host.rs::trigger_scope_catalog_preserves_authored_rule_and_fences_reopened_editor, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_dialog_host.rs::agent_from_line_catalog_preserves_authored_prompt_source_and_destination, PORT:src/ilium-client/src/value_dialog_host.rs::board_catalog_keeps_authored_fields_and_rejects_changed_destination, PORT:src/ilium-client/src/value_dialog_host.rs::changed_parent_and_unknown_choice_are_rejected_without_mutation, PORT:src/ilium-client/src/value_dialog_host.rs::full_delivery_list_keeps_current_and_updates_only_parent_choice, PORT:src/ilium-client/src/value_dialog_host.rs::trigger_scope_catalog_preserves_authored_rule_and_fences_reopened_editor, F-089, F-090
 #[test]
 fn port_090_authored_fields_survive_a_choice_and_a_changed_parent_is_rejected() {
     let mut host = client_host();
@@ -572,7 +572,7 @@ fn port_090_authored_fields_survive_a_choice_and_a_changed_parent_is_rejected() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_dialog_host.rs::board_and_trigger_chrome_paints_the_exact_picker_and_arrow_targets, PORT:ilium-client/src/value_dialog_host.rs::only_matching_receipt_releases_pending_exact_draft_for_retry, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_dialog_host.rs::board_and_trigger_chrome_paints_the_exact_picker_and_arrow_targets, PORT:src/ilium-client/src/value_dialog_host.rs::only_matching_receipt_releases_pending_exact_draft_for_retry, F-089, F-090
 #[test]
 fn port_090_board_and_trigger_pickers_paint_and_a_receipt_releases_one_retry() {
     let mut host = client_host();
@@ -595,7 +595,7 @@ fn port_090_board_and_trigger_pickers_paint_and_a_receipt_releases_one_retry() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_editor.rs::closed_retargeted_or_invalid_editor_choices_are_rejected, PORT:ilium-client/src/value_editor.rs::full_catalog_changes_only_native_line_display, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/value_editor.rs::closed_retargeted_or_invalid_editor_choices_are_rejected, PORT:src/ilium-client/src/value_editor.rs::full_catalog_changes_only_native_line_display, F-089, F-090
 #[test]
 fn port_090_a_closed_or_retargeted_editor_choice_changes_nothing() {
     let mut host = client_host();

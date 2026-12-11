@@ -44,30 +44,32 @@ Progress monitors let a long task show how far it is. An agent or a script regis
 <figcaption>Rendered at 80 columns or fewer. Illustrative. Each record is one line on a real terminal; it is wrapped here, and the text of <code>next</code> and the nested <code>progress</code> object are cut. The registration record comes first. The final <code>progress_wait</code> record ends the wait and the exit status is 0 for done.</figcaption>
 </figure>
 
+Logical waits have no elapsed-time deadline. The removed `--timeout-seconds` wait flag is unsupported. A terminal or outer-tool yield is not a task outcome; keeping the model suspended across those boundaries requires agent runtime integration.
+
 ### Behaviour contract
 
 Field order and names equal the baseline; extra fields are not allowed. The records are:
 
 - `progress_set`: `{"type":"progress_set","request_id":<n>,"pane_id":<n>,"monitor_id":<n>,"progress":{"monitor_id":<n>,"report":{...},"monitor_health":{"state":"..."},"last_observed_unix_millis":<n>}}`
-- `progress_wait`: `{"type":"progress_wait","pane_id":<n>,"monitor_id":<n>,"outcome":"done|error|monitor-failed|cleared|no-monitor|still-running","exit_code":<n>,"waited_seconds":<n>,"composer_notice":"suppressed|may-also-arrive|none","next":"...","progress":{...}}`
+- `progress_wait`: `{"type":"progress_wait","pane_id":<n>,"monitor_id":<n>,"outcome":"done|error|monitor-failed|cleared|no-monitor","exit_code":<n>,"waited_seconds":<n>,"composer_notice":"suppressed|may-also-arrive|none","next":"...","progress":{...}}`
 
 | Id | Rule | Exact value or text | Baseline source |
 |---|---|---|---|
-| progress-B01 | Exit status of `progress set --wait` and `progress wait` | 0 done, 2 usage or rejected (for example `monitor-ambiguous`), 3 task error, 4 monitor failed (outcome unknown), 5 monitor replaced or cleared, 6 `--timeout-seconds` elapsed while the task is still running (`outcome` `still-running`) | `src/docs/cli-reference.md#progress-wait` |
-| progress-B02 | `outcome` for each exit | 0 `done`, 3 `error`, 4 `monitor-failed`, 5 `cleared` or `no-monitor`, 6 `still-running` | `src/docs/cli-reference.md#progress-wait` |
-| progress-B03 | Text of `next` | `done`: "The task finished. Verify its output, then continue." `error`: "The task reported failure. Inspect its log or error, fix, and retry." `monitor-failed`: "The probe stopped working, so the task outcome is unknown. Check the task directly; do not assume success." `cleared`: "The monitor was cleared, or is not registered on this pane. Check `ilium progress status`." `no-monitor`: "This pane has no progress monitor. Register one with `ilium progress set`." `still-running`: "The task is still running. Run the same wait command again to keep waiting." A settled outcome adds " When you have handled it, remove this monitor with `ilium progress clear --monitor-id <id>`." | `ilium/src/progress_wait.rs` |
-| progress-B04 | `composer_notice` | `suppressed` while a wait takes the outcome, `may-also-arrive` for a settled outcome without a wait, `none` otherwise | `src/docs/cli-reference.md#progress-wait` |
-| progress-B05 | Monitors per pane | At most 8. The 9th live monitor is rejected with code `too-many-monitors`. A settled monitor whose outcome was delivered makes room | `src/docs/cli-reference.md#progress-set` |
-| progress-B06 | `--interval-seconds` | Default 1, range 1 to 86400 | `src/docs/cli-reference.md#progress-set` |
-| progress-B07 | Probe size limits | Command line 16 KiB, stdout 64 KiB, stderr 16 KiB, `job_id` 256 bytes, `message` 2048 bytes, `details` 8192 bytes, `error` 4096 bytes | `src/docs/cli-reference.md#the-probe-contract` |
-| progress-B08 | Probe run | One shell command line, run by the server with the session project root as working directory, at most 30 s (`timeout_millis: 30_000`) | `src/docs/cli-reference.md#the-probe-contract` |
-| progress-B09 | Probe failure counting | After 3 consecutive probe failures the monitor becomes `failed` (monitor health), not the task | `src/docs/cli-reference.md#the-probe-contract` |
-| progress-B10 | CLI reply wait | The CLI waits up to 45 s for the server reply | `src/docs/cli-reference.md#progress-status` |
-| progress-B11 | Same probe twice | Registering the same probe command again in the same pane while its monitor runs returns the existing monitor id | `src/docs/automation.md#progress-monitor` |
-| progress-B12 | Restore after restart | A monitor is re-established only after one preflight probe returns the same `job_id`, and it gets a fresh monitor id | `ilium-server/src/persistence.rs` |
-| progress-B13 | Delivery states | `not-queued`, `queued`, `attempted`, `delivered-to-pty`, `uncertain`, `not-deliverable`, `collected-by-waiter`. Only `queued` is retried after a restart. A settled outcome whose delivery is `not-deliverable`, or `uncertain` after a server restart, is re-sent by the 20 s reconciler, at most 5 times per monitor generation; it then stops. A re-sent notice carries a possible-duplicate prefix instead of a dedup key, so the agent may see it twice and ignores it if already handled | `ilium-server/src/agent_delivery.rs` |
-| progress-B14 | Terminal result | Typed into the agent composer once (`composer_notice`); not typed when a running wait collected it | `src/docs/automation.md#progress-monitor` |
-| progress-B15 | Rejection codes | `disabled`, `invalid-request`, `invalid-probe-report`, `probe-spawn-failed`, `probe-timed-out`, `probe-exited-non-zero`, `probe-output-too-large`, `probe-io-failed`, `pane-not-found`, `stale-monitor`, `too-many-monitors`, `monitor-ambiguous` | `src/docs/cli-reference.md#progress-status` |
+| progress-B01 | Exit status of `progress set --wait` and `progress wait` | 0 done, 2 usage or rejected (for example `monitor-ambiguous`), 3 task error, 4 monitor failed (outcome unknown), 5 monitor replaced or cleared | `docs/user/cli-reference.md#progress-wait` |
+| progress-B02 | `outcome` for each exit | 0 `done`, 3 `error`, 4 `monitor-failed`, 5 `cleared` or `no-monitor` | `docs/user/cli-reference.md#progress-wait` |
+| progress-B03 | Text of `next` | `done`: "The task finished. Verify its output, then continue." `error`: "The task reported failure. Inspect its log or error, fix, and retry." `monitor-failed`: "The probe stopped working, so the task outcome is unknown. Check the task directly; do not assume success." `cleared`: "The monitor was cleared, or is not registered on this pane. Check `ilium progress status`." `no-monitor`: "This pane has no progress monitor. Register one with `ilium progress set`." A settled outcome adds " When you have handled it, remove this monitor with `ilium progress clear --monitor-id <id>`." | `src/ilium/src/progress_wait.rs` |
+| progress-B04 | `composer_notice` | `suppressed` while a wait takes the outcome, `may-also-arrive` for a settled outcome without a wait, `none` otherwise | `docs/user/cli-reference.md#progress-wait` |
+| progress-B05 | Monitors per pane | At most 8. The 9th live monitor is rejected with code `too-many-monitors`. A settled monitor whose outcome was delivered makes room | `docs/user/cli-reference.md#progress-set` |
+| progress-B06 | `--interval-seconds` | Default 1, range 1 to 86400 | `docs/user/cli-reference.md#progress-set` |
+| progress-B07 | Probe size limits | Command line 16 KiB, stdout 64 KiB, stderr 16 KiB, `job_id` 256 bytes, `message` 2048 bytes, `details` 8192 bytes, `error` 4096 bytes | `docs/user/cli-reference.md#the-probe-contract` |
+| progress-B08 | Probe run | One shell command line, run by the server with the session project root as working directory, at most 30 s (`timeout_millis: 30_000`) | `docs/user/cli-reference.md#the-probe-contract` |
+| progress-B09 | Probe failure counting | After 3 consecutive probe failures the monitor becomes `failed` (monitor health), not the task | `docs/user/cli-reference.md#the-probe-contract` |
+| progress-B10 | CLI reply wait | The CLI waits up to 45 s for the server reply | `docs/user/cli-reference.md#progress-status` |
+| progress-B11 | Same probe twice | Registering the same probe command again in the same pane while its monitor runs returns the existing monitor id | `docs/user/automation.md#progress-monitor` |
+| progress-B12 | Restore after restart | A monitor is re-established only after one preflight probe returns the same `job_id`, and it gets a fresh monitor id | `src/ilium-server/src/persistence.rs` |
+| progress-B13 | Delivery states | `not-queued`, `queued`, `attempted`, `delivered-to-pty`, `uncertain`, `not-deliverable`, `collected-by-waiter`. Only `queued` is retried after a restart. A settled outcome whose delivery is `not-deliverable`, or `uncertain` after a server restart, is re-sent by the 20 s reconciler, at most 5 times per monitor generation; it then stops. A re-sent notice carries a possible-duplicate prefix instead of a dedup key, so the agent may see it twice and ignores it if already handled | `src/ilium-server/src/agent_delivery.rs` |
+| progress-B14 | Terminal result | Typed into the agent composer once (`composer_notice`); not typed when a running wait collected it | `docs/user/automation.md#progress-monitor` |
+| progress-B15 | Rejection codes | `disabled`, `invalid-request`, `invalid-probe-report`, `probe-spawn-failed`, `probe-timed-out`, `probe-exited-non-zero`, `probe-output-too-large`, `probe-io-failed`, `pane-not-found`, `stale-monitor`, `too-many-monitors`, `monitor-ambiguous` | `docs/user/cli-reference.md#progress-status` |
 
 ### Settings it reads
 
@@ -75,10 +77,10 @@ The plugin owns no tab. It reads four keys of the User Interface table that the 
 
 | Key | Default | Range or values | Baseline source |
 |---|---|---|---|
-| `[ui] progress_monitor_enabled` | true | true or false. Off stops observation and rejects new registrations with `disabled` | `src/docs/automation.md#progress-monitor` |
-| `[ui] progress_max_lines` | 4 | Footer lines, 1 to 20 | `src/docs/automation.md#progress-monitor` |
-| `[ui] completed_progress_hide_after_seconds` | 60 | Steps of 30; 0 means never hide | `src/docs/automation.md#progress-monitor` |
-| `[ui] task_progress_frames` | the built-in preset 0 of the Agent Monitoring tab frame picker (the client default; the other presets are bars, moon phases and quarter circles) | 2 to 13 printable frames, all one cell wide or all two cells wide | `src/docs/automation.md#progress-monitor` |
+| `[ui] progress_monitor_enabled` | true | true or false. Off stops observation and rejects new registrations with `disabled` | `docs/user/automation.md#progress-monitor` |
+| `[ui] progress_max_lines` | 4 | Footer lines, 1 to 20 | `docs/user/automation.md#progress-monitor` |
+| `[ui] completed_progress_hide_after_seconds` | 60 | Steps of 30; 0 means never hide | `docs/user/automation.md#progress-monitor` |
+| `[ui] task_progress_frames` | the built-in preset 0 of the Agent Monitoring tab frame picker (the client default; the other presets are bars, moon phases and quarter circles) | 2 to 13 printable frames, all one cell wide or all two cells wide | `docs/user/automation.md#progress-monitor` |
 
 All four are written by the Agent Monitoring tab ([config and data migration](/pages/reference-config-and-data-migration/)); this plugin never writes them.
 

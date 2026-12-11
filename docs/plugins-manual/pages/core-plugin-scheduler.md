@@ -60,27 +60,27 @@ Every value below is the baseline value. A calendar mode or a queue panel with e
 
 | Id | Rule | Exact value or text | Baseline source |
 |---|---|---|---|
-| scheduler-B01 | Menu entry for scheduled input | "Hit key(s) X time from now", on terminal panes only (shell or agent); editors and boards do not have it | `src/docs/automation.md#scheduled-input` |
-| scheduler-B02 | Dialog fields | Hours: any whole number, blank is 0. Minutes: 0 to 59, blank is 0. Seconds: 0 to 59, initial 30. Payload: single line, any Unicode. Send Enter: on by default | `src/docs/automation.md#scheduled-input` |
-| scheduler-B03 | Dialog keys | Tab and Shift+Tab move between fields, Space toggles Send Enter, Ctrl+Enter schedules, Esc cancels | `src/docs/automation.md#scheduled-input` |
-| scheduler-B04 | Zero delay | Refused: "Choose a delay of at least one second" | `src/docs/automation.md#scheduled-input` |
-| scheduler-B05 | Empty payload with Send Enter off | Refused: "Enter text, enable Send Enter, or use both" | `src/docs/automation.md#scheduled-input` |
-| scheduler-B06 | Minutes or seconds above 59 | Refused with a message naming the field. A non-digit typed in a number field is ignored | `src/docs/automation.md#scheduled-input` |
-| scheduler-B07 | Pending schedules per pane | One. A new schedule replaces the old one | `src/docs/automation.md#scheduled-input` |
-| scheduler-B08 | Text and Enter | The text is written, then Enter as a separate step, while the pane input gate is held so typed input cannot interleave. Text only writes no Enter. Enter only sends a single Enter | `src/docs/automation.md#scheduled-input` |
-| scheduler-B09 | Deadline passes | The scheduler waits for the input gate and, when the working directory of the pane is missing, retries after workspace recovery. It does not check whether the agent is idle | `src/docs/automation.md#scheduled-input` |
-| scheduler-B10 | Restart | The deadline survives a restart. The pane closing discards the schedule | `src/docs/automation.md#scheduled-input` |
-| scheduler-B11 | Queue entry | Menu entry "Queue prompt..."; dialog "Queue prompt after agent finishes". Enter inserts a new line; Ctrl+Enter enqueues | `src/docs/automation.md#prompt-queue` |
-| scheduler-B12 | Delivery modes | Once; Run X times (count field default 2, a positive whole number); Enqueue forever, marked DANGER | `src/docs/automation.md#prompt-queue` |
-| scheduler-B13 | Warning text of Enqueue forever | "DANGER: this will re-send forever whenever the agent finishes. Do not run it unmonitored." | `src/docs/automation.md#prompt-queue` |
-| scheduler-B14 | Empty prompt | Refused: "Write a prompt before enqueueing it" | `src/docs/automation.md#prompt-queue` |
-| scheduler-B15 | Clear | Menu entry "Clear prompt queue", shown only while the queue is not empty | `src/docs/automation.md#prompt-queue` |
-| scheduler-B16 | Delivery trigger | One prompt per finished turn (Working to Idle or Done), not a timer | `src/docs/automation.md#prompt-queue` |
-| scheduler-B17 | Order | First in, first out. A repeating entry goes back to the tail with its count decreased | `src/docs/automation.md#prompt-queue` |
-| scheduler-B18 | Capacity | At most 100 entries per pane | `src/docs/automation.md#prompt-queue` |
-| scheduler-B19 | Fenced delivery | Before writing, the server records that it is about to deliver the head and saves the session. A prompt that may have reached the PTY is not replayed after a crash | `src/docs/automation.md#prompt-queue` |
-| scheduler-B20 | Record | Each delivery is recorded in the agent debug log as a queued prompt | `src/docs/automation.md#prompt-queue` |
-| scheduler-B21 | Storage | Snapshot section `ilium.core.scheduler`, holding `scheduled_input` and `prompt_queue` per pane (see [config and data migration](/pages/reference-config-and-data-migration/)) | `ilium-core/src/lib.rs` |
+| scheduler-B01 | Menu entry for scheduled input | "Hit key(s) X time from now", on terminal panes only (shell or agent); editors and boards do not have it | `docs/user/automation.md#scheduled-input` |
+| scheduler-B02 | Dialog fields | Hours: any whole number, blank is 0. Minutes: 0 to 59, blank is 0. Seconds: 0 to 59, initial 30. Payload: single line, any Unicode. Send Enter: on by default | `docs/user/automation.md#scheduled-input` |
+| scheduler-B03 | Dialog keys | Tab and Shift+Tab move between fields, Space toggles Send Enter, Ctrl+Enter schedules, Esc cancels | `docs/user/automation.md#scheduled-input` |
+| scheduler-B04 | Zero delay | Refused: "Choose a delay of at least one second" | `docs/user/automation.md#scheduled-input` |
+| scheduler-B05 | Empty payload with Send Enter off | Refused: "Enter text, enable Send Enter, or use both" | `docs/user/automation.md#scheduled-input` |
+| scheduler-B06 | Minutes or seconds above 59 | Refused with a message naming the field. A non-digit typed in a number field is ignored | `docs/user/automation.md#scheduled-input` |
+| scheduler-B07 | Pending schedules per pane | One. A new schedule replaces the old one | `docs/user/automation.md#scheduled-input` |
+| scheduler-B08 | Text and Enter | The text is written, then Enter as a separate step, while the pane input gate is held so typed input cannot interleave. Text only writes no Enter. Enter only sends a single Enter | `docs/user/automation.md#scheduled-input` |
+| scheduler-B09 | Deadline passes | The scheduler waits for the input gate and, when the working directory of the pane is missing, retries after workspace recovery. It does not check whether the agent is idle | `docs/user/automation.md#scheduled-input` |
+| scheduler-B10 | Restart | The deadline survives a restart. The pane closing discards the schedule | `docs/user/automation.md#scheduled-input` |
+| scheduler-B11 | Queue entry | Menu entry "Queue prompt..."; dialog "Queue prompt after agent finishes". Enter inserts a new line; Ctrl+Enter enqueues | `docs/user/automation.md#prompt-queue` |
+| scheduler-B12 | Delivery modes | Once; Run X times (count field default 2, a positive whole number); Enqueue forever, marked DANGER | `docs/user/automation.md#prompt-queue` |
+| scheduler-B13 | Warning text of Enqueue forever | "DANGER: this will re-send forever whenever the agent finishes. Do not run it unmonitored." | `docs/user/automation.md#prompt-queue` |
+| scheduler-B14 | Empty prompt | Refused: "Write a prompt before enqueueing it" | `docs/user/automation.md#prompt-queue` |
+| scheduler-B15 | Clear | Menu entry "Clear prompt queue", shown only while the queue is not empty | `docs/user/automation.md#prompt-queue` |
+| scheduler-B16 | Delivery trigger | One prompt per finished turn (Working to Idle or Done), not a timer | `docs/user/automation.md#prompt-queue` |
+| scheduler-B17 | Order | First in, first out. A repeating entry goes back to the tail with its count decreased | `docs/user/automation.md#prompt-queue` |
+| scheduler-B18 | Capacity | At most 100 entries per pane | `docs/user/automation.md#prompt-queue` |
+| scheduler-B19 | Fenced delivery | Before writing, the server records that it is about to deliver the head and saves the session. A prompt that may have reached the PTY is not replayed after a crash | `docs/user/automation.md#prompt-queue` |
+| scheduler-B20 | Record | Each delivery is recorded in the agent debug log as a queued prompt | `docs/user/automation.md#prompt-queue` |
+| scheduler-B21 | Storage | Snapshot section `ilium.core.scheduler`, holding `scheduled_input` and `prompt_queue` per pane (see [config and data migration](/pages/reference-config-and-data-migration/)) | `src/ilium-core/src/lib.rs` |
 
 ### Manifest
 

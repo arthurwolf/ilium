@@ -1,11 +1,11 @@
-//! Twins of ilium-server/tests/frozen_session.rs: a frozen pane keeps its saved provider session and
+//! Twins of src/ilium-server/tests/frozen_session.rs: a frozen pane keeps its saved provider session and
 //! its worktree ownership, and thaws only when every restored pane runs.
 
 use ilium_plugin_sdk::types::{NodeId, PaneLifecycleState};
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-server/tests/frozen_session.rs::unfreeze_restarts_the_saved_provider_session_and_recovers_its_identity
+/// REQ: PORT:src/ilium-server/tests/frozen_session.rs::unfreeze_restarts_the_saved_provider_session_and_recovers_its_identity
 #[test]
 fn port_unfreeze_restarts_the_saved_provider_session_and_recovers_its_identity() {
     let mut host = activated_server();
@@ -31,7 +31,7 @@ fn port_unfreeze_restarts_the_saved_provider_session_and_recovers_its_identity()
     assert_eq!(thawed[0].1, Some(format!("thaw-{pane}")));
 }
 
-/// REQ: PORT:ilium-server/tests/frozen_session.rs::unfreeze_preserves_worktree_ownership
+/// REQ: PORT:src/ilium-server/tests/frozen_session.rs::unfreeze_preserves_worktree_ownership
 #[test]
 fn port_unfreeze_preserves_worktree_ownership() {
     // Ownership stays with the pane id: the resume names the same pane and sets no cwd, so the

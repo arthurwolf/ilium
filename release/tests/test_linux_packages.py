@@ -48,7 +48,7 @@ def make_archive(directory, architecture='x86_64', members=None, version=VERSION
     members = members or {'ilium': client, 'ilium-server': server,
                           'ilium-animation-helper': elf_with_needed(['libc.so.6']),
                           'libonnxruntime.so.1': runtime,
-                          **{name: (ROOT / 'ilium-animation-js/assets/packages' / name).read_bytes()
+                          **{name: (ROOT / 'src/ilium-animation-js/assets/packages' / name).read_bytes()
                              for name in release_tool.APPROVED_PACKAGES},
                           'VERSION': (version + '\n').encode(), 'THIRD-PARTY.txt': b'notices'}
     prefix = 'ilium-linux-' + architecture

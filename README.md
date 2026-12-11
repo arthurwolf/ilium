@@ -2,9 +2,9 @@
 <h1 align="center">Ilium</h1>
 <p align="center"><strong>Running 100+ CLI agents across dozens of projects and need some help auto-organizing that mess?</strong><br>Keep agent work, terminals, editors, and boards together, with activity in view.</p>
 <p align="center"><sub>Linux · macOS · Windows · Rust · MIT</sub></p>
-<p align="center"><a href="#quick-start">Quick start</a> · <a href="#daily-use">Daily use</a> · <a href="#see-it-in-action">Demos</a> · <a href="#what-ilium-does">Features</a> · <a href="src/docs/README.md">Full documentation</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#daily-use">Daily use</a> · <a href="#see-it-in-action">Demos</a> · <a href="#what-ilium-does">Features</a> · <a href="docs/user/README.md">Full documentation</a></p>
 
-> This README is the short version. The [full documentation](src/docs/README.md) has the step-by-step guides, every setting, key and command.
+> This README is the short version. The [full documentation](docs/user/README.md) has the step-by-step guides, every setting, key and command.
 
 ## Quick start
 
@@ -44,7 +44,7 @@ Direct downloads:
 
 **Linux ARM64: 6 of 6 formats available and verified.** The rpm was installed and run in Fedora 41 and openSUSE Leap 15.6 aarch64 containers and the Snap on the host of a native ARM64 GitHub Actions runner; the tar.gz, deb, AppImage and Flatpak ran in an emulated ARM64 (QEMU) guest. All platforms are in the same prerelease, [v0.1.1-preview.7](https://github.com/arthurwolf/ilium/releases/tag/v0.1.1-preview.7).
 
-Verify every package using [`SHA256SUMS`](https://github.com/arthurwolf/ilium/releases/download/v0.1.1-preview.7/SHA256SUMS) of `v0.1.1-preview.7`, which lists all 23 files. Details: [Installation](src/docs/installation.md).
+Verify every package using [`SHA256SUMS`](https://github.com/arthurwolf/ilium/releases/download/v0.1.1-preview.7/SHA256SUMS) of `v0.1.1-preview.7`, which lists all 23 files. Details: [Installation](docs/user/installation.md).
 
 The same 23 files plus `SHA256SUMS` are also published as one public OCI artifact, `ghcr.io/arthurwolf/ilium-release:v0.1.1-preview.7`. Retrieve it anonymously with [ORAS](https://oras.land/docs/installation/) (`oras pull ghcr.io/arthurwolf/ilium-release:v0.1.1-preview.7`), then check it with `sha256sum -c SHA256SUMS`.
 
@@ -52,13 +52,13 @@ Open a new terminal in your project and run `ilium`. First-run setup walks throu
 
 No Rust toolchain is needed for releases. Use a UTF-8 terminal with 256-colour support and install your agent CLI separately. Linux is the primary platform; macOS and Windows are implemented with different test coverage.
 
-> **AI privacy:** First-run setup lets you choose Kilo Gateway, paid APIs, local Ollama or Skip. Automatic AI requests remain paused until setup finishes. Kilo Gateway sends prompts to its service. See [Inference and privacy](src/docs/inference-and-privacy.md).
+> **AI privacy:** First-run setup lets you choose Kilo Gateway, paid APIs, local Ollama or Skip. Automatic AI requests remain paused until setup finishes. Kilo Gateway sends prompts to its service. See [Inference and privacy](docs/user/inference-and-privacy.md).
 
-More: [Getting started](src/docs/getting-started.md) · [Building from source](src/docs/building-from-source.md)
+More: [Getting started](docs/user/getting-started.md) · [Building from source](docs/user/building-from-source.md)
 
 ## See it in action
 
-Open the [single-column demo gallery](src/docs/demos.md) for larger clips, recording notes, and feature guides.
+Open the [single-column demo gallery](docs/user/demos.md) for larger clips, recording notes, and feature guides.
 
 <table width="100%">
 <tbody>
@@ -239,28 +239,28 @@ Prefix: `Ctrl+B`.
 
 Run `ilium` in the project directory to reattach. Press the prefix twice to send a literal prefix key to the focused pane. Remap it in Settings; `&` ends the session at once, without confirmation.
 
-All keys, mouse use and remapping: [Getting started](src/docs/getting-started.md) and [Panes and layout](src/docs/panes-and-layout.md).
+All keys, mouse use and remapping: [Getting started](docs/user/getting-started.md) and [Panes and layout](docs/user/panes-and-layout.md).
 
 ## What Ilium does
 
-- **Arrange**: group panes and split the screen four ways. The project tree stays visible. [Panes and layout](src/docs/panes-and-layout.md)
-- **Track**: identify agent CLIs from process trees and read activity from terminal screens, with optional model icons in the tree. Choose Normal or Attention status icons, or configure ordered Custom icon rules. Stale activity checks show a caution with their age on hover. [Agent monitoring](src/docs/agent-monitoring.md), [Custom status icons](src/docs/custom-status-icons.md)
-- **Separate**: start agents in linked Git worktrees. Unclear file, process, or ownership state blocks cleanup. [Worktrees](src/docs/worktrees.md)
-- **Resume**: detach without stopping panes. Recovery rebuilds the layout and relaunches pane programs. [Session recovery](src/docs/session-recovery.md)
+- **Arrange**: group panes and split the screen four ways. The project tree stays visible. [Panes and layout](docs/user/panes-and-layout.md)
+- **Track**: identify agent CLIs from process trees and read activity from terminal screens, with optional model icons in the tree. Choose Normal or Attention status icons, or configure ordered Custom icon rules. Stale activity checks show a caution with their age on hover. [Agent monitoring](docs/user/agent-monitoring.md), [Custom status icons](docs/user/custom-status-icons.md)
+- **Separate**: start agents in linked Git worktrees. Unclear file, process, or ownership state blocks cleanup. [Worktrees](docs/user/worktrees.md)
+- **Resume**: detach without stopping panes. Recovery rebuilds the layout and relaunches pane programs. [Session recovery](docs/user/session-recovery.md)
 
 Also included:
 
-- An [attention queue](src/docs/attention-queue.md): one list of the agents that ask you a question, keep failing, wait on another agent, or changed, with a jump button and shortcut.
-- Agent [cost tracking](src/docs/agent-cost.md) and [notifications](src/docs/notifications.md).
-- Optional remote compaction of Claude and Codex sessions through your Inference model, configured in [Settings](src/docs/settings.md#remote-compaction).
-- A compaction optimizer (**Settings → Optimization**) that scans your Codex and Claude Code transcripts and recommends the cheapest auto-compaction threshold, applied to the agent's own config only after you confirm, with one-click revert. See [Settings](src/docs/settings.md#optimization).
-- AI [titles, tree organization and custom instructions](src/docs/titles-and-instructions.md), with [provider and privacy controls](src/docs/inference-and-privacy.md).
-- [Voice control](src/docs/voice.md).
-- [Scheduled input, text triggers, prompt queues, progress monitors and Chatroom](src/docs/automation.md).
-- Optional, opt-in [polling detection](src/docs/polling-detection.md): flags agents that poll, repeat unchanged updates or churn waits, using bounded excerpts reviewed by OpenAI's Decisions API with your saved key, a spending ledger and a monthly cap. Findings are advisory; nothing is ever sent to an agent.
-- [Shared resource queues](src/docs/resource-queues.md) for exclusive GPU and USB-board coordination across projects.
-- [Editors, boards](src/docs/editors-and-boards.md) and [Smart Copy](src/docs/smart-copy.md).
-- Ambient [animated backgrounds](src/docs/animations.md): landscapes, space, maps, live data, video and more, all sharing one look.
+- An [attention queue](docs/user/attention-queue.md): one list of the agents that ask you a question, keep failing, wait on another agent, or changed, with a jump button and shortcut.
+- Agent [cost tracking](docs/user/agent-cost.md) and [notifications](docs/user/notifications.md).
+- Optional remote compaction of Claude and Codex sessions through your Inference model, configured in [Settings](docs/user/settings.md#remote-compaction).
+- A compaction optimizer (**Settings → Optimization**) that scans your Codex and Claude Code transcripts and recommends the cheapest auto-compaction threshold, applied to the agent's own config only after you confirm, with one-click revert. See [Settings](docs/user/settings.md#optimization).
+- AI [titles, tree organization and custom instructions](docs/user/titles-and-instructions.md), with [provider and privacy controls](docs/user/inference-and-privacy.md).
+- [Voice control](docs/user/voice.md).
+- [Scheduled input, text triggers, prompt queues, progress monitors and Chatroom](docs/user/automation.md).
+- Optional, opt-in [polling detection](docs/user/polling-detection.md): flags agents that poll, repeat unchanged updates or churn waits, using bounded excerpts reviewed by OpenAI's Decisions API with your saved key, a spending ledger and a monthly cap. Findings are advisory; nothing is ever sent to an agent.
+- [Shared resource queues](docs/user/resource-queues.md) for exclusive GPU and USB-board coordination across projects.
+- [Editors, boards](docs/user/editors-and-boards.md) and [Smart Copy](docs/user/smart-copy.md).
+- Ambient [animated backgrounds](docs/user/animations.md): landscapes, space, maps, live data, video and more, all sharing one look.
 
 Agent worktrees and recovery in short: start an agent with `Ctrl+B W` or
 
@@ -284,19 +284,19 @@ After a restart, Ilium restores the layout and relaunches pane programs, resumin
 | `ilium chat --help` / `ilium progress --help` | Chatroom and progress commands. |
 | `ilium voice say --help` | Typed voice input. |
 | `ilium ctl <command>` | Full remote control for agents and scripts: read the tree as JSON/YAML/Markdown, create, move, rename, close and drive panes. Start with `ilium ctl guide`. |
-| `ilium ctl agent-guide` | Learn the [agent monitoring loop](src/docs/monitoring-cli.md): block for changes, read a bounded digest, drill into one pane and acknowledge handled evidence. |
+| `ilium ctl agent-guide` | Learn the [agent monitoring loop](docs/user/monitoring-cli.md): block for changes, read a bounded digest, drill into one pane and acknowledge handled evidence. |
 | `ilium panes` / `ilium broadcast <message>` | List panes, or message agents, across every running session; filter by project, agent, state, text or regex. |
 
-Every command and flag: [Command-line reference](src/docs/cli-reference.md).
+Every command and flag: [Command-line reference](docs/user/cli-reference.md).
 
 ## Settings and data
 
-Open Settings with `Ctrl+B :` and the key map with `Ctrl+B ?`. Global settings live in `~/.config/ilium/config.toml` on Linux. Terminals, agent detection and session storage work without an LLM; AI titles, tree organization and optional Smart Copy suggestions use the provider you choose. File logging is off by default. See [Settings](src/docs/settings.md) and [How it works](src/docs/how-it-works.md).
+Open Settings with `Ctrl+B :` and the key map with `Ctrl+B ?`. Global settings live in `~/.config/ilium/config.toml` on Linux. Terminals, agent detection and session storage work without an LLM; AI titles, tree organization and optional Smart Copy suggestions use the provider you choose. File logging is off by default. See [Settings](docs/user/settings.md) and [How it works](docs/user/how-it-works.md).
 
 ## Project, help, and licence
 
-Report problems in [issues](https://github.com/arthurwolf/ilium/issues) with your version, OS, terminal, command and observed behaviour; remove private content from logs. Design: [ARCHITECTURE.md](ARCHITECTURE.md). Contribution rules: [CLAUDE.md](CLAUDE.md) and [Contributing](src/docs/contributing.md).
+Report problems in [issues](https://github.com/arthurwolf/ilium/issues) with your version, OS, terminal, command and observed behaviour; remove private content from logs. Design: [ARCHITECTURE.md](ARCHITECTURE.md). Contribution rules: [CLAUDE.md](CLAUDE.md) and [Contributing](docs/user/contributing.md).
 
-Ilium is [MIT licensed](LICENSE). The vendored `vt100` patch and `tui-tree-widget` fork retain their MIT licences. Cascadia Code uses SIL Open Font License 1.1; see the [font notice](ilium-client/assets/fonts/NOTICE.md).
+Ilium is [MIT licensed](LICENSE). The vendored `vt100` patch and `tui-tree-widget` fork retain their MIT licences. Cascadia Code uses SIL Open Font License 1.1; see the [font notice](src/ilium-client/assets/fonts/NOTICE.md).
 
 Blocking failures appear as caution triangles beside affected agents and projects. Hover the triangle to read the cause; unavailable terminals also show their failure reason.

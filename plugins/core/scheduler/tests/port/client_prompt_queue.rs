@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/prompt_queue.rs (repeat count, delivery control, compact layout).
+//! Twins of src/ilium-client/src/prompt_queue.rs (repeat count, delivery control, compact layout).
 
 use crate::common::*;
 use crate::support::*;
@@ -22,7 +22,7 @@ fn times_value(session: &mut ilium_plugin_sdk::testing::FakeSession) -> String {
         .to_string()
 }
 
-/// REQ: PORT:ilium-client/src/prompt_queue.rs::repeat_count_buttons_step_and_saturate_without_submitting, scheduler-B12
+/// REQ: PORT:src/ilium-client/src/prompt_queue.rs::repeat_count_buttons_step_and_saturate_without_submitting, scheduler-B12
 #[test]
 fn port_prompt_queue_repeat_count_buttons_step_and_saturate_without_submitting() {
     let (mut session, pane) = times_dialog();
@@ -50,7 +50,7 @@ fn port_prompt_queue_repeat_count_buttons_step_and_saturate_without_submitting()
     assert!(list_queue(&mut session, pane).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/prompt_queue.rs::direct_entry_focus_preserves_draft_and_invalid_numbers, scheduler-B12
+/// REQ: PORT:src/ilium-client/src/prompt_queue.rs::direct_entry_focus_preserves_draft_and_invalid_numbers, scheduler-B12
 #[test]
 fn port_prompt_queue_direct_entry_focus_preserves_draft_and_invalid_numbers() {
     let (mut session, pane) = times_dialog();
@@ -68,7 +68,7 @@ fn port_prompt_queue_direct_entry_focus_preserves_draft_and_invalid_numbers() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/prompt_queue.rs::repeat_count_has_no_active_controls_outside_times_mode, scheduler-B12
+/// REQ: PORT:src/ilium-client/src/prompt_queue.rs::repeat_count_has_no_active_controls_outside_times_mode, scheduler-B12
 #[test]
 fn port_prompt_queue_repeat_count_has_no_active_controls_outside_times_mode() {
     let (mut session, _pane) = queue_dialog("agent");
@@ -83,7 +83,7 @@ fn port_prompt_queue_repeat_count_has_no_active_controls_outside_times_mode() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/prompt_queue.rs::repeat_control_geometry_uses_inner_row_and_centers_value, scheduler-B12
+/// REQ: PORT:src/ilium-client/src/prompt_queue.rs::repeat_control_geometry_uses_inner_row_and_centers_value, scheduler-B12
 #[test]
 fn port_prompt_queue_repeat_control_geometry_uses_inner_row_and_centers_value() {
     let (mut session, _pane) = times_dialog();
@@ -98,7 +98,7 @@ fn port_prompt_queue_repeat_control_geometry_uses_inner_row_and_centers_value() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/prompt_queue.rs::delivery_glyphs_value_clicks_and_option_button_share_rendered_cells, scheduler-B12
+/// REQ: PORT:src/ilium-client/src/prompt_queue.rs::delivery_glyphs_value_clicks_and_option_button_share_rendered_cells, scheduler-B12
 #[test]
 fn port_prompt_queue_delivery_glyphs_value_clicks_and_option_button_share_rendered_cells() {
     let (mut session, pane) = queue_dialog("agent");
@@ -122,7 +122,7 @@ fn port_prompt_queue_delivery_glyphs_value_clicks_and_option_button_share_render
     assert_eq!(list_queue(&mut session, pane)[0]["mode"], "times");
 }
 
-/// REQ: PORT:ilium-client/src/prompt_queue.rs::compact_queue_keeps_draft_controls_and_warning_inside_popup, scheduler-B13
+/// REQ: PORT:src/ilium-client/src/prompt_queue.rs::compact_queue_keeps_draft_controls_and_warning_inside_popup, scheduler-B13
 #[test]
 fn port_prompt_queue_compact_queue_keeps_draft_controls_and_warning_inside_popup() {
     let (mut session, _pane) = queue_dialog("agent");
@@ -141,7 +141,7 @@ fn port_prompt_queue_compact_queue_keeps_draft_controls_and_warning_inside_popup
     }
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::prompt_queue_paste_normalizes_crlf_to_single_newlines
+/// REQ: PORT:src/ilium-client/src/keys.rs::prompt_queue_paste_normalizes_crlf_to_single_newlines
 #[test]
 fn port_001_prompt_queue_paste_normalizes_crlf_to_single_newlines() {
     let (mut session, pane) = queue_dialog("agent");

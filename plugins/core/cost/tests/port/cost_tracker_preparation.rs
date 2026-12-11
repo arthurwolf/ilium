@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/cost_tracker/preparation.rs: the bounded CPU/IO preparation of the cost overlay, the
+//! Twins of src/ilium-client/src/cost_tracker/preparation.rs: the bounded CPU/IO preparation of the cost overlay, the
 //! acknowledged-row bookkeeping and the history-cache generations.
 //!
 //! The originals drive a tracker with blocked workers and a real filesystem. The twins call one scenario op per
@@ -12,7 +12,7 @@ fn scenario(name: &str, request: Value) -> Value {
     client(&format!("prep.{name}"), request)
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::acknowledged_rows_keep_exact_card_title_and_storage_after_new_source_and_shutdown
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::acknowledged_rows_keep_exact_card_title_and_storage_after_new_source_and_shutdown
 #[test]
 fn port_cost_tracker_preparation_acknowledged_rows_keep_exact_card_title_and_storage_after_new_source_and_shutdown(
 ) {
@@ -67,7 +67,7 @@ fn port_cost_tracker_preparation_acknowledged_rows_keep_exact_card_title_and_sto
     assert_eq!(reply["last_ack_row_releases_card_allocation"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::blocked_cpu_keeps_ui_nonblocking_fences_revisions_and_does_not_starve_time
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::blocked_cpu_keeps_ui_nonblocking_fences_revisions_and_does_not_starve_time
 #[test]
 fn port_cost_tracker_preparation_blocked_cpu_keeps_ui_nonblocking_fences_revisions_and_does_not_starve_time(
 ) {
@@ -97,7 +97,7 @@ fn port_cost_tracker_preparation_blocked_cpu_keeps_ui_nonblocking_fences_revisio
     assert_eq!(reply["remaining_jobs"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_queued_io_under_fixed_bands
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_queued_io_under_fixed_bands
 #[test]
 fn port_cost_tracker_preparation_cache_change_discards_queued_io_under_fixed_bands() {
     let reply = scenario(
@@ -114,7 +114,7 @@ fn port_cost_tracker_preparation_cache_change_discards_queued_io_under_fixed_ban
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_queued_io_when_display_is_disabled
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_queued_io_when_display_is_disabled
 #[test]
 fn port_cost_tracker_preparation_cache_change_discards_queued_io_when_display_is_disabled() {
     let reply = scenario(
@@ -131,7 +131,7 @@ fn port_cost_tracker_preparation_cache_change_discards_queued_io_when_display_is
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_queued_io_without_home
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_queued_io_without_home
 #[test]
 fn port_cost_tracker_preparation_cache_change_discards_queued_io_without_home() {
     let reply = scenario(
@@ -148,7 +148,7 @@ fn port_cost_tracker_preparation_cache_change_discards_queued_io_without_home() 
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_ready_io_under_fixed_bands
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_ready_io_under_fixed_bands
 #[test]
 fn port_cost_tracker_preparation_cache_change_discards_ready_io_under_fixed_bands() {
     let reply = scenario(
@@ -165,7 +165,7 @@ fn port_cost_tracker_preparation_cache_change_discards_ready_io_under_fixed_band
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_ready_io_when_display_is_disabled
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_ready_io_when_display_is_disabled
 #[test]
 fn port_cost_tracker_preparation_cache_change_discards_ready_io_when_display_is_disabled() {
     let reply = scenario(
@@ -182,7 +182,7 @@ fn port_cost_tracker_preparation_cache_change_discards_ready_io_when_display_is_
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_ready_io_without_home
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::cache_change_discards_ready_io_without_home
 #[test]
 fn port_cost_tracker_preparation_cache_change_discards_ready_io_without_home() {
     let reply = scenario(
@@ -199,7 +199,7 @@ fn port_cost_tracker_preparation_cache_change_discards_ready_io_without_home() {
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::cache_change_releases_installed_generation_after_independent_last_reader
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::cache_change_releases_installed_generation_after_independent_last_reader
 #[test]
 fn port_cost_tracker_preparation_cache_change_releases_installed_generation_after_independent_last_reader(
 ) {
@@ -216,7 +216,7 @@ fn port_cost_tracker_preparation_cache_change_releases_installed_generation_afte
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::changing_history_cache_path_fences_an_already_captured_cpu_generation
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::changing_history_cache_path_fences_an_already_captured_cpu_generation
 #[test]
 fn port_cost_tracker_preparation_changing_history_cache_path_fences_an_already_captured_cpu_generation(
 ) {
@@ -228,7 +228,7 @@ fn port_cost_tracker_preparation_changing_history_cache_path_fences_an_already_c
     assert_eq!(reply["identity_matches_after_change"], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::completed_history_receipt_drains_before_a_new_cpu_admission_at_original_limits
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::completed_history_receipt_drains_before_a_new_cpu_admission_at_original_limits
 #[test]
 fn port_cost_tracker_preparation_completed_history_receipt_drains_before_a_new_cpu_admission_at_original_limits(
 ) {
@@ -252,7 +252,7 @@ fn port_cost_tracker_preparation_completed_history_receipt_drains_before_a_new_c
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::ordinary_cancelled_rescan_preserves_the_previous_complete_generation
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::ordinary_cancelled_rescan_preserves_the_previous_complete_generation
 #[test]
 fn port_cost_tracker_preparation_ordinary_cancelled_rescan_preserves_the_previous_complete_generation(
 ) {
@@ -269,7 +269,7 @@ fn port_cost_tracker_preparation_ordinary_cancelled_rescan_preserves_the_previou
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker/preparation.rs::oversized_price_capacity_refuses_before_copying_and_keeps_old_overlay
+/// REQ: PORT:src/ilium-client/src/cost_tracker/preparation.rs::oversized_price_capacity_refuses_before_copying_and_keeps_old_overlay
 #[test]
 fn port_cost_tracker_preparation_oversized_price_capacity_refuses_before_copying_and_keeps_old_overlay(
 ) {

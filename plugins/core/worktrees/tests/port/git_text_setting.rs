@@ -1,4 +1,4 @@
-//! Twin of the Git text setting key test of ilium-client/src/keys.rs: Enter on the Branch prefix row of the Git
+//! Twin of the Git text setting key test of src/ilium-client/src/keys.rs: Enter on the Branch prefix row of the Git
 //! tab opens an editor, Esc leaves it and the stored prefix is untouched. The tab is the kernel settings page `git`.
 
 use ilium_plugin_sdk::types::ViewTarget;
@@ -6,7 +6,7 @@ use serde_json::json;
 
 use crate::common::*;
 
-/// REQ: F-007, PORT:ilium-client/src/keys.rs::git_text_setting_opens_prompt_and_returns_to_git_tab
+/// REQ: F-007, PORT:src/ilium-client/src/keys.rs::git_text_setting_opens_prompt_and_returns_to_git_tab
 #[test]
 fn port_072_enter_on_the_branch_prefix_opens_an_editor_and_escape_returns_to_the_git_tab() {
     let mut host = client_host();

@@ -514,7 +514,7 @@ class NativeAuditTests(unittest.TestCase):
                 subprocess.run(["cc", str(source), "-o", str(candidate / executable)], check=True, capture_output=True)
             (candidate / "VERSION").write_text("0.1.0\n")
             for name in release_tool.APPROVED_PACKAGES:
-                shutil.copyfile(ROOT / "ilium-animation-js/assets/packages" / name, candidate / name)
+                shutil.copyfile(ROOT / "src/ilium-animation-js/assets/packages" / name, candidate / name)
             workspace = root / "Cargo.toml"
             workspace.write_text('[workspace.package]\nversion = "0.1.0"\n')
             lock = root / "Cargo.lock"

@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/reset_planning.rs: provider reset-window feeds, countdown texts, the monitor
+//! Twins of src/ilium-client/src/reset_planning.rs: provider reset-window feeds, countdown texts, the monitor
 //! state machine and the bounded fetch.
 //!
 //! Feeds travel as JSON strings. `reset.parse-codex-status` / `reset.parse-claude-feed` take
@@ -82,7 +82,7 @@ fn apply(events: Value, settings: Value, initial: Value) -> Value {
     )
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::active_watch_survives_legacy_fallback_and_clears_on_primary_null
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::active_watch_survives_legacy_fallback_and_clears_on_primary_null
 #[test]
 fn port_reset_planning_active_watch_survives_legacy_fallback_and_clears_on_primary_null() {
     let watch = json!({ "expires_at": "2026-09-29T04:00:00Z" });
@@ -101,7 +101,7 @@ fn port_reset_planning_active_watch_survives_legacy_fallback_and_clears_on_prima
     assert_eq!(steps[2]["codex"]["active_watch"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::claude_history_and_banked_grant_have_no_schedule
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::claude_history_and_banked_grant_have_no_schedule
 #[test]
 fn port_reset_planning_claude_history_and_banked_grant_have_no_schedule() {
     assert_eq!(parse_claude(claude_feed()), json!({ "ok": null }));
@@ -110,7 +110,7 @@ fn port_reset_planning_claude_history_and_banked_grant_have_no_schedule() {
     assert!(is_err(&parse_claude(changed)));
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::claude_stale_detector_or_new_schedule_contract_is_not_healthy_none
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::claude_stale_detector_or_new_schedule_contract_is_not_healthy_none
 #[test]
 fn port_reset_planning_claude_stale_detector_or_new_schedule_contract_is_not_healthy_none() {
     let mut changed = claude_feed();
@@ -121,7 +121,7 @@ fn port_reset_planning_claude_stale_detector_or_new_schedule_contract_is_not_hea
     assert!(is_err(&parse_claude(changed)));
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::codex_active_watch_is_a_separate_possible_reset_window
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::codex_active_watch_is_a_separate_possible_reset_window
 #[test]
 fn port_reset_planning_codex_active_watch_is_a_separate_possible_reset_window() {
     let expires_at = "2026-09-29T04:00:00Z";
@@ -145,7 +145,7 @@ fn port_reset_planning_codex_active_watch_is_a_separate_possible_reset_window() 
     assert!(label.contains("2 days"), "{label}");
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::codex_active_watch_may_be_missing_or_null
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::codex_active_watch_may_be_missing_or_null
 #[test]
 fn port_reset_planning_codex_active_watch_may_be_missing_or_null() {
     let missing = parse_codex(v1(Value::Null), NOW, 0);
@@ -156,7 +156,7 @@ fn port_reset_planning_codex_active_watch_may_be_missing_or_null() {
     assert_eq!(explicit_null["ok"]["active_watch"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::codex_expired_active_watch_is_not_reported_as_a_future_watch
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::codex_expired_active_watch_is_not_reported_as_a_future_watch
 #[test]
 fn port_reset_planning_codex_expired_active_watch_is_not_reported_as_a_future_watch() {
     let status = parse_codex(
@@ -168,7 +168,7 @@ fn port_reset_planning_codex_expired_active_watch_is_not_reported_as_a_future_wa
     assert_eq!(status["ok"]["active_watch"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::codex_explicit_target_offset_and_due_are_not_completion
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::codex_explicit_target_offset_and_due_are_not_completion
 #[test]
 fn port_reset_planning_codex_explicit_target_offset_and_due_are_not_completion() {
     let mut event = pending();
@@ -184,7 +184,7 @@ fn port_reset_planning_codex_explicit_target_offset_and_due_are_not_completion()
     );
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::codex_observed_source_uses_status_page_without_url
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::codex_observed_source_uses_status_page_without_url
 #[test]
 fn port_reset_planning_codex_observed_source_uses_status_page_without_url() {
     let mut event = pending();
@@ -193,7 +193,7 @@ fn port_reset_planning_codex_observed_source_uses_status_page_without_url() {
     assert_eq!(scheduled["ok"]["source_url"], json!(CODEX_STATUS_URL));
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::codex_scheduled_without_time_is_not_a_countdown
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::codex_scheduled_without_time_is_not_a_countdown
 #[test]
 fn port_reset_planning_codex_scheduled_without_time_is_not_a_countdown() {
     let scheduled = parse_scheduled(v1(pending()));
@@ -204,7 +204,7 @@ fn port_reset_planning_codex_scheduled_without_time_is_not_a_countdown() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::codex_v1_rejects_unknown_type_missing_target_and_stale_metadata
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::codex_v1_rejects_unknown_type_missing_target_and_stale_metadata
 #[test]
 fn port_reset_planning_codex_v1_rejects_unknown_type_missing_target_and_stale_metadata() {
     let mut event = pending();
@@ -223,7 +223,7 @@ fn port_reset_planning_codex_v1_rejects_unknown_type_missing_target_and_stale_me
     assert!(is_err(&parse_codex(v1(Value::Null), NOW, 7 * 3600)));
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::compact_watch_text_keeps_hours_when_the_window_is_more_than_a_day_away
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::compact_watch_text_keeps_hours_when_the_window_is_more_than_a_day_away
 #[test]
 fn port_reset_planning_compact_watch_text_keeps_hours_when_the_window_is_more_than_a_day_away() {
     let reply = ask(
@@ -233,7 +233,7 @@ fn port_reset_planning_compact_watch_text_keeps_hours_when_the_window_is_more_th
     assert_eq!(reply, json!("Possible Codex reset watch ends in 2d8h"));
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::degraded_legacy_cannot_retract_or_roll_back_retained_announcement
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::degraded_legacy_cannot_retract_or_roll_back_retained_announcement
 #[test]
 fn port_reset_planning_degraded_legacy_cannot_retract_or_roll_back_retained_announcement() {
     let retained = parse_scheduled(v1(pending()))["ok"].clone();
@@ -258,7 +258,7 @@ fn port_reset_planning_degraded_legacy_cannot_retract_or_roll_back_retained_anno
     assert_eq!(steps[2]["codex"]["last_error"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::disabled_provider_ignores_late_result
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::disabled_provider_ignores_late_result
 #[test]
 fn port_reset_planning_disabled_provider_ignores_late_result() {
     let events = json!([{ "provider": "codex", "err": "late failure", "source_warning": null }]);
@@ -268,7 +268,7 @@ fn port_reset_planning_disabled_provider_ignores_late_result() {
     assert_eq!(state["last_error"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::exact_countdown_has_seconds_and_due_waits_for_confirmation
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::exact_countdown_has_seconds_and_due_waits_for_confirmation
 #[test]
 fn port_reset_planning_exact_countdown_has_seconds_and_due_waits_for_confirmation() {
     let scheduled = json!({
@@ -285,7 +285,7 @@ fn port_reset_planning_exact_countdown_has_seconds_and_due_waits_for_confirmatio
     );
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::legacy_watch_does_not_schedule_and_banked_pending_has_unknown_time
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::legacy_watch_does_not_schedule_and_banked_pending_has_unknown_time
 #[test]
 fn port_reset_planning_legacy_watch_does_not_schedule_and_banked_pending_has_unknown_time() {
     let legacy = |text: &str| ask("parse-codex-legacy", json!({ "feed": text }));
@@ -309,7 +309,7 @@ fn port_reset_planning_legacy_watch_does_not_schedule_and_banked_pending_has_unk
     );
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::primary_success_avoids_fallback_and_malformed_primary_uses_one_legacy_request
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::primary_success_avoids_fallback_and_malformed_primary_uses_one_legacy_request
 #[test]
 fn port_reset_planning_primary_success_avoids_fallback_and_malformed_primary_uses_one_legacy_request(
 ) {
@@ -337,7 +337,7 @@ fn port_reset_planning_primary_success_avoids_fallback_and_malformed_primary_use
     );
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::rate_limit_and_transport_failure_do_not_cascade
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::rate_limit_and_transport_failure_do_not_cascade
 #[test]
 fn port_reset_planning_rate_limit_and_transport_failure_do_not_cascade() {
     let limited = ask(
@@ -363,7 +363,7 @@ fn port_reset_planning_rate_limit_and_transport_failure_do_not_cascade() {
     assert_eq!(may_use_legacy(Value::Null), json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::reset_fetch_runs_on_bounded_io_worker_and_drop_requests_cancellation
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::reset_fetch_runs_on_bounded_io_worker_and_drop_requests_cancellation
 #[test]
 fn port_reset_planning_reset_fetch_runs_on_bounded_io_worker_and_drop_requests_cancellation() {
     let reply = ask(
@@ -378,7 +378,7 @@ fn port_reset_planning_reset_fetch_runs_on_bounded_io_worker_and_drop_requests_c
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/reset_planning.rs::retry_after_and_poll_deadline_preserve_hourly_floor
+/// REQ: PORT:src/ilium-client/src/reset_planning.rs::retry_after_and_poll_deadline_preserve_hourly_floor
 #[test]
 fn port_reset_planning_retry_after_and_poll_deadline_preserve_hourly_floor() {
     let then = "1994-11-06T08:48:37Z";

@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/editor_chrome.rs: toolbar row and minimap column geometry (F-019).
+//! Twins of src/ilium-client/src/editor_chrome.rs: toolbar row and minimap column geometry (F-019).
 
 use crate::helpers::plain_host;
 use crate::support::{active_host, open_file, render_pane};
@@ -29,7 +29,7 @@ fn minimap_cells(columns: u16, show_minimap: bool) -> usize {
         .count()
 }
 
-/// REQ: PORT:ilium-client/src/editor_chrome.rs::reserves_toolbar_row_and_minimap_column
+/// REQ: PORT:src/ilium-client/src/editor_chrome.rs::reserves_toolbar_row_and_minimap_column
 #[test]
 fn port_chrome_reserves_toolbar_row_and_minimap_column() {
     let mut host = active_host(&[
@@ -59,13 +59,13 @@ fn port_chrome_reserves_toolbar_row_and_minimap_column() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_chrome.rs::drops_minimap_when_disabled
+/// REQ: PORT:src/ilium-client/src/editor_chrome.rs::drops_minimap_when_disabled
 #[test]
 fn port_chrome_drops_minimap_when_disabled() {
     assert_eq!(minimap_cells(40, false), 0);
 }
 
-/// REQ: PORT:ilium-client/src/editor_chrome.rs::drops_minimap_when_too_narrow
+/// REQ: PORT:src/ilium-client/src/editor_chrome.rs::drops_minimap_when_too_narrow
 #[test]
 fn port_chrome_drops_minimap_when_too_narrow() {
     let mut host = plain_host(

@@ -1,11 +1,11 @@
-//! Twins of ilium-client/src/onboarding/keyboard_ui.rs: the Keyboard tab rows, capture and prefix controls.
+//! Twins of src/ilium-client/src/onboarding/keyboard_ui.rs: the Keyboard tab rows, capture and prefix controls.
 
 use serde_json::json;
 
 use crate::common::*;
 use ilium_plugin_sdk::prelude::*;
 
-/// REQ: PORT:ilium-client/src/onboarding/keyboard_ui.rs::capture_keeps_collision_retry_pending_and_escape_cancels_without_closing
+/// REQ: PORT:src/ilium-client/src/onboarding/keyboard_ui.rs::capture_keeps_collision_retry_pending_and_escape_cancels_without_closing
 #[test]
 fn keyboard_ui_port_capture_keeps_collision_retry_pending_and_escape_cancels_without_closing() {
     let mut host = tmux_host();
@@ -34,7 +34,7 @@ fn keyboard_ui_port_capture_keeps_collision_retry_pending_and_escape_cancels_wit
     assert!(after.contains("Detach"), "the page stays open: {after}");
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/keyboard_ui.rs::empty_bindings_and_tiny_geometry_do_not_underflow
+/// REQ: PORT:src/ilium-client/src/onboarding/keyboard_ui.rs::empty_bindings_and_tiny_geometry_do_not_underflow
 #[test]
 fn keyboard_ui_port_empty_bindings_and_tiny_geometry_do_not_underflow() {
     let mut host = tmux_host();
@@ -46,7 +46,7 @@ fn keyboard_ui_port_empty_bindings_and_tiny_geometry_do_not_underflow() {
     assert!(text.contains("Preset"));
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/keyboard_ui.rs::hit_testing_matches_live_rows_and_release_does_not_capture
+/// REQ: PORT:src/ilium-client/src/onboarding/keyboard_ui.rs::hit_testing_matches_live_rows_and_release_does_not_capture
 #[test]
 fn keyboard_ui_port_hit_testing_matches_live_rows_and_release_does_not_capture() {
     let mut host = column_host(Column::Tmux);
@@ -70,7 +70,7 @@ fn keyboard_ui_port_hit_testing_matches_live_rows_and_release_does_not_capture()
     assert!(host.kernel_settings().writes().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/keyboard_ui.rs::narrow_overlay_reveals_and_can_rebind_every_actual_binding
+/// REQ: PORT:src/ilium-client/src/onboarding/keyboard_ui.rs::narrow_overlay_reveals_and_can_rebind_every_actual_binding
 #[test]
 fn keyboard_ui_port_narrow_page_reveals_and_can_rebind_every_actual_binding() {
     let mut host = column_host(Column::Tmux);
@@ -93,7 +93,7 @@ fn keyboard_ui_port_narrow_page_reveals_and_can_rebind_every_actual_binding() {
         .any(|(tab, key, _)| tab == "keyboard" && key.contains("close_pane")));
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/keyboard_ui.rs::rendering_is_read_only_and_geometry_is_available_before_paint
+/// REQ: PORT:src/ilium-client/src/onboarding/keyboard_ui.rs::rendering_is_read_only_and_geometry_is_available_before_paint
 #[test]
 fn keyboard_ui_port_rendering_is_read_only_and_geometry_is_available_before_paint() {
     let mut host = column_host(Column::Tmux);
@@ -104,7 +104,7 @@ fn keyboard_ui_port_rendering_is_read_only_and_geometry_is_available_before_pain
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/keyboard_ui.rs::requests_read_authoritative_prefix_and_presets_do_not_fake_saved_values
+/// REQ: PORT:src/ilium-client/src/onboarding/keyboard_ui.rs::requests_read_authoritative_prefix_and_presets_do_not_fake_saved_values
 #[test]
 fn keyboard_ui_port_reads_authoritative_prefix_and_presets_do_not_fake_saved_values() {
     let mut host = host_with_tab(

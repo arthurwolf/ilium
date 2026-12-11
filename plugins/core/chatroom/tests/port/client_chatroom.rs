@@ -1,4 +1,4 @@
-//! Twins of the tests of `ilium-client/src/chatroom.rs` (storage, hooks setup, context, unread cursor).
+//! Twins of the tests of `src/ilium-client/src/chatroom.rs` (storage, hooks setup, context, unread cursor).
 
 use ilium_plugin_sdk::testing::FakeHost;
 
@@ -29,7 +29,7 @@ fn unread(host: &mut FakeHost, reader: &str) -> Run {
     )
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::unread_context_prints_only_records_the_reader_has_not_seen
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::unread_context_prints_only_records_the_reader_has_not_seen
 #[test]
 fn port_unread_context_prints_only_records_the_reader_has_not_seen() {
     let mut host = server_host();
@@ -67,7 +67,7 @@ fn port_unread_context_prints_only_records_the_reader_has_not_seen() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::unread_context_prints_only_records_the_reader_has_not_seen
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::unread_context_prints_only_records_the_reader_has_not_seen
 #[test]
 fn port_unread_context_a_session_start_hook_prints_the_whole_room_again() {
     let mut host = server_host();
@@ -102,7 +102,7 @@ fn port_unread_context_a_session_start_hook_prints_the_whole_room_again() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::capped_context_keeps_newest_records_and_counts_the_rest
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::capped_context_keeps_newest_records_and_counts_the_rest
 #[test]
 fn port_capped_context_keeps_newest_records_and_counts_the_rest() {
     let mut host = server_host();
@@ -124,7 +124,7 @@ fn port_capped_context_keeps_newest_records_and_counts_the_rest() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::capped_context_keeps_newest_records_and_counts_the_rest
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::capped_context_keeps_newest_records_and_counts_the_rest
 #[test]
 fn port_capped_context_cuts_an_oversized_newest_record_inside_the_budget() {
     let mut host = server_host();
@@ -141,7 +141,7 @@ fn port_capped_context_cuts_an_oversized_newest_record_inside_the_budget() {
     assert!(run.out.contains("yyyy"));
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::integration_repair_upgrades_an_older_hook_command_in_place
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::integration_repair_upgrades_an_older_hook_command_in_place
 #[test]
 fn port_integration_repair_asks_agent_setup_for_the_current_hook_when_the_room_exists() {
     let mut host = server_host();
@@ -156,7 +156,7 @@ fn port_integration_repair_asks_agent_setup_for_the_current_hook_when_the_room_e
     );
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::integration_repair_upgrades_an_older_hook_command_in_place
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::integration_repair_upgrades_an_older_hook_command_in_place
 #[test]
 fn port_integration_repair_hook_command_is_the_one_the_page_states() {
     let page = page_text();
@@ -176,7 +176,7 @@ fn port_integration_repair_hook_command_is_the_one_the_page_states() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::integration_repair_upgrades_an_older_hook_command_in_place
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::integration_repair_upgrades_an_older_hook_command_in_place
 #[test]
 fn port_integration_repair_adds_the_archive_ignore_line_to_an_existing_gitignore() {
     let mut host = server_host();
@@ -187,7 +187,7 @@ fn port_integration_repair_adds_the_archive_ignore_line_to_an_existing_gitignore
     assert_eq!(ignore.matches("/CHATROOM.md").count(), 1, "{ignore}");
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::initialization_creates_an_ignored_room_and_hooks_without_editing_guidance
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::initialization_creates_an_ignored_room_and_hooks_without_editing_guidance
 #[test]
 fn port_initialization_creates_an_ignored_room_and_leaves_guidance_alone() {
     let mut host = server_host();
@@ -212,7 +212,7 @@ fn port_initialization_creates_an_ignored_room_and_leaves_guidance_alone() {
     assert!(room_text(&mut host).contains("Do not post routine progress narration"));
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::initialization_creates_an_ignored_room_and_hooks_without_editing_guidance
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::initialization_creates_an_ignored_room_and_hooks_without_editing_guidance
 #[test]
 fn port_initialization_installs_the_hooks_through_agent_setup_only() {
     let mut host = server_host();
@@ -225,7 +225,7 @@ fn port_initialization_installs_the_hooks_through_agent_setup_only() {
         .is_none());
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::append_and_read_preserve_multiline_message_content
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::append_and_read_preserve_multiline_message_content
 #[test]
 fn port_append_and_read_preserve_multiline_message_content() {
     let mut host = server_host();
@@ -255,7 +255,7 @@ fn port_append_and_read_preserve_multiline_message_content() {
         .contains("Do not post routine progress narration"));
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::initialization_rejects_a_directory_at_the_chatroom_path_before_writing_integrations
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::initialization_rejects_a_directory_at_the_chatroom_path_before_writing_integrations
 #[test]
 fn port_initialization_rejects_a_directory_at_the_chatroom_path_before_writing_integrations() {
     let mut host = server_host();
@@ -272,7 +272,7 @@ fn port_initialization_rejects_a_directory_at_the_chatroom_path_before_writing_i
     assert_eq!(install_calls(&host), 0);
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::initialization_rejects_a_dangling_chatroom_symlink
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::initialization_rejects_a_dangling_chatroom_symlink
 #[test]
 fn port_initialization_rejects_a_dangling_chatroom_symlink() {
     let mut host = server_host();
@@ -286,7 +286,7 @@ fn port_initialization_rejects_a_dangling_chatroom_symlink() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::append_repairs_a_missing_trailing_newline_left_by_a_human_edit
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::append_repairs_a_missing_trailing_newline_left_by_a_human_edit
 #[test]
 fn port_append_repairs_a_missing_trailing_newline_left_by_a_human_edit() {
     let mut host = server_host();
@@ -317,7 +317,7 @@ fn port_append_repairs_a_missing_trailing_newline_left_by_a_human_edit() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::hand_edited_records_cannot_smuggle_raw_terminal_escapes
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::hand_edited_records_cannot_smuggle_raw_terminal_escapes
 #[test]
 fn port_hand_edited_records_cannot_smuggle_raw_terminal_escapes() {
     let mut host = server_host();
@@ -339,7 +339,7 @@ fn port_hand_edited_records_cannot_smuggle_raw_terminal_escapes() {
     assert!(!context.out.contains('\u{1b}'), "{:?}", context.out);
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::boot_repair_leaves_projects_without_a_room_untouched
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::boot_repair_leaves_projects_without_a_room_untouched
 #[test]
 fn port_boot_repair_leaves_projects_without_a_room_untouched() {
     let mut host = server_host();
@@ -350,7 +350,7 @@ fn port_boot_repair_leaves_projects_without_a_room_untouched() {
     assert!(host.fs().read("project:.codex/hooks.json").is_none());
 }
 
-/// REQ: PORT:ilium-client/src/chatroom.rs::boot_repair_leaves_projects_without_a_room_untouched
+/// REQ: PORT:src/ilium-client/src/chatroom.rs::boot_repair_leaves_projects_without_a_room_untouched
 #[test]
 fn port_boot_repair_send_without_a_room_creates_nothing_and_says_so() {
     let mut host = server_host();

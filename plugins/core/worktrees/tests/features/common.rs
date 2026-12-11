@@ -39,7 +39,7 @@ pub fn page_text() -> String {
 
 /// A user document of the repository by file name, for example `worktrees.md`.
 pub fn user_doc(name: &str) -> String {
-    let path = workspace_root().join("src/docs").join(name);
+    let path = workspace_root().join("docs/user").join(name);
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("user doc {path:?}: {error}"))
 }
 

@@ -29,7 +29,7 @@ class ArchiveContractTests(unittest.TestCase):
         self.workspace.write_text('[workspace.package]\nversion = "0.1.0"\n')
         self.target = tool.load_targets(ROOT / "release/targets.toml")[0]
         self.files = {"ilium": b"synthetic client; never execute", "ilium-server": b"synthetic server; never execute", "ilium-animation-helper": b"synthetic helper; never execute", "VERSION": b"0.1.0\n", "THIRD-PARTY.txt": b"Reviewed fixture licence text\n"}
-        self.files.update({name: (ROOT / "ilium-animation-js/assets/packages" / name).read_bytes() for name in tool.APPROVED_PACKAGES})
+        self.files.update({name: (ROOT / "src/ilium-animation-js/assets/packages" / name).read_bytes() for name in tool.APPROVED_PACKAGES})
         for name, content in self.files.items():
             (self.directory / name).write_bytes(content)
         self.receipt = self.root / "audit.json"
@@ -209,7 +209,7 @@ class ArchiveContractTests(unittest.TestCase):
     def test_windows_zip_has_fixed_order_modes_and_timestamp(self):
         self.target = tool.load_targets(ROOT / "release/targets.toml")[2]
         self.files = {"ilium.exe": b"client", "ilium-server.exe": b"server", "ilium-animation-helper.exe": b"helper", "VERSION": b"0.1.0\n", "THIRD-PARTY.txt": b"Reviewed fixture licence text\n"}
-        self.files.update({name: (ROOT / "ilium-animation-js/assets/packages" / name).read_bytes() for name in tool.APPROVED_PACKAGES})
+        self.files.update({name: (ROOT / "src/ilium-animation-js/assets/packages" / name).read_bytes() for name in tool.APPROVED_PACKAGES})
         for path in self.directory.iterdir():
             path.unlink()
         for name, content in self.files.items():

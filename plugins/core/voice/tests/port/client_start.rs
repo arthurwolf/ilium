@@ -1,4 +1,4 @@
-//! Twins of `ilium-client/src/lib.rs` offer handling: how the client side answers a `voice-say` request.
+//! Twins of `src/ilium-client/src/lib.rs` offer handling: how the client side answers a `voice-say` request.
 
 use serde_json::{json, Value};
 
@@ -14,7 +14,7 @@ fn answer(host: &mut ilium_plugin_sdk::testing::FakeHost, call: u64, payload: Va
     }
 }
 
-/// REQ: PORT:ilium-client/src/lib.rs::a_server_offer_becomes_a_pending_offer_for_the_voice_owner
+/// REQ: PORT:src/ilium-client/src/lib.rs::a_server_offer_becomes_a_pending_offer_for_the_voice_owner
 #[test]
 fn offer_052_a_server_offer_is_answered_with_one_response_for_its_call() {
     let mut host = enabled_client("semantic_vad");
@@ -28,7 +28,7 @@ fn offer_052_a_server_offer_is_answered_with_one_response_for_its_call() {
     assert_eq!(responses[0].call, 7);
 }
 
-/// REQ: PORT:ilium-client/src/lib.rs::a_start_request_switches_voice_on_only_when_it_is_off_or_failed
+/// REQ: PORT:src/ilium-client/src/lib.rs::a_start_request_switches_voice_on_only_when_it_is_off_or_failed
 #[test]
 fn offer_052_start_switches_voice_on_only_when_it_is_off() {
     let mut off = client_host();
@@ -54,7 +54,7 @@ fn offer_052_start_switches_voice_on_only_when_it_is_off() {
     assert_eq!(record["started_voice"], false);
 }
 
-/// REQ: PORT:ilium-client/src/lib.rs::a_start_request_switches_voice_on_only_when_it_is_off_or_failed
+/// REQ: PORT:src/ilium-client/src/lib.rs::a_start_request_switches_voice_on_only_when_it_is_off_or_failed
 #[test]
 fn offer_052_without_start_a_switched_off_client_answers_voice_off() {
     let mut host = client_host();

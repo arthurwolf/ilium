@@ -176,7 +176,7 @@ fn cursor_b15_without_any_reader_key_the_command_behaves_like_plain_context() {
         .is_none());
 }
 
-/// REQ: chatroom-B15, PORT:ilium-client/src/chatroom.rs::unread_context_prints_only_records_the_reader_has_not_seen
+/// REQ: chatroom-B15, PORT:src/ilium-client/src/chatroom.rs::unread_context_prints_only_records_the_reader_has_not_seen
 #[test]
 fn cursor_b15_a_reader_sees_only_records_it_has_not_seen() {
     let mut host = server_host();
@@ -228,7 +228,7 @@ fn cursor_b15_a_reader_sees_only_records_it_has_not_seen() {
     assert!(!next.out.contains("Tests pass."));
 }
 
-/// REQ: chatroom-B15, PORT:ilium-client/src/chatroom.rs::unread_context_prints_only_records_the_reader_has_not_seen
+/// REQ: chatroom-B15, PORT:src/ilium-client/src/chatroom.rs::unread_context_prints_only_records_the_reader_has_not_seen
 #[test]
 fn cursor_b15_another_reader_gets_the_full_form_and_a_session_start_resets_the_reader() {
     let mut host = server_host();

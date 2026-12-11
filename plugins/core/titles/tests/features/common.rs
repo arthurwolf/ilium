@@ -35,9 +35,9 @@ pub fn pages_text(name: &str) -> String {
     std::fs::read_to_string(manual::pages_dir().join(name)).expect("page is readable")
 }
 
-/// The user documentation of the existing implementation (src/docs), the oracle for kept behaviour.
+/// The user documentation of the existing implementation (docs/user), the oracle for kept behaviour.
 pub fn user_doc(name: &str) -> String {
-    let path = crate_dir().join("../../../src/docs").join(name);
+    let path = crate_dir().join("../../../docs/user").join(name);
     std::fs::read_to_string(path).expect("user doc is readable")
 }
 

@@ -1,4 +1,4 @@
-//! Twins of the inline tests in ilium-client/src/remote_compaction_settings_ui.rs (the
+//! Twins of the inline tests in src/ilium-client/src/remote_compaction_settings_ui.rs (the
 //! Remote compaction settings page: text, hit testing, geometry, scrolling, help anchors).
 //! Gaps: `settings_page_text`, `settings_privacy_banner_text`, `settings_hit`,
 //! `settings_row_geometry`, `settings_scroll_for_selection`, `settings_max_scroll`,
@@ -23,7 +23,7 @@ fn dismissed() -> FakeHost {
     host
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::banner_text_names_the_configured_provider_and_model
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::banner_text_names_the_configured_provider_and_model
 #[test]
 fn rsui_banner_text_names_the_configured_provider_and_model() {
     let host = tab();
@@ -38,7 +38,7 @@ fn rsui_banner_text_names_the_configured_provider_and_model() {
         .contains("(no model selected)"));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::the_tab_shows_the_banner_until_it_is_dismissed
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::the_tab_shows_the_banner_until_it_is_dismissed
 #[test]
 fn rsui_the_tab_shows_the_banner_until_it_is_dismissed() {
     let mut host = tab();
@@ -63,7 +63,7 @@ fn rsui_the_tab_shows_the_banner_until_it_is_dismissed() {
     assert!(!host.settings_banner_visible());
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::the_page_lists_every_section_row_and_technique_description
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::the_page_lists_every_section_row_and_technique_description
 #[test]
 fn rsui_the_page_lists_every_section_row_and_technique_description() {
     let host = dismissed();
@@ -90,7 +90,7 @@ fn rsui_the_page_lists_every_section_row_and_technique_description() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::technique_rows_show_provenance_for_each_technique
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::technique_rows_show_provenance_for_each_technique
 #[test]
 fn rsui_technique_rows_show_provenance_for_each_technique() {
     let mut host = dismissed();
@@ -102,7 +102,7 @@ fn rsui_technique_rows_show_provenance_for_each_technique() {
     assert!(page.contains("Your own instructions"), "{page}");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::custom_prompt_row_previews_the_text_and_its_length
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::custom_prompt_row_previews_the_text_and_its_length
 #[test]
 fn rsui_custom_prompt_row_previews_the_text_and_its_length() {
     let mut host = dismissed();
@@ -114,7 +114,7 @@ fn rsui_custom_prompt_row_previews_the_text_and_its_length() {
     assert!(!page.contains("Second"));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::rendered_page_and_dialog_banner_draw_and_report_the_close_button
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::rendered_page_and_dialog_banner_draw_and_report_the_close_button
 #[test]
 fn rsui_rendered_page_and_dialog_banner_draw_and_report_the_close_button() {
     let mut host = tab();
@@ -132,7 +132,7 @@ fn rsui_rendered_page_and_dialog_banner_draw_and_report_the_close_button() {
     assert!(host.settings_banner_close_rect().is_none());
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::clicks_resolve_to_toggles_steppers_the_banner_close_button_and_inert_text
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::clicks_resolve_to_toggles_steppers_the_banner_close_button_and_inert_text
 #[test]
 fn rsui_clicks_resolve_to_toggles_steppers_the_banner_close_button_and_inert_text() {
     let mut host = tab();
@@ -219,7 +219,7 @@ fn rsui_clicks_resolve_to_toggles_steppers_the_banner_close_button_and_inert_tex
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::rendered_remote_controls_use_shared_choice_and_centered_number_layouts
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::rendered_remote_controls_use_shared_choice_and_centered_number_layouts
 #[test]
 fn rsui_rendered_remote_controls_use_shared_choice_and_centered_number_layouts() {
     let host = dismissed();
@@ -239,7 +239,7 @@ fn rsui_rendered_remote_controls_use_shared_choice_and_centered_number_layouts()
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::settings_screen_paints_and_hits_remote_controls_in_the_same_geometry
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::settings_screen_paints_and_hits_remote_controls_in_the_same_geometry
 #[test]
 fn rsui_settings_screen_paints_and_hits_remote_controls_in_the_same_geometry() {
     let host = dismissed();
@@ -274,7 +274,7 @@ fn rsui_settings_screen_paints_and_hits_remote_controls_in_the_same_geometry() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::scroll_follows_the_selection_and_the_page_scrolls_to_its_end
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::scroll_follows_the_selection_and_the_page_scrolls_to_its_end
 #[test]
 fn rsui_scroll_follows_the_selection_and_the_page_scrolls_to_its_end() {
     let host = dismissed();
@@ -289,7 +289,7 @@ fn rsui_scroll_follows_the_selection_and_the_page_scrolls_to_its_end() {
     assert!(host.settings_scroll_for_selection(height, 0, scroll) < scroll);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::every_row_has_a_help_anchor_on_its_first_line
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::every_row_has_a_help_anchor_on_its_first_line
 #[test]
 fn rsui_every_row_has_a_help_anchor_on_its_first_line() {
     let host = tab();
@@ -301,7 +301,7 @@ fn rsui_every_row_has_a_help_anchor_on_its_first_line() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::a_pending_numeric_save_is_visible_in_the_title
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::a_pending_numeric_save_is_visible_in_the_title
 #[test]
 fn rsui_a_pending_numeric_save_is_visible_in_the_title() {
     let mut host = dismissed();
@@ -310,7 +310,7 @@ fn rsui_a_pending_numeric_save_is_visible_in_the_title() {
     assert!(host.settings_page_text(110).contains("saving\u{2026}"));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings_ui.rs::narrow_widths_never_panic_and_keep_the_banner_inside_the_page
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings_ui.rs::narrow_widths_never_panic_and_keep_the_banner_inside_the_page
 #[test]
 fn rsui_narrow_widths_never_panic_and_keep_the_banner_inside_the_page() {
     let host = tab();

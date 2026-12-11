@@ -2,7 +2,7 @@
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/inference_test.rs::parser_accepts_fenced_json_and_trailing_model_text
+/// REQ: PORT:src/ilium-client/src/inference_test.rs::parser_accepts_fenced_json_and_trailing_model_text
 #[test]
 fn port_043_fenced_replies_are_tolerated() {
     let host = organised_host(&format!("```json\n{}\n```", plan_reply()));
@@ -11,7 +11,7 @@ fn port_043_fenced_replies_are_tolerated() {
     assert_eq!(restructures(&host.submitted()).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/inference_test.rs::normalization_bounds_labels
+/// REQ: PORT:src/ilium-client/src/inference_test.rs::normalization_bounds_labels
 #[test]
 fn port_041_out_of_bounds_titles_are_not_applied() {
     for reply in [

@@ -36,7 +36,7 @@ DESCENDANT_PATHS = frozenset({
     '.github/workflows/preview-pages.yml',
     '.github/workflows/preview-pages-tests.yml',
     'README.md',
-    'src/docs/installation.md',
+    'docs/user/installation.md',
     'changelog.d/preview-pages.md',
     'changelog.d/preview7-release.md',
     'changelog.d/preview-ghcr.md',

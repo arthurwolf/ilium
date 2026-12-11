@@ -1,4 +1,4 @@
-//! Twins of the animation help tests of ilium-client/src/settings_help/tests.rs. The owner plugin contributes the
+//! Twins of the animation help tests of src/ilium-client/src/settings_help/tests.rs. The owner plugin contributes the
 //! topics of its own rows through `contributes.help` (core-plugin-ambient.md, "Guided setup and per-option help").
 //! The entry shape `{ "id": ..., "text": ... }` is not in the manual; see API_GAPS_ports.md.
 
@@ -17,7 +17,7 @@ fn topic_text(id: &str) -> Option<String> {
         .and_then(|topic| topic["text"].as_str().map(str::to_owned))
 }
 
-/// REQ: PORT:ilium-client/src/settings_help/tests.rs::animation_help_covers_shared_palette_and_all_named_scene_controls
+/// REQ: PORT:src/ilium-client/src/settings_help/tests.rs::animation_help_covers_shared_palette_and_all_named_scene_controls
 #[test]
 fn port_animation_help_explains_the_palette_ranges_and_has_a_topic_per_scene_control() {
     for (id, phrase) in [("AN-30", "60%"), ("AN-31", "359"), ("AN-32", "0%")] {
@@ -43,7 +43,7 @@ fn port_animation_help_explains_the_palette_ranges_and_has_a_topic_per_scene_con
     }
 }
 
-/// REQ: PORT:ilium-client/src/settings_help/tests.rs::narrow_animation_settings_help_anchors_reach_every_lower_control
+/// REQ: PORT:src/ilium-client/src/settings_help/tests.rs::narrow_animation_settings_help_anchors_reach_every_lower_control
 #[test]
 fn port_narrow_animation_settings_render_every_control_with_its_help_reachable() {
     let mut host = activated_client();

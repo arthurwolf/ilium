@@ -1,4 +1,4 @@
-//! The behaviour contract table of the page and the user documentation it quotes (src/docs/automation.md).
+//! The behaviour contract table of the page and the user documentation it quotes (docs/user/automation.md).
 //! These tests read the documents: the exact values are the spec the plugin must reproduce.
 
 use crate::feature_support::{behaviour_rows, behaviour_value, manual_page, page_text, user_doc};

@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/video_negative_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/video_negative_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/video_negative_tests.rs::actual_public_video_http_without_original_network_right_is_denied_before_decoder
+/// REQ: PORT:src/ilium-client/src/background_animation/video_negative_tests.rs::actual_public_video_http_without_original_network_right_is_denied_before_decoder
 #[test]
 fn port_actual_public_video_http_without_original_network_right_is_denied_before_decoder() {
     let manifest = manifest_value();
@@ -28,7 +28,7 @@ fn port_actual_public_video_http_without_original_network_right_is_denied_before
     }
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/video_negative_tests.rs::actual_public_video_rejects_unbranded_selected_asset_before_decoder
+/// REQ: PORT:src/ilium-client/src/background_animation/video_negative_tests.rs::actual_public_video_rejects_unbranded_selected_asset_before_decoder
 #[test]
 fn port_actual_public_video_rejects_unbranded_selected_asset_before_decoder() {
     for id in MANIFEST_SCENES {

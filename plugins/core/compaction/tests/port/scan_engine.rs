@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/compaction_scan/tests.rs. The scan engine is driven through the
+//! Twins of src/ilium-client/src/compaction_scan/tests.rs. The scan engine is driven through the
 //! gap method `FakeHost::scan_agent_homes(agent, cache_path, retention_cap, stop_after_polls)`.
 
 use serde_json::Value;
@@ -30,7 +30,7 @@ fn warnings(report: &Value) -> Vec<String> {
         .collect()
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::claude_listing_finds_main_subagent_and_workflow_transcripts
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::claude_listing_finds_main_subagent_and_workflow_transcripts
 #[test]
 fn scan_claude_listing_finds_main_subagent_and_workflow_transcripts() {
     let mut host = server_host();
@@ -63,7 +63,7 @@ fn scan_claude_listing_finds_main_subagent_and_workflow_transcripts() {
         .all(|f| f["path"].as_str().unwrap().ends_with(".jsonl")));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::codex_listing_finds_rollouts_and_archived_sessions_only
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::codex_listing_finds_rollouts_and_archived_sessions_only
 #[test]
 fn scan_codex_listing_finds_rollouts_and_archived_sessions_only() {
     let mut host = server_host();
@@ -77,7 +77,7 @@ fn scan_codex_listing_finds_rollouts_and_archived_sessions_only() {
     assert!(listed.iter().all(|f| f["is_subagent"] == false));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::listing_a_missing_home_is_empty_not_an_error
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::listing_a_missing_home_is_empty_not_an_error
 #[test]
 fn scan_listing_a_missing_home_is_empty_not_an_error() {
     let mut host = server_host();
@@ -86,7 +86,7 @@ fn scan_listing_a_missing_home_is_empty_not_an_error() {
     assert!(host.listing_warnings().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::listing_observes_a_stop_request
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::listing_observes_a_stop_request
 #[test]
 fn scan_listing_observes_a_stop_request() {
     let mut host = server_host();
@@ -94,7 +94,7 @@ fn scan_listing_observes_a_stop_request() {
     assert!(host.list_transcripts_with_stop("claude").is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::bounded_line_reader_cuts_oversize_lines_and_keeps_the_next_one
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::bounded_line_reader_cuts_oversize_lines_and_keeps_the_next_one
 #[test]
 fn scan_bounded_line_reader_cuts_oversize_lines_and_keeps_the_next_one() {
     let host = server_host();
@@ -106,7 +106,7 @@ fn scan_bounded_line_reader_cuts_oversize_lines_and_keeps_the_next_one() {
     assert_eq!(reads[1]["text"], "ok");
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::bounded_line_reader_stops_when_the_callback_says_so
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::bounded_line_reader_stops_when_the_callback_says_so
 #[test]
 fn scan_bounded_line_reader_stops_when_the_callback_says_so() {
     let host = server_host();
@@ -114,7 +114,7 @@ fn scan_bounded_line_reader_stops_when_the_callback_says_so() {
     assert_eq!(reads.len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_truncated_trailing_line_is_tolerated_and_counted
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_truncated_trailing_line_is_tolerated_and_counted
 #[test]
 fn scan_a_truncated_trailing_line_is_tolerated_and_counted() {
     let mut host = server_host();
@@ -125,7 +125,7 @@ fn scan_a_truncated_trailing_line_is_tolerated_and_counted() {
     assert!(traces(&report)[0]["lines_unparseable"].as_u64().unwrap() >= 1);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::only_the_listed_prefix_of_a_growing_file_is_read
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::only_the_listed_prefix_of_a_growing_file_is_read
 #[test]
 fn scan_only_the_listed_prefix_of_a_growing_file_is_read() {
     let mut host = server_host();
@@ -144,7 +144,7 @@ fn scan_only_the_listed_prefix_of_a_growing_file_is_read() {
     assert_eq!(traces(&report)[0]["lines_unparseable"], 0);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_vanished_file_is_unreadable_and_progress_still_reaches_its_size
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_vanished_file_is_unreadable_and_progress_still_reaches_its_size
 #[test]
 fn scan_a_vanished_file_is_unreadable_and_progress_still_reaches_its_size() {
     let mut host = server_host();
@@ -161,7 +161,7 @@ fn scan_a_vanished_file_is_unreadable_and_progress_still_reaches_its_size() {
     assert_eq!(progress["bytes_done"], progress["bytes_total"]);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_shrunk_file_still_lets_progress_reach_the_listed_size
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_shrunk_file_still_lets_progress_reach_the_listed_size
 #[test]
 fn scan_a_shrunk_file_still_lets_progress_reach_the_listed_size() {
     let mut host = server_host();
@@ -177,7 +177,7 @@ fn scan_a_shrunk_file_still_lets_progress_reach_the_listed_size() {
     assert_eq!(progress["bytes_done"], progress["bytes_total"]);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::byte_progress_reaches_the_total_and_file_counts_match
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::byte_progress_reaches_the_total_and_file_counts_match
 #[test]
 fn scan_byte_progress_reaches_the_total_and_file_counts_match() {
     let mut host = server_host();
@@ -193,7 +193,7 @@ fn scan_byte_progress_reaches_the_total_and_file_counts_match() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::progress_is_reported_while_a_scan_runs
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::progress_is_reported_while_a_scan_runs
 #[test]
 fn scan_progress_is_reported_while_a_scan_runs() {
     let mut host = server_host();
@@ -215,7 +215,7 @@ fn scan_progress_is_reported_while_a_scan_runs() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::cross_file_duplicates_are_removed_once
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::cross_file_duplicates_are_removed_once
 #[test]
 fn scan_cross_file_duplicates_are_removed_once() {
     let mut host = server_host();
@@ -237,7 +237,7 @@ fn scan_cross_file_duplicates_are_removed_once() {
     assert_eq!(total_turns, one, "the duplicate copy is removed once");
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::codex_scan_parses_rollouts_and_archived_sessions
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::codex_scan_parses_rollouts_and_archived_sessions
 #[test]
 fn scan_codex_scan_parses_rollouts_and_archived_sessions() {
     let mut host = server_host();
@@ -260,7 +260,7 @@ fn scan_codex_scan_parses_rollouts_and_archived_sessions() {
     assert_eq!(report["report"]["status"], "Complete");
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_codex_scan_runs_independently_and_reports_its_own_setting
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_codex_scan_runs_independently_and_reports_its_own_setting
 #[test]
 fn scan_a_codex_scan_runs_independently_and_reports_its_own_setting() {
     let mut host = server_host();
@@ -271,7 +271,7 @@ fn scan_a_codex_scan_runs_independently_and_reports_its_own_setting() {
     assert!(card["setting_value"].as_u64().unwrap() <= 232_560);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_current_setting_adds_the_three_way_comparison
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_current_setting_adds_the_three_way_comparison
 #[test]
 fn scan_a_current_setting_adds_the_three_way_comparison() {
     let mut host = server_host();
@@ -288,7 +288,7 @@ fn scan_a_current_setting_adds_the_three_way_comparison() {
     assert_eq!(current["trigger_tokens"], 217_000);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_missing_home_gives_a_clear_no_sessions_report
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_missing_home_gives_a_clear_no_sessions_report
 #[test]
 fn scan_a_missing_home_gives_a_clear_no_sessions_report() {
     let mut host = server_host();
@@ -300,7 +300,7 @@ fn scan_a_missing_home_gives_a_clear_no_sessions_report() {
         .contains("No sessions found"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::missing_home_and_empty_corpus_scan_to_empty_traces
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::missing_home_and_empty_corpus_scan_to_empty_traces
 #[test]
 fn scan_missing_home_and_empty_corpus_scan_to_empty_traces() {
     let mut host = server_host();
@@ -311,7 +311,7 @@ fn scan_missing_home_and_empty_corpus_scan_to_empty_traces() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::without_a_client_the_scan_reports_unavailable
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::without_a_client_the_scan_reports_unavailable
 #[test]
 fn scan_without_a_client_the_scan_reports_unavailable() {
     let mut host = server_host();
@@ -325,7 +325,7 @@ fn scan_without_a_client_the_scan_reports_unavailable() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::drain_events_delivers_a_claude_report_through_the_execution_client
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::drain_events_delivers_a_claude_report_through_the_execution_client
 #[test]
 fn scan_drain_events_delivers_a_claude_report_through_the_execution_client() {
     let mut host = server_host();
@@ -340,7 +340,7 @@ fn scan_drain_events_delivers_a_claude_report_through_the_execution_client() {
     assert!(events.iter().any(|e| e["type"] == "Progress"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_stop_before_anything_ends_the_scan_without_panicking
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_stop_before_anything_ends_the_scan_without_panicking
 #[test]
 fn scan_a_stop_before_anything_ends_the_scan_without_panicking() {
     let mut host = server_host();
@@ -350,7 +350,7 @@ fn scan_a_stop_before_anything_ends_the_scan_without_panicking() {
     assert_eq!(error.code(), "cancelled");
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_stop_during_the_read_cancels_and_leaves_the_cache_untouched
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_stop_during_the_read_cancels_and_leaves_the_cache_untouched
 #[test]
 fn scan_a_stop_during_the_read_cancels_and_leaves_the_cache_untouched() {
     let mut host = server_host();
@@ -363,7 +363,7 @@ fn scan_a_stop_during_the_read_cancels_and_leaves_the_cache_untouched() {
     assert_eq!(read_text(&mut host, CACHE), "sentinel");
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::cancelling_keeps_the_previous_report
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::cancelling_keeps_the_previous_report
 #[test]
 fn scan_cancelling_keeps_the_previous_report() {
     let mut host = server_host();
@@ -374,7 +374,7 @@ fn scan_cancelling_keeps_the_previous_report() {
     assert_eq!(host.last_report("claude"), first["report"]);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::an_unchanged_file_is_served_from_the_cache_without_parsing
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::an_unchanged_file_is_served_from_the_cache_without_parsing
 #[test]
 fn scan_an_unchanged_file_is_served_from_the_cache_without_parsing() {
     let mut host = server_host();
@@ -387,7 +387,7 @@ fn scan_an_unchanged_file_is_served_from_the_cache_without_parsing() {
     assert_eq!(traces(&first), traces(&second));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::the_trace_cache_makes_the_second_job_scan_parse_nothing
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::the_trace_cache_makes_the_second_job_scan_parse_nothing
 #[test]
 fn scan_the_trace_cache_makes_the_second_job_scan_parse_nothing() {
     let mut host = server_host();
@@ -398,7 +398,7 @@ fn scan_the_trace_cache_makes_the_second_job_scan_parse_nothing() {
     assert_eq!(summary(&second)["files_from_cache"], 4);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_changed_size_or_mtime_invalidates_only_that_file
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_changed_size_or_mtime_invalidates_only_that_file
 #[test]
 fn scan_a_changed_size_or_mtime_invalidates_only_that_file() {
     let mut host = server_host();
@@ -420,7 +420,7 @@ fn scan_a_changed_size_or_mtime_invalidates_only_that_file() {
     assert_eq!(summary(&third)["files_parsed"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_cache_of_another_layout_or_agent_is_ignored
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_cache_of_another_layout_or_agent_is_ignored
 #[test]
 fn scan_a_cache_of_another_layout_or_agent_is_ignored() {
     let mut host = server_host();
@@ -445,7 +445,7 @@ fn scan_a_cache_of_another_layout_or_agent_is_ignored() {
     assert!(traces(&codex_report).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::a_cache_that_cannot_be_written_is_a_warning_not_a_failure
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::a_cache_that_cannot_be_written_is_a_warning_not_a_failure
 #[test]
 fn scan_a_cache_that_cannot_be_written_is_a_warning_not_a_failure() {
     let mut host = server_host();
@@ -464,7 +464,7 @@ fn scan_a_cache_that_cannot_be_written_is_a_warning_not_a_failure() {
     assert_eq!(report["report"]["status"], "Complete");
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::default_cache_paths_are_separate_per_agent_and_versioned
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::default_cache_paths_are_separate_per_agent_and_versioned
 #[test]
 fn scan_default_cache_paths_are_separate_per_agent_and_versioned() {
     let host = server_host();
@@ -475,7 +475,7 @@ fn scan_default_cache_paths_are_separate_per_agent_and_versioned() {
     assert!(claude.ends_with("-v1.json") && codex.ends_with("-v1.json"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::the_retention_cap_keeps_the_most_recent_sessions
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::the_retention_cap_keeps_the_most_recent_sessions
 #[test]
 fn scan_the_retention_cap_keeps_the_most_recent_sessions() {
     let mut host = server_host();
@@ -494,7 +494,7 @@ fn scan_the_retention_cap_keeps_the_most_recent_sessions() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_scan/tests.rs::sessions_dropped_for_the_cap_stay_in_the_cache
+/// REQ: PORT:src/ilium-client/src/compaction_scan/tests.rs::sessions_dropped_for_the_cap_stay_in_the_cache
 #[test]
 fn scan_sessions_dropped_for_the_cap_stay_in_the_cache() {
     let mut host = server_host();

@@ -1,4 +1,4 @@
-//! Twins of the tests of ilium-client/src/agent_feature_setup.rs (F-037, F-063): install, remove and status of
+//! Twins of the tests of src/ilium-client/src/agent_feature_setup.rs (F-037, F-063): install, remove and status of
 //! the two managed instruction blocks through the install service of the plugin.
 
 use ilium_plugin_sdk::types::ErrorCode;
@@ -33,7 +33,7 @@ fn refused(host: &mut ilium_plugin_sdk::testing::FakeHost, block: &str, target: 
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::install_reports_managed_and_replaces_old_copy
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::install_reports_managed_and_replaces_old_copy
 #[test]
 fn port_fs_01_install_reports_managed_and_replaces_old_copy() {
     let mut host = server_host();
@@ -46,7 +46,7 @@ fn port_fs_01_install_reports_managed_and_replaces_old_copy() {
     assert!(text.contains("# Existing"));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::install_repairs_duplicate_managed_blocks_to_one_current_copy
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::install_repairs_duplicate_managed_blocks_to_one_current_copy
 #[test]
 fn port_fs_02_install_repairs_duplicate_managed_blocks_to_one_current_copy() {
     let mut host = server_host();
@@ -59,7 +59,7 @@ fn port_fs_02_install_repairs_duplicate_managed_blocks_to_one_current_copy() {
     assert!(!text.contains("\nold\n"));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::stale_managed_progress_copy_is_detected_and_replaced_in_place
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::stale_managed_progress_copy_is_detected_and_replaced_in_place
 #[test]
 fn port_fs_03_stale_managed_progress_copy_is_detected_and_replaced_in_place() {
     let mut host = server_host();
@@ -100,7 +100,7 @@ fn installed_progress_text() -> String {
     block_of(&claude_text(&mut host), "progress")
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::progress_instruction_never_mentions_goals_pausing_or_resuming
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::progress_instruction_never_mentions_goals_pausing_or_resuming
 #[test]
 fn port_fs_04_progress_instruction_never_mentions_goals_pausing_or_resuming() {
     let instruction = installed_progress_text().to_lowercase();
@@ -121,7 +121,7 @@ fn port_fs_04_progress_instruction_never_mentions_goals_pausing_or_resuming() {
     assert!(instruction.contains("must not poll"));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::progress_instruction_teaches_result_handling
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::progress_instruction_teaches_result_handling
 #[test]
 fn port_fs_05_progress_instruction_teaches_result_handling() {
     let instruction = installed_progress_text();
@@ -146,7 +146,7 @@ fn port_fs_05_progress_instruction_teaches_result_handling() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::every_provider_target_gets_the_same_progress_text
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::every_provider_target_gets_the_same_progress_text
 #[test]
 fn port_fs_06_every_provider_target_gets_the_same_progress_text() {
     let mut host = server_host();
@@ -155,7 +155,7 @@ fn port_fs_06_every_provider_target_gets_the_same_progress_text() {
     assert_eq!(claude_text(&mut host), text_of(&mut host, codex_file()));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::an_agents_file_symlinked_to_claude_stays_one_stable_shared_file
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::an_agents_file_symlinked_to_claude_stays_one_stable_shared_file
 #[test]
 fn port_fs_07_an_agents_file_symlinked_to_claude_stays_one_stable_shared_file() {
     let mut host = project_host();
@@ -177,7 +177,7 @@ fn port_fs_07_an_agents_file_symlinked_to_claude_stays_one_stable_shared_file() 
     assert!(host.fs().is_symlink(project_agents_file()));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::uninstall_preserves_unmanaged_text
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::uninstall_preserves_unmanaged_text
 #[test]
 fn port_fs_08_uninstall_preserves_unmanaged_text() {
     let mut host = server_host();
@@ -191,7 +191,7 @@ fn port_fs_08_uninstall_preserves_unmanaged_text() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::obsolete_unmanaged_instruction_does_not_satisfy_the_current_contract
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::obsolete_unmanaged_instruction_does_not_satisfy_the_current_contract
 #[test]
 fn port_fs_09_obsolete_unmanaged_instruction_does_not_satisfy_the_current_contract() {
     let mut host = server_host();
@@ -208,7 +208,7 @@ fn port_fs_09_obsolete_unmanaged_instruction_does_not_satisfy_the_current_contra
     assert!(claude_text(&mut host).contains("Use ilium progress"));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::detects_complete_current_unmanaged_instruction_without_claiming_ownership
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::detects_complete_current_unmanaged_instruction_without_claiming_ownership
 #[test]
 fn port_fs_10_detects_complete_current_unmanaged_instruction_without_claiming_ownership() {
     let mut host = server_host();
@@ -229,7 +229,7 @@ fn port_fs_10_detects_complete_current_unmanaged_instruction_without_claiming_ow
     assert!(text_of(&mut host, codex_file()).contains("The agent MUST NOT poll"));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::detection_is_order_independent_but_requires_two_feature_specific_signals
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::detection_is_order_independent_but_requires_two_feature_specific_signals
 #[test]
 fn port_fs_11_detection_is_order_independent_but_requires_two_feature_specific_signals() {
     let mut host = server_host();
@@ -250,7 +250,7 @@ fn port_fs_11_detection_is_order_independent_but_requires_two_feature_specific_s
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::legacy_ilium_chatroom_block_is_managed_and_replaced
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::legacy_ilium_chatroom_block_is_managed_and_replaced
 #[test]
 fn port_fs_12_legacy_ilium_chatroom_block_is_managed_and_replaced() {
     let mut host = server_host();
@@ -267,7 +267,7 @@ fn port_fs_12_legacy_ilium_chatroom_block_is_managed_and_replaced() {
     assert!(text.contains("## Keep\n\nUser text."));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::replacing_legacy_chatroom_block_preserves_unheaded_user_text_after_it
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::replacing_legacy_chatroom_block_preserves_unheaded_user_text_after_it
 #[test]
 fn port_fs_13_replacing_legacy_chatroom_block_preserves_unheaded_user_text_after_it() {
     let mut host = server_host();
@@ -282,7 +282,7 @@ fn port_fs_13_replacing_legacy_chatroom_block_preserves_unheaded_user_text_after
     assert!(text.contains("Keep this unheaded user note."));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::malformed_managed_marker_is_refused_without_changing_user_text
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::malformed_managed_marker_is_refused_without_changing_user_text
 #[test]
 fn port_fs_14_malformed_managed_marker_is_refused_as_invalid_argument_without_changing_user_text() {
     let mut host = server_host();
@@ -292,7 +292,7 @@ fn port_fs_14_malformed_managed_marker_is_refused_as_invalid_argument_without_ch
     assert_eq!(claude_text(&mut host), original);
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::empty_managed_block_is_stale_and_repairable
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::empty_managed_block_is_stale_and_repairable
 #[test]
 fn port_fs_15_empty_managed_block_is_stale_and_repairable() {
     let mut host = server_host();
@@ -309,7 +309,7 @@ fn port_fs_15_empty_managed_block_is_stale_and_repairable() {
     assert_eq!(status_ok(&mut host, "progress", CLAUDE_GLOBAL), "set-up");
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::future_managed_version_is_preserved_until_explicit_refresh
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::future_managed_version_is_preserved_until_explicit_refresh
 #[test]
 fn port_fs_16_future_managed_version_is_preserved_until_explicit_refresh() {
     let mut host = server_host();
@@ -329,7 +329,7 @@ fn port_fs_16_future_managed_version_is_preserved_until_explicit_refresh() {
     assert!(!updated.contains("version=99"));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::unsupported_version_syntax_is_refused_without_changing_the_file
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::unsupported_version_syntax_is_refused_without_changing_the_file
 #[test]
 fn port_fs_17_unsupported_version_syntax_is_refused_as_invalid_argument_without_changing_the_file()
 {
@@ -356,7 +356,7 @@ fn port_fs_17_unsupported_version_syntax_is_refused_as_invalid_argument_without_
     assert_eq!(text_of(&mut host, codex_file()), original);
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::atomic_publish_refuses_a_concurrent_content_change
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::atomic_publish_refuses_a_concurrent_content_change
 #[test]
 fn port_fs_18_atomic_publish_refuses_a_concurrent_content_change_with_conflict() {
     let mut host = server_host();
@@ -375,7 +375,7 @@ fn port_fs_18_atomic_publish_refuses_a_concurrent_content_change_with_conflict()
     assert_eq!(leftovers, 0);
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::overlapping_feature_markers_are_refused_without_changing_user_text
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::overlapping_feature_markers_are_refused_without_changing_user_text
 #[test]
 fn port_fs_19_overlapping_feature_markers_are_refused_as_invalid_argument_without_changing_user_text(
 ) {
@@ -411,7 +411,7 @@ fn port_fs_19_overlapping_feature_markers_are_refused_as_invalid_argument_withou
     assert_eq!(claude_text(&mut host), original);
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::installing_through_a_symlink_preserves_the_symlink
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::installing_through_a_symlink_preserves_the_symlink
 #[test]
 fn port_fs_20_installing_through_a_symlink_preserves_the_symlink() {
     let mut host = project_host();
@@ -426,7 +426,7 @@ fn port_fs_20_installing_through_a_symlink_preserves_the_symlink() {
     assert!(text_of(&mut host, actual).contains("ilium-agent-feature: progress"));
 }
 
-/// REQ: PORT:ilium-client/src/agent_feature_setup.rs::atomic_replacement_preserves_existing_file_permissions
+/// REQ: PORT:src/ilium-client/src/agent_feature_setup.rs::atomic_replacement_preserves_existing_file_permissions
 #[test]
 fn port_fs_21_atomic_replacement_preserves_existing_file_permissions() {
     let mut host = server_host();

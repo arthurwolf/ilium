@@ -1,5 +1,5 @@
 //! Text-preserving edits of the agent CLIs' own config files (core-plugin-agent-setup.md,
-//! "Compaction window" setup step; port of `ilium-client/src/agent_setup/config_text.rs`).
+//! "Compaction window" setup step; port of `src/ilium-client/src/agent_setup/config_text.rs`).
 //!
 //! Skeleton of the tests-first phase: every body is `unimplemented!`.
 

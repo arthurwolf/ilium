@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/agent_freeze.rs: the auto-freeze policy for finished and waiting agents.
+//! Twins of src/ilium-client/src/agent_freeze.rs: the auto-freeze policy for finished and waiting agents.
 
 use serde_json::json;
 
@@ -17,7 +17,7 @@ fn should_freeze(
     reply["freeze"].clone()
 }
 
-/// REQ: PORT:ilium-client/src/agent_freeze.rs::defaults_only_freeze_finished_agents_after_six_hours
+/// REQ: PORT:src/ilium-client/src/agent_freeze.rs::defaults_only_freeze_finished_agents_after_six_hours
 #[test]
 fn port_agent_freeze_defaults_only_freeze_finished_agents_after_six_hours() {
     let settings = json!({ "enabled": true });
@@ -35,7 +35,7 @@ fn port_agent_freeze_defaults_only_freeze_finished_agents_after_six_hours() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_freeze.rs::unfreeze_resets_even_if_the_agent_stays_done
+/// REQ: PORT:src/ilium-client/src/agent_freeze.rs::unfreeze_resets_even_if_the_agent_stays_done
 #[test]
 fn port_agent_freeze_unfreeze_resets_even_if_the_agent_stays_done() {
     let reply = ask(
@@ -46,7 +46,7 @@ fn port_agent_freeze_unfreeze_resets_even_if_the_agent_stays_done() {
     assert_eq!(reply["inactive_secs"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/agent_freeze.rs::waiting_state_options_are_independent
+/// REQ: PORT:src/ilium-client/src/agent_freeze.rs::waiting_state_options_are_independent
 #[test]
 fn port_agent_freeze_waiting_state_options_are_independent() {
     let settings = json!({
@@ -68,7 +68,7 @@ fn port_agent_freeze_waiting_state_options_are_independent() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_freeze.rs::working_activity_clears_elapsed_time
+/// REQ: PORT:src/ilium-client/src/agent_freeze.rs::working_activity_clears_elapsed_time
 #[test]
 fn port_agent_freeze_working_activity_clears_elapsed_time() {
     let reply = ask(

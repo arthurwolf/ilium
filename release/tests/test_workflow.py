@@ -230,7 +230,7 @@ def synthetic_package_animation_marker(target, source, native, archive,
         sandbox, artifact, _ = NativeSandboxEvidenceTests().fixture()
         artifact.update(target=target['rust_target'], tag='v0.1.0',
                         helper_sha256=audit['files']['ilium-animation-helper'],
-                        source_sha256=source_inputs['ilium-platform/tests/native_animation_sandbox.rs'])
+                        source_sha256=source_inputs['src/ilium-platform/tests/native_animation_sandbox.rs'])
         sandbox.update(target=target['rust_target'], tag='v0.1.0', machine=target['arch'],
                        helper_sha256=artifact['helper_sha256'], source_sha256=artifact['source_sha256'])
         for row in sandbox['cases'].values():
@@ -1157,7 +1157,7 @@ class PipelineTests(unittest.TestCase):
         for target in self.targets:
             directory = artifacts / ('native-' + target['rust_target']); directory.mkdir()
             (directory / 'candidate').mkdir(); (directory / 'evidence').mkdir()
-            content = {target['executables'][0]: b'fixture client', target['executables'][1]: b'fixture server', target['executables'][2]: b'fixture helper', **{name: (ROOT / 'ilium-animation-js/assets/packages' / name).read_bytes() for name in release_tool.APPROVED_PACKAGES}, 'VERSION': b'0.1.0\n', 'THIRD-PARTY.txt': b'Reviewed synthetic fixture notice bytes\n'}
+            content = {target['executables'][0]: b'fixture client', target['executables'][1]: b'fixture server', target['executables'][2]: b'fixture helper', **{name: (ROOT / 'src/ilium-animation-js/assets/packages' / name).read_bytes() for name in release_tool.APPROVED_PACKAGES}, 'VERSION': b'0.1.0\n', 'THIRD-PARTY.txt': b'Reviewed synthetic fixture notice bytes\n'}
             if target['os'] == 'macos':
                 from test_macos_packages import fixture_macho
                 content['ilium'] = fixture_macho(target['arch'], True, b'synthetic client')

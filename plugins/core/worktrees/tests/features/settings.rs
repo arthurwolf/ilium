@@ -1,5 +1,5 @@
 //! F-072 Git and worktree defaults: the seven `[git]` keys, their defaults, their validation and
-//! the messages of the existing loader (ilium-client/src/config.rs, GitSettings::validate).
+//! the messages of the existing loader (src/ilium-client/src/config.rs, GitSettings::validate).
 
 use ilium_plugin_sdk::types::ErrorCode;
 use proptest::prelude::*;

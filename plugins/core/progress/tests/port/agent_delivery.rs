@@ -1,5 +1,5 @@
-//! Port twins of ilium-server/src/agent_delivery.rs: the lifecycle text typed into the composer
-//! (manual core-plugin-progress.md, src/docs/automation.md "progress monitor result messages").
+//! Port twins of src/ilium-server/src/agent_delivery.rs: the lifecycle text typed into the composer
+//! (manual core-plugin-progress.md, docs/user/automation.md "progress monitor result messages").
 
 use crate::common::*;
 
@@ -26,7 +26,7 @@ fn monitor_failure_text() -> String {
     texts[0].clone()
 }
 
-/// REQ: PORT:ilium-server/src/agent_delivery.rs::every_result_message_ends_with_its_next_action
+/// REQ: PORT:src/ilium-server/src/agent_delivery.rs::every_result_message_ends_with_its_next_action
 #[test]
 fn port_901_every_result_message_ends_with_its_next_action() {
     let (mut host, pane) = host_with_pane();
@@ -68,7 +68,7 @@ fn port_901_every_result_message_ends_with_its_next_action() {
     assert!(stopped[0].ends_with(UNKNOWN_NEXT), "{}", stopped[0]);
 }
 
-/// REQ: PORT:ilium-server/src/agent_delivery.rs::terminal_messages_distinguish_task_error_from_unknown_monitor_outcome
+/// REQ: PORT:src/ilium-server/src/agent_delivery.rs::terminal_messages_distinguish_task_error_from_unknown_monitor_outcome
 #[test]
 fn port_902_task_error_is_distinguished_from_unknown_monitor_outcome() {
     let (mut host, pane) = host_with_pane();
@@ -97,7 +97,7 @@ fn port_902_task_error_is_distinguished_from_unknown_monitor_outcome() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/agent_delivery.rs::task_controlled_delivery_text_drops_terminal_controls_and_is_bounded
+/// REQ: PORT:src/ilium-server/src/agent_delivery.rs::task_controlled_delivery_text_drops_terminal_controls_and_is_bounded
 #[test]
 fn port_903_task_controlled_delivery_text_drops_terminal_controls_and_is_bounded() {
     let (mut host, pane) = host_with_pane();

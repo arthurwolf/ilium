@@ -1,4 +1,4 @@
-//! Twins of the voice rendering tests of `ilium-client/src/ui.rs` and `value_voice.rs`, expressed against the
+//! Twins of the voice rendering tests of `src/ilium-client/src/ui.rs` and `value_voice.rs`, expressed against the
 //! views of the plugin: the settings page `voice-control`, the voice strip panel and the onboarding step
 //! `voice`. See API_GAPS_svc01.md (items 8 to 11).
 
@@ -27,7 +27,7 @@ fn dot_colour(host: &mut FakeHost) -> Color {
     screen.cell(row, column).foreground
 }
 
-/// REQ: PORT:ilium-client/src/ui.rs::stacked_voice_credential_prompt_renders_over_live_settings
+/// REQ: PORT:src/ilium-client/src/ui.rs::stacked_voice_credential_prompt_renders_over_live_settings
 #[test]
 fn port_020_the_credential_prompt_stacks_over_the_live_settings_page() {
     let mut host = client_host();
@@ -46,7 +46,7 @@ fn port_020_the_credential_prompt_stacks_over_the_live_settings_page() {
     assert!(prompt.contains("API key"), "{prompt}");
 }
 
-/// REQ: PORT:ilium-client/src/ui.rs::voice_control_dot_is_black_when_disabled_and_red_when_enabled
+/// REQ: PORT:src/ilium-client/src/ui.rs::voice_control_dot_is_black_when_disabled_and_red_when_enabled
 #[test]
 fn port_021_the_voice_dot_is_dim_when_disabled_and_danger_coloured_when_recording() {
     let mut disabled = client_host();
@@ -59,7 +59,7 @@ fn port_021_the_voice_dot_is_dim_when_disabled_and_danger_coloured_when_recordin
     assert_eq!(dot_colour(&mut host), Color::Role(ColorRole::Danger));
 }
 
-/// REQ: PORT:ilium-client/src/value_voice.rs::exactly_seven_native_choices_and_volume_reuse_existing_complete_catalogs
+/// REQ: PORT:src/ilium-client/src/value_voice.rs::exactly_seven_native_choices_and_volume_reuse_existing_complete_catalogs
 #[test]
 fn port_022_the_voice_step_has_seven_choice_rows_and_one_volume_row() {
     let mut host = client_host();
@@ -82,7 +82,7 @@ fn port_022_the_voice_step_has_seven_choice_rows_and_one_volume_row() {
     assert_eq!(text.matches("Output volume").count(), 1, "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/value_voice.rs::reopened_wizard_or_changed_voice_configuration_refuses_old_dialog
+/// REQ: PORT:src/ilium-client/src/value_voice.rs::reopened_wizard_or_changed_voice_configuration_refuses_old_dialog
 #[test]
 fn port_023_a_dialog_of_a_closed_step_or_a_changed_configuration_is_refused() {
     let mut host = client_host();
@@ -117,7 +117,7 @@ fn port_023_a_dialog_of_a_closed_step_or_a_changed_configuration_is_refused() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::f8_toggles_semantic_vad_and_preserves_push_to_talk_edges
+/// REQ: PORT:src/ilium-client/src/keys.rs::f8_toggles_semantic_vad_and_preserves_push_to_talk_edges
 #[test]
 fn port_024_f8_toggles_semantic_vad_and_preserves_push_to_talk_edges() {
     // Semantic VAD: one F8 press turns the listening session off.
@@ -149,7 +149,7 @@ fn port_024_f8_toggles_semantic_vad_and_preserves_push_to_talk_edges() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::voice_api_key_prompt_preserves_exact_settings_parent_until_commit
+/// REQ: PORT:src/ilium-client/src/keys.rs::voice_api_key_prompt_preserves_exact_settings_parent_until_commit
 #[test]
 fn port_025_voice_api_key_prompt_preserves_exact_settings_parent_until_commit() {
     let mut host = client_host();

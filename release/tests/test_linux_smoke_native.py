@@ -34,7 +34,7 @@ class native_smoke_tests(unittest.TestCase):  # Native actions are represented e
             base = Path(temporary).resolve()  # Resolve system temporary-directory aliases before strict path checks.
             home = base / 'home'  # Make Path.home point at a fresh disposable account home.
             home.mkdir()  # Preserve every real account directory.
-            members = {'ilium': b'fixture-client', 'ilium-server': b'fixture-server', 'ilium-animation-helper': b'fixture-helper', **{name: (root / 'ilium-animation-js/assets/packages' / name).read_bytes() for name in release_tool.APPROVED_PACKAGES}, 'libfixture.so.1': b'fixture-runtime', 'VERSION': b'0.1.0\n', 'THIRD-PARTY.txt': b'fixture-notices'}  # Hash actual distinguishable members.
+            members = {'ilium': b'fixture-client', 'ilium-server': b'fixture-server', 'ilium-animation-helper': b'fixture-helper', **{name: (root / 'src/ilium-animation-js/assets/packages' / name).read_bytes() for name in release_tool.APPROVED_PACKAGES}, 'libfixture.so.1': b'fixture-runtime', 'VERSION': b'0.1.0\n', 'THIRD-PARTY.txt': b'fixture-notices'}  # Hash actual distinguishable members.
             artifact = base / smoke.packages.package_name('x86_64', package_format)  # Preserve production artifact-name selection.
             artifact.write_bytes(b'fixture-package')  # No executable package bytes are provided.
             receipt = {'version': '0.1.0', 'tag': 'v0.1.0', 'arch': 'x86_64', 'source_archive_sha256': 'a' * 64, 'package_files': {name: hashlib.sha256(data).hexdigest() for name, data in members.items()}, 'packages': {artifact.name: hashlib.sha256(artifact.read_bytes()).hexdigest()}}  # Bind every executed fixture readback.

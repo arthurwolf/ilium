@@ -111,7 +111,7 @@ fn search_009_typing_in_the_query_field_runs_no_query() {
     assert!(query_messages(&submissions).is_empty());
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::search_state_waits_for_a_full_second_of_quiet_before_claiming_work
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::search_state_waits_for_a_full_second_of_quiet_before_claiming_work
 #[test]
 fn port_search_ui_state_waits_for_quiet_before_a_query_and_sends_one_after_filter_changed() {
     let mut host = activated_client();
@@ -125,7 +125,7 @@ fn port_search_ui_state_waits_for_quiet_before_a_query_and_sends_one_after_filte
     assert_eq!(messages[0]["revision"], 1);
 }
 
-/// REQ: F-009, PORT:ilium-client/src/app.rs::workspace_search_debounce_wakes_at_its_exact_deadline
+/// REQ: F-009, PORT:src/ilium-client/src/app.rs::workspace_search_debounce_wakes_at_its_exact_deadline
 #[test]
 fn port_app_debounce_is_150_ms_by_the_kernel_and_the_plugin_sets_no_timer() {
     let mut host = activated_client();
@@ -176,7 +176,7 @@ fn search_009_filter_changed_back_to_an_earlier_text_runs_the_query_again() {
     assert_eq!(query_messages(&third).len(), 1);
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::stale_worker_completion_cannot_replace_a_newer_query
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::stale_worker_completion_cannot_replace_a_newer_query
 #[test]
 fn port_search_ui_stale_answer_cannot_replace_a_newer_query() {
     let mut host = activated_client();
@@ -199,7 +199,7 @@ fn port_search_ui_stale_answer_cannot_replace_a_newer_query() {
     assert!(screen.contains("fresh shell"), "{screen}");
 }
 
-/// REQ: F-009, PORT:ilium-client/src/app.rs::workspace_search_waits_then_applies_a_worker_result_for_the_current_query
+/// REQ: F-009, PORT:src/ilium-client/src/app.rs::workspace_search_waits_then_applies_a_worker_result_for_the_current_query
 #[test]
 fn port_app_waits_then_applies_the_answer_for_the_current_query() {
     let mut host = activated_client();
@@ -241,7 +241,7 @@ fn search_009_a_new_query_with_no_hits_clears_the_earlier_rows() {
     assert!(!screen.contains("build shell"), "{screen}");
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::cancelled_terminal_preparation_does_not_publish_partial_matches
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::cancelled_terminal_preparation_does_not_publish_partial_matches
 #[test]
 fn port_search_ui_cancelled_scan_job_publishes_no_partial_matches() {
     use ilium_plugin_sdk::types::{ErrorCode, PluginError};
@@ -266,7 +266,7 @@ fn port_search_ui_cancelled_scan_job_publishes_no_partial_matches() {
     assert!(hits.is_empty(), "{hits:?}");
 }
 
-/// REQ: F-009, PORT:ilium-client/src/app.rs::workspace_search_maintenance_preserves_an_active_settings_view
+/// REQ: F-009, PORT:src/ilium-client/src/app.rs::workspace_search_maintenance_preserves_an_active_settings_view
 #[test]
 fn port_app_an_answer_arriving_while_the_panel_is_closed_opens_no_view() {
     let mut host = activated_client();
@@ -278,14 +278,14 @@ fn port_app_an_answer_arriving_while_the_panel_is_closed_opens_no_view() {
     assert!(close_views(&submissions).is_empty());
 }
 
-/// REQ: F-009, PORT:ilium-client/src/app.rs::every_tree_context_menu_exposes_workspace_search
+/// REQ: F-009, PORT:src/ilium-client/src/app.rs::every_tree_context_menu_exposes_workspace_search
 #[test]
 fn port_app_the_open_command_is_titled_for_the_tree_context_menu_and_palette() {
     let manifest = manifest_value();
     let command = &manifest["contributes"]["commands"][0];
     assert_eq!(command["title"], "Search the workspace");
     assert_eq!(command["category"], "Search");
-    let user_doc = std::fs::read_to_string(workspace_root().join("src/docs/panes-and-layout.md"))
+    let user_doc = std::fs::read_to_string(workspace_root().join("docs/user/panes-and-layout.md"))
         .expect("user doc");
     assert!(user_doc.contains("right-click and choose **Search workspace**"));
 }

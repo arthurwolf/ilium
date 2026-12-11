@@ -1,4 +1,4 @@
-//! Twins of the voice session tests of `ilium-client/src/{lib,normal_voice}.rs` and the sound studio,
+//! Twins of the voice session tests of `src/ilium-client/src/{lib,normal_voice}.rs` and the sound studio,
 //! written against the realtime tool bridge and the `voice-control` kernel tab.
 
 use crate::host_ext::*;
@@ -7,7 +7,7 @@ use serde_json::json;
 
 use crate::common::{add_pane, configure, enabled_client};
 
-/// REQ: PORT:ilium-client/src/lib.rs::realtime_context_update_is_emitted_once_per_agent_boundary_change
+/// REQ: PORT:src/ilium-client/src/lib.rs::realtime_context_update_is_emitted_once_per_agent_boundary_change
 #[test]
 fn port_034_the_agent_default_dictation_rule_is_stated_for_a_detected_agent_and_not_repeated() {
     let mut host = enabled_client("semantic_vad");
@@ -29,7 +29,7 @@ fn port_034_the_agent_default_dictation_rule_is_stated_for_a_detected_agent_and_
     assert_eq!(host.realtime().target_context(), Some(first));
 }
 
-/// REQ: PORT:ilium-client/src/normal_voice.rs::blocked_actor_fifo_preserves_order_originals_and_dated_retry
+/// REQ: PORT:src/ilium-client/src/normal_voice.rs::blocked_actor_fifo_preserves_order_originals_and_dated_retry
 #[test]
 fn port_040_tool_calls_run_in_the_order_they_were_made() {
     let mut host = enabled_client("semantic_vad");
@@ -42,7 +42,7 @@ fn port_040_tool_calls_run_in_the_order_they_were_made() {
     assert_eq!(host.realtime().typed_text(), ["first", "second", "third"]);
 }
 
-/// REQ: PORT:ilium-client/src/normal_voice.rs::borrowed_startup_bound_covers_actual_context_layout_and_maximum_prompt
+/// REQ: PORT:src/ilium-client/src/normal_voice.rs::borrowed_startup_bound_covers_actual_context_layout_and_maximum_prompt
 #[test]
 fn port_041_the_maximum_custom_prompt_is_carried_into_the_system_prompt() {
     let mut host = enabled_client("semantic_vad");
@@ -51,7 +51,7 @@ fn port_041_the_maximum_custom_prompt_is_carried_into_the_system_prompt() {
     assert!(host.realtime().system_prompt().contains(&prompt));
 }
 
-/// REQ: PORT:ilium-client/src/normal_voice.rs::replacement_cannot_inherit_originals_and_metadata_outlives_cancellation_receipt
+/// REQ: PORT:src/ilium-client/src/normal_voice.rs::replacement_cannot_inherit_originals_and_metadata_outlives_cancellation_receipt
 #[test]
 fn port_042_a_replaced_voice_session_starts_without_the_old_typed_text() {
     let mut host = enabled_client("semantic_vad");
@@ -64,7 +64,7 @@ fn port_042_a_replaced_voice_session_starts_without_the_old_typed_text() {
     assert_eq!(host.realtime().tool_calls(), Vec::<String>::new());
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio.rs::every_control_can_reach_its_entire_safe_range
+/// REQ: PORT:src/ilium-client/src/onboarding/studio.rs::every_control_can_reach_its_entire_safe_range
 #[test]
 fn port_046_the_output_volume_reaches_both_ends_of_its_range_and_no_further() {
     let mut host = enabled_client("semantic_vad");

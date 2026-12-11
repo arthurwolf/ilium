@@ -221,8 +221,8 @@ A sound cannot be heard by every user, on every terminal or in every room. A plu
 
 | ID | Rule | Exact value | Source |
 |---|---|---|---|
-| CAP-880 | Visible pair for every sound | Every `play-sound` for an event MUST be accompanied, in the same batch, by a visible text signal for that event (panel row, status line or toast). A batch with a `play-sound` and no visible signal for the event is rejected by the plugin check with `a11y.sound-only` | `src/docs/notifications.md` |
-| CAP-881 | Failed sound keeps the visible signal | `failed(io)`, `refused(rate-limited)` and a muted sound setting MUST NOT suppress or delay the paired visible signal | `src/docs/notifications.md` |
+| CAP-880 | Visible pair for every sound | Every `play-sound` for an event MUST be accompanied, in the same batch, by a visible text signal for that event (panel row, status line or toast). A batch with a `play-sound` and no visible signal for the event is rejected by the plugin check with `a11y.sound-only` | `docs/user/notifications.md` |
+| CAP-881 | Failed sound keeps the visible signal | `failed(io)`, `refused(rate-limited)` and a muted sound setting MUST NOT suppress or delay the paired visible signal | `docs/user/notifications.md` |
 
 ### Who requests it
 

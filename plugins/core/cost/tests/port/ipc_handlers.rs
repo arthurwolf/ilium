@@ -1,10 +1,10 @@
-//! Twin of the cost-related test in ilium-server/src/ipc/handlers.rs: visible-pane recovery admission.
+//! Twin of the cost-related test in src/ilium-server/src/ipc/handlers.rs: visible-pane recovery admission.
 
 use serde_json::json;
 
 use crate::common::server;
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::visible_recovery_uses_reserved_storage_when_general_quota_is_full
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::visible_recovery_uses_reserved_storage_when_general_quota_is_full
 #[test]
 fn port_ipc_handlers_visible_recovery_uses_reserved_storage_when_general_quota_is_full() {
     let reply = server(

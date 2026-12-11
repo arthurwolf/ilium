@@ -14,7 +14,7 @@ reached through `ilium_plugin_sdk::testing`). Each test is written against the i
 - testkit: `FakeHost::set_hook_reply(&mut self, point: &str, reply: HookReply)` and `FakeHost::hook_calls(&self, point: &str) -> Vec<String>` (payload JSON of every call the plugin made to a hook point it owns, here `ilium.core.voice/transcript`); F-050, F-051.
 - testkit: `FakeHost::topics(&self) -> Vec<(String, String)>` (topic name, payload JSON of every `topics.publish`); F-050 (`ilium.core.voice/heard`).
 - testkit: `FakeSession::install_core("voice")` must know the voice stub (core_stubs) and answer the `ilium.core.voice/say` service.
-- Not on the page (taken from the sample and from src/docs/voice.md; confirm or adjust):
+- Not on the page (taken from the sample and from docs/user/voice.md; confirm or adjust):
   - the settings page id `voice-control` and its action keys are the `[voice]` key names (`enabled`, `api_key`, `model`, `voice`, `reasoning_effort`, `input_mode`, `vad_eagerness`, `input_device_name`, `output_device_name`, `output_volume_percent`, `confirm_terminal_submissions`, `pause_media_while_active`, `custom_prompt`) plus `reconnect` for the Reconnect now button;
   - the strip is the panel `voice`; the confirmation is the popup `confirm-voice` (page sample 3); the onboarding step id is `voice`;
   - the `voice-say` payload fields (`sentences`, `start`) and the answer being the JSONL result line (page sample 4 shows `{ "text": ... }` and a timeout of 5000 ms for illustration);

@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/compaction_report/tests.rs.
+//! Twins of src/ilium-client/src/compaction_report/tests.rs.
 //! The plugin exposes the report builder through the gap method
 //! `FakeHost::build_report(spec) -> Result<Value, PluginError>`; the JSON keeps the
 //! original struct field names (see ../API_GAPS_port.md).
@@ -59,7 +59,7 @@ fn text(value: &Value) -> &str {
     value.as_str().unwrap_or_default()
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_claude_corpus_yields_a_complete_report
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_claude_corpus_yields_a_complete_report
 #[test]
 fn report_a_claude_corpus_yields_a_complete_report() {
     let report = build(with(
@@ -150,7 +150,7 @@ fn report_a_claude_corpus_yields_a_complete_report() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::the_current_setting_becomes_a_third_comparison_row
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::the_current_setting_becomes_a_third_comparison_row
 #[test]
 fn report_the_current_setting_becomes_a_third_comparison_row() {
     let report = build(with(
@@ -185,7 +185,7 @@ fn report_the_current_setting_becomes_a_third_comparison_row() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_codex_corpus_uses_the_codex_semantics
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_codex_corpus_uses_the_codex_semantics
 #[test]
 fn report_a_codex_corpus_uses_the_codex_semantics() {
     let report = build(spec("codex", 8));
@@ -210,7 +210,7 @@ fn report_a_codex_corpus_uses_the_codex_semantics() {
     assert!(t.iter().all(|&x| x <= 232_560));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::an_empty_corpus_is_a_clear_no_sessions_result
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::an_empty_corpus_is_a_clear_no_sessions_result
 #[test]
 fn report_an_empty_corpus_is_a_clear_no_sessions_result() {
     for agent in ["claude", "codex"] {
@@ -228,7 +228,7 @@ fn report_an_empty_corpus_is_a_clear_no_sessions_result() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::small_sessions_report_statistics_but_nothing_to_replay
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::small_sessions_report_statistics_but_nothing_to_replay
 #[test]
 fn report_small_sessions_report_statistics_but_nothing_to_replay() {
     let report = build(process(
@@ -242,7 +242,7 @@ fn report_small_sessions_report_statistics_but_nothing_to_replay() {
     assert!(report["recommendation"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::scan_warnings_truncation_and_subagents_reach_the_report
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::scan_warnings_truncation_and_subagents_reach_the_report
 #[test]
 fn report_scan_warnings_truncation_and_subagents_reach_the_report() {
     let report = build(json!({
@@ -260,7 +260,7 @@ fn report_scan_warnings_truncation_and_subagents_reach_the_report() {
     ));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::unpriced_models_are_named_in_a_warning
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::unpriced_models_are_named_in_a_warning
 #[test]
 fn report_unpriced_models_are_named_in_a_warning() {
     let report = build(with(
@@ -277,7 +277,7 @@ fn report_unpriced_models_are_named_in_a_warning() {
         .all(|r| r["cost_usd"].is_null()));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::priced_models_produce_dollar_figures
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::priced_models_produce_dollar_figures
 #[test]
 fn report_priced_models_produce_dollar_figures() {
     let report = build(spec("claude", 6));
@@ -290,7 +290,7 @@ fn report_priced_models_produce_dollar_figures() {
     assert!(!has_warning(&report, "No price for"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::price_weights_map_the_table_rates
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::price_weights_map_the_table_rates
 #[test]
 fn report_price_weights_map_the_table_rates() {
     let host = server_host();
@@ -305,7 +305,7 @@ fn report_price_weights_map_the_table_rates() {
     assert!(host.price_weights("unknown-model").is_none());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::grids_cover_the_documented_ranges
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::grids_cover_the_documented_ranges
 #[test]
 fn report_grids_cover_the_documented_ranges() {
     let host = server_host();
@@ -319,7 +319,7 @@ fn report_grids_cover_the_documented_ranges() {
     assert!(codex.contains(&225_000));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::stated_codex_windows_set_the_cap
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::stated_codex_windows_set_the_cap
 #[test]
 fn report_stated_codex_windows_set_the_cap() {
     let report = build(with(
@@ -330,7 +330,7 @@ fn report_stated_codex_windows_set_the_cap() {
     assert_eq!(report["semantics"]["allowed_setting_range"][1], 244_800);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::formatting_helpers_are_compact_and_stable
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::formatting_helpers_are_compact_and_stable
 #[test]
 fn report_formatting_helpers_are_compact_and_stable() {
     let host = server_host();
@@ -376,7 +376,7 @@ fn measured(report: &Value) -> bool {
     text(&report["semantics"]["mapping_note"]).contains("(measured on these logs)")
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_plausible_current_setting_re_measures_the_claude_offset
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_plausible_current_setting_re_measures_the_claude_offset
 #[test]
 fn report_a_plausible_current_setting_re_measures_the_claude_offset() {
     let report = build(with(
@@ -391,7 +391,7 @@ fn report_a_plausible_current_setting_re_measures_the_claude_offset() {
     assert!(!has_warning(&report, "uses the researched default"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::an_implausible_current_setting_keeps_the_default_mapping
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::an_implausible_current_setting_keeps_the_default_mapping
 #[test]
 fn report_an_implausible_current_setting_keeps_the_default_mapping() {
     let report = build(with(
@@ -407,7 +407,7 @@ fn report_an_implausible_current_setting_keeps_the_default_mapping() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_plausible_codex_limit_re_measures_the_realized_ratio
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_plausible_codex_limit_re_measures_the_realized_ratio
 #[test]
 fn report_a_plausible_codex_limit_re_measures_the_realized_ratio() {
     let report = build(with(
@@ -418,7 +418,7 @@ fn report_a_plausible_codex_limit_re_measures_the_realized_ratio() {
     assert!(measured(&report));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::plain_argmin_is_extrapolated_when_no_candidate_has_support
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::plain_argmin_is_extrapolated_when_no_candidate_has_support
 #[test]
 fn report_plain_argmin_is_extrapolated_when_no_candidate_has_support() {
     let report = build(process(
@@ -444,7 +444,7 @@ fn report_plain_argmin_is_extrapolated_when_no_candidate_has_support() {
     assert!(text(&report["plain_text"]).contains("Pick rule: plain optimum, extrapolated"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::compactions_inside_the_two_percent_band_give_the_band_rule
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::compactions_inside_the_two_percent_band_give_the_band_rule
 #[test]
 fn report_compactions_inside_the_two_percent_band_give_the_band_rule() {
     let report = build(process("codex", 8, json!({"trigger": 150_000})));
@@ -459,7 +459,7 @@ fn report_compactions_inside_the_two_percent_band_give_the_band_rule() {
     assert!(pick["observed_support_fraction"].as_f64().unwrap() >= 0.01);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_supported_optimum_reports_the_cheaper_unsupported_argmin
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_supported_optimum_reports_the_cheaper_unsupported_argmin
 #[test]
 fn report_a_supported_optimum_reports_the_cheaper_unsupported_argmin() {
     let report = build(process(
@@ -497,7 +497,7 @@ fn report_a_supported_optimum_reports_the_cheaper_unsupported_argmin() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_claude_corpus_compacting_at_567k_has_support_only_far_above_the_cheap_region
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_claude_corpus_compacting_at_567k_has_support_only_far_above_the_cheap_region
 #[test]
 fn report_a_claude_corpus_compacting_at_567k_has_support_only_far_above_the_cheap_region() {
     let report = build(process(
@@ -513,7 +513,7 @@ fn report_a_claude_corpus_compacting_at_567k_has_support_only_far_above_the_chea
     assert_eq!(pick["setting_key"], "autoCompactWindow");
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::support_counts_main_sessions_only
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::support_counts_main_sessions_only
 #[test]
 fn report_support_counts_main_sessions_only() {
     let report = build(json!({
@@ -528,7 +528,7 @@ fn report_support_counts_main_sessions_only() {
         .all(|r| r["observed_support"] == 0.0));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::an_optimum_at_the_grid_floor_widens_the_grid_once
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::an_optimum_at_the_grid_floor_widens_the_grid_once
 #[test]
 fn report_an_optimum_at_the_grid_floor_widens_the_grid_once() {
     let report = build(process(
@@ -554,7 +554,7 @@ fn report_an_optimum_at_the_grid_floor_widens_the_grid_once() {
     assert!(text(&report["plain_text"]).contains("The simulated grid was widened automatically."));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::claude_widening_stops_at_the_lowest_setting_the_agent_accepts
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::claude_widening_stops_at_the_lowest_setting_the_agent_accepts
 #[test]
 fn report_claude_widening_stops_at_the_lowest_setting_the_agent_accepts() {
     let report = build(process(
@@ -572,7 +572,7 @@ fn report_claude_widening_stops_at_the_lowest_setting_the_agent_accepts() {
     assert!(card(&report)["setting_value"].as_u64().unwrap() >= 100_000);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_normal_optimum_does_not_widen_the_grid
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_normal_optimum_does_not_widen_the_grid
 #[test]
 fn report_a_normal_optimum_does_not_widen_the_grid() {
     let report = build(spec("codex", 8));
@@ -582,7 +582,7 @@ fn report_a_normal_optimum_does_not_widen_the_grid() {
     assert!(!has_warning(&report, "widened"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::widening_triggers_cover_floor_ceiling_and_limits
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::widening_triggers_cover_floor_ceiling_and_limits
 #[test]
 fn report_widening_triggers_cover_floor_ceiling_and_limits() {
     let host = server_host();
@@ -611,7 +611,7 @@ fn report_widening_triggers_cover_floor_ceiling_and_limits() {
     assert!(host.widening_triggers("codex", &[], 0).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::the_claude_567k_corpus_offers_an_extrapolated_alternative
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::the_claude_567k_corpus_offers_an_extrapolated_alternative
 #[test]
 fn report_the_claude_567k_corpus_offers_an_extrapolated_alternative() {
     let report = build(process(
@@ -641,7 +641,7 @@ fn report_the_claude_567k_corpus_offers_an_extrapolated_alternative() {
     assert!(text(&report["plain_text"]).contains(&format!("Alternative: {headline}")));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_codex_supported_optimum_maps_its_alternative_through_the_semantics
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_codex_supported_optimum_maps_its_alternative_through_the_semantics
 #[test]
 fn report_a_codex_supported_optimum_maps_its_alternative_through_the_semantics() {
     let report = build(process(
@@ -662,7 +662,7 @@ fn report_a_codex_supported_optimum_maps_its_alternative_through_the_semantics()
     assert!(text(&alt["headline_text"]).contains("model_auto_compact_token_limit"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::the_band_pick_without_a_cheaper_unsupported_trigger_has_no_alternative
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::the_band_pick_without_a_cheaper_unsupported_trigger_has_no_alternative
 #[test]
 fn report_the_band_pick_without_a_cheaper_unsupported_trigger_has_no_alternative() {
     let report = build(process("codex", 8, json!({"trigger": 150_000})));
@@ -674,7 +674,7 @@ fn report_the_band_pick_without_a_cheaper_unsupported_trigger_has_no_alternative
     assert!(!text(&report["plain_text"]).contains("Alternative:"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::the_plain_argmin_pick_has_no_alternative
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::the_plain_argmin_pick_has_no_alternative
 #[test]
 fn report_the_plain_argmin_pick_has_no_alternative() {
     let report = build(process(
@@ -686,7 +686,7 @@ fn report_the_plain_argmin_pick_has_no_alternative() {
     assert!(card(&report)["extrapolated_alternative"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_small_corpus_reports_the_research_prior_as_its_rework_model
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_small_corpus_reports_the_research_prior_as_its_rework_model
 #[test]
 fn report_a_small_corpus_reports_the_research_prior_as_its_rework_model() {
     let report = build(spec("claude", 6));
@@ -695,7 +695,7 @@ fn report_a_small_corpus_reports_the_research_prior_as_its_rework_model() {
     assert!(text(&report["plain_text"]).contains(&format!("Rework model: {model}")));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::a_corpus_with_enough_compactions_measures_its_rework
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::a_corpus_with_enough_compactions_measures_its_rework
 #[test]
 fn report_a_corpus_with_enough_compactions_measures_its_rework() {
     let report = build(spec("claude", 60));
@@ -706,7 +706,7 @@ fn report_a_corpus_with_enough_compactions_measures_its_rework() {
     assert!(report["recommendation"].is_object());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_report/tests.rs::the_model_text_is_set_even_when_nothing_can_be_replayed
+/// REQ: PORT:src/ilium-client/src/compaction_report/tests.rs::the_model_text_is_set_even_when_nothing_can_be_replayed
 #[test]
 fn report_the_model_text_is_set_even_when_nothing_can_be_replayed() {
     let report = build(spec("codex", 0));

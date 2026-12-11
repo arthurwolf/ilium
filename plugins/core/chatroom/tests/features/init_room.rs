@@ -49,7 +49,7 @@ fn init_b05_file_ends_with_the_messages_heading_and_no_record() {
     assert!(room_records(&mut host).is_empty());
 }
 
-/// REQ: chatroom-B05, PORT:ilium-client/src/chatroom.rs::initialization_creates_an_ignored_room_and_hooks_without_editing_guidance
+/// REQ: chatroom-B05, PORT:src/ilium-client/src/chatroom.rs::initialization_creates_an_ignored_room_and_hooks_without_editing_guidance
 #[test]
 fn init_b05_twice_keeps_the_room_and_leaves_existing_agent_guidance_alone() {
     let mut host = server_host();
@@ -64,7 +64,7 @@ fn init_b05_twice_keeps_the_room_and_leaves_existing_agent_guidance_alone() {
     assert!(room_text(&mut host).contains("Do not post routine progress narration"));
 }
 
-/// REQ: chatroom-B05, PORT:ilium-client/src/app.rs::project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data
+/// REQ: chatroom-B05, PORT:src/ilium-client/src/app.rs::project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data
 #[test]
 fn init_b05_never_overwrites_an_existing_file_and_keeps_its_records() {
     let mut host = server_host();
@@ -84,7 +84,7 @@ fn init_b05_never_overwrites_a_hand_written_file_without_the_marker() {
     assert_eq!(room_text(&mut host), "my own notes\n");
 }
 
-/// REQ: chatroom-B05, PORT:ilium-client/src/chatroom.rs::initialization_rejects_a_directory_at_the_chatroom_path_before_writing_integrations
+/// REQ: chatroom-B05, PORT:src/ilium-client/src/chatroom.rs::initialization_rejects_a_directory_at_the_chatroom_path_before_writing_integrations
 #[test]
 fn init_b05_a_directory_at_the_room_path_is_refused_and_nothing_else_is_written() {
     let mut host = server_host();
@@ -96,7 +96,7 @@ fn init_b05_a_directory_at_the_room_path_is_refused_and_nothing_else_is_written(
     assert!(host.service_calls().is_empty());
 }
 
-/// REQ: chatroom-B05, PORT:ilium-client/src/chatroom.rs::initialization_rejects_a_dangling_chatroom_symlink
+/// REQ: chatroom-B05, PORT:src/ilium-client/src/chatroom.rs::initialization_rejects_a_dangling_chatroom_symlink
 #[test]
 fn init_b05_a_dangling_symlink_at_the_room_path_is_refused() {
     let mut host = server_host();
@@ -245,7 +245,7 @@ fn init_f062_a_failing_agent_setup_call_still_leaves_the_room_created() {
     assert!(run.code.is_some());
 }
 
-/// REQ: F-062, PORT:ilium-client/src/chatroom.rs::boot_repair_leaves_projects_without_a_room_untouched
+/// REQ: F-062, PORT:src/ilium-client/src/chatroom.rs::boot_repair_leaves_projects_without_a_room_untouched
 #[test]
 fn init_f062_starting_without_a_room_creates_nothing_and_calls_no_service() {
     let host = server_host();

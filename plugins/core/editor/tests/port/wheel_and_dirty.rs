@@ -1,5 +1,5 @@
-//! Twins of the source-viewport wheel tests of ilium-client/src/editor_pane.rs and
-//! ilium-client/tests/editor_navigation.rs, and of the dirty-flag tests of ilium-client/src/app.rs
+//! Twins of the source-viewport wheel tests of src/ilium-client/src/editor_pane.rs and
+//! src/ilium-client/tests/editor_navigation.rs, and of the dirty-flag tests of src/ilium-client/src/app.rs
 //! and ui.rs, through the rendered pane, pointer events and the buffers service (F-019, F-020).
 
 use crate::helpers::plain_host;
@@ -42,7 +42,7 @@ fn scrolling_host() -> FakeHost {
     )
 }
 
-/// REQ: PORT:ilium-client/tests/editor_navigation.rs::source_pane_wheel_event_routes_to_the_editor_viewport
+/// REQ: PORT:src/ilium-client/tests/editor_navigation.rs::source_pane_wheel_event_routes_to_the_editor_viewport
 #[test]
 fn port_navigation_one_wheel_step_moves_the_source_viewport_by_three_rows() {
     let mut host = scrolling_host();
@@ -52,7 +52,7 @@ fn port_navigation_one_wheel_step_moves_the_source_viewport_by_three_rows() {
     assert!(screen.find("line 2").is_none(), "{}", screen.text());
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::source_wheel_scroll_moves_and_clamps_the_independent_viewport, PORT:ilium-client/tests/editor_navigation.rs::wheel_navigation_moves_the_source_viewport_and_keeps_it_until_cursor_navigation
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::source_wheel_scroll_moves_and_clamps_the_independent_viewport, PORT:src/ilium-client/tests/editor_navigation.rs::wheel_navigation_moves_the_source_viewport_and_keeps_it_until_cursor_navigation
 #[test]
 fn port_navigation_wheel_clamps_at_the_last_page_and_at_the_top() {
     let mut host = scrolling_host();
@@ -69,7 +69,7 @@ fn port_navigation_wheel_clamps_at_the_last_page_and_at_the_top() {
     assert!(top.find("line 0").is_some(), "{}", top.text());
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::source_wheel_scroll_moves_and_clamps_the_independent_viewport
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::source_wheel_scroll_moves_and_clamps_the_independent_viewport
 #[test]
 fn port_navigation_wheel_position_survives_a_second_render() {
     let mut host = scrolling_host();
@@ -79,7 +79,7 @@ fn port_navigation_wheel_position_survives_a_second_render() {
     assert_eq!(first.text(), second.text());
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::wheel_scroll_does_not_move_the_cursor_in_highlighted_files
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::wheel_scroll_does_not_move_the_cursor_in_highlighted_files
 #[test]
 fn port_navigation_wheel_in_a_highlighted_file_scrolls_and_leaves_the_text_unchanged() {
     let mut host = plain_host(
@@ -96,7 +96,7 @@ fn port_navigation_wheel_in_a_highlighted_file_scrolls_and_leaves_the_text_uncha
     assert!(screen.find("line_0").is_none(), "{}", screen.text());
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::cursor_navigation_reveals_cursor_after_source_wheel_scroll, PORT:ilium-client/tests/editor_navigation.rs::wheel_navigation_moves_the_source_viewport_and_keeps_it_until_cursor_navigation
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::cursor_navigation_reveals_cursor_after_source_wheel_scroll, PORT:src/ilium-client/tests/editor_navigation.rs::wheel_navigation_moves_the_source_viewport_and_keeps_it_until_cursor_navigation
 #[test]
 fn port_navigation_cursor_navigation_reveals_the_cursor_after_a_wheel_scroll() {
     let mut host = scrolling_host();
@@ -108,7 +108,7 @@ fn port_navigation_cursor_navigation_reveals_the_cursor_after_a_wheel_scroll() {
     assert!(screen.find("line 0").is_some(), "{}", screen.text());
 }
 
-/// REQ: PORT:ilium-client/src/editor_pane.rs::save_without_path_errors
+/// REQ: PORT:src/ilium-client/src/editor_pane.rs::save_without_path_errors
 #[test]
 fn port_pane_save_of_a_pathless_buffer_submits_nothing() {
     let mut host = crate::support::active_host(&[]);
@@ -134,7 +134,7 @@ fn dirty_of(editor: &mut ilium_plugin_core_editor::EditorClient) -> serde_json::
         .unwrap_or(serde_json::Value::Null)
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::close_confirmation_is_none_for_a_clean_editor, PORT:ilium-client/src/ui.rs::editor_identity_why_reports_the_authoritative_dirty_flag
+/// REQ: PORT:src/ilium-client/src/app.rs::close_confirmation_is_none_for_a_clean_editor, PORT:src/ilium-client/src/ui.rs::editor_identity_why_reports_the_authoritative_dirty_flag
 #[test]
 fn port_dirty_flag_of_a_clean_buffer_is_false() {
     let mut editor = direct("{}");
@@ -142,7 +142,7 @@ fn port_dirty_flag_of_a_clean_buffer_is_false() {
     assert_eq!(dirty_of(&mut editor), json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::close_confirmation_warns_about_a_dirty_editor, PORT:ilium-client/src/ui.rs::editor_identity_why_reports_the_authoritative_dirty_flag
+/// REQ: PORT:src/ilium-client/src/app.rs::close_confirmation_warns_about_a_dirty_editor, PORT:src/ilium-client/src/ui.rs::editor_identity_why_reports_the_authoritative_dirty_flag
 #[test]
 fn port_dirty_flag_of_an_edited_buffer_is_true() {
     let mut editor = direct("{}");

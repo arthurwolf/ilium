@@ -1,5 +1,5 @@
 //! Twins of the edge cases of the voice tool executor and the typed-sentence queue of
-//! `ilium-client/src/{lib,normal_voice,control/*}.rs`, written against the realtime tool bridge, the
+//! `src/ilium-client/src/{lib,normal_voice,control/*}.rs`, written against the realtime tool bridge, the
 //! `voice-say` client request and the host tree. Tool argument names beyond the guide are assumed
 //! (API_GAPS_ports.md).
 
@@ -91,7 +91,7 @@ fn host_with_split_view() -> (FakeHost, u64) {
     (host, group)
 }
 
-/// REQ: PORT:ilium-client/src/control/resolver.rs::resolve_parent_walks_past_a_split_view_to_its_enclosing_group
+/// REQ: PORT:src/ilium-client/src/control/resolver.rs::resolve_parent_walks_past_a_split_view_to_its_enclosing_group
 #[test]
 fn resolver_050_a_new_agent_without_a_target_lands_in_the_group_that_encloses_the_split_view() {
     let (mut host, group) = host_with_split_view();
@@ -104,7 +104,7 @@ fn resolver_050_a_new_agent_without_a_target_lands_in_the_group_that_encloses_th
     assert_eq!(created_parent(&host), Some(NodeId(group)));
 }
 
-/// REQ: PORT:ilium-client/src/control/resolver.rs::resolve_parent_treats_a_blank_path_exactly_like_an_omitted_target
+/// REQ: PORT:src/ilium-client/src/control/resolver.rs::resolve_parent_treats_a_blank_path_exactly_like_an_omitted_target
 #[test]
 fn resolver_050_a_blank_path_resolves_like_an_omitted_target() {
     let (mut omitted, group) = host_with_split_view();
@@ -127,7 +127,7 @@ fn resolver_050_a_blank_path_resolves_like_an_omitted_target() {
     assert_eq!(created_parent(&blank), Some(NodeId(blank_group)));
 }
 
-/// REQ: PORT:ilium-client/src/normal_voice.rs::whole_batch_refusal_leaves_existing_fifo_unchanged
+/// REQ: PORT:src/ilium-client/src/normal_voice.rs::whole_batch_refusal_leaves_existing_fifo_unchanged
 #[test]
 fn queue_052_an_over_long_batch_is_refused_whole_and_the_existing_text_is_untouched() {
     let mut host = enabled_client("semantic_vad");
@@ -147,7 +147,7 @@ fn queue_052_an_over_long_batch_is_refused_whole_and_the_existing_text_is_untouc
     assert_eq!(host.realtime().typed_text(), ["existing", "one", "two"]);
 }
 
-/// REQ: PORT:ilium-client/src/normal_voice.rs::actual_prepared_context_fills_original_slot_before_younger_semantic_input
+/// REQ: PORT:src/ilium-client/src/normal_voice.rs::actual_prepared_context_fills_original_slot_before_younger_semantic_input
 #[test]
 fn queue_052_a_context_update_does_not_let_younger_text_overtake_it() {
     let mut host = enabled_client("semantic_vad");
@@ -164,7 +164,7 @@ fn queue_052_a_context_update_does_not_let_younger_text_overtake_it() {
     assert_eq!(host.realtime().tool_calls(), ["ilium_type_text"]);
 }
 
-/// REQ: PORT:ilium-client/src/lib.rs::voice_actor_acceptance_waits_for_reply_credit_and_all_original_sentence_slots
+/// REQ: PORT:src/ilium-client/src/lib.rs::voice_actor_acceptance_waits_for_reply_credit_and_all_original_sentence_slots
 #[test]
 fn queue_052_a_request_is_accepted_only_with_every_original_sentence_in_order() {
     let mut host = enabled_client("semantic_vad");
@@ -182,7 +182,7 @@ fn queue_052_a_request_is_accepted_only_with_every_original_sentence_in_order() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/control/executor.rs::full_shared_outbound_credit_refuses_semantic_control_and_exit_receipts
+/// REQ: PORT:src/ilium-client/src/control/executor.rs::full_shared_outbound_credit_refuses_semantic_control_and_exit_receipts
 #[test]
 fn executor_050_terminal_actions_are_refused_while_the_shared_outbound_credit_is_full_and_work_afterwards(
 ) {
@@ -216,7 +216,7 @@ fn executor_050_terminal_actions_are_refused_while_the_shared_outbound_credit_is
     assert_eq!(host.realtime().typed_text(), ["hello"]);
 }
 
-/// REQ: PORT:ilium-client/src/control/snapshot.rs::redaction_suffix_keeps_valid_unicode_and_the_requested_limit
+/// REQ: PORT:src/ilium-client/src/control/snapshot.rs::redaction_suffix_keeps_valid_unicode_and_the_requested_limit
 #[test]
 fn snapshot_050_a_long_non_ascii_setting_keeps_its_tail_intact_in_the_snapshot() {
     let mut host = enabled_client("semantic_vad");
@@ -241,7 +241,7 @@ fn snapshot_050_a_long_non_ascii_setting_keeps_its_tail_intact_in_the_snapshot()
     );
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::pending_confirmation_capacity_evicts_the_oldest_token_by_insertion_order
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::pending_confirmation_capacity_evicts_the_oldest_token_by_insertion_order
 #[test]
 fn confirmation_051_thirty_three_pending_kill_requests_leave_one_that_runs_exactly_once() {
     let mut host = enabled_client("push_to_talk");
@@ -265,7 +265,7 @@ fn confirmation_051_thirty_three_pending_kill_requests_leave_one_that_runs_exact
     assert!(invoked_commands(&second).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/lib.rs::provider_failure_survives_the_following_voice_channel_close
+/// REQ: PORT:src/ilium-client/src/lib.rs::provider_failure_survives_the_following_voice_channel_close
 #[test]
 fn session_050_a_provider_failure_is_not_replaced_by_the_following_close() {
     let mut host = enabled_client("push_to_talk");
@@ -298,7 +298,7 @@ fn session_050_a_provider_failure_is_not_replaced_by_the_following_close() {
     assert!(!after.contains("stopped unexpectedly"), "{after}");
 }
 
-/// REQ: PORT:ilium-client/src/control/parser_pool_settings_regressions.rs::parser_pool_execute_reports_missing_or_closed_writer_as_unsaved
+/// REQ: PORT:src/ilium-client/src/control/parser_pool_settings_regressions.rs::parser_pool_execute_reports_missing_or_closed_writer_as_unsaved
 #[test]
 fn settings_050_an_engine_budget_change_whose_write_is_refused_is_reported_unsaved() {
     for code in [ErrorCode::Io, ErrorCode::Busy] {

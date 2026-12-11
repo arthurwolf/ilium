@@ -1,6 +1,6 @@
 //! F-067 Agent in a new Git worktree: the server side runs `git worktree add`, submits `create-pane`
 //! with the worktree as its start folder and on `pane-created` registers the pane as the owner.
-//! Expected values come from the page samples and from src/docs/worktrees.md.
+//! Expected values come from the page samples and from docs/user/worktrees.md.
 
 use ilium_plugin_sdk::exports::HookReply;
 use ilium_plugin_sdk::testing::FakeSession;

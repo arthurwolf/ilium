@@ -100,7 +100,7 @@ class ReadmeReleaseAssetTests(unittest.TestCase):
         )
 
     def test_official_archives_match_rust_and_packaging_inventory(self):
-        source = (PROJECT_ROOT / "ilium-animation-js/src/release.rs").read_text()
+        source = (PROJECT_ROOT / "src/ilium-animation-js/src/release.rs").read_text()
         table = source.split("pub const PACKAGES:", 1)[1].split("];", 1)[0]
         rows = re.findall(
             r'\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([0-9a-f]{64})"\s*,?\s*\)',
@@ -111,7 +111,7 @@ class ReadmeReleaseAssetTests(unittest.TestCase):
         self.assertEqual(inventory, release_tool.APPROVED_PACKAGES)
         for filename, digest in inventory.items():
             with self.subTest(package=filename):
-                archive = PROJECT_ROOT / "ilium-animation-js/assets/packages" / filename
+                archive = PROJECT_ROOT / "src/ilium-animation-js/assets/packages" / filename
                 self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), digest)
 
     def test_both_installers_pin_current_official_archives(self):

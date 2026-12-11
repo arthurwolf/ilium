@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-client/src/background_animation/r08_ridge_oracle.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/r08_ridge_oracle.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/src/background_animation/r08_ridge_oracle.rs::r08_ridge_key_and_owner_lifecycle
+/// REQ: PORT:src/ilium-client/src/background_animation/r08_ridge_oracle.rs::r08_ridge_key_and_owner_lifecycle
 #[test]
 fn port_r08_ridge_key_and_owner_lifecycle() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -31,7 +31,7 @@ fn port_r08_ridge_key_and_owner_lifecycle() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r08_ridge_oracle.rs::r08_ridge_oracle_rejects_noise_mutations
+/// REQ: PORT:src/ilium-client/src/background_animation/r08_ridge_oracle.rs::r08_ridge_oracle_rejects_noise_mutations
 #[test]
 fn port_r08_ridge_oracle_rejects_noise_mutations() {
     for id in MANIFEST_SCENES {
@@ -63,7 +63,7 @@ fn port_r08_ridge_oracle_rejects_noise_mutations() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r08_ridge_oracle.rs::r08_ridge_public_frames_pack_and_normalize
+/// REQ: PORT:src/ilium-client/src/background_animation/r08_ridge_oracle.rs::r08_ridge_public_frames_pack_and_normalize
 #[test]
 fn port_r08_ridge_public_frames_pack_and_normalize() {
     for id in MANIFEST_SCENES {
@@ -108,7 +108,7 @@ fn port_r08_ridge_public_frames_pack_and_normalize() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r08_ridge_oracle.rs::r08_ridge_scalar_and_retained_payload_matrix
+/// REQ: PORT:src/ilium-client/src/background_animation/r08_ridge_oracle.rs::r08_ridge_scalar_and_retained_payload_matrix
 #[test]
 fn port_r08_ridge_scalar_and_retained_payload_matrix() {
     for id in MANIFEST_SCENES {

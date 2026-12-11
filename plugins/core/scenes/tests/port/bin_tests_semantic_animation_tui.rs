@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium/tests/semantic_animation_tui.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium/tests/semantic_animation_tui.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium/tests/semantic_animation_tui.rs::actual_saved_world_route_emits_selected_pack_frames_and_preserves_inputs
+/// REQ: PORT:src/ilium/tests/semantic_animation_tui.rs::actual_saved_world_route_emits_selected_pack_frames_and_preserves_inputs
 #[test]
 fn port_actual_saved_world_route_emits_selected_pack_frames_and_preserves_inputs() {
     for id in MANIFEST_SCENES {
@@ -19,7 +19,7 @@ fn port_actual_saved_world_route_emits_selected_pack_frames_and_preserves_inputs
     assert!(!lit.is_empty(), "waves draws something at 1500 ms");
 }
 
-/// REQ: PORT:ilium/tests/semantic_animation_tui.rs::project_paris_and_entry_carpet_render_through_actual_recommendation_transport
+/// REQ: PORT:src/ilium/tests/semantic_animation_tui.rs::project_paris_and_entry_carpet_render_through_actual_recommendation_transport
 #[test]
 fn port_project_paris_and_entry_carpet_render_through_actual_recommendation_transport() {
     for id in MANIFEST_SCENES {

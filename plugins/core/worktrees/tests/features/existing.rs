@@ -1,4 +1,4 @@
-//! F-068 Start an agent in an existing worktree (src/docs/worktrees.md "Start an agent in an existing
+//! F-068 Start an agent in an existing worktree (docs/user/worktrees.md "Start an agent in an existing
 //! worktree"). The wire shape of the request is not in the manual page: see API_GAPS.md.
 
 use ilium_plugin_sdk::testing::FakeHost;

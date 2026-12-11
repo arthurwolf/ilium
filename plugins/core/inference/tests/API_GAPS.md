@@ -16,7 +16,7 @@ Each bullet: crate, exact signature, requirement id, why. The tests are written 
 - manual conflict, manifest.json: the page "Complete manifest" has no `server.exports`, no `contributes.catalogs` and no `client` entry, but the capability page capability-inference-provide.md says the manifest lists `inference-provider` in `server.exports` and sample 3 of the core page needs `contributes.catalogs: [{ "id": "models" }]`. `features::manifest::manifest_050_equals_the_complete_manifest_of_the_page` and `manifest_provide_*` cannot both pass until the page and the capability page agree.
 - manual conflict, SEC-293: the core page marks `provider-profiles` risk `standard`; reference-extension-security.md marks it `high`. The test follows the corrected security table.
 - manual conflict, hook call: the core page sample reads `call.extension`; the skeleton `HookCall` has `point`. The tests use `point`.
-- manifest grants: only `http:api.openai.com` and `http:localhost` are granted, so the Anthropic, OpenRouter and Kilo Gateway providers of src/docs/inference-and-privacy.md cannot reach their hosts. The tests cover OpenAI-compatible and Ollama routing only.
+- manifest grants: only `http:api.openai.com` and `http:localhost` are granted, so the Anthropic, OpenRouter and Kilo Gateway providers of docs/user/inference-and-privacy.md cannot reach their hosts. The tests cover OpenAI-compatible and Ollama routing only.
 - dev-dependency: none missing (serde_json and proptest are present).
 
 - Guessed command id `ilium.core.inference/load-models` (model refresh); the manual names no command id for it.
@@ -25,7 +25,7 @@ Each bullet: crate, exact signature, requirement id, why. The tests are written 
 - `FakeHttp::expect_stream` / `streams()` returning (StreamId, request) pairs.
 
 Part ports (tests/port):
-- ilium-plugin-testkit: `impl FakeSession { pub fn settings_tab_order(&self) -> Vec<String> }` (tab ids of the Settings rail in order, plugin tabs included). Id PORT:ilium-client/src/app.rs::settings_tabs_cycle_through_inference_and_every_existing_tab (F-084).
+- ilium-plugin-testkit: `impl FakeSession { pub fn settings_tab_order(&self) -> Vec<String> }` (tab ids of the Settings rail in order, plugin tabs included). Id PORT:src/ilium-client/src/app.rs::settings_tabs_cycle_through_inference_and_every_existing_tab (F-084).
 - ilium-plugin-testkit: `FakeSettings::set` / `get` must accept a nested table key (`openai`, `ollama`, `kilo_gateway`) and `get("model")` must return the value written by a `ui-action` on the model choice row; `FakeHost::deliver_one` must start a task without finishing it until `settle()` (used for the in-flight ABA twins).
 - manual gap: key and value form of the model choice action (`ActionValue::Text(model name)` vs `Index`) is not stated; the twin uses Text. The kilo gateway host (`api.kilo.ai`) is not in the manifest grants, so the kilo twins fail until the page grants it.
 - manual gap: the status text "Could not load Ollama (local) models: connection refused" and the spinner of the original ollama/test-lifecycle tests have no stated channel in the page; the twins assert only list and info-row effects.

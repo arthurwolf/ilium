@@ -6,7 +6,7 @@ use serde_json::json;
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-ipc/src/text_trigger.rs::explicit_delay_round_trips_through_toml_including_zero
+/// REQ: PORT:src/ilium-ipc/src/text_trigger.rs::explicit_delay_round_trips_through_toml_including_zero
 #[test]
 fn port_001_explicit_delay_round_trips_through_toml_including_zero() {
     let mut host = server_host();
@@ -24,7 +24,7 @@ fn port_001_explicit_delay_round_trips_through_toml_including_zero() {
     }
 }
 
-/// REQ: PORT:ilium-ipc/src/text_trigger.rs::identity_validation_preserves_authored_non_uuid_ids
+/// REQ: PORT:src/ilium-ipc/src/text_trigger.rs::identity_validation_preserves_authored_non_uuid_ids
 #[test]
 fn port_002_identity_validation_preserves_authored_non_uuid_ids() {
     let mut host = server_host();
@@ -36,7 +36,7 @@ fn port_002_identity_validation_preserves_authored_non_uuid_ids() {
     assert_eq!(host.settings().get("ids"), Some(json!(["authored-rule"])));
 }
 
-/// REQ: PORT:ilium-ipc/src/text_trigger.rs::identity_validation_rejects_missing_blank_control_and_duplicate_ids
+/// REQ: PORT:src/ilium-ipc/src/text_trigger.rs::identity_validation_rejects_missing_blank_control_and_duplicate_ids
 #[test]
 fn port_003_identity_validation_rejects_missing_blank_control_and_duplicate_ids() {
     let mut host = server_host();
@@ -57,7 +57,7 @@ fn port_003_identity_validation_rejects_missing_blank_control_and_duplicate_ids(
     assert_eq!(host.settings().get("ids"), Some(json!([])));
 }
 
-/// REQ: PORT:ilium-ipc/src/text_trigger.rs::rules_stored_before_the_delay_existed_load_with_the_default
+/// REQ: PORT:src/ilium-ipc/src/text_trigger.rs::rules_stored_before_the_delay_existed_load_with_the_default
 #[test]
 fn port_004_rules_stored_before_the_delay_existed_load_with_the_default() {
     let mut host = host_with_table(json!({"patterns": ["a"], "replies": ["r"]}));
@@ -68,7 +68,7 @@ fn port_004_rules_stored_before_the_delay_existed_load_with_the_default() {
     );
 }
 
-/// REQ: PORT:ilium-ipc/src/text_trigger.rs::settings_round_trip_preserves_rule_order_and_target
+/// REQ: PORT:src/ilium-ipc/src/text_trigger.rs::settings_round_trip_preserves_rule_order_and_target
 #[test]
 fn port_005_settings_round_trip_preserves_rule_order_and_target() {
     let mut host = server_host();
@@ -91,7 +91,7 @@ fn port_005_settings_round_trip_preserves_rule_order_and_target() {
     assert_eq!(filter_ids(&host, shell), [rule_id(1), rule_id(2)]);
 }
 
-/// REQ: PORT:ilium-ipc/src/text_trigger.rs::validation_rejects_delays_beyond_the_maximum
+/// REQ: PORT:src/ilium-ipc/src/text_trigger.rs::validation_rejects_delays_beyond_the_maximum
 #[test]
 fn port_006_validation_rejects_delays_beyond_the_maximum() {
     let mut host = server_host();

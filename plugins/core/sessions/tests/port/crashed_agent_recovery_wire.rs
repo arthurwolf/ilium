@@ -1,4 +1,4 @@
-//! Twin of ilium-ipc/tests/crashed_agent_recovery_wire.rs: the identity, the session and the exact
+//! Twin of src/ilium-ipc/tests/crashed_agent_recovery_wire.rs: the identity, the session and the exact
 //! prompt of an unavailable agent survive; the plugin observes them only through the verified
 //! session reference and must not alter or replay the prompt.
 
@@ -6,7 +6,7 @@ use ilium_plugin_sdk::types::Intent;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-ipc/tests/crashed_agent_recovery_wire.rs::unavailable_agent_wire_preserves_identity_cause_and_exact_prompt_uncertainty
+/// REQ: PORT:src/ilium-ipc/tests/crashed_agent_recovery_wire.rs::unavailable_agent_wire_preserves_identity_cause_and_exact_prompt_uncertainty
 #[test]
 fn port_unavailable_agent_wire_preserves_identity_cause_and_exact_prompt_uncertainty() {
     for (name, template) in [("codex", codex_template()), ("claude", claude_template())] {

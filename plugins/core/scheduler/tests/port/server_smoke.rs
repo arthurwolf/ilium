@@ -1,9 +1,9 @@
-//! Twin of ilium-server/tests/smoke.rs.
+//! Twin of src/ilium-server/tests/smoke.rs.
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-server/tests/smoke.rs::scheduled_input_executes_after_client_detaches_and_clears_its_countdown, F-055, scheduler-B08, scheduler-B10
+/// REQ: PORT:src/ilium-server/tests/smoke.rs::scheduled_input_executes_after_client_detaches_and_clears_its_countdown, F-055, scheduler-B08, scheduler-B10
 #[test]
 fn port_smoke_scheduled_input_executes_after_client_detaches_and_clears_its_countdown() {
     let mut session = session();

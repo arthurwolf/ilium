@@ -6,7 +6,7 @@ use serde_json::json;
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog/preview_tests.rs::close_does_not_wait_for_blocked_cpu_and_keeps_real_queued_receipt
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog/preview_tests.rs::close_does_not_wait_for_blocked_cpu_and_keeps_real_queued_receipt
 #[test]
 fn port_001_close_does_not_wait_for_blocked_cpu_and_keeps_real_queued_receipt() {
     let mut host = client_host();
@@ -17,7 +17,7 @@ fn port_001_close_does_not_wait_for_blocked_cpu_and_keeps_real_queued_receipt() 
     assert!(host.outcomes().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog/preview_tests.rs::exact_sample_limit_preserves_unicode_and_separating_lf
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog/preview_tests.rs::exact_sample_limit_preserves_unicode_and_separating_lf
 #[test]
 fn port_002_exact_sample_limit_preserves_unicode_and_separating_lf() {
     let mut host = client_host();
@@ -32,7 +32,7 @@ fn port_002_exact_sample_limit_preserves_unicode_and_separating_lf() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog/preview_tests.rs::installed_result_keeps_job_and_storage_debit_until_physical_cpu_retirement
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog/preview_tests.rs::installed_result_keeps_job_and_storage_debit_until_physical_cpu_retirement
 #[test]
 fn port_003_installed_result_keeps_job_and_storage_debit_until_physical_cpu_retirement() {
     let mut host = client_host();
@@ -41,7 +41,7 @@ fn port_003_installed_result_keeps_job_and_storage_debit_until_physical_cpu_reti
     assert_eq!(first, second);
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog/preview_tests.rs::intrinsic_cpu_limit_reports_unavailable_before_copy_instead_of_retrying
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog/preview_tests.rs::intrinsic_cpu_limit_reports_unavailable_before_copy_instead_of_retrying
 #[test]
 fn port_004_intrinsic_cpu_limit_reports_unavailable_before_copy_instead_of_retrying() {
     let mut host = client_host();
@@ -55,7 +55,7 @@ fn port_004_intrinsic_cpu_limit_reports_unavailable_before_copy_instead_of_retry
     }
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog/preview_tests.rs::newer_revision_cancels_queued_old_original_and_old_result_never_installs
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog/preview_tests.rs::newer_revision_cancels_queued_old_original_and_old_result_never_installs
 #[test]
 fn port_005_newer_revision_cancels_queued_old_original_and_old_result_never_installs() {
     let mut host = client_host();
@@ -69,7 +69,7 @@ fn port_005_newer_revision_cancels_queued_old_original_and_old_result_never_inst
     );
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog/preview_tests.rs::sample_limit_with_one_to_three_bytes_before_unicode_refuses_without_livelock
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog/preview_tests.rs::sample_limit_with_one_to_three_bytes_before_unicode_refuses_without_livelock
 #[test]
 fn port_006_sample_limit_with_one_to_three_bytes_before_unicode_refuses_without_livelock() {
     let mut host = client_host();
@@ -84,7 +84,7 @@ fn port_006_sample_limit_with_one_to_three_bytes_before_unicode_refuses_without_
     }
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog/preview_tests.rs::transient_job_refusal_retries_without_capturing_authored_draft
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog/preview_tests.rs::transient_job_refusal_retries_without_capturing_authored_draft
 #[test]
 fn port_007_transient_job_refusal_retries_without_capturing_authored_draft() {
     let mut host = client_host();
@@ -100,7 +100,7 @@ fn port_007_transient_job_refusal_retries_without_capturing_authored_draft() {
     assert_eq!(host.settings().get("patterns"), Some(json!(["draft"])));
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog/preview_tests.rs::worker_preserves_exact_preview_semantics_and_regex_work_is_off_ui
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog/preview_tests.rs::worker_preserves_exact_preview_semantics_and_regex_work_is_off_ui
 #[test]
 fn port_008_worker_preserves_exact_preview_semantics_and_regex_work_is_off_ui() {
     let mut host = client_host();

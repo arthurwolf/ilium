@@ -1,4 +1,4 @@
-//! Twins of the delivery tests of `ilium-server/src/notifications.rs`. The bounded execution bank and the I/O
+//! Twins of the delivery tests of `src/ilium-server/src/notifications.rs`. The bounded execution bank and the I/O
 //! admission are host internals; the plugin observes the notice it submits and the outcome the host completes it
 //! with. See API_GAPS_svc01.md.
 
@@ -14,7 +14,7 @@ fn error(code: ErrorCode, message: &str) -> PluginError {
     }
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::backend_refusal_remains_a_delivery_result
+/// REQ: PORT:src/ilium-server/src/notifications.rs::backend_refusal_remains_a_delivery_result
 #[test]
 fn port_030_a_refused_notice_is_a_delivery_result_not_a_plugin_failure() {
     let mut host = server_host();
@@ -35,7 +35,7 @@ fn port_030_a_refused_notice_is_a_delivery_result_not_a_plugin_failure() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::notification_delivery_is_owned_by_the_bounded_execution_bank
+/// REQ: PORT:src/ilium-server/src/notifications.rs::notification_delivery_is_owned_by_the_bounded_execution_bank
 #[test]
 fn port_031_every_notice_is_submitted_once_and_in_the_order_raised() {
     let mut host = server_host();
@@ -59,7 +59,7 @@ fn port_031_every_notice_is_submitted_once_and_in_the_order_raised() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::notification_is_dropped_when_io_admission_is_saturated
+/// REQ: PORT:src/ilium-server/src/notifications.rs::notification_is_dropped_when_io_admission_is_saturated
 #[test]
 fn port_032_a_notice_refused_for_busy_admission_is_dropped_without_retry() {
     let mut host = server_host();
@@ -80,7 +80,7 @@ fn port_032_a_notice_refused_for_busy_admission_is_dropped_without_retry() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::oversized_notification_is_refused_before_execution_admission
+/// REQ: PORT:src/ilium-server/src/notifications.rs::oversized_notification_is_refused_before_execution_admission
 #[test]
 fn port_033_an_oversized_name_never_produces_an_oversized_attention_reason() {
     let mut host = server_host();

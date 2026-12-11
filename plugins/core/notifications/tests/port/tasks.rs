@@ -1,5 +1,5 @@
-//! Ports of the task-outcome tests of ilium-server/src/notifications.rs and of
-//! ilium-server/src/ipc/handlers.rs: which monitor reports raise which alert, when an outcome is
+//! Ports of the task-outcome tests of src/ilium-server/src/notifications.rs and of
+//! src/ilium-server/src/ipc/handlers.rs: which monitor reports raise which alert, when an outcome is
 //! redundant, when the agent is mid-turn, the merge window, and the once-only claim.
 //!
 //! Monitor reports reach the plugin as `ilium.core.progress/changed` topic events (API_GAPS.md).
@@ -13,7 +13,7 @@ fn alerts(submissions: &[Submission]) -> (usize, usize) {
     (notices(submissions).len(), sounds(submissions).len())
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcome_kind_follows_the_monitor_report
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcome_kind_follows_the_monitor_report
 #[test]
 fn tasks_port_a_done_report_is_a_success_alert() {
     let mut host = server_host();
@@ -26,7 +26,7 @@ fn tasks_port_a_done_report_is_a_success_alert() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcome_kind_follows_the_monitor_report
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcome_kind_follows_the_monitor_report
 #[test]
 fn tasks_port_an_error_report_is_a_failure_alert() {
     let mut host = server_host();
@@ -36,7 +36,7 @@ fn tasks_port_an_error_report_is_a_failure_alert() {
     assert!(found[0].title.contains("failed"), "{}", found[0].title);
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcome_kind_follows_the_monitor_report
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcome_kind_follows_the_monitor_report
 #[test]
 fn tasks_port_a_running_report_raises_nothing() {
     let mut host = server_host();
@@ -48,7 +48,7 @@ fn tasks_port_a_running_report_raises_nothing() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcomes_map_to_their_own_events
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcomes_map_to_their_own_events
 #[test]
 fn tasks_port_a_lost_monitor_is_governed_by_the_failure_switches() {
     let mut host = server_host();
@@ -59,7 +59,7 @@ fn tasks_port_a_lost_monitor_is_governed_by_the_failure_switches() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcomes_map_to_their_own_events
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcomes_map_to_their_own_events
 #[test]
 fn tasks_port_the_failure_switch_silences_error_and_lost_but_not_done() {
     let mut host = server_host();
@@ -83,7 +83,7 @@ fn tasks_port_the_failure_switch_silences_error_and_lost_but_not_done() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcome_is_redundant_only_for_an_idle_or_finished_agent
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcome_is_redundant_only_for_an_idle_or_finished_agent
 #[test]
 fn tasks_port_redundant_only_for_an_idle_or_finished_agent() {
     for (activity, expected) in [
@@ -102,7 +102,7 @@ fn tasks_port_redundant_only_for_an_idle_or_finished_agent() {
     }
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcome_is_redundant_only_for_an_idle_or_finished_agent
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcome_is_redundant_only_for_an_idle_or_finished_agent
 #[test]
 fn tasks_port_switching_the_suppression_off_keeps_the_idle_agent_alert() {
     let mut host = server_host();
@@ -118,7 +118,7 @@ fn tasks_port_switching_the_suppression_off_keeps_the_idle_agent_alert() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::agent_mid_turn_is_true_only_while_the_agent_is_active
+/// REQ: PORT:src/ilium-server/src/notifications.rs::agent_mid_turn_is_true_only_while_the_agent_is_active
 #[test]
 fn tasks_port_mid_turn_only_while_the_agent_is_active() {
     for (activity, mid_turn) in [
@@ -142,7 +142,7 @@ fn tasks_port_mid_turn_only_while_the_agent_is_active() {
     }
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::coalescer_merges_same_kind_outcomes_inside_the_window
+/// REQ: PORT:src/ilium-server/src/notifications.rs::coalescer_merges_same_kind_outcomes_inside_the_window
 #[test]
 fn tasks_port_the_coalescer_merges_same_kind_outcomes_inside_the_window() {
     let mut host = server_host();
@@ -175,7 +175,7 @@ fn tasks_port_the_coalescer_merges_same_kind_outcomes_inside_the_window() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::coalescer_with_a_zero_window_admits_everything
+/// REQ: PORT:src/ilium-server/src/notifications.rs::coalescer_with_a_zero_window_admits_everything
 #[test]
 fn tasks_port_a_zero_window_admits_everything() {
     let mut host = server_host();
@@ -191,7 +191,7 @@ fn tasks_port_a_zero_window_admits_everything() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::terminal_outcome_notification_is_once_and_plain_shell_keeps_result
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::terminal_outcome_notification_is_once_and_plain_shell_keeps_result
 #[test]
 fn tasks_port_one_terminal_outcome_notifies_once_and_a_plain_shell_keeps_it() {
     let mut host = server_host();

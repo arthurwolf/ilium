@@ -1,5 +1,5 @@
 //! F-027 activity classification through the `detector` export `classify`, on the captured screens of the
-//! existing detector suite (ilium-detect/tests/fixtures), plus the page sample for `example-agent`.
+//! existing detector suite (src/ilium-detect/tests/fixtures), plus the page sample for `example-agent`.
 
 use ilium_plugin_sdk::types::AgentActivity;
 use proptest::prelude::*;

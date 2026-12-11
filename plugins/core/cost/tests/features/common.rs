@@ -19,7 +19,7 @@ pub const PLUGIN_ID: &str = "ilium.core.cost";
 pub const PANEL: &str = "cost.panel";
 pub const SLOT: &str = "cost";
 pub const USAGE_SERVICE: &str = "ilium.core.cost/usage";
-/// A model the built-in price table knows (src/docs/agent-cost.md "Prices and [cost.prices]").
+/// A model the built-in price table knows (docs/user/agent-cost.md "Prices and [cost.prices]").
 pub const KNOWN_MODEL: &str = "claude-sonnet-5-5";
 /// A model no table knows.
 pub const UNKNOWN_MODEL: &str = "mystery-model-9";
@@ -57,7 +57,7 @@ pub fn page_text() -> String {
 
 /// A user document of the repository by file name, for example `agent-cost.md`.
 pub fn user_doc(name: &str) -> String {
-    let path = workspace_root().join("src/docs").join(name);
+    let path = workspace_root().join("docs/user").join(name);
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("user doc {path:?}: {error}"))
 }
 

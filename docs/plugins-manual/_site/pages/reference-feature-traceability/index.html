@@ -393,7 +393,7 @@
 <p class="crumbs"><b>Reference</b></p>
 <h1>Feature traceability</h1>
 
-<p>This page maps every user-visible Ilium feature to its owner after the move to plugins. The ids F-001 to F-111 are the feature numbers of the feature inventory (<code>docs/research/plugin-platform/feature-inventory.md</code>, features 1 to 111). F-112 to F-116 are features the inventory folds into other rows; they get their own rows so each has its own parity test. The "User doc" column names the page in <code>src/docs/</code> that describes the feature today. The "Kind" column uses the inventory classification: native-kernel, plugin-wasm, primitive-extended and plugin-js. The "Wave" column uses the phases and waves of the <a href="/pages/roadmap/">roadmap</a>. The COR ids point to <a href="/pages/reference-requirements-core-parity/">core parity requirements</a>.</p>
+<p>This page maps every user-visible Ilium feature to its owner after the move to plugins. The ids F-001 to F-111 are the feature numbers of the feature inventory (<code>docs/research/plugin-platform/feature-inventory.md</code>, features 1 to 111). F-112 to F-116 are features the inventory folds into other rows; they get their own rows so each has its own parity test. The "User doc" column names the page in <code>docs/user/</code> that describes the feature today. The "Kind" column uses the inventory classification: native-kernel, plugin-wasm, primitive-extended and plugin-js. The "Wave" column uses the phases and waves of the <a href="/pages/roadmap/">roadmap</a>. The COR ids point to <a href="/pages/reference-requirements-core-parity/">core parity requirements</a>.</p>
 <p>[COR-003] Two checks run over this table. A row whose Kind is <code>native-kernel</code> names <code>kernel</code> first in its Owner cell. Every table named in the Config keys column appears in the key-by-key table of <a href="/pages/reference-config-and-data-migration/">config and data migration</a>. [COR-001] Every feature in this table MUST keep working with the same behaviour when its owner plugin is enabled. [COR-002] Every row MUST have one primary owner, the first one named in its Owner cell; later names are supporting owners. A feature that two pages claim is listed once, under "Resolved duplicates".</p>
 <p>Related pages: <a href="/pages/reference-kernel-and-boot/">kernel and boot</a>, <a href="/pages/reference-config-and-data-migration/">config and data migration</a>, <a href="/pages/reference-cli-compatibility/">CLI compatibility</a>, <a href="/pages/core-plugins/">core plugins</a>.</p>
 <h3 id="1-tree-layout-keys-and-search">1. Tree, layout, keys and search</h3>
@@ -853,10 +853,10 @@
 </tr>
 <tr>
 <td>F-030</td>
-<td>Display modes and custom signatures</td>
+<td>Display modes (Normal, Attention, Custom) and custom signatures</td>
 <td><code>agent-monitoring</code></td>
 <td>primitive-extended</td>
-<td>agent-detect plugin</td>
+<td>agent-detect plugin (Normal, Attention); Custom status rules are client-owned</td>
 <td>both</td>
 <td>detect.signature</td>
 <td>[ui] agent_monitoring_mode; [detection] custom_signatures</td>

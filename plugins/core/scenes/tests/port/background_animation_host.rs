@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/host.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/host.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/host.rs::one_writer_fence_survives_release_and_scene_rebuild
+/// REQ: PORT:src/ilium-client/src/background_animation/host.rs::one_writer_fence_survives_release_and_scene_rebuild
 #[test]
 fn port_one_writer_fence_survives_release_and_scene_rebuild() {
     let mut scene = fake_scene("waves", 24, 12);

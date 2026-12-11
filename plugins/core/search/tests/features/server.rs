@@ -38,7 +38,7 @@ fn file_hits(hits: &[Value]) -> Vec<Value> {
 
 // ---- matching and context -----------------------------------------------------------------
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::local_search_is_case_insensitive_and_keeps_the_line_target
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::local_search_is_case_insensitive_and_keeps_the_line_target
 #[test]
 fn port_search_ui_file_search_is_case_insensitive_and_keeps_the_zero_based_line() {
     let mut host = activated_server();
@@ -70,7 +70,7 @@ fn search_009_a_query_with_no_match_gives_no_file_hits() {
     assert!(file_hits(&ask_with_scan(&mut host, 1, "needle")).is_empty());
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::terminal_search_ignores_ansi_and_preserves_a_raw_jump_offset
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::terminal_search_ignores_ansi_and_preserves_a_raw_jump_offset
 #[test]
 fn port_search_ui_escape_sequences_do_not_hide_or_split_a_match() {
     let mut host = activated_server();
@@ -82,7 +82,7 @@ fn port_search_ui_escape_sequences_do_not_hide_or_split_a_match() {
     assert_eq!(hits[0]["after"], " after");
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::stripping_collapses_a_crlf_pair_into_a_single_newline
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::stripping_collapses_a_crlf_pair_into_a_single_newline
 #[test]
 fn port_search_ui_a_crlf_pair_counts_as_one_line_break_in_the_context() {
     let mut host = activated_server();
@@ -91,7 +91,7 @@ fn port_search_ui_a_crlf_pair_counts_as_one_line_break_in_the_context() {
     assert_eq!(hits[0]["before"], "a ", "one space, not two");
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::stripping_keeps_text_that_precedes_an_invalid_utf8_byte
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::stripping_keeps_text_that_precedes_an_invalid_utf8_byte
 #[test]
 fn port_search_ui_text_around_an_invalid_utf8_byte_stays_searchable() {
     let mut host = activated_server();
@@ -102,7 +102,7 @@ fn port_search_ui_text_around_an_invalid_utf8_byte_stays_searchable() {
     assert_eq!(second.len(), 1, "{second:?}");
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::result_from_source_collapses_embedded_newlines_in_context_text
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::result_from_source_collapses_embedded_newlines_in_context_text
 #[test]
 fn port_search_ui_embedded_newlines_in_the_context_become_spaces() {
     let mut host = activated_server();
@@ -173,7 +173,7 @@ fn search_009_800_matches_are_all_reported() {
 
 // ---- terminals ----------------------------------------------------------------------------
 
-/// REQ: F-009, PORT:ilium-client/src/app.rs::workspace_search_finds_terminal_history_and_activates_its_exact_location
+/// REQ: F-009, PORT:src/ilium-client/src/app.rs::workspace_search_finds_terminal_history_and_activates_its_exact_location
 #[test]
 fn port_app_a_terminal_screen_is_found_case_insensitively_with_its_pane_id() {
     let mut host = activated_server();
@@ -291,7 +291,7 @@ fn search_009_job_runner_scan_files_accepts_an_empty_path_list() {
     assert!(runner.run("scan-files".to_string(), Vec::new()).is_ok());
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_workers.rs::blocked_shared_cpu_does_not_block_producer_and_cancel_keeps_one_receipt
+/// REQ: F-009, PORT:src/ilium-client/src/search_workers.rs::blocked_shared_cpu_does_not_block_producer_and_cancel_keeps_one_receipt
 #[test]
 fn port_search_workers_a_second_query_while_a_scan_runs_returns_at_once_and_leaves_one_job() {
     let mut host = activated_server();
@@ -325,7 +325,7 @@ fn port_search_workers_a_second_query_while_a_scan_runs_returns_at_once_and_leav
     );
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_workers.rs::blocked_shared_cpu_does_not_block_producer_and_cancel_keeps_one_receipt
+/// REQ: F-009, PORT:src/ilium-client/src/search_workers.rs::blocked_shared_cpu_does_not_block_producer_and_cancel_keeps_one_receipt
 #[test]
 fn port_search_workers_a_cancelled_scan_gives_exactly_one_answer_without_hits() {
     let mut host = activated_server();
@@ -349,7 +349,7 @@ fn port_search_workers_a_cancelled_scan_gives_exactly_one_answer_without_hits() 
     assert_eq!(answers[0].1["hits"], serde_json::json!([]));
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_workers.rs::oversize_capture_is_rejected_before_any_job_is_published
+/// REQ: F-009, PORT:src/ilium-client/src/search_workers.rs::oversize_capture_is_rejected_before_any_job_is_published
 #[test]
 fn port_search_workers_a_file_over_8_mib_is_skipped_before_any_job_reads_it() {
     let mut host = activated_server();
@@ -366,7 +366,7 @@ fn port_search_workers_a_file_over_8_mib_is_skipped_before_any_job_reads_it() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_workers.rs::another_frontend_cannot_submit_using_the_reserved_cpu_slot
+/// REQ: F-009, PORT:src/ilium-client/src/search_workers.rs::another_frontend_cannot_submit_using_the_reserved_cpu_slot
 #[test]
 fn port_search_workers_each_client_gets_only_the_answer_to_its_own_query() {
     let mut host = activated_server();
@@ -388,7 +388,7 @@ fn port_search_workers_each_client_gets_only_the_answer_to_its_own_query() {
     );
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_workers.rs::displayed_results_release_finite_input_credit_and_keep_measured_storage
+/// REQ: F-009, PORT:src/ilium-client/src/search_workers.rs::displayed_results_release_finite_input_credit_and_keep_measured_storage
 #[test]
 fn port_search_workers_a_finished_scan_frees_the_slot_and_keeps_its_hit_for_the_next_query() {
     let mut host = activated_server();

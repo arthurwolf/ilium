@@ -1,4 +1,4 @@
-//! Twins of ilium-server/tests/crashed_agent_recovery.rs: after a crash the agent keeps its
+//! Twins of src/ilium-server/tests/crashed_agent_recovery.rs: after a crash the agent keeps its
 //! identity and verified session; the plugin resumes exactly that session and never replays input.
 
 use ilium_plugin_sdk::types::Intent;
@@ -36,19 +36,19 @@ fn crashed_then_restored(name: &str, template: Vec<String>) {
     );
 }
 
-/// REQ: PORT:ilium-server/tests/crashed_agent_recovery.rs::crashed_codex_retains_identity_session_and_exact_unflushed_prompt
+/// REQ: PORT:src/ilium-server/tests/crashed_agent_recovery.rs::crashed_codex_retains_identity_session_and_exact_unflushed_prompt
 #[test]
 fn port_crashed_codex_retains_identity_session_and_exact_unflushed_prompt() {
     crashed_then_restored("codex", codex_template());
 }
 
-/// REQ: PORT:ilium-server/tests/crashed_agent_recovery.rs::crashed_claude_retains_identity_session_and_exact_unflushed_prompt
+/// REQ: PORT:src/ilium-server/tests/crashed_agent_recovery.rs::crashed_claude_retains_identity_session_and_exact_unflushed_prompt
 #[test]
 fn port_crashed_claude_retains_identity_session_and_exact_unflushed_prompt() {
     crashed_then_restored("claude", claude_template());
 }
 
-/// REQ: PORT:ilium-server/tests/crashed_agent_recovery.rs::nested_codex_crash_preserves_prompt_and_fences_automation_from_shell, PORT:ilium-server/tests/crashed_agent_recovery.rs::codex_interpreted_launcher_loss_retains_native_recovery
+/// REQ: PORT:src/ilium-server/tests/crashed_agent_recovery.rs::nested_codex_crash_preserves_prompt_and_fences_automation_from_shell, PORT:src/ilium-server/tests/crashed_agent_recovery.rs::codex_interpreted_launcher_loss_retains_native_recovery
 #[test]
 fn port_nested_codex_crash_preserves_prompt_and_fences_automation_from_shell() {
     // The shell owns the terminal: the resume addresses the pane's command, never typed input.
@@ -60,7 +60,7 @@ fn port_nested_codex_crash_preserves_prompt_and_fences_automation_from_shell() {
         .all(|s| !matches!(s.intent, Intent::ReplacePaneCommand(_))));
 }
 
-/// REQ: PORT:ilium-server/tests/crashed_agent_recovery.rs::nested_claude_crash_preserves_prompt_and_fences_automation_from_shell, PORT:ilium-server/tests/crashed_agent_recovery.rs::claude_interpreted_launcher_loss_retains_native_recovery
+/// REQ: PORT:src/ilium-server/tests/crashed_agent_recovery.rs::nested_claude_crash_preserves_prompt_and_fences_automation_from_shell, PORT:src/ilium-server/tests/crashed_agent_recovery.rs::claude_interpreted_launcher_loss_retains_native_recovery
 #[test]
 fn port_nested_claude_crash_preserves_prompt_and_fences_automation_from_shell() {
     crashed_then_restored("claude", claude_template());
@@ -71,7 +71,7 @@ fn port_nested_claude_crash_preserves_prompt_and_fences_automation_from_shell() 
         .all(|s| !matches!(s.intent, Intent::ReplacePaneCommand(_))));
 }
 
-/// REQ: PORT:ilium-server/tests/crashed_agent_recovery.rs::in_flight_automated_receipt_cancels_without_enter_or_replay_after_provider_loss
+/// REQ: PORT:src/ilium-server/tests/crashed_agent_recovery.rs::in_flight_automated_receipt_cancels_without_enter_or_replay_after_provider_loss
 #[test]
 fn port_in_flight_automated_receipt_cancels_without_enter_or_replay_after_provider_loss() {
     // After provider loss with an unverified session the plugin submits nothing: no Enter, no replay.

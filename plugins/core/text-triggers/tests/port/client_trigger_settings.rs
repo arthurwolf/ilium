@@ -7,7 +7,7 @@ use serde_json::json;
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/trigger_settings.rs::defaults_enable_ai_retitling_and_restructuring
+/// REQ: PORT:src/ilium-client/src/trigger_settings.rs::defaults_enable_ai_retitling_and_restructuring
 #[test]
 fn port_001_defaults_enable_ai_retitling_and_restructuring() {
     let mut host = client_host();
@@ -33,7 +33,7 @@ fn port_001_defaults_enable_ai_retitling_and_restructuring() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings.rs::none_clears_actions_and_restructure_scopes_are_exclusive
+/// REQ: PORT:src/ilium-client/src/trigger_settings.rs::none_clears_actions_and_restructure_scopes_are_exclusive
 #[test]
 fn port_002_none_clears_actions_and_restructure_scopes_are_exclusive() {
     let mut host = client_host();
@@ -63,7 +63,7 @@ fn port_002_none_clears_actions_and_restructure_scopes_are_exclusive() {
     assert_eq!(host.settings().get("agent_finished_work"), Some(json!([])));
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings.rs::normalization_removes_duplicates_and_impossible_startup_actions
+/// REQ: PORT:src/ilium-client/src/trigger_settings.rs::normalization_removes_duplicates_and_impossible_startup_actions
 #[test]
 fn port_003_normalization_removes_duplicates_and_impossible_startup_actions() {
     let mut host = client_host();
@@ -96,7 +96,7 @@ fn port_003_normalization_removes_duplicates_and_impossible_startup_actions() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings.rs::partially_specified_toml_keeps_defaults_for_missing_events
+/// REQ: PORT:src/ilium-client/src/trigger_settings.rs::partially_specified_toml_keeps_defaults_for_missing_events
 #[test]
 fn port_004_partially_specified_toml_keeps_defaults_for_missing_events() {
     let mut host = FakeHost::for_manifest(manifest_path())
@@ -123,7 +123,7 @@ fn port_004_partially_specified_toml_keeps_defaults_for_missing_events() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings_ui.rs::hit_test_returns_the_exact_wrapped_chip
+/// REQ: PORT:src/ilium-client/src/trigger_settings_ui.rs::hit_test_returns_the_exact_wrapped_chip
 #[test]
 fn port_005_hit_test_returns_the_exact_wrapped_chip() {
     let mut host = client_host();
@@ -146,7 +146,7 @@ fn port_005_hit_test_returns_the_exact_wrapped_chip() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings_ui.rs::narrow_document_wraps_chips_without_overlapping_hit_rectangles
+/// REQ: PORT:src/ilium-client/src/trigger_settings_ui.rs::narrow_document_wraps_chips_without_overlapping_hit_rectangles
 #[test]
 fn port_006_narrow_document_wraps_chips_without_overlapping_hit_rectangles() {
     let mut host = client_host();
@@ -157,7 +157,7 @@ fn port_006_narrow_document_wraps_chips_without_overlapping_hit_rectangles() {
     assert!(text.matches("Retitle").count() >= 3, "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings_ui.rs::narrow_document_wraps_every_description_without_clipping_words
+/// REQ: PORT:src/ilium-client/src/trigger_settings_ui.rs::narrow_document_wraps_every_description_without_clipping_words
 #[test]
 fn port_007_narrow_document_wraps_every_description_without_clipping_words() {
     let mut host = client_host();
@@ -174,7 +174,7 @@ fn port_007_narrow_document_wraps_every_description_without_clipping_words() {
     assert!(flat.contains("replay are loaded."), "{flat}");
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings_ui.rs::overflow_indicator_does_not_replace_trigger_document_text
+/// REQ: PORT:src/ilium-client/src/trigger_settings_ui.rs::overflow_indicator_does_not_replace_trigger_document_text
 #[test]
 fn port_008_overflow_indicator_does_not_replace_trigger_document_text() {
     let mut host = client_host();
@@ -186,7 +186,7 @@ fn port_008_overflow_indicator_does_not_replace_trigger_document_text() {
         .is_some_and(|line| !line.contains("\u{2026}") || line.trim().len() > 1));
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings_ui.rs::trigger_events_use_rounded_sections_at_wide_and_compact_widths
+/// REQ: PORT:src/ilium-client/src/trigger_settings_ui.rs::trigger_events_use_rounded_sections_at_wide_and_compact_widths
 #[test]
 fn port_009_trigger_events_use_rounded_sections_at_wide_and_compact_widths() {
     let mut host = client_host();
@@ -198,7 +198,7 @@ fn port_009_trigger_events_use_rounded_sections_at_wide_and_compact_widths() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings_ui.rs::trigger_surface_marks_every_cell_for_safe_repaint
+/// REQ: PORT:src/ilium-client/src/trigger_settings_ui.rs::trigger_surface_marks_every_cell_for_safe_repaint
 #[test]
 fn port_010_trigger_surface_marks_every_cell_for_safe_repaint() {
     let mut host = client_host();
@@ -210,7 +210,7 @@ fn port_010_trigger_surface_marks_every_cell_for_safe_repaint() {
     assert!(!screen.text().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/trigger_settings_ui.rs::vs16_action_icons_never_share_a_physical_row
+/// REQ: PORT:src/ilium-client/src/trigger_settings_ui.rs::vs16_action_icons_never_share_a_physical_row
 #[test]
 fn port_011_vs16_action_icons_never_share_a_physical_row() {
     let mut host = client_host();
@@ -221,7 +221,7 @@ fn port_011_vs16_action_icons_never_share_a_physical_row() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::triggers_keyboard_navigation_toggles_chips_and_none_clears_actions
+/// REQ: PORT:src/ilium-client/src/keys.rs::triggers_keyboard_navigation_toggles_chips_and_none_clears_actions
 #[test]
 fn port_010_triggers_keyboard_navigation_toggles_chips_and_none_clears_actions() {
     let mut host = client_host();

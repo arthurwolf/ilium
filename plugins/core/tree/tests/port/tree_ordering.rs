@@ -1,11 +1,11 @@
-//! Twins of the tests in ilium-client/src/tree_ordering.rs. The plugin expresses order as one
+//! Twins of the tests in src/ilium-client/src/tree_ordering.rs. The plugin expresses order as one
 //! `sort-key` per node (page sample "Order the tree"); the kernel applies it per Order By mode.
 
 use ilium_plugin_sdk::types::NodeClass;
 
 use crate::common::{add_node, order_keys, server_host, sorted_by_key};
 
-/// REQ: PORT:ilium-client/src/tree_ordering.rs::cost_descending_sorts_by_rank_and_keeps_manual_order_for_ties
+/// REQ: PORT:src/ilium-client/src/tree_ordering.rs::cost_descending_sorts_by_rank_and_keeps_manual_order_for_ties
 #[test]
 fn port_tree_ordering_cost_descending_ties_keep_manual_order() {
     let mut host = server_host();
@@ -28,7 +28,7 @@ fn port_tree_ordering_cost_descending_ties_keep_manual_order() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/tree_ordering.rs::manual_and_age_modes_preserve_or_reverse_creation_order
+/// REQ: PORT:src/ilium-client/src/tree_ordering.rs::manual_and_age_modes_preserve_or_reverse_creation_order
 #[test]
 fn port_tree_ordering_keys_do_not_depend_on_creation_order() {
     let mut host = server_host();
@@ -45,7 +45,7 @@ fn port_tree_ordering_keys_do_not_depend_on_creation_order() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/tree_ordering.rs::name_modes_apply_inside_each_group_but_never_reorder_split_members
+/// REQ: PORT:src/ilium-client/src/tree_ordering.rs::name_modes_apply_inside_each_group_but_never_reorder_split_members
 #[test]
 fn port_tree_ordering_name_keys_ignore_case() {
     let mut host = server_host();
@@ -61,7 +61,7 @@ fn port_tree_ordering_name_keys_ignore_case() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/tree_ordering.rs::type_mode_groups_every_visible_node_kind_then_orders_names
+/// REQ: PORT:src/ilium-client/src/tree_ordering.rs::type_mode_groups_every_visible_node_kind_then_orders_names
 #[test]
 fn port_tree_ordering_names_inside_one_kind_follow_title_keys() {
     let mut host = server_host();
@@ -80,7 +80,7 @@ fn port_tree_ordering_names_inside_one_kind_follow_title_keys() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/tree_ordering.rs::type_mode_also_sorts_a_projects_direct_children
+/// REQ: PORT:src/ilium-client/src/tree_ordering.rs::type_mode_also_sorts_a_projects_direct_children
 #[test]
 fn port_tree_ordering_direct_children_of_a_top_level_node_get_keys() {
     let mut host = server_host();

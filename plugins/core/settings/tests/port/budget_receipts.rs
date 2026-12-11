@@ -1,4 +1,4 @@
-//! Twins of the inference budget receipt tests of ilium-client/src/keys.rs (`inference_receipt_regressions`):
+//! Twins of the inference budget receipt tests of src/ilium-client/src/keys.rs (`inference_receipt_regressions`):
 //! a repeated Enter on a typed budget is one write, a late autosave never closes a newer edit, invalid input
 //! never writes, and a failed or lost write keeps the exact draft. Writes are observed on the settings store.
 
@@ -18,7 +18,7 @@ fn writes_of_budget(host: &mut ilium_plugin_sdk::testing::FakeHost) -> Vec<serde
         .collect()
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::own_durable_receipt_closes_exact_parent_and_repeated_enter_is_finite
+/// REQ: PORT:src/ilium-client/src/keys.rs::own_durable_receipt_closes_exact_parent_and_repeated_enter_is_finite
 #[test]
 fn port_005_repeated_enter_on_a_typed_budget_makes_exactly_one_durable_write() {
     let mut host = client_host();
@@ -42,7 +42,7 @@ fn port_005_repeated_enter_on_a_typed_budget_makes_exactly_one_durable_write() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::only_latest_explicit_commit_may_close_during_autosave_races
+/// REQ: PORT:src/ilium-client/src/keys.rs::only_latest_explicit_commit_may_close_during_autosave_races
 #[test]
 fn port_006_an_autosave_followed_by_enter_ends_with_the_typed_value_stored() {
     let mut host = client_host();
@@ -64,7 +64,7 @@ fn port_006_an_autosave_followed_by_enter_ends_with_the_typed_value_stored() {
     assert_eq!(writes_of_budget(&mut host).last(), Some(&json!(123456)));
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::only_latest_explicit_commit_may_close_during_autosave_races
+/// REQ: PORT:src/ilium-client/src/keys.rs::only_latest_explicit_commit_may_close_during_autosave_races
 #[test]
 fn port_007_an_enter_followed_by_a_further_edit_stores_the_latest_value() {
     let mut host = client_host();
@@ -92,7 +92,7 @@ fn port_007_an_enter_followed_by_a_further_edit_stores_the_latest_value() {
     assert_eq!(writes_of_budget(&mut host).last(), Some(&json!(1234567)));
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::invalid_input_cancel_and_admission_failures_keep_the_editor_truthful
+/// REQ: PORT:src/ilium-client/src/keys.rs::invalid_input_cancel_and_admission_failures_keep_the_editor_truthful
 #[test]
 fn port_008_invalid_budget_input_is_never_written() {
     let mut host = client_host();
@@ -115,7 +115,7 @@ fn port_008_invalid_budget_input_is_never_written() {
     assert_eq!(value_of(&mut host, KEY), before);
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::failed_write_lost_and_rejected_receipts_preserve_retry_and_latest_status
+/// REQ: PORT:src/ilium-client/src/keys.rs::failed_write_lost_and_rejected_receipts_preserve_retry_and_latest_status
 #[test]
 fn port_009_a_rejected_write_keeps_the_draft_and_the_retry_stores_it() {
     let mut host = client_host();
@@ -135,7 +135,7 @@ fn port_009_a_rejected_write_keeps_the_draft_and_the_retry_stores_it() {
     assert_eq!(value_of(&mut host, KEY), Some(json!(456789)));
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::inference_field_and_file_action_menu_restore_their_exact_parents
+/// REQ: PORT:src/ilium-client/src/keys.rs::inference_field_and_file_action_menu_restore_their_exact_parents
 #[test]
 fn port_010_closing_the_budget_dialog_restores_the_exact_tab_below_it() {
     let mut host = client_host();

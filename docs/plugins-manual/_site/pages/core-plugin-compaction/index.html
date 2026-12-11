@@ -397,11 +397,11 @@
 <p>An agent's own auto-compact trigger lives inside the agent command-line tool, so the plugin only reads it and never changes how the agent decides. The summary job and the optimiser are ordinary plugin code that use the contract version 0.1.</p>
 <h3 id="what-it-covers">What it covers</h3>
 <ul>
-<li><strong>Remote compaction.</strong> The summary is built through the inference model in a job, so the agent keeps working while it runs. The user page <code>src/docs/remote-compaction.md</code> describes what the user sees.</li>
-<li><strong>Compact button routing.</strong> The compact button of the agent toolbar starts the same job as the palette command. See the section Starting it in <code>src/docs/remote-compaction.md</code>.</li>
-<li><strong>Compaction optimiser.</strong> The Optimization tab of Settings recommends a threshold, with Apply and Revert. See the Remote compaction section of <code>src/docs/settings.md</code>.</li>
-<li><strong>Auto-compact trigger reader.</strong> The plugin reads the trigger each agent uses (see the section Techniques in <code>src/docs/remote-compaction.md</code>), so the recommendation matches the agent.</li>
-<li><strong>Session conversion.</strong> Convert a session between Claude and Codex, described in <code>src/docs/session-recovery.md</code>.</li>
+<li><strong>Remote compaction.</strong> The summary is built through the inference model in a job, so the agent keeps working while it runs. The user page <code>docs/user/remote-compaction.md</code> describes what the user sees.</li>
+<li><strong>Compact button routing.</strong> The compact button of the agent toolbar starts the same job as the palette command. See the section Starting it in <code>docs/user/remote-compaction.md</code>.</li>
+<li><strong>Compaction optimiser.</strong> The Optimization tab of Settings recommends a threshold, with Apply and Revert. See the Remote compaction section of <code>docs/user/settings.md</code>.</li>
+<li><strong>Auto-compact trigger reader.</strong> The plugin reads the trigger each agent uses (see the section Techniques in <code>docs/user/remote-compaction.md</code>), so the recommendation matches the agent.</li>
+<li><strong>Session conversion.</strong> Convert a session between Claude and Codex, described in <code>docs/user/session-recovery.md</code>.</li>
 </ul>
 <h3 id="see-it">See it</h3>
 <figure><img src="/assets/demos/26-convert-session.gif" alt="A Claude session is converted to a Codex session and the converted file is opened" loading="lazy"><figcaption>Converting a session between Claude and Codex. The plugin writes the converted session and opens it for inspection.</figcaption></figure>

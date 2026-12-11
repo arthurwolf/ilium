@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/compaction_ui/tests.rs and compaction_ui/modal.rs. The original
+//! Twins of src/ilium-client/src/compaction_ui/tests.rs and compaction_ui/modal.rs. The original
 //! tests drive pure layout functions over a hand-built report; the twins render the plugin
 //! panel after `FakeHost::set_report(fixture)` and assert on the visible text and hit targets.
 
@@ -15,7 +15,7 @@ fn squeezed(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::wrap_text_wraps_by_cells_and_splits_long_words
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::wrap_text_wraps_by_cells_and_splits_long_words
 #[test]
 fn ui_wrap_text_wraps_by_cells_and_splits_long_words() {
     let host = opened();
@@ -27,7 +27,7 @@ fn ui_wrap_text_wraps_by_cells_and_splits_long_words() {
     assert_eq!(host.wrap_text("", 5), vec![String::new()]);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::truncate_to_marks_a_cut_with_an_ellipsis
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::truncate_to_marks_a_cut_with_an_ellipsis
 #[test]
 fn ui_truncate_to_marks_a_cut_with_an_ellipsis() {
     let host = opened();
@@ -36,7 +36,7 @@ fn ui_truncate_to_marks_a_cut_with_an_ellipsis() {
     assert_eq!(host.truncate_to("abc", 0), "");
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::bars_fill_in_proportion_and_clamp
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::bars_fill_in_proportion_and_clamp
 #[test]
 fn ui_bars_fill_in_proportion_and_clamp() {
     let host = opened();
@@ -51,7 +51,7 @@ fn ui_bars_fill_in_proportion_and_clamp() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::table_columns_drop_least_important_first_and_keep_rank_zero
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::table_columns_drop_least_important_first_and_keep_rank_zero
 #[test]
 fn ui_table_columns_drop_least_important_first_and_keep_rank_zero() {
     let host = opened();
@@ -62,7 +62,7 @@ fn ui_table_columns_drop_least_important_first_and_keep_rank_zero() {
     assert_eq!(host.kept_columns(&columns, 5), vec!["A"]);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_idle_page_only_offers_a_scan_and_shows_the_current_setting
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_idle_page_only_offers_a_scan_and_shows_the_current_setting
 #[test]
 fn ui_the_idle_page_only_offers_a_scan_and_shows_the_current_setting() {
     let mut host = opened();
@@ -79,7 +79,7 @@ fn ui_the_idle_page_only_offers_a_scan_and_shows_the_current_setting() {
     assert!(!text.contains("RECOMMENDATION") && !text.contains("Apply to Codex"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_progress_page_shows_phase_bar_counts_elapsed_file_and_cancel_at_every_width
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_progress_page_shows_phase_bar_counts_elapsed_file_and_cancel_at_every_width
 #[test]
 fn ui_the_progress_page_shows_phase_bar_counts_elapsed_file_and_cancel_at_every_width() {
     let mut host = opened();
@@ -101,7 +101,7 @@ fn ui_the_progress_page_shows_phase_bar_counts_elapsed_file_and_cancel_at_every_
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_bar_follows_the_byte_fraction
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_bar_follows_the_byte_fraction
 #[test]
 fn ui_the_bar_follows_the_byte_fraction() {
     let mut host = opened();
@@ -115,7 +115,7 @@ fn ui_the_bar_follows_the_byte_fraction() {
     assert!(full.contains("100.0%") && full.contains('█'));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_report_starts_with_the_recommendation_card_and_its_apply_button
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_report_starts_with_the_recommendation_card_and_its_apply_button
 #[test]
 fn ui_the_report_starts_with_the_recommendation_card_and_its_apply_button() {
     let (_, text) = page(120);
@@ -134,7 +134,7 @@ fn ui_the_report_starts_with_the_recommendation_card_and_its_apply_button() {
     assert!(text.contains("Re-scan"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_card_explains_the_pick_rule_and_a_grid_limited_optimum
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_card_explains_the_pick_rule_and_a_grid_limited_optimum
 #[test]
 fn ui_the_card_explains_the_pick_rule_and_a_grid_limited_optimum() {
     let mut host = opened();
@@ -147,7 +147,7 @@ fn ui_the_card_explains_the_pick_rule_and_a_grid_limited_optimum() {
     assert!(squeezed(&screen_text(&mut host, 128, 200)).contains("widened once"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_extrapolated_alternative_is_a_secondary_button_with_support_and_warning
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_extrapolated_alternative_is_a_secondary_button_with_support_and_warning
 #[test]
 fn ui_the_extrapolated_alternative_is_a_secondary_button_with_support_and_warning() {
     let mut host = opened();
@@ -173,7 +173,7 @@ fn ui_the_extrapolated_alternative_is_a_secondary_button_with_support_and_warnin
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::a_long_apply_button_wraps_into_one_clickable_block
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::a_long_apply_button_wraps_into_one_clickable_block
 #[test]
 fn ui_a_long_apply_button_wraps_into_one_clickable_block() {
     let mut host = opened();
@@ -192,7 +192,7 @@ fn ui_a_long_apply_button_wraps_into_one_clickable_block() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::every_section_is_present_in_order
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::every_section_is_present_in_order
 #[test]
 fn ui_every_section_is_present_in_order() {
     let (_, text) = page(120);
@@ -213,7 +213,7 @@ fn ui_every_section_is_present_in_order() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_comparison_shows_default_current_and_recommended
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_comparison_shows_default_current_and_recommended
 #[test]
 fn ui_the_comparison_shows_default_current_and_recommended() {
     let (_, text) = page(140);
@@ -226,7 +226,7 @@ fn ui_the_comparison_shows_default_current_and_recommended() {
     assert!(section.contains("simulated point") || section.contains("interpolated"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::a_missing_current_setting_is_shown_as_not_set_in_the_comparison
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::a_missing_current_setting_is_shown_as_not_set_in_the_comparison
 #[test]
 fn ui_a_missing_current_setting_is_shown_as_not_set_in_the_comparison() {
     let mut host = opened();
@@ -240,7 +240,7 @@ fn ui_a_missing_current_setting_is_shown_as_not_set_in_the_comparison() {
     assert!(lines[start + 3].contains("Current") && lines[start + 3].contains("not set"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::statistics_cost_mix_fixed_prefix_regimes_and_warnings_have_their_figures
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::statistics_cost_mix_fixed_prefix_regimes_and_warnings_have_their_figures
 #[test]
 fn ui_statistics_cost_mix_fixed_prefix_regimes_and_warnings_have_their_figures() {
     let (_, text) = page(140);
@@ -265,7 +265,7 @@ fn ui_statistics_cost_mix_fixed_prefix_regimes_and_warnings_have_their_figures()
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_per_model_table_carries_the_visible_cannot_apply_per_model_message
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_per_model_table_carries_the_visible_cannot_apply_per_model_message
 #[test]
 fn ui_the_per_model_table_carries_the_visible_cannot_apply_per_model_message() {
     for width in [60u16, 100, 160] {
@@ -277,7 +277,7 @@ fn ui_the_per_model_table_carries_the_visible_cannot_apply_per_model_message() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_simulation_table_marks_pick_best_default_and_current
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_simulation_table_marks_pick_best_default_and_current
 #[test]
 fn ui_the_simulation_table_marks_pick_best_default_and_current() {
     let (_, wide) = page(160);
@@ -304,7 +304,7 @@ fn ui_the_simulation_table_marks_pick_best_default_and_current() {
     assert!(narrow_lines.iter().any(|l| l.contains("150,000")));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_simulation_chart_plots_the_cost_curve_with_markers
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_simulation_chart_plots_the_cost_curve_with_markers
 #[test]
 fn ui_the_simulation_chart_plots_the_cost_curve_with_markers() {
     for width in [60u16, 100, 160] {
@@ -318,7 +318,7 @@ fn ui_the_simulation_chart_plots_the_cost_curve_with_markers() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::rework_sensitivity_lists_the_three_multipliers
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::rework_sensitivity_lists_the_three_multipliers
 #[test]
 fn ui_rework_sensitivity_lists_the_three_multipliers() {
     let (_, text) = page(120);
@@ -333,7 +333,7 @@ fn ui_rework_sensitivity_lists_the_three_multipliers() {
     assert!(lines[start + 3].trim_start().starts_with("2x") && lines[start + 3].contains("180k"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::a_failed_or_cancelled_scan_keeps_the_previous_report_with_a_note
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::a_failed_or_cancelled_scan_keeps_the_previous_report_with_a_note
 #[test]
 fn ui_a_failed_or_cancelled_scan_keeps_the_previous_report_with_a_note() {
     let mut host = opened();
@@ -346,7 +346,7 @@ fn ui_a_failed_or_cancelled_scan_keeps_the_previous_report_with_a_note() {
     assert!(squeezed(&screen_text(&mut host, 120, 200)).contains("cancelled"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::a_report_without_a_recommendation_offers_rescan_but_no_apply
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::a_report_without_a_recommendation_offers_rescan_but_no_apply
 #[test]
 fn ui_a_report_without_a_recommendation_offers_rescan_but_no_apply() {
     let mut host = opened();
@@ -357,7 +357,7 @@ fn ui_a_report_without_a_recommendation_offers_rescan_but_no_apply() {
     assert!(text.contains("No sessions found"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::notes_and_the_revert_button_follow_the_panel
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::notes_and_the_revert_button_follow_the_panel
 #[test]
 fn ui_notes_and_the_revert_button_follow_the_panel() {
     let mut host = opened();
@@ -371,7 +371,7 @@ fn ui_notes_and_the_revert_button_follow_the_panel() {
     assert!(!screen_text(&mut host, 120, 200).contains("Revert model_auto_compact_token_limit"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::header_buttons_select_the_agent_and_the_selected_one_is_filled
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::header_buttons_select_the_agent_and_the_selected_one_is_filled
 #[test]
 fn ui_header_buttons_select_the_agent_and_the_selected_one_is_filled() {
     let mut host = opened();
@@ -391,7 +391,7 @@ fn ui_header_buttons_select_the_agent_and_the_selected_one_is_filled() {
     assert!(host.button_is_filled(panel(), "Claude Code"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::body_clicks_follow_the_scroll_offset_and_ignore_text
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::body_clicks_follow_the_scroll_offset_and_ignore_text
 #[test]
 fn ui_body_clicks_follow_the_scroll_offset_and_ignore_text() {
     let mut host = opened();
@@ -413,7 +413,7 @@ fn ui_body_clicks_follow_the_scroll_offset_and_ignore_text() {
     assert!(host.click(panel(), new_column, new_row));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::scan_buttons_are_reachable_by_click_on_the_idle_and_progress_pages
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::scan_buttons_are_reachable_by_click_on_the_idle_and_progress_pages
 #[test]
 fn ui_scan_buttons_are_reachable_by_click_on_the_idle_and_progress_pages() {
     let mut host = opened();
@@ -431,7 +431,7 @@ fn ui_scan_buttons_are_reachable_by_click_on_the_idle_and_progress_pages() {
     host.finish_scans();
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::scroll_bounds_and_help_anchors_follow_the_page
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::scroll_bounds_and_help_anchors_follow_the_page
 #[test]
 fn ui_scroll_bounds_and_help_anchors_follow_the_page() {
     let mut host = opened();
@@ -454,7 +454,7 @@ fn ui_scroll_bounds_and_help_anchors_follow_the_page() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::every_help_topic_of_the_tab_exists_and_the_set_is_complete
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::every_help_topic_of_the_tab_exists_and_the_set_is_complete
 #[test]
 fn ui_every_help_topic_of_the_tab_exists_and_the_set_is_complete() {
     let mut host = opened();
@@ -480,7 +480,7 @@ fn ui_every_help_topic_of_the_tab_exists_and_the_set_is_complete() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/tests.rs::the_tab_renders_in_the_settings_screen_at_80_and_160_columns
+/// REQ: PORT:src/ilium-client/src/compaction_ui/tests.rs::the_tab_renders_in_the_settings_screen_at_80_and_160_columns
 #[test]
 fn ui_the_tab_renders_in_the_settings_screen_at_80_and_160_columns() {
     let mut host = client_host();
@@ -497,7 +497,7 @@ fn ui_the_tab_renders_in_the_settings_screen_at_80_and_160_columns() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_ui/modal.rs::confirmation_scrollbar_has_its_own_column_without_covering_actions
+/// REQ: PORT:src/ilium-client/src/compaction_ui/modal.rs::confirmation_scrollbar_has_its_own_column_without_covering_actions
 #[test]
 fn ui_confirmation_scrollbar_has_its_own_column_without_covering_actions() {
     let mut host = opened();

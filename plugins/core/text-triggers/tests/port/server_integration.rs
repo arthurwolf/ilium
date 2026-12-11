@@ -1,11 +1,11 @@
-//! Twins of ilium-server/tests/text_triggers.rs: end to end behaviour of detection, delay and answering on a live pane.
+//! Twins of src/ilium-server/tests/text_triggers.rs: end to end behaviour of detection, delay and answering on a live pane.
 
 use serde_json::json;
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-server/tests/text_triggers.rs::a_fresh_server_attaches_with_durable_rules_without_a_client_replacement
+/// REQ: PORT:src/ilium-server/tests/text_triggers.rs::a_fresh_server_attaches_with_durable_rules_without_a_client_replacement
 #[test]
 fn port_001_a_fresh_server_attaches_with_durable_rules_without_a_client_replacement() {
     let mut host = host_with_table(json!({"patterns": ["go"], "replies": ["yes"]}));
@@ -14,7 +14,7 @@ fn port_001_a_fresh_server_attaches_with_durable_rules_without_a_client_replacem
     assert_eq!(filter_regexes(&host, pane), ["go"]);
 }
 
-/// REQ: PORT:ilium-server/tests/text_triggers.rs::a_match_reappearing_after_the_row_clears_submits_again
+/// REQ: PORT:src/ilium-server/tests/text_triggers.rs::a_match_reappearing_after_the_row_clears_submits_again
 #[test]
 fn port_002_a_match_reappearing_after_the_row_clears_submits_again() {
     let (mut host, pane) = armed("go", "yes");
@@ -24,7 +24,7 @@ fn port_002_a_match_reappearing_after_the_row_clears_submits_again() {
     assert_eq!(applied(&mut host), 2);
 }
 
-/// REQ: PORT:ilium-server/tests/text_triggers.rs::a_running_server_reconciles_durable_trigger_edits_without_client_replacement
+/// REQ: PORT:src/ilium-server/tests/text_triggers.rs::a_running_server_reconciles_durable_trigger_edits_without_client_replacement
 #[test]
 fn port_003_a_running_server_reconciles_durable_trigger_edits_without_client_replacement() {
     let mut host = server_host();
@@ -38,7 +38,7 @@ fn port_003_a_running_server_reconciles_durable_trigger_edits_without_client_rep
     assert_eq!(filter_regexes(&host, pane), ["new"]);
 }
 
-/// REQ: PORT:ilium-server/tests/text_triggers.rs::a_second_attach_receives_accepted_text_triggers_without_replacing_them
+/// REQ: PORT:src/ilium-server/tests/text_triggers.rs::a_second_attach_receives_accepted_text_triggers_without_replacing_them
 #[test]
 fn port_004_a_second_attach_receives_accepted_text_triggers_without_replacing_them() {
     let mut host = server_host();
@@ -53,7 +53,7 @@ fn port_004_a_second_attach_receives_accepted_text_triggers_without_replacing_th
     assert_eq!(host.settings().get("patterns"), Some(json!(["go"])));
 }
 
-/// REQ: PORT:ilium-server/tests/text_triggers.rs::a_stale_client_default_payload_cannot_replace_durable_rules
+/// REQ: PORT:src/ilium-server/tests/text_triggers.rs::a_stale_client_default_payload_cannot_replace_durable_rules
 #[test]
 fn port_005_a_stale_client_default_payload_cannot_replace_durable_rules() {
     let mut host = server_host();
@@ -66,7 +66,7 @@ fn port_005_a_stale_client_default_payload_cannot_replace_durable_rules() {
     assert_eq!(host.settings().get("patterns"), Some(json!(["go"])));
 }
 
-/// REQ: PORT:ilium-server/tests/text_triggers.rs::client_semantic_submission_reaches_the_pty_after_a_separate_enter
+/// REQ: PORT:src/ilium-server/tests/text_triggers.rs::client_semantic_submission_reaches_the_pty_after_a_separate_enter
 #[test]
 fn port_006_client_semantic_submission_reaches_the_pty_after_a_separate_enter() {
     let (mut host, pane) = armed("go", "text");
@@ -79,7 +79,7 @@ fn port_006_client_semantic_submission_reaches_the_pty_after_a_separate_enter() 
     );
 }
 
-/// REQ: PORT:ilium-server/tests/text_triggers.rs::matched_terminal_output_submits_the_literal_reply_with_enter
+/// REQ: PORT:src/ilium-server/tests/text_triggers.rs::matched_terminal_output_submits_the_literal_reply_with_enter
 #[test]
 fn port_007_matched_terminal_output_submits_the_literal_reply_with_enter() {
     let (mut host, pane) = armed("Continue\\? \\(y/n\\)", "y");
@@ -87,14 +87,14 @@ fn port_007_matched_terminal_output_submits_the_literal_reply_with_enter() {
     assert_eq!(send_inputs(&submissions), [expected_spec(pane, "y")]);
 }
 
-/// REQ: PORT:ilium-server/tests/text_triggers.rs::repainting_one_matching_screen_line_submits_only_once
+/// REQ: PORT:src/ilium-server/tests/text_triggers.rs::repainting_one_matching_screen_line_submits_only_once
 #[test]
 fn port_008_repainting_one_matching_screen_line_submits_only_once() {
     let (mut host, pane) = armed("go", "yes");
     assert_eq!(deliver_rows(&mut host, pane, &[2, 2, 2, 2]), (1, 3));
 }
 
-/// REQ: PORT:ilium-server/tests/text_triggers.rs::the_reply_waits_for_the_rules_delay_after_detection
+/// REQ: PORT:src/ilium-server/tests/text_triggers.rs::the_reply_waits_for_the_rules_delay_after_detection
 #[test]
 fn port_009_the_reply_waits_for_the_rules_delay_after_detection() {
     let (mut host, pane) = armed("go", "yes");

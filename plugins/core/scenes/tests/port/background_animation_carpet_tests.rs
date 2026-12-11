@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-client/src/background_animation/carpet_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/carpet_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/src/background_animation/carpet_tests.rs::all_nine_carpet_modes_and_every_conditional_control_survive_real_project_reload
+/// REQ: PORT:src/ilium-client/src/background_animation/carpet_tests.rs::all_nine_carpet_modes_and_every_conditional_control_survive_real_project_reload
 #[test]
 fn port_all_nine_carpet_modes_and_every_conditional_control_survive_real_project_reload() {
     for id in MANIFEST_SCENES {
@@ -35,7 +35,7 @@ fn port_all_nine_carpet_modes_and_every_conditional_control_survive_real_project
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/carpet_tests.rs::ordinary_mouse_path_supplies_screen_relative_pointer_without_consuming_foreground
+/// REQ: PORT:src/ilium-client/src/background_animation/carpet_tests.rs::ordinary_mouse_path_supplies_screen_relative_pointer_without_consuming_foreground
 #[test]
 fn port_ordinary_mouse_path_supplies_screen_relative_pointer_without_consuming_foreground() {
     for id in ["waves", "clock"] {
@@ -58,7 +58,7 @@ fn port_ordinary_mouse_path_supplies_screen_relative_pointer_without_consuming_f
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/carpet_tests.rs::pointer_change_at_same_animation_time_invalidates_cached_host_frame
+/// REQ: PORT:src/ilium-client/src/background_animation/carpet_tests.rs::pointer_change_at_same_animation_time_invalidates_cached_host_frame
 #[test]
 fn port_pointer_change_at_same_animation_time_invalidates_cached_host_frame() {
     for id in ["waves", "clock"] {
@@ -81,7 +81,7 @@ fn port_pointer_change_at_same_animation_time_invalidates_cached_host_frame() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/carpet_tests.rs::pointer_change_does_not_rerender_pointer_insensitive_scene
+/// REQ: PORT:src/ilium-client/src/background_animation/carpet_tests.rs::pointer_change_does_not_rerender_pointer_insensitive_scene
 #[test]
 fn port_pointer_change_does_not_rerender_pointer_insensitive_scene() {
     for id in ["waves", "clock"] {
@@ -104,7 +104,7 @@ fn port_pointer_change_does_not_rerender_pointer_insensitive_scene() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/carpet_tests.rs::pointer_coordinates_reach_host_once_per_render_and_invalid_values_clear
+/// REQ: PORT:src/ilium-client/src/background_animation/carpet_tests.rs::pointer_coordinates_reach_host_once_per_render_and_invalid_values_clear
 #[test]
 fn port_pointer_coordinates_reach_host_once_per_render_and_invalid_values_clear() {
     for id in ["waves", "clock"] {
@@ -127,7 +127,7 @@ fn port_pointer_coordinates_reach_host_once_per_render_and_invalid_values_clear(
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/carpet_tests.rs::production_wind_scene_declares_pointer_sensitive_rendering
+/// REQ: PORT:src/ilium-client/src/background_animation/carpet_tests.rs::production_wind_scene_declares_pointer_sensitive_rendering
 #[test]
 fn port_production_wind_scene_declares_pointer_sensitive_rendering() {
     for id in ["waves", "clock"] {
@@ -150,7 +150,7 @@ fn port_production_wind_scene_declares_pointer_sensitive_rendering() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/carpet_tests.rs::real_nonnetwork_carpet_modes_render_braille_and_clear_when_released
+/// REQ: PORT:src/ilium-client/src/background_animation/carpet_tests.rs::real_nonnetwork_carpet_modes_render_braille_and_clear_when_released
 #[test]
 fn port_real_nonnetwork_carpet_modes_render_braille_and_clear_when_released() {
     let mut scene = fake_scene("waves", 24, 12);

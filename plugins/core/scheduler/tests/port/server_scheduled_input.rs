@@ -1,11 +1,11 @@
-//! Twins of ilium-server/src/scheduled_input.rs tests.
+//! Twins of src/ilium-server/src/scheduled_input.rs tests.
 
 use ilium_plugin_sdk::types::{Delivery, ErrorCode};
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-server/src/scheduled_input.rs::relative_deadline_rejects_zero_and_overflow, scheduler-B04
+/// REQ: PORT:src/ilium-server/src/scheduled_input.rs::relative_deadline_rejects_zero_and_overflow, scheduler-B04
 #[test]
 fn port_server_relative_deadline_rejects_zero_and_overflow() {
     let mut session = session();
@@ -19,7 +19,7 @@ fn port_server_relative_deadline_rejects_zero_and_overflow() {
     assert_eq!(huge.message, "The duration is too large");
 }
 
-/// REQ: PORT:ilium-server/src/scheduled_input.rs::nearest_deadline_tracks_replacement_and_multiple_panes, scheduler-B07, scheduler-B08
+/// REQ: PORT:src/ilium-server/src/scheduled_input.rs::nearest_deadline_tracks_replacement_and_multiple_panes, scheduler-B07, scheduler-B08
 #[test]
 fn port_server_nearest_deadline_tracks_replacement_and_multiple_panes() {
     let mut session = session();
@@ -47,7 +47,7 @@ fn port_server_nearest_deadline_tracks_replacement_and_multiple_panes() {
     assert_eq!(sent_after(&mut session, 1), 3);
 }
 
-/// REQ: PORT:ilium-server/src/scheduled_input.rs::raw_payload_bytes_cover_text_only_and_enter_only, scheduler-B08
+/// REQ: PORT:src/ilium-server/src/scheduled_input.rs::raw_payload_bytes_cover_text_only_and_enter_only, scheduler-B08
 #[test]
 fn port_server_raw_payload_bytes_cover_text_only_and_enter_only() {
     for (payload, send_enter, delivery) in [

@@ -1,4 +1,4 @@
-//! Twins of the debug logging switch tests (`ilium-client/src/{app,debug_logging}.rs`): the plugin
+//! Twins of the debug logging switch tests (`src/ilium-client/src/{app,debug_logging}.rs`): the plugin
 //! only reads the `debug` kernel tab, so the observable rule is that changes never make it write.
 
 use ilium_plugin_sdk::types::{Event, KernelSettingsEvent};
@@ -13,7 +13,7 @@ fn changed() -> Event {
     })
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::debug_logging_toggle_persists_and_requests_live_reconciliation
+/// REQ: PORT:src/ilium-client/src/app.rs::debug_logging_toggle_persists_and_requests_live_reconciliation
 #[test]
 fn port_002_rapid_toggles_end_on_the_last_value_and_write_nothing() {
     let mut host = server_host();
@@ -30,7 +30,7 @@ fn port_002_rapid_toggles_end_on_the_last_value_and_write_nothing() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/debug_logging.rs::ordered_transitions_are_bounded_and_server_sync_never_becomes_client_origin
+/// REQ: PORT:src/ilium-client/src/debug_logging.rs::ordered_transitions_are_bounded_and_server_sync_never_becomes_client_origin
 #[test]
 fn port_028_a_server_sync_of_the_switch_is_handled_without_echoing_a_change_back() {
     let mut host = server_host();
@@ -47,7 +47,7 @@ fn port_028_a_server_sync_of_the_switch_is_handled_without_echoing_a_change_back
     );
 }
 
-/// REQ: PORT:ilium-client/src/debug_logging.rs::logging_transition_child
+/// REQ: PORT:src/ilium-client/src/debug_logging.rs::logging_transition_child
 #[test]
 fn port_028_nine_rapid_switch_changes_are_each_handled_and_the_last_one_wins_without_writes() {
     let mut host = server_host();

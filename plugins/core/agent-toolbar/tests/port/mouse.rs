@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::antigravity_toolbar_action_launches_its_registered_command
+/// REQ: PORT:src/ilium-client/src/mouse.rs::antigravity_toolbar_action_launches_its_registered_command
 #[test]
 fn port_mouse_antigravity_toolbar_action_launches_its_registered_command() {
     check(
@@ -28,7 +28,7 @@ fn port_mouse_antigravity_toolbar_action_launches_its_registered_command() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::pending_toolbar_buttons_have_distinct_bits_and_finish_once
+/// REQ: PORT:src/ilium-client/src/mouse.rs::pending_toolbar_buttons_have_distinct_bits_and_finish_once
 #[test]
 fn port_mouse_pending_toolbar_buttons_have_distinct_bits_and_finish_once() {
     check(
@@ -39,7 +39,7 @@ fn port_mouse_pending_toolbar_buttons_have_distinct_bits_and_finish_once() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::refused_toolbar_agent_click_keeps_the_refusal_and_shows_no_spinner
+/// REQ: PORT:src/ilium-client/src/mouse.rs::refused_toolbar_agent_click_keeps_the_refusal_and_shows_no_spinner
 #[test]
 fn port_mouse_refused_toolbar_agent_click_keeps_the_refusal_and_shows_no_spinner() {
     check(
@@ -50,7 +50,7 @@ fn port_mouse_refused_toolbar_agent_click_keeps_the_refusal_and_shows_no_spinner
     );
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::search_toolbar_action_opens_the_full_screen_workspace_finder
+/// REQ: PORT:src/ilium-client/src/mouse.rs::search_toolbar_action_opens_the_full_screen_workspace_finder
 #[test]
 fn port_mouse_search_toolbar_action_opens_the_full_screen_workspace_finder() {
     check(
@@ -61,7 +61,7 @@ fn port_mouse_search_toolbar_action_opens_the_full_screen_workspace_finder() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::settings_toolbar_press_and_release_keep_the_settings_view_open
+/// REQ: PORT:src/ilium-client/src/mouse.rs::settings_toolbar_press_and_release_keep_the_settings_view_open
 #[test]
 fn port_mouse_settings_toolbar_press_and_release_keep_the_settings_view_open() {
     check(

@@ -1,10 +1,10 @@
-//! Twins of ilium-client/src/recap/pointers.rs: only real, allowed, evidenced files survive.
+//! Twins of src/ilium-client/src/recap/pointers.rs: only real, allowed, evidenced files survive.
 
 use serde_json::json;
 
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/recap/pointers.rs::accepts_existing_file_named_in_evidence
+/// REQ: PORT:src/ilium-client/src/recap/pointers.rs::accepts_existing_file_named_in_evidence
 #[test]
 fn port_pointers_accept_an_existing_file_named_in_evidence() {
     let short = short_after_answer(
@@ -17,7 +17,7 @@ fn port_pointers_accept_an_existing_file_named_in_evidence() {
     assert_eq!(short["rejected_pointers"], 0);
 }
 
-/// REQ: PORT:ilium-client/src/recap/pointers.rs::rejects_pointer_not_mentioned_in_evidence
+/// REQ: PORT:src/ilium-client/src/recap/pointers.rs::rejects_pointer_not_mentioned_in_evidence
 #[test]
 fn port_pointers_reject_a_pointer_not_mentioned_in_evidence() {
     let short = short_after_answer(
@@ -29,7 +29,7 @@ fn port_pointers_reject_a_pointer_not_mentioned_in_evidence() {
     assert_eq!(short["rejected_pointers"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/recap/pointers.rs::rejects_missing_file_and_outside_root
+/// REQ: PORT:src/ilium-client/src/recap/pointers.rs::rejects_missing_file_and_outside_root
 #[test]
 fn port_pointers_reject_a_missing_file_and_a_path_outside_the_root() {
     let missing = short_after_answer(
@@ -54,7 +54,7 @@ fn port_pointers_reject_a_missing_file_and_a_path_outside_the_root() {
     assert_eq!(parent["rejected_pointers"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/recap/pointers.rs::rejects_denied_paths_even_when_mentioned_and_present
+/// REQ: PORT:src/ilium-client/src/recap/pointers.rs::rejects_denied_paths_even_when_mentioned_and_present
 #[test]
 fn port_pointers_reject_denied_paths_even_when_mentioned_and_present() {
     let short = short_after_answer(
@@ -66,7 +66,7 @@ fn port_pointers_reject_denied_paths_even_when_mentioned_and_present() {
     assert_eq!(short["rejected_pointers"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/recap/pointers.rs::redacts_secrets_in_pointer_notes
+/// REQ: PORT:src/ilium-client/src/recap/pointers.rs::redacts_secrets_in_pointer_notes
 #[test]
 fn port_pointers_redact_secrets_in_pointer_notes() {
     let short = short_after_answer(

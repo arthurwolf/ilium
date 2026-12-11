@@ -1,4 +1,4 @@
-//! Twins of ilium/tests/pty_tui_smoke.rs: last prompt banner behaviour in a real terminal.
+//! Twins of src/ilium/tests/pty_tui_smoke.rs: last prompt banner behaviour in a real terminal.
 //! Request/reply shape: see API_GAPS_ports.md.
 use crate::common::{ask, Place};
 use serde_json::Value;
@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium/tests/pty_tui_smoke.rs::last_prompt_banner_keeps_fixed_slot_for_a_short_prompt
+/// REQ: PORT:src/ilium/tests/pty_tui_smoke.rs::last_prompt_banner_keeps_fixed_slot_for_a_short_prompt
 #[test]
 fn port_pty_tui_smoke_last_prompt_banner_keeps_fixed_slot_for_a_short_prompt() {
     check(
@@ -28,7 +28,7 @@ fn port_pty_tui_smoke_last_prompt_banner_keeps_fixed_slot_for_a_short_prompt() {
     );
 }
 
-/// REQ: PORT:ilium/tests/pty_tui_smoke.rs::last_prompt_banner_splits_a_bracketed_paste_on_lone_carriage_returns
+/// REQ: PORT:src/ilium/tests/pty_tui_smoke.rs::last_prompt_banner_splits_a_bracketed_paste_on_lone_carriage_returns
 #[test]
 fn port_pty_tui_smoke_last_prompt_banner_splits_a_bracketed_paste_on_lone_carriage_returns() {
     check(
@@ -39,7 +39,7 @@ fn port_pty_tui_smoke_last_prompt_banner_splits_a_bracketed_paste_on_lone_carria
     );
 }
 
-/// REQ: PORT:ilium/tests/pty_tui_smoke.rs::last_prompt_banner_updates_from_ordinary_typed_keystrokes_with_a_correction
+/// REQ: PORT:src/ilium/tests/pty_tui_smoke.rs::last_prompt_banner_updates_from_ordinary_typed_keystrokes_with_a_correction
 #[test]
 fn port_pty_tui_smoke_last_prompt_banner_updates_from_ordinary_typed_keystrokes_with_a_correction()
 {

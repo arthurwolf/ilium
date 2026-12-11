@@ -1,8 +1,8 @@
-//! Twins of the search tests of ilium-client/src/keys.rs.
+//! Twins of the search tests of src/ilium-client/src/keys.rs.
 
 use crate::common::*;
 
-/// REQ: F-007, PORT:ilium-client/src/keys.rs::search_typing_updates_the_visible_prompt_without_running_a_scan
+/// REQ: F-007, PORT:src/ilium-client/src/keys.rs::search_typing_updates_the_visible_prompt_without_running_a_scan
 #[test]
 fn port_001_typing_updates_the_field_and_runs_no_query_until_filter_changed() {
     let mut host = activated_client();

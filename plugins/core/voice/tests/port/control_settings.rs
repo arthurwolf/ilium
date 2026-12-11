@@ -1,5 +1,5 @@
 //! Twins of the settings, state and argument tests of the voice tool executor
-//! (`ilium-client/src/control/{mod,settings,parser_pool_settings_regressions}.rs`), written against
+//! (`src/ilium-client/src/control/{mod,settings,parser_pool_settings_regressions}.rs`), written against
 //! the realtime tool bridge. The settings tools are assumed to be `ilium_read_settings` and
 //! `ilium_set_setting` with `{ "path", "value" }` (API_GAPS_ports.md).
 
@@ -27,7 +27,7 @@ fn refused_code(result: Result<String, PluginError>) -> ErrorCode {
     result.expect_err("the change is refused").code
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::control_argument_overflow_is_truthfully_rejected_before_preparation
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::control_argument_overflow_is_truthfully_rejected_before_preparation
 #[test]
 fn port_009_an_argument_over_one_mebibyte_is_refused_before_anything_runs() {
     let mut host = enabled_client("semantic_vad");
@@ -40,7 +40,7 @@ fn port_009_an_argument_over_one_mebibyte_is_refused_before_anything_runs() {
     assert_eq!(host.realtime().typed_text(), Vec::<String>::new());
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::git_settings_control_paths_persist_and_read_back
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::git_settings_control_paths_persist_and_read_back
 #[test]
 fn port_010_git_settings_are_accepted_and_read_back() {
     let mut host = enabled_client("semantic_vad");
@@ -52,7 +52,7 @@ fn port_010_git_settings_are_accepted_and_read_back() {
     assert_eq!(settings["git"]["branch_line"], json!("off"));
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::state_preparation_is_deferred_ordered_and_shares_its_retained_json
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::state_preparation_is_deferred_ordered_and_shares_its_retained_json
 #[test]
 fn port_012_get_state_with_a_repeated_call_id_returns_the_same_result_and_runs_once() {
     let mut host = enabled_client("semantic_vad");
@@ -69,7 +69,7 @@ fn port_012_get_state_with_a_repeated_call_id_returns_the_same_result_and_runs_o
     assert_eq!(host.realtime().executions("state-1"), 1);
 }
 
-/// REQ: PORT:ilium-client/src/control/mod.rs::voice_replacement_cancels_old_reads_and_fences_cached_call_ids
+/// REQ: PORT:src/ilium-client/src/control/mod.rs::voice_replacement_cancels_old_reads_and_fences_cached_call_ids
 #[test]
 fn port_013_a_new_voice_instance_does_not_reuse_the_cached_result_of_a_call_id() {
     let mut host = enabled_client("semantic_vad");
@@ -89,7 +89,7 @@ fn port_013_a_new_voice_instance_does_not_reuse_the_cached_result_of_a_call_id()
     assert_eq!(host.realtime().executions("state-1"), 1);
 }
 
-/// REQ: PORT:ilium-client/src/control/parser_pool_settings_regressions.rs::parser_pool_execute_rejects_invalid_values_without_reporting_a_save
+/// REQ: PORT:src/ilium-client/src/control/parser_pool_settings_regressions.rs::parser_pool_execute_rejects_invalid_values_without_reporting_a_save
 #[test]
 fn port_014_engine_memory_budget_rejects_invalid_values_and_keeps_the_old_one() {
     let mut host = enabled_client("semantic_vad");
@@ -120,7 +120,7 @@ fn port_014_engine_memory_budget_rejects_invalid_values_and_keeps_the_old_one() 
     }
 }
 
-/// REQ: PORT:ilium-client/src/control/parser_pool_settings_regressions.rs::parser_pool_execute_reports_pending_then_reloads_every_valid_boundary_and_custom_value
+/// REQ: PORT:src/ilium-client/src/control/parser_pool_settings_regressions.rs::parser_pool_execute_reports_pending_then_reloads_every_valid_boundary_and_custom_value
 #[test]
 fn port_016_engine_memory_budget_accepts_zero_and_the_whole_valid_range() {
     let mut host = enabled_client("semantic_vad");
@@ -136,7 +136,7 @@ fn port_016_engine_memory_budget_accepts_zero_and_the_whole_valid_range() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/control/settings.rs::kilo_model_setting_accepts_only_discovered_free_choices
+/// REQ: PORT:src/ilium-client/src/control/settings.rs::kilo_model_setting_accepts_only_discovered_free_choices
 #[test]
 fn port_019_a_paid_kilo_model_is_refused() {
     let mut host = enabled_client("semantic_vad");
@@ -148,7 +148,7 @@ fn port_019_a_paid_kilo_model_is_refused() {
     assert_eq!(code, ErrorCode::InvalidArgument);
 }
 
-/// REQ: PORT:ilium-client/src/control/settings.rs::left_panel_widths_reject_invalid_values_without_mutating_state
+/// REQ: PORT:src/ilium-client/src/control/settings.rs::left_panel_widths_reject_invalid_values_without_mutating_state
 #[test]
 fn port_020_left_panel_widths_refuse_invalid_values_and_accept_a_valid_one() {
     let mut host = enabled_client("semantic_vad");
@@ -182,7 +182,7 @@ fn port_020_left_panel_widths_refuse_invalid_values_and_accept_a_valid_one() {
     assert_eq!(settings["ui"]["left_panel_fixed_width"], json!(40));
 }
 
-/// REQ: PORT:ilium-client/src/control/settings.rs::preview_control_reports_actual_refusal_instead_of_queued
+/// REQ: PORT:src/ilium-client/src/control/settings.rs::preview_control_reports_actual_refusal_instead_of_queued
 #[test]
 fn port_021_previewing_a_muted_sound_reports_that_it_is_muted() {
     let mut host = enabled_client("semantic_vad");
@@ -196,7 +196,7 @@ fn port_021_previewing_a_muted_sound_reports_that_it_is_muted() {
     assert_eq!(error.message, "Sound is muted");
 }
 
-/// REQ: PORT:ilium-client/src/control/settings.rs::reset_planning_control_paths_toggle_independently
+/// REQ: PORT:src/ilium-client/src/control/settings.rs::reset_planning_control_paths_toggle_independently
 #[test]
 fn port_022_the_two_reset_planning_monitors_toggle_independently() {
     let mut host = enabled_client("semantic_vad");
@@ -217,7 +217,7 @@ fn port_022_the_two_reset_planning_monitors_toggle_independently() {
     assert_eq!(settings["reset_planning"]["time_style"], json!("human"));
 }
 
-/// REQ: PORT:ilium-client/src/control/settings.rs::restructure_token_setting_validates_and_updates_snapshot
+/// REQ: PORT:src/ilium-client/src/control/settings.rs::restructure_token_setting_validates_and_updates_snapshot
 #[test]
 fn port_023_the_restructure_token_limit_takes_only_positive_whole_numbers() {
     let mut host = enabled_client("semantic_vad");
@@ -249,7 +249,7 @@ fn port_023_the_restructure_token_limit_takes_only_positive_whole_numbers() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/control/settings.rs::scrollback_budget_rejects_rather_than_hangs_when_misaligned
+/// REQ: PORT:src/ilium-client/src/control/settings.rs::scrollback_budget_rejects_rather_than_hangs_when_misaligned
 #[test]
 fn port_024_the_scrollback_budget_takes_aligned_values_and_refuses_a_misaligned_one() {
     let mut host = enabled_client("semantic_vad");
@@ -268,7 +268,7 @@ fn port_024_the_scrollback_budget_takes_aligned_values_and_refuses_a_misaligned_
     assert_eq!(settings["terminal"]["scrollback_budget_mib"], json!(64));
 }
 
-/// REQ: PORT:ilium-client/src/control/snapshot.rs::settings_snapshot_exposes_title_style_as_a_writable_choice
+/// REQ: PORT:src/ilium-client/src/control/snapshot.rs::settings_snapshot_exposes_title_style_as_a_writable_choice
 #[test]
 fn port_026_the_title_style_can_be_set_and_is_read_back() {
     let mut host = enabled_client("semantic_vad");

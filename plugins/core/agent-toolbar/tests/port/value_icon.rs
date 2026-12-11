@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/value_icon.rs::both_layouts_are_complete_and_reopened_picker_is_rejected
+/// REQ: PORT:src/ilium-client/src/value_icon.rs::both_layouts_are_complete_and_reopened_picker_is_rejected
 #[test]
 fn port_value_icon_both_layouts_are_complete_and_reopened_picker_is_rejected() {
     check(
@@ -28,7 +28,7 @@ fn port_value_icon_both_layouts_are_complete_and_reopened_picker_is_rejected() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_icon.rs::icon_assignment_rows_render_exact_chrome_with_authored_glyphs_and_scroll
+/// REQ: PORT:src/ilium-client/src/value_icon.rs::icon_assignment_rows_render_exact_chrome_with_authored_glyphs_and_scroll
 #[test]
 fn port_value_icon_icon_assignment_rows_render_exact_chrome_with_authored_glyphs_and_scroll() {
     check(
@@ -39,7 +39,7 @@ fn port_value_icon_icon_assignment_rows_render_exact_chrome_with_authored_glyphs
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_icon.rs::matching_search_reply_reaches_retained_picker_and_stale_revision_is_ignored
+/// REQ: PORT:src/ilium-client/src/value_icon.rs::matching_search_reply_reaches_retained_picker_and_stale_revision_is_ignored
 #[test]
 fn port_value_icon_matching_search_reply_reaches_retained_picker_and_stale_revision_is_ignored() {
     check(
@@ -50,7 +50,7 @@ fn port_value_icon_matching_search_reply_reaches_retained_picker_and_stale_revis
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_icon.rs::real_settings_renderer_paints_layout_chrome_at_hit_geometry
+/// REQ: PORT:src/ilium-client/src/value_icon.rs::real_settings_renderer_paints_layout_chrome_at_hit_geometry
 #[test]
 fn port_value_icon_real_settings_renderer_paints_layout_chrome_at_hit_geometry() {
     check(
@@ -61,7 +61,7 @@ fn port_value_icon_real_settings_renderer_paints_layout_chrome_at_hit_geometry()
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_icon.rs::responsive_chrome_has_exact_forward_reverse_and_catalog_hits
+/// REQ: PORT:src/ilium-client/src/value_icon.rs::responsive_chrome_has_exact_forward_reverse_and_catalog_hits
 #[test]
 fn port_value_icon_responsive_chrome_has_exact_forward_reverse_and_catalog_hits() {
     check(

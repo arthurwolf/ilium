@@ -1,6 +1,6 @@
 //! `ilium new-pane` (F-107, COR-040): plain command panes through the `create-pane` intent, the
 //! success line, option validation and the `--worktree` argument rules
-//! (src/docs/cli-reference.md "ilium new-pane").
+//! (docs/user/cli-reference.md "ilium new-pane").
 
 use ilium_plugin_sdk::testing::FakeHost;
 use proptest::prelude::*;

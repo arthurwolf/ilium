@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/cost_model.rs: price table, level scales, calibration, formatting, spend series.
+//! Twins of src/ilium-client/src/cost_model.rs: price table, level scales, calibration, formatting, spend series.
 
 use serde_json::{json, Value};
 
@@ -58,7 +58,7 @@ fn points(items: &[(i64, f64)]) -> Value {
         .collect::<Vec<_>>())
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::amounts_format_in_the_unit_of_their_metric
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::amounts_format_in_the_unit_of_their_metric
 #[test]
 fn port_cost_model_amounts_format_in_the_unit_of_their_metric() {
     assert_eq!(amount("dollars", 4.3, false), json!("$4.30"));
@@ -83,7 +83,7 @@ fn port_cost_model_amounts_format_in_the_unit_of_their_metric() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::budget_and_burn_calibrations_use_their_own_basis
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::budget_and_burn_calibrations_use_their_own_basis
 #[test]
 fn port_cost_model_budget_and_burn_calibrations_use_their_own_basis() {
     let budget = calibrate("budget", &[], None);
@@ -98,7 +98,7 @@ fn port_cost_model_budget_and_burn_calibrations_use_their_own_basis() {
     ));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::burn_rate_and_spike_detection
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::burn_rate_and_spike_detection
 #[test]
 fn port_cost_model_burn_rate_and_spike_detection() {
     let minute: i64 = 60_000;
@@ -124,7 +124,7 @@ fn port_cost_model_burn_rate_and_spike_detection() {
     assert_eq!(spike(&[(now, 0.01)]), json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::cache_reads_cost_a_fraction_of_fresh_input
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::cache_reads_cost_a_fraction_of_fresh_input
 #[test]
 fn port_cost_model_cache_reads_cost_a_fraction_of_fresh_input() {
     let cached = s(
@@ -139,7 +139,7 @@ fn port_cost_model_cache_reads_cost_a_fraction_of_fresh_input() {
     assert!(near(&fresh, 2.0), "{fresh}");
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::dollar_and_token_formatting_is_compact
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::dollar_and_token_formatting_is_compact
 #[test]
 fn port_cost_model_dollar_and_token_formatting_is_compact() {
     assert_eq!(usd(0.0, false), json!("$0.00"));
@@ -158,7 +158,7 @@ fn port_cost_model_dollar_and_token_formatting_is_compact() {
     assert_eq!(tok(1_200_000), json!("1.2M"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::history_calibration_uses_percentiles_once_enough_sessions_exist
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::history_calibration_uses_percentiles_once_enough_sessions_exist
 #[test]
 fn port_cost_model_history_calibration_uses_percentiles_once_enough_sessions_exist() {
     let history: Vec<f64> = (1..=20).map(f64::from).collect();
@@ -174,7 +174,7 @@ fn port_cost_model_history_calibration_uses_percentiles_once_enough_sessions_exi
     assert_eq!(missing["note"], json!("history_unavailable"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::longest_prefix_wins_and_dated_snapshots_match_their_family
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::longest_prefix_wins_and_dated_snapshots_match_their_family
 #[test]
 fn port_cost_model_longest_prefix_wins_and_dated_snapshots_match_their_family() {
     let none = json!({});
@@ -188,7 +188,7 @@ fn port_cost_model_longest_prefix_wins_and_dated_snapshots_match_their_family() 
     assert_eq!(lookup(none, "unknown"), Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::meter_fills_one_cell_per_level_and_empty_without_data
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::meter_fills_one_cell_per_level_and_empty_without_data
 #[test]
 fn port_cost_model_meter_fills_one_cell_per_level_and_empty_without_data() {
     let meter = |level: u64| s("level-meter", json!({ "level": level }));
@@ -200,7 +200,7 @@ fn port_cost_model_meter_fills_one_cell_per_level_and_empty_without_data() {
     assert_eq!(s("level-glyph", json!({ "level": 4 })), json!("█"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::overrides_beat_built_in_prices
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::overrides_beat_built_in_prices
 #[test]
 fn port_cost_model_overrides_beat_built_in_prices() {
     let price = |input: f64, output: f64, cache_read: f64, cache_write: f64| json!({ "input": input, "output": output, "cache_read": cache_read, "cache_write": cache_write });
@@ -228,7 +228,7 @@ fn port_cost_model_overrides_beat_built_in_prices() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::peer_calibration_scales_with_the_median_open_agent
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::peer_calibration_scales_with_the_median_open_agent
 #[test]
 fn port_cost_model_peer_calibration_scales_with_the_median_open_agent() {
     let calibrated = calibrate("peer_relative", &[2.0, 4.0, 6.0, 0.0], None);
@@ -237,7 +237,7 @@ fn port_cost_model_peer_calibration_scales_with_the_median_open_agent() {
     assert_eq!(alone["note"], json!("no_peers"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::percent_rank_counts_sessions_at_or_below
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::percent_rank_counts_sessions_at_or_below
 #[test]
 fn port_cost_model_percent_rank_counts_sessions_at_or_below() {
     let rank =
@@ -249,7 +249,7 @@ fn port_cost_model_percent_rank_counts_sessions_at_or_below() {
     assert_eq!(rank(&[], 1.0), json!(0.0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::percentile_interpolates
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::percentile_interpolates
 #[test]
 fn port_cost_model_percentile_interpolates() {
     let pct = |sorted: &[f64], fraction: f64| {
@@ -267,7 +267,7 @@ fn port_cost_model_percentile_interpolates() {
     assert_eq!(pct(&[7.0], 0.9), json!(7.0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::scale_counts_reached_cuts
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::scale_counts_reached_cuts
 #[test]
 fn port_cost_model_scale_counts_reached_cuts() {
     let cuts = json!([1.0, 5.0, 20.0, 50.0]);
@@ -279,7 +279,7 @@ fn port_cost_model_scale_counts_reached_cuts() {
     assert_eq!(level(&cuts, 10_000.0), json!(4));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::sparkline_scales_to_the_series_peak
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::sparkline_scales_to_the_series_peak
 #[test]
 fn port_cost_model_sparkline_scales_to_the_series_peak() {
     let glyphs = |values: &[f64]| s("sparkline-glyphs", json!({ "values": values }));
@@ -289,7 +289,7 @@ fn port_cost_model_sparkline_scales_to_the_series_peak() {
     assert_eq!(glyphs(&[0.001, 100.0]), json!("▂█"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::spend_cells_bucket_the_window_and_ignore_outside_points
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::spend_cells_bucket_the_window_and_ignore_outside_points
 #[test]
 fn port_cost_model_spend_cells_bucket_the_window_and_ignore_outside_points() {
     let hour: i64 = 3_600_000;
@@ -310,7 +310,7 @@ fn port_cost_model_spend_cells_bucket_the_window_and_ignore_outside_points() {
     assert_eq!(cells(hour, 0), json!([]));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::typed_windows_parse_units_and_reject_nonsense
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::typed_windows_parse_units_and_reject_nonsense
 #[test]
 fn port_cost_model_typed_windows_parse_units_and_reject_nonsense() {
     let parse = |text: &str| s("parse-window-minutes", json!({ "text": text }));
@@ -326,7 +326,7 @@ fn port_cost_model_typed_windows_parse_units_and_reject_nonsense() {
     assert_eq!(parse(""), Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::unpriced_models_make_the_estimate_a_lower_bound
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::unpriced_models_make_the_estimate_a_lower_bound
 #[test]
 fn port_cost_model_unpriced_models_make_the_estimate_a_lower_bound() {
     let models = json!([
@@ -339,7 +339,7 @@ fn port_cost_model_unpriced_models_make_the_estimate_a_lower_bound() {
     assert_eq!(estimate["is_lower_bound"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/cost_model.rs::window_formatting_is_compact
+/// REQ: PORT:src/ilium-client/src/cost_model.rs::window_formatting_is_compact
 #[test]
 fn port_cost_model_window_formatting_is_compact() {
     let window = |minutes: u64| s("format-window", json!({ "minutes": minutes }));

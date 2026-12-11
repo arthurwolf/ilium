@@ -1,5 +1,5 @@
-//! Twins of `ilium-server/src/http_api.rs` and the workspace/smoke server tests, driven through
-//! `POST /create_agent` (src/docs/automation.md). Quota, execution-bank and charge accounting of
+//! Twins of `src/ilium-server/src/http_api.rs` and the workspace/smoke server tests, driven through
+//! `POST /create_agent` (docs/user/automation.md). Quota, execution-bank and charge accounting of
 //! the lookup are kernel internals and have no twin.
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -33,7 +33,7 @@ fn agent(project: &str) -> Value {
     json!({"agent_type": "claude", "project": project, "prompt": "go"})
 }
 
-/// REQ: PORT:ilium-server/src/http_api.rs::project_name_lookup_finds_nested_directories
+/// REQ: PORT:src/ilium-server/src/http_api.rs::project_name_lookup_finds_nested_directories
 #[test]
 fn http_api_project_name_lookup_finds_nested_directories() {
     let mut host = server_host();
@@ -44,7 +44,7 @@ fn http_api_project_name_lookup_finds_nested_directories() {
     assert_eq!(specs[0].cwd.as_deref(), Some("/home/me/dev/ai/ilium"));
 }
 
-/// REQ: PORT:ilium-server/src/http_api.rs::project_name_lookup_stops_at_depth_two
+/// REQ: PORT:src/ilium-server/src/http_api.rs::project_name_lookup_stops_at_depth_two
 #[test]
 fn http_api_project_name_lookup_stops_at_depth_two() {
     let mut host = server_host();
@@ -54,7 +54,7 @@ fn http_api_project_name_lookup_stops_at_depth_two() {
     assert!(created_panes(&host).is_empty());
 }
 
-/// REQ: PORT:ilium-server/src/http_api.rs::lookup_deduplicates_session_directory_and_preserves_ambiguity_and_stale_cwd
+/// REQ: PORT:src/ilium-server/src/http_api.rs::lookup_deduplicates_session_directory_and_preserves_ambiguity_and_stale_cwd
 #[test]
 fn http_api_lookup_deduplicates_session_directory_and_preserves_ambiguity_and_stale_cwd() {
     let mut host = server_host();
@@ -73,7 +73,7 @@ fn http_api_lookup_deduplicates_session_directory_and_preserves_ambiguity_and_st
     );
 }
 
-/// REQ: PORT:ilium-server/src/http_api.rs::incomplete_project_scan_refuses_instead_of_returning_a_unique_prefix
+/// REQ: PORT:src/ilium-server/src/http_api.rs::incomplete_project_scan_refuses_instead_of_returning_a_unique_prefix
 #[test]
 fn http_api_incomplete_project_scan_refuses_instead_of_returning_a_unique_prefix() {
     let mut host = server_host();
@@ -87,7 +87,7 @@ fn http_api_incomplete_project_scan_refuses_instead_of_returning_a_unique_prefix
     assert!(created_panes(&host).is_empty());
 }
 
-/// REQ: PORT:ilium-server/src/http_api.rs::create_agent_request_accepts_server_chosen_worktree_path_and_legacy_shape
+/// REQ: PORT:src/ilium-server/src/http_api.rs::create_agent_request_accepts_server_chosen_worktree_path_and_legacy_shape
 #[test]
 fn http_api_create_agent_request_accepts_server_chosen_worktree_path_and_legacy_shape() {
     let mut host = server_host();
@@ -116,7 +116,7 @@ fn http_api_create_agent_request_accepts_server_chosen_worktree_path_and_legacy_
     assert_eq!(reply(&host, 3).0, 400);
 }
 
-/// REQ: PORT:ilium-server/tests/workspace_http.rs::http_workspace_uses_server_path_and_preserves_legacy_request
+/// REQ: PORT:src/ilium-server/tests/workspace_http.rs::http_workspace_uses_server_path_and_preserves_legacy_request
 #[test]
 fn http_api_http_workspace_uses_server_path_and_preserves_legacy_request() {
     let mut host = server_host();
@@ -143,7 +143,7 @@ fn http_api_http_workspace_uses_server_path_and_preserves_legacy_request() {
     );
 }
 
-/// REQ: PORT:ilium-server/tests/workspace_http.rs::disconnect_during_worktree_add_never_commits_a_pane
+/// REQ: PORT:src/ilium-server/tests/workspace_http.rs::disconnect_during_worktree_add_never_commits_a_pane
 #[test]
 fn http_api_disconnect_during_worktree_add_never_commits_a_pane() {
     let mut host = server_host();

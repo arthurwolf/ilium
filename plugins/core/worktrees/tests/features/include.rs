@@ -26,7 +26,7 @@ fn dest(host: &mut FakeHost, rel: &str) -> Option<Vec<u8>> {
     host.fs().read(format!("{path}/{rel}"))
 }
 
-/// REQ: F-071, PORT:ilium-server/src/worktree_include.rs::copies_selected_files_and_tracks_created_paths
+/// REQ: F-071, PORT:src/ilium-server/src/worktree_include.rs::copies_selected_files_and_tracks_created_paths
 #[test]
 fn port_071_listed_files_are_copied_into_the_new_worktree_and_comments_are_skipped() {
     let mut host = seeded();
@@ -36,7 +36,7 @@ fn port_071_listed_files_are_copied_into_the_new_worktree_and_comments_are_skipp
     assert_eq!(dest(&mut host, "# comment"), None);
 }
 
-/// REQ: F-071, PORT:ilium-server/src/worktree_include.rs::missing_include_file_copies_nothing
+/// REQ: F-071, PORT:src/ilium-server/src/worktree_include.rs::missing_include_file_copies_nothing
 #[test]
 fn port_071_without_a_worktreeinclude_file_nothing_is_copied_and_creation_succeeds() {
     let mut host = server_host();
@@ -46,7 +46,7 @@ fn port_071_without_a_worktreeinclude_file_nothing_is_copied_and_creation_succee
     assert_eq!(create_panes(&submitted).len(), 1);
 }
 
-/// REQ: F-071, PORT:ilium-server/src/worktree_include.rs::existing_destination_is_preserved_and_error_lists_prior_writes
+/// REQ: F-071, PORT:src/ilium-server/src/worktree_include.rs::existing_destination_is_preserved_and_error_lists_prior_writes
 #[test]
 fn port_071_an_existing_destination_file_is_never_overwritten() {
     let mut host = seeded();
@@ -55,7 +55,7 @@ fn port_071_an_existing_destination_file_is_never_overwritten() {
     assert_ne!(dest(&mut host, ".env"), Some(b"SECRET=1".to_vec()));
 }
 
-/// REQ: F-071, PORT:ilium-server/src/worktree_include.rs::selected_symlink_and_symlinked_destination_parent_are_rejected
+/// REQ: F-071, PORT:src/ilium-server/src/worktree_include.rs::selected_symlink_and_symlinked_destination_parent_are_rejected
 #[test]
 fn port_071_a_selected_symlink_is_rejected_and_no_pane_is_created() {
     let mut host = seeded();
@@ -66,7 +66,7 @@ fn port_071_a_selected_symlink_is_rejected_and_no_pane_is_created() {
     assert!(create_panes(&submitted).is_empty());
 }
 
-/// REQ: F-071, PORT:ilium-server/src/worktree_include.rs::rollback_refuses_a_replaced_copied_file
+/// REQ: F-071, PORT:src/ilium-server/src/worktree_include.rs::rollback_refuses_a_replaced_copied_file
 #[test]
 fn port_071_a_failed_creation_removes_only_the_files_it_copied() {
     let mut host = seeded();
@@ -79,7 +79,7 @@ fn port_071_a_failed_creation_removes_only_the_files_it_copied() {
     assert_eq!(dest(&mut host, ".env"), None);
 }
 
-/// REQ: F-071, PORT:ilium-server/src/worktree_include.rs::cancellation_before_discovery_writes_nothing
+/// REQ: F-071, PORT:src/ilium-server/src/worktree_include.rs::cancellation_before_discovery_writes_nothing
 #[test]
 fn port_071_a_cancelled_creation_copies_nothing() {
     let mut host = seeded();
@@ -106,7 +106,7 @@ fn feature_071_the_include_file_of_64_kib_is_read_and_one_byte_more_is_refused()
     }
 }
 
-/// REQ: F-071, PORT:ilium-server/src/worktree_include.rs::byte_limit_rejects_selection_before_writing
+/// REQ: F-071, PORT:src/ilium-server/src/worktree_include.rs::byte_limit_rejects_selection_before_writing
 #[test]
 fn port_071_the_copy_limit_is_64_mib_and_larger_selections_write_nothing() {
     for (size, expect_pane) in [
@@ -141,7 +141,7 @@ fn feature_071_the_copy_limit_is_1000_files() {
     }
 }
 
-/// REQ: F-071, PORT:ilium-server/src/worktree_include.rs::discovery_refuses_excess_source_entries_before_copying
+/// REQ: F-071, PORT:src/ilium-server/src/worktree_include.rs::discovery_refuses_excess_source_entries_before_copying
 #[test]
 fn port_071_more_than_10000_visited_source_entries_are_refused_before_copying() {
     let mut host = server_host();

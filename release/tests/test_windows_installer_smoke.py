@@ -111,7 +111,7 @@ class smoke_tests(unittest.TestCase):  # Test source contracts on every native r
                         'ilium-animation-helper.exe': b'helper', 'onnxruntime.dll': b'runtime',
                         'VERSION': b'0.1.0\n', 'THIRD-PARTY.txt': b'reviewed notices'}  # Synthetic executables are explicitly non-native.
         for filename in release_tool.APPROVED_PACKAGES:
-            self.content[filename] = (root / 'ilium-animation-js/assets/packages' / filename).read_bytes()
+            self.content[filename] = (root / 'src/ilium-animation-js/assets/packages' / filename).read_bytes()
         self.files = {name: release_tool.digest(data) for name, data in self.content.items()}  # Compute real expected byte hashes.
         for name, data in self.content.items():  # Create a complete test-owned installed payload.
             (self.installed / name).write_bytes(data)  # No source executable can satisfy the test inventory.

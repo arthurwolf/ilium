@@ -4,7 +4,7 @@ use ilium_plugin_sdk::types::*;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/tick.rs::fresh_session_title_completion_refires_a_queued_manual_retitle, PORT:ilium-client/src/tick.rs::stale_manual_session_title_is_discarded_after_session_change, PORT:ilium-client/src/tick.rs::successful_title_debug_event_keeps_exact_rendered_request_and_raw_response
+/// REQ: PORT:src/ilium-client/src/tick.rs::fresh_session_title_completion_refires_a_queued_manual_retitle, PORT:src/ilium-client/src/tick.rs::stale_manual_session_title_is_discarded_after_session_change, PORT:src/ilium-client/src/tick.rs::successful_title_debug_event_keeps_exact_rendered_request_and_raw_response
 #[test]
 fn port_041_inferred_title_is_applied_once() {
     let mut host = activated_server();

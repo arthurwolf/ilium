@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/claude_model_statusline.rs::project_statusline_setting_chains_user_command_and_restores_only_owned_value
+/// REQ: PORT:src/ilium-client/src/claude_model_statusline.rs::project_statusline_setting_chains_user_command_and_restores_only_owned_value
 #[test]
 fn port_claude_model_statusline_project_statusline_setting_chains_user_command_and_restores_only_owned_value(
 ) {
@@ -29,7 +29,7 @@ fn port_claude_model_statusline_project_statusline_setting_chains_user_command_a
     );
 }
 
-/// REQ: PORT:ilium-client/src/claude_model_statusline.rs::stale_model_observation_from_a_previous_activation_is_ignored
+/// REQ: PORT:src/ilium-client/src/claude_model_statusline.rs::stale_model_observation_from_a_previous_activation_is_ignored
 #[test]
 fn port_claude_model_statusline_stale_model_observation_from_a_previous_activation_is_ignored() {
     check(
@@ -40,7 +40,7 @@ fn port_claude_model_statusline_stale_model_observation_from_a_previous_activati
     );
 }
 
-/// REQ: PORT:ilium-client/src/claude_model_statusline.rs::statusline_input_retains_only_session_project_and_model
+/// REQ: PORT:src/ilium-client/src/claude_model_statusline.rs::statusline_input_retains_only_session_project_and_model
 #[test]
 fn port_claude_model_statusline_statusline_input_retains_only_session_project_and_model() {
     check(
@@ -51,7 +51,7 @@ fn port_claude_model_statusline_statusline_input_retains_only_session_project_an
     );
 }
 
-/// REQ: PORT:ilium-client/src/claude_model_statusline.rs::stored_model_observations_remain_bounded_as_sessions_accumulate
+/// REQ: PORT:src/ilium-client/src/claude_model_statusline.rs::stored_model_observations_remain_bounded_as_sessions_accumulate
 #[test]
 fn port_claude_model_statusline_stored_model_observations_remain_bounded_as_sessions_accumulate() {
     check(

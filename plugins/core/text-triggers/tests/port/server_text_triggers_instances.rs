@@ -6,14 +6,14 @@ use serde_json::json;
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_clear_and_full_redraw_within_the_settle_window_does_not_refire
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_clear_and_full_redraw_within_the_settle_window_does_not_refire
 #[test]
 fn port_001_a_clear_and_full_redraw_within_the_settle_window_does_not_refire() {
     let (mut host, pane) = armed("go", "yes");
     assert_eq!(deliver_rows(&mut host, pane, &[5, 5]), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_counter_inside_the_match_does_not_create_new_instances
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_counter_inside_the_match_does_not_create_new_instances
 #[test]
 fn port_002_a_counter_inside_the_match_does_not_create_new_instances() {
     let (mut host, pane) = armed("try \\d+ of \\d+", "yes");
@@ -27,7 +27,7 @@ fn port_002_a_counter_inside_the_match_does_not_create_new_instances() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 2));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_full_delivery_queue_preserves_matched_decisions_and_literal_fifo_messages
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_full_delivery_queue_preserves_matched_decisions_and_literal_fifo_messages
 #[test]
 fn port_003_a_full_delivery_queue_preserves_matched_decisions_and_literal_fifo_messages() {
     let (mut host, pane) = armed("go", "literal  reply");
@@ -49,7 +49,7 @@ fn port_003_a_full_delivery_queue_preserves_matched_decisions_and_literal_fifo_m
     );
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_full_observed_absence_rearms_without_an_intermediate_rescan
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_full_observed_absence_rearms_without_an_intermediate_rescan
 #[test]
 fn port_004_a_full_observed_absence_rearms_without_an_intermediate_rescan() {
     let (mut host, pane) = armed("go", "yes");
@@ -59,7 +59,7 @@ fn port_004_a_full_observed_absence_rearms_without_an_intermediate_rescan() {
     assert_eq!(applied(&mut host), 2);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_greedy_key_can_still_adopt_a_fresh_loss_after_idle
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_greedy_key_can_still_adopt_a_fresh_loss_after_idle
 #[test]
 fn port_005_a_greedy_key_can_still_adopt_a_fresh_loss_after_idle() {
     let (mut host, pane) = armed(".*", "yes");
@@ -69,7 +69,7 @@ fn port_005_a_greedy_key_can_still_adopt_a_fresh_loss_after_idle() {
     assert_eq!(applied(&mut host), 2);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_growing_greedy_match_is_one_instance
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_growing_greedy_match_is_one_instance
 #[test]
 fn port_006_a_growing_greedy_match_is_one_instance() {
     let (mut host, pane) = armed("Working.*", "yes");
@@ -79,7 +79,7 @@ fn port_006_a_growing_greedy_match_is_one_instance() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 3));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_line_partly_written_matches_only_once_complete_and_once
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_line_partly_written_matches_only_once_complete_and_once
 #[test]
 fn port_007_a_line_partly_written_matches_only_once_complete_and_once() {
     let (mut host, pane) = armed("Continue\\? \\(y/n\\)", "y");
@@ -90,7 +90,7 @@ fn port_007_a_line_partly_written_matches_only_once_complete_and_once() {
     assert_eq!(applied(&mut host), 1);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_match_missing_for_the_settle_window_fires_again_when_it_returns
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_match_missing_for_the_settle_window_fires_again_when_it_returns
 #[test]
 fn port_008_a_match_missing_for_the_settle_window_fires_again_when_it_returns() {
     let (mut host, pane) = armed("go", "yes");
@@ -100,7 +100,7 @@ fn port_008_a_match_missing_for_the_settle_window_fires_again_when_it_returns() 
     assert_eq!((applied(&mut host), duplicates(&mut host)), (2, 0));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_match_returning_after_a_short_silent_gap_does_not_fire
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_match_returning_after_a_short_silent_gap_does_not_fire
 #[test]
 fn port_009_a_match_returning_after_a_short_silent_gap_does_not_fire() {
     let (mut host, pane) = armed("go", "yes");
@@ -110,7 +110,7 @@ fn port_009_a_match_returning_after_a_short_silent_gap_does_not_fire() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_match_returning_after_a_silent_gap_longer_than_the_settle_window_fires
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_match_returning_after_a_silent_gap_longer_than_the_settle_window_fires
 #[test]
 fn port_010_a_match_returning_after_a_silent_gap_longer_than_the_settle_window_fires() {
     let (mut host, pane) = armed("go", "yes");
@@ -120,7 +120,7 @@ fn port_010_a_match_returning_after_a_silent_gap_longer_than_the_settle_window_f
     assert_eq!(texts(&submissions), ["yes"]);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_new_instance_after_the_resize_window_fires
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_new_instance_after_the_resize_window_fires
 #[test]
 fn port_011_a_new_instance_after_the_resize_window_fires() {
     let (mut host, pane) = armed("go", "yes");
@@ -130,7 +130,7 @@ fn port_011_a_new_instance_after_the_resize_window_fires() {
     assert_eq!(texts(&submissions), ["yes"]);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_pane_restored_after_lost_output_keeps_its_admissions
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_pane_restored_after_lost_output_keeps_its_admissions
 #[test]
 fn port_012_a_pane_restored_after_lost_output_keeps_its_admissions() {
     let (mut host, pane) = armed("go", "yes");
@@ -140,14 +140,14 @@ fn port_012_a_pane_restored_after_lost_output_keeps_its_admissions() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_return_cancels_its_loss_before_another_erase
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_return_cancels_its_loss_before_another_erase
 #[test]
 fn port_013_a_return_cancels_its_loss_before_another_erase() {
     let (mut host, pane) = armed("go", "yes");
     assert_eq!(deliver_rows(&mut host, pane, &[8, 8, 8]), (1, 2));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_rule_added_while_matching_text_is_visible_adopts_it_silently
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_rule_added_while_matching_text_is_visible_adopts_it_silently
 #[test]
 fn port_014_a_rule_added_while_matching_text_is_visible_adopts_it_silently() {
     let (mut host, pane) = armed("go", "yes");
@@ -157,14 +157,14 @@ fn port_014_a_rule_added_while_matching_text_is_visible_adopts_it_silently() {
     assert!(filter_ids(&host, pane).contains(&rule_id(1)));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::a_streamed_line_fires_once_when_it_completes_and_scrolls
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::a_streamed_line_fires_once_when_it_completes_and_scrolls
 #[test]
 fn port_015_a_streamed_line_fires_once_when_it_completes_and_scrolls() {
     let (mut host, pane) = armed("go", "yes");
     assert_eq!(deliver_rows(&mut host, pane, &[4, 4, 4]), (1, 2));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::an_admitted_instance_stays_answered_across_temporary_ineligibility
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::an_admitted_instance_stays_answered_across_temporary_ineligibility
 #[test]
 fn port_016_an_admitted_instance_stays_answered_across_temporary_ineligibility() {
     let (mut host, pane) = armed("go", "yes");
@@ -181,7 +181,7 @@ fn port_016_an_admitted_instance_stays_answered_across_temporary_ineligibility()
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::an_ambiguous_return_retires_the_oldest_loss_first
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::an_ambiguous_return_retires_the_oldest_loss_first
 #[test]
 fn port_017_an_ambiguous_return_retires_the_oldest_loss_first() {
     let (mut host, pane) = armed("go", "yes");
@@ -192,7 +192,7 @@ fn port_017_an_ambiguous_return_retires_the_oldest_loss_first() {
     assert_eq!(applied(&mut host), 3);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::an_instance_that_scrolled_off_frees_its_slot_after_the_settle_window
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::an_instance_that_scrolled_off_frees_its_slot_after_the_settle_window
 #[test]
 fn port_018_an_instance_that_scrolled_off_frees_its_slot_after_the_settle_window() {
     let (mut host, pane) = armed("go", "yes");
@@ -202,7 +202,7 @@ fn port_018_an_instance_that_scrolled_off_frees_its_slot_after_the_settle_window
     assert_eq!(applied(&mut host), 4);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::an_unterminated_last_line_repainted_by_the_next_frame_fires_once
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::an_unterminated_last_line_repainted_by_the_next_frame_fires_once
 #[test]
 fn port_019_an_unterminated_last_line_repainted_by_the_next_frame_fires_once() {
     let (mut host, pane) = armed("Proceed", "yes");
@@ -211,7 +211,7 @@ fn port_019_an_unterminated_last_line_repainted_by_the_next_frame_fires_once() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::compiled_cache_evicts_computation_without_resetting_semantic_keys
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::compiled_cache_evicts_computation_without_resetting_semantic_keys
 #[test]
 fn port_020_compiled_cache_evicts_computation_without_resetting_semantic_keys() {
     let (mut host, pane) = armed("go", "yes");
@@ -224,7 +224,7 @@ fn port_020_compiled_cache_evicts_computation_without_resetting_semantic_keys() 
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::cursor_addressed_output_without_newlines_is_matched
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::cursor_addressed_output_without_newlines_is_matched
 #[test]
 fn port_021_cursor_addressed_output_without_newlines_is_matched() {
     let (mut host, pane) = armed("Allow\\?", "y");
@@ -232,7 +232,7 @@ fn port_021_cursor_addressed_output_without_newlines_is_matched() {
     assert_eq!(send_inputs(&submissions), [expected_spec(pane, "y")]);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::editing_the_regexp_adopts_visible_text_and_still_sees_new_text
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::editing_the_regexp_adopts_visible_text_and_still_sees_new_text
 #[test]
 fn port_022_editing_the_regexp_adopts_visible_text_and_still_sees_new_text() {
     let (mut host, pane) = armed("old", "yes");
@@ -243,7 +243,7 @@ fn port_022_editing_the_regexp_adopts_visible_text_and_still_sees_new_text() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (2, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::empty_and_whitespace_matches_never_create_instances
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::empty_and_whitespace_matches_never_create_instances
 #[test]
 fn port_023_empty_and_whitespace_matches_never_create_instances() {
     let (mut host, pane) = armed("\\s*", "yes");
@@ -253,7 +253,7 @@ fn port_023_empty_and_whitespace_matches_never_create_instances() {
     assert_eq!(applied(&mut host), 0);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::explicit_matching_cache_preserves_string_regex_defaults
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::explicit_matching_cache_preserves_string_regex_defaults
 #[test]
 fn port_024_explicit_matching_cache_preserves_string_regex_defaults() {
     let mut host = server_host();
@@ -269,7 +269,7 @@ fn port_024_explicit_matching_cache_preserves_string_regex_defaults() {
     assert_eq!(filter.rate_per_second, RATE_PER_SECOND);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::idle_before_erasure_is_not_part_of_the_missing_window
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::idle_before_erasure_is_not_part_of_the_missing_window
 #[test]
 fn port_025_idle_before_erasure_is_not_part_of_the_missing_window() {
     let (mut host, pane) = armed("go", "yes");
@@ -281,21 +281,21 @@ fn port_025_idle_before_erasure_is_not_part_of_the_missing_window() {
     assert_eq!(applied(&mut host), 1);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::independent_identical_lines_still_each_fire_without_a_cooldown
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::independent_identical_lines_still_each_fire_without_a_cooldown
 #[test]
 fn port_026_independent_identical_lines_still_each_fire_without_a_cooldown() {
     let (mut host, pane) = armed("go", "yes");
     assert_eq!(deliver_rows(&mut host, pane, &[1, 2, 3]), (3, 0));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::ink_frames_that_grow_and_scroll_the_view_do_not_refire
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::ink_frames_that_grow_and_scroll_the_view_do_not_refire
 #[test]
 fn port_027_ink_frames_that_grow_and_scroll_the_view_do_not_refire() {
     let (mut host, pane) = armed("go", "yes");
     assert_eq!(deliver_rows(&mut host, pane, &[3, 3, 3, 3]), (1, 3));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::ink_style_erase_and_rewrite_frames_do_not_refire
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::ink_style_erase_and_rewrite_frames_do_not_refire
 #[test]
 fn port_028_ink_style_erase_and_rewrite_frames_do_not_refire() {
     let (mut host, pane) = armed("go", "yes");
@@ -307,7 +307,7 @@ fn port_028_ink_style_erase_and_rewrite_frames_do_not_refire() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 2));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::keys_normalize_spacing_digits_and_length
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::keys_normalize_spacing_digits_and_length
 #[test]
 fn port_029_keys_normalize_spacing_digits_and_length() {
     let (mut host, pane) = armed("try.*", "yes");
@@ -319,7 +319,7 @@ fn port_029_keys_normalize_spacing_digits_and_length() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (2, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::later_losses_do_not_inherit_the_first_loss_deadline
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::later_losses_do_not_inherit_the_first_loss_deadline
 #[test]
 fn port_030_later_losses_do_not_inherit_the_first_loss_deadline() {
     let (mut host, pane) = armed("go", "yes");
@@ -331,7 +331,7 @@ fn port_030_later_losses_do_not_inherit_the_first_loss_deadline() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (2, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::main_screen_missing_admissions_do_not_age_on_the_alternate_screen
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::main_screen_missing_admissions_do_not_age_on_the_alternate_screen
 #[test]
 fn port_031_main_screen_missing_admissions_do_not_age_on_the_alternate_screen() {
     let (mut host, pane) = armed("go", "yes");
@@ -341,7 +341,7 @@ fn port_031_main_screen_missing_admissions_do_not_age_on_the_alternate_screen() 
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::matches_split_across_a_soft_wrap_are_found_once_at_any_width
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::matches_split_across_a_soft_wrap_are_found_once_at_any_width
 #[test]
 fn port_032_matches_split_across_a_soft_wrap_are_found_once_at_any_width() {
     let (mut host, pane) = armed("Do you want to proceed", "y");
@@ -353,7 +353,7 @@ fn port_032_matches_split_across_a_soft_wrap_are_found_once_at_any_width() {
     assert!(texts(&host.deliver_one(matched(pane, &rule_id(0), line, 5))).is_empty());
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::one_feed_split_after_newlines_does_not_expire_a_fresh_loss
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::one_feed_split_after_newlines_does_not_expire_a_fresh_loss
 #[test]
 fn port_033_one_feed_split_after_newlines_does_not_expire_a_fresh_loss() {
     let (mut host, pane) = armed("go", "yes");
@@ -361,7 +361,7 @@ fn port_033_one_feed_split_after_newlines_does_not_expire_a_fresh_loss() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::one_feed_split_at_byte_budget_does_not_expire_a_fresh_loss
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::one_feed_split_at_byte_budget_does_not_expire_a_fresh_loss
 #[test]
 fn port_034_one_feed_split_at_byte_budget_does_not_expire_a_fresh_loss() {
     let (mut host, pane) = armed("go", "yes");
@@ -371,7 +371,7 @@ fn port_034_one_feed_split_at_byte_budget_does_not_expire_a_fresh_loss() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::output_that_scrolls_away_inside_one_chunk_is_still_seen
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::output_that_scrolls_away_inside_one_chunk_is_still_seen
 #[test]
 fn port_035_output_that_scrolls_away_inside_one_chunk_is_still_seen() {
     let (mut host, pane) = armed("done", "yes");
@@ -379,7 +379,7 @@ fn port_035_output_that_scrolls_away_inside_one_chunk_is_still_seen() {
     assert_eq!(texts(&submissions), ["yes"]);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::relocating_one_occurrence_after_idle_does_not_refire
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::relocating_one_occurrence_after_idle_does_not_refire
 #[test]
 fn port_036_relocating_one_occurrence_after_idle_does_not_refire() {
     let (mut host, pane) = armed("go", "yes");
@@ -389,7 +389,7 @@ fn port_036_relocating_one_occurrence_after_idle_does_not_refire() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::resize_repaints_never_fire_including_lines_that_were_not_visible_before
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::resize_repaints_never_fire_including_lines_that_were_not_visible_before
 #[test]
 fn port_037_resize_repaints_never_fire_including_lines_that_were_not_visible_before() {
     let (mut host, pane) = armed("go", "yes");
@@ -399,7 +399,7 @@ fn port_037_resize_repaints_never_fire_including_lines_that_were_not_visible_bef
     assert_eq!(filter_ids(&host, pane), [rule_id(0)]);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::scope_keeps_agents_and_plain_terminals_distinct
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::scope_keeps_agents_and_plain_terminals_distinct
 #[test]
 fn port_038_scope_keeps_agents_and_plain_terminals_distinct() {
     let mut host = server_host();
@@ -414,14 +414,14 @@ fn port_038_scope_keeps_agents_and_plain_terminals_distinct() {
     assert_eq!(filter_ids(&host, shell), [rule_id(1), rule_id(2)]);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::scroll_regions_and_scroll_commands_that_move_text_do_not_refire
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::scroll_regions_and_scroll_commands_that_move_text_do_not_refire
 #[test]
 fn port_039_scroll_regions_and_scroll_commands_that_move_text_do_not_refire() {
     let (mut host, pane) = armed("go", "yes");
     assert_eq!(deliver_rows(&mut host, pane, &[7, 7]), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::simultaneous_identical_instances_each_fire_and_scrolling_keeps_them_answered
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::simultaneous_identical_instances_each_fire_and_scrolling_keeps_them_answered
 #[test]
 fn port_040_simultaneous_identical_instances_each_fire_and_scrolling_keeps_them_answered() {
     let (mut host, pane) = armed("go", "yes");
@@ -429,7 +429,7 @@ fn port_040_simultaneous_identical_instances_each_fire_and_scrolling_keeps_them_
     assert_eq!(deliver_rows(&mut host, pane, &[1, 2, 3]), (3, 3));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::slice_boundaries_inside_escape_sequences_and_utf8_are_safe
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::slice_boundaries_inside_escape_sequences_and_utf8_are_safe
 #[test]
 fn port_041_slice_boundaries_inside_escape_sequences_and_utf8_are_safe() {
     let (mut host, pane) = armed("caf", "r\u{e9}pondre \u{1f980}");
@@ -442,7 +442,7 @@ fn port_041_slice_boundaries_inside_escape_sequences_and_utf8_are_safe() {
     assert_eq!(texts(&submissions), ["r\u{e9}pondre \u{1f980}"]);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::the_alternate_screen_round_trip_does_not_refire_main_screen_text
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::the_alternate_screen_round_trip_does_not_refire_main_screen_text
 #[test]
 fn port_042_the_alternate_screen_round_trip_does_not_refire_main_screen_text() {
     let (mut host, pane) = armed("go", "yes");
@@ -452,7 +452,7 @@ fn port_042_the_alternate_screen_round_trip_does_not_refire_main_screen_text() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers.rs::validation_rejects_unstable_ids_multiline_messages_and_bad_regexps
+/// REQ: PORT:src/ilium-server/src/text_triggers.rs::validation_rejects_unstable_ids_multiline_messages_and_bad_regexps
 #[test]
 fn port_043_validation_rejects_unstable_ids_multiline_messages_and_bad_regexps() {
     let mut host = server_host();

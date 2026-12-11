@@ -47,7 +47,7 @@ fn keystrokes(submissions: &[Submission]) -> Vec<(NodeId, String)> {
         .collect()
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::claude_code_resume_full_session_prompt_yields_key_2
+/// REQ: PORT:src/ilium-detect/src/lib.rs::claude_code_resume_full_session_prompt_yields_key_2
 #[test]
 fn port_029_the_resume_dialog_is_answered_with_key_two() {
     let mut host = server_host();
@@ -64,7 +64,7 @@ fn port_029_the_resume_dialog_is_answered_with_key_two() {
     }
 }
 
-/// REQ: PORT:ilium-server/tests/live_agent_detection.rs::claude_resume_full_session_prompt_is_auto_answered
+/// REQ: PORT:src/ilium-server/tests/live_agent_detection.rs::claude_resume_full_session_prompt_is_auto_answered
 #[test]
 fn port_029_a_claude_pane_with_the_dialog_is_auto_answered_once() {
     let mut host = server_host();
@@ -77,7 +77,7 @@ fn port_029_a_claude_pane_with_the_dialog_is_auto_answered_once() {
     assert!(keystrokes(&host.deliver_one(screen_changed(pane))).is_empty());
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::resume_prompt_does_not_match_for_codex
+/// REQ: PORT:src/ilium-detect/src/lib.rs::resume_prompt_does_not_match_for_codex
 #[test]
 fn port_029_the_dialog_is_not_answered_for_codex() {
     let mut host = server_host();
@@ -89,7 +89,7 @@ fn port_029_the_dialog_is_not_answered_for_codex() {
     assert!(keystrokes(&host.deliver_one(screen_changed(pane))).is_empty());
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::resume_prompt_wording_quoted_in_transcript_does_not_match
+/// REQ: PORT:src/ilium-detect/src/lib.rs::resume_prompt_wording_quoted_in_transcript_does_not_match
 #[test]
 fn port_029_quoted_dialog_wording_is_not_answered() {
     let mut host = server_host();
@@ -101,7 +101,7 @@ fn port_029_quoted_dialog_wording_is_not_answered() {
     assert!(keystrokes(&host.deliver_one(screen_changed(pane))).is_empty());
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::plain_shell_has_no_interstitial_prompt
+/// REQ: PORT:src/ilium-detect/src/lib.rs::plain_shell_has_no_interstitial_prompt
 #[test]
 fn port_029_a_plain_shell_has_no_interstitial_prompt() {
     let mut host = server_host();

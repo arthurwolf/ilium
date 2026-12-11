@@ -46,7 +46,7 @@ fn picker_with(count: usize) -> FakeHost {
 
 // ---- app.rs menu ports ----
 
-/// REQ: PORT:ilium-client/src/app.rs::context_menu_paste_preserves_its_target_pane_and_bracketed_paste_contract
+/// REQ: PORT:src/ilium-client/src/app.rs::context_menu_paste_preserves_its_target_pane_and_bracketed_paste_contract
 #[test]
 fn port_internal_menu_commands_name_the_pane_they_were_opened_on() {
     let mut host = client_host();
@@ -66,7 +66,7 @@ fn port_internal_menu_commands_name_the_pane_they_were_opened_on() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::context_menu_paste_preserves_its_target_pane_and_bracketed_paste_contract
+/// REQ: PORT:src/ilium-client/src/app.rs::context_menu_paste_preserves_its_target_pane_and_bracketed_paste_contract
 #[test]
 fn port_internal_pasted_text_is_never_added_to_the_clipboard_by_a_menu_command() {
     let mut host = client_host();
@@ -77,7 +77,7 @@ fn port_internal_pasted_text_is_never_added_to_the_clipboard_by_a_menu_command()
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::editor_right_click_captures_the_physical_source_line_and_opens_its_menu
+/// REQ: PORT:src/ilium-client/src/app.rs::editor_right_click_captures_the_physical_source_line_and_opens_its_menu
 #[test]
 fn port_internal_editor_menu_opens_with_entries_for_the_captured_line() {
     let mut host = client_host();
@@ -92,7 +92,7 @@ fn port_internal_editor_menu_opens_with_entries_for_the_captured_line() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::editor_right_click_on_an_existing_path_offers_open_externally
+/// REQ: PORT:src/ilium-client/src/app.rs::editor_right_click_on_an_existing_path_offers_open_externally
 #[test]
 fn port_internal_editor_menu_on_an_existing_path_offers_open_externally() {
     let mut host = client_host();
@@ -105,7 +105,7 @@ fn port_internal_editor_menu_on_an_existing_path_offers_open_externally() {
         .any(|label| label.contains("externally")));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::editor_right_click_on_an_existing_path_offers_open_externally
+/// REQ: PORT:src/ilium-client/src/app.rs::editor_right_click_on_an_existing_path_offers_open_externally
 #[test]
 fn port_internal_editor_menu_on_a_missing_path_does_not_offer_open_externally() {
     let mut host = client_host();
@@ -117,7 +117,7 @@ fn port_internal_editor_menu_on_a_missing_path_does_not_offer_open_externally() 
         .any(|label| label.contains("externally")));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::right_click_on_an_existing_file_offers_editor_and_external_open_actions
+/// REQ: PORT:src/ilium-client/src/app.rs::right_click_on_an_existing_file_offers_editor_and_external_open_actions
 #[test]
 fn port_internal_terminal_menu_on_an_existing_file_offers_editor_and_external_open() {
     let mut host = client_host();
@@ -137,7 +137,7 @@ fn port_internal_terminal_menu_on_an_existing_file_offers_editor_and_external_op
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::right_click_on_an_existing_file_offers_editor_and_external_open_actions
+/// REQ: PORT:src/ilium-client/src/app.rs::right_click_on_an_existing_file_offers_editor_and_external_open_actions
 #[test]
 fn port_internal_terminal_menu_on_a_missing_file_offers_no_open_actions() {
     let mut host = client_host();
@@ -154,7 +154,7 @@ fn port_internal_terminal_menu_on_a_missing_file_offers_no_open_actions() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/context_menu_layout.rs::empty_and_zero_height_menus_have_no_selectable_rows
+/// REQ: PORT:src/ilium-client/src/context_menu_layout.rs::empty_and_zero_height_menus_have_no_selectable_rows
 #[test]
 fn port_internal_an_unknown_menu_has_no_selectable_rows() {
     let mut host = client_host();
@@ -164,7 +164,7 @@ fn port_internal_an_unknown_menu_has_no_selectable_rows() {
     assert!(host.menu_items(context).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/context_menu_layout.rs::empty_and_zero_height_menus_have_no_selectable_rows
+/// REQ: PORT:src/ilium-client/src/context_menu_layout.rs::empty_and_zero_height_menus_have_no_selectable_rows
 #[test]
 fn port_internal_a_zero_height_view_renders_no_rows() {
     let mut host = open_picker(&["abc"]);
@@ -174,7 +174,7 @@ fn port_internal_a_zero_height_view_renders_no_rows() {
 
 // ---- paste_cursor.rs ports: what a bounded replay of text into a pane may do to the clipboard ----
 
-/// REQ: PORT:ilium-client/src/paste_cursor.rs::animation_text_prompt_replay_is_bounded_and_trims_only_trailing_line_endings
+/// REQ: PORT:src/ilium-client/src/paste_cursor.rs::animation_text_prompt_replay_is_bounded_and_trims_only_trailing_line_endings
 #[test]
 fn port_internal_copy_trims_nothing_inside_the_text_and_replay_stays_bounded() {
     let mut host = open_picker(&["line one\nstill the same line"]);
@@ -183,7 +183,7 @@ fn port_internal_copy_trims_nothing_inside_the_text_and_replay_stays_bounded() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/paste_cursor.rs::bounded_replay_keeps_the_original_input_lease_until_all_keys_are_dispatched
+/// REQ: PORT:src/ilium-client/src/paste_cursor.rs::bounded_replay_keeps_the_original_input_lease_until_all_keys_are_dispatched
 #[test]
 fn port_internal_the_original_candidate_survives_until_the_copy_is_dispatched() {
     let mut host = open_picker(&["original keeps its lease"]);
@@ -195,7 +195,7 @@ fn port_internal_the_original_candidate_survives_until_the_copy_is_dispatched() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/paste_cursor.rs::completed_replay_retires_original_input_on_the_cpu_bank
+/// REQ: PORT:src/ilium-client/src/paste_cursor.rs::completed_replay_retires_original_input_on_the_cpu_bank
 #[test]
 fn port_internal_a_completed_copy_leaves_no_failure_behind() {
     let mut host = open_picker(&["done"]);
@@ -205,7 +205,7 @@ fn port_internal_a_completed_copy_leaves_no_failure_behind() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/paste_cursor.rs::interrupted_replay_failure_retains_full_paste_and_reports_consumed_prefix
+/// REQ: PORT:src/ilium-client/src/paste_cursor.rs::interrupted_replay_failure_retains_full_paste_and_reports_consumed_prefix
 #[test]
 fn port_internal_a_failed_copy_reports_the_error_and_keeps_the_full_candidate() {
     let mut host = open_picker(&["whole paste"]);
@@ -218,7 +218,7 @@ fn port_internal_a_failed_copy_reports_the_error_and_keeps_the_full_candidate() 
     assert_eq!(host.clipboard().last_text().as_deref(), Some("whole paste"));
 }
 
-/// REQ: PORT:ilium-client/src/paste_cursor.rs::replay_chunk_respects_the_interactive_turn_key_ceiling
+/// REQ: PORT:src/ilium-client/src/paste_cursor.rs::replay_chunk_respects_the_interactive_turn_key_ceiling
 #[test]
 fn port_internal_a_long_candidate_is_copied_whole_in_one_turn() {
     let long = "x".repeat(4096);
@@ -233,7 +233,7 @@ fn port_internal_a_long_candidate_is_copied_whole_in_one_turn() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/paste_cursor.rs::retirement_refusal_preserves_the_untouched_original_paste
+/// REQ: PORT:src/ilium-client/src/paste_cursor.rs::retirement_refusal_preserves_the_untouched_original_paste
 #[test]
 fn port_internal_a_refused_copy_leaves_the_clipboard_untouched() {
     let mut host = open_picker(&["untouched"]);
@@ -243,7 +243,7 @@ fn port_internal_a_refused_copy_leaves_the_clipboard_untouched() {
     assert_eq!(host.clipboard().last_text(), None);
 }
 
-/// REQ: PORT:ilium-client/src/paste_cursor.rs::trailing_cr_and_empty_paste_do_not_require_another_source_event
+/// REQ: PORT:src/ilium-client/src/paste_cursor.rs::trailing_cr_and_empty_paste_do_not_require_another_source_event
 #[test]
 fn port_internal_an_empty_candidate_copies_zero_characters_without_another_event() {
     let mut host = open_picker(&[""]);
@@ -253,7 +253,7 @@ fn port_internal_an_empty_candidate_copies_zero_characters_without_another_event
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/paste_cursor.rs::unicode_prefix_and_crlf_are_complete_at_each_yield_boundary
+/// REQ: PORT:src/ilium-client/src/paste_cursor.rs::unicode_prefix_and_crlf_are_complete_at_each_yield_boundary
 #[test]
 fn port_internal_unicode_and_crlf_candidates_are_copied_complete() {
     let mut host = open_picker(&["雪é\u{1f600}", "a\r\nb"]);
@@ -268,7 +268,7 @@ fn port_internal_unicode_and_crlf_candidates_are_copied_complete() {
 
 // ---- smart_copy_selection.rs ports: copy slots ----
 
-/// REQ: PORT:ilium-client/src/smart_copy_selection.rs::blocked_cpu_selected_copy_reserves_global_fifo_before_read_and_later_write
+/// REQ: PORT:src/ilium-client/src/smart_copy_selection.rs::blocked_cpu_selected_copy_reserves_global_fifo_before_read_and_later_write
 #[test]
 fn port_internal_copies_reach_the_clipboard_in_pick_order() {
     let mut host = picker_with(3);
@@ -279,7 +279,7 @@ fn port_internal_copies_reach_the_clipboard_in_pick_order() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_selection.rs::cancelled_unprepared_copy_explicitly_fails_slot_before_following_read
+/// REQ: PORT:src/ilium-client/src/smart_copy_selection.rs::cancelled_unprepared_copy_explicitly_fails_slot_before_following_read
 #[test]
 fn port_internal_a_cancelled_picker_copies_nothing_and_a_later_pick_still_works() {
     let mut host = picker_with(2);
@@ -290,7 +290,7 @@ fn port_internal_a_cancelled_picker_copies_nothing_and_a_later_pick_still_works(
     assert_eq!(host.clipboard().last_text().as_deref(), Some("after"));
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_selection.rs::closed_bank_returns_original_and_explicit_slot_error_without_copy_claim
+/// REQ: PORT:src/ilium-client/src/smart_copy_selection.rs::closed_bank_returns_original_and_explicit_slot_error_without_copy_claim
 #[test]
 fn port_internal_a_closed_clipboard_reports_an_error_and_no_copy_claim() {
     let mut host = open_picker(&["kept"]);
@@ -300,7 +300,7 @@ fn port_internal_a_closed_clipboard_reports_an_error_and_no_copy_claim() {
     assert!(!status_contains(&out, "Copied"), "{out:?}");
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_selection.rs::earlier_cleanup_error_keeps_original_deadline_custody_and_native_slot_failure
+/// REQ: PORT:src/ilium-client/src/smart_copy_selection.rs::earlier_cleanup_error_keeps_original_deadline_custody_and_native_slot_failure
 #[test]
 fn port_internal_an_earlier_failure_does_not_poison_the_next_copy() {
     let mut host = picker_with(2);
@@ -315,7 +315,7 @@ fn port_internal_an_earlier_failure_does_not_poison_the_next_copy() {
     assert_eq!(host.clipboard().last_text().as_deref(), Some("candidate-2"));
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_selection.rs::ninth_global_slot_refusal_preserves_identical_original_and_all_eight_failures_ack_in_order
+/// REQ: PORT:src/ilium-client/src/smart_copy_selection.rs::ninth_global_slot_refusal_preserves_identical_original_and_all_eight_failures_ack_in_order
 #[test]
 fn port_internal_nine_consecutive_failures_each_report_their_own_error_in_order() {
     let mut host = picker_with(9);
@@ -348,7 +348,7 @@ fn model_host(rows: &[&str]) -> (FakeHost, u64) {
     (host, pane)
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_workers.rs::full_receiver_preserves_order_in_owned_mailbox_without_blocking_callback
+/// REQ: PORT:src/ilium-client/src/smart_copy_workers.rs::full_receiver_preserves_order_in_owned_mailbox_without_blocking_callback
 #[test]
 fn port_internal_many_model_lines_keep_their_order_and_never_block() {
     let (mut host, pane) = model_host(&["one", "two", "three"]);
@@ -357,7 +357,7 @@ fn port_internal_many_model_lines_keep_their_order_and_never_block() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_workers.rs::full_terminal_delivery_queue_returns_new_original_without_starting_it
+/// REQ: PORT:src/ilium-client/src/smart_copy_workers.rs::full_terminal_delivery_queue_returns_new_original_without_starting_it
 #[test]
 fn port_internal_a_second_request_while_busy_starts_no_second_model_call() {
     let (mut host, pane) = model_host(&["one"]);
@@ -369,7 +369,7 @@ fn port_internal_a_second_request_while_busy_starts_no_second_model_call() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_workers.rs::invoked_usage_empty_prefix_failure_and_panic_streams_never_replay
+/// REQ: PORT:src/ilium-client/src/smart_copy_workers.rs::invoked_usage_empty_prefix_failure_and_panic_streams_never_replay
 #[test]
 fn port_internal_a_failed_model_call_offers_no_replayed_candidates_and_copies_nothing() {
     let (mut host, pane) = model_host(&["one"]);
@@ -379,7 +379,7 @@ fn port_internal_a_failed_model_call_offers_no_replayed_candidates_and_copies_no
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_workers.rs::oversized_physical_capture_returns_original_before_provider_execution
+/// REQ: PORT:src/ilium-client/src/smart_copy_workers.rs::oversized_physical_capture_returns_original_before_provider_execution
 #[test]
 fn port_internal_an_oversized_screen_makes_no_model_request_with_the_whole_capture() {
     let huge = "w".repeat(200_000);
@@ -399,7 +399,7 @@ fn port_internal_an_oversized_screen_makes_no_model_request_with_the_whole_captu
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_workers.rs::progress_coalesces_but_semantic_overflow_cannot_claim_finished
+/// REQ: PORT:src/ilium-client/src/smart_copy_workers.rs::progress_coalesces_but_semantic_overflow_cannot_claim_finished
 #[test]
 fn port_internal_a_reply_is_never_shown_as_more_than_three_candidates() {
     let (mut host, pane) = model_host(&["a", "b", "c", "d", "e"]);
@@ -409,7 +409,7 @@ fn port_internal_a_reply_is_never_shown_as_more_than_three_candidates() {
     assert!(lines.len() <= 3, "{lines:?}");
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_workers.rs::refused_host_probe_arms_a_date_without_self_retry_or_provider_call
+/// REQ: PORT:src/ilium-client/src/smart_copy_workers.rs::refused_host_probe_arms_a_date_without_self_retry_or_provider_call
 #[test]
 fn port_internal_a_refused_model_call_is_not_retried_by_the_plugin() {
     let (mut host, pane) = model_host(&["one"]);
@@ -418,7 +418,7 @@ fn port_internal_a_refused_model_call_is_not_retried_by_the_plugin() {
     assert_eq!(host.inference().requests().len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_workers.rs::two_retiring_blocked_bodies_bound_new_stream_admission_until_real_exit
+/// REQ: PORT:src/ilium-client/src/smart_copy_workers.rs::two_retiring_blocked_bodies_bound_new_stream_admission_until_real_exit
 #[test]
 fn port_internal_repeated_requests_stay_bounded_by_settling() {
     let (mut host, pane) = model_host(&["one"]);
@@ -431,7 +431,7 @@ fn port_internal_repeated_requests_stay_bounded_by_settling() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_workers.rs::unsafe_host_namespace_error_is_terminal_before_stream_invocation
+/// REQ: PORT:src/ilium-client/src/smart_copy_workers.rs::unsafe_host_namespace_error_is_terminal_before_stream_invocation
 #[test]
 fn port_internal_a_namespace_error_is_terminal_and_makes_one_request_at_most() {
     let (mut host, pane) = model_host(&["one"]);
@@ -443,7 +443,7 @@ fn port_internal_a_namespace_error_is_terminal_and_makes_one_request_at_most() {
 
 // ---- pty_tui_smoke.rs port ----
 
-/// REQ: PORT:ilium/tests/pty_tui_smoke.rs::right_click_restart_reloads_only_the_client_and_preserves_the_server
+/// REQ: PORT:src/ilium/tests/pty_tui_smoke.rs::right_click_restart_reloads_only_the_client_and_preserves_the_server
 #[test]
 fn port_internal_the_server_side_keeps_working_after_the_client_side_is_rebuilt() {
     let (server, _pane) = server_showing(&["src/lib.rs"]);

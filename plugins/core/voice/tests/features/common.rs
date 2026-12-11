@@ -20,9 +20,9 @@ pub fn workspace_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-/// The user guide of voice control (src/docs/voice.md), the source of the existing behaviour.
+/// The user guide of voice control (docs/user/voice.md), the source of the existing behaviour.
 pub fn user_guide() -> String {
-    let path = workspace_root().join("src/docs/voice.md");
+    let path = workspace_root().join("docs/user/voice.md");
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("guide {path:?}: {error}"))
 }
 

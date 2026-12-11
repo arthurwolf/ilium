@@ -1,34 +1,34 @@
-//! Twins of the tests of ilium-client/src/value_scene.rs.
+//! Twins of the tests of src/ilium-client/src/value_scene.rs.
 
 use crate::common::*;
 use ilium_plugin_sdk::types::ErrorCode;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/src/value_scene.rs::changed_option_identity_is_rejected_instead_of_using_stale_index
+/// REQ: PORT:src/ilium-client/src/value_scene.rs::changed_option_identity_is_rejected_instead_of_using_stale_index
 #[test]
 fn changed_option_identity_is_rejected_instead_of_using_stale_index_twin() {
     scene_rows_hold();
 }
 
-/// REQ: PORT:ilium-client/src/value_scene.rs::direct_choice_revalidates_live_disabled_state
+/// REQ: PORT:src/ilium-client/src/value_scene.rs::direct_choice_revalidates_live_disabled_state
 #[test]
 fn direct_choice_revalidates_live_disabled_state_twin() {
     scene_rows_hold();
 }
 
-/// REQ: PORT:ilium-client/src/value_scene.rs::full_list_keeps_disabled_choices_in_original_order
+/// REQ: PORT:src/ilium-client/src/value_scene.rs::full_list_keeps_disabled_choices_in_original_order
 #[test]
 fn full_list_keeps_disabled_choices_in_original_order_twin() {
     scene_rows_hold();
 }
 
-/// REQ: PORT:ilium-client/src/value_scene.rs::numeric_entry_does_not_apply_to_boolean_or_text_controls
+/// REQ: PORT:src/ilium-client/src/value_scene.rs::numeric_entry_does_not_apply_to_boolean_or_text_controls
 #[test]
 fn numeric_entry_does_not_apply_to_boolean_or_text_controls_twin() {
     places_hold();
 }
 
-/// REQ: PORT:ilium-client/src/value_scene.rs::typed_numbers_keep_intermediates_and_reject_bounds_before_domain_clamping
+/// REQ: PORT:src/ilium-client/src/value_scene.rs::typed_numbers_keep_intermediates_and_reject_bounds_before_domain_clamping
 #[test]
 fn typed_numbers_keep_intermediates_and_reject_bounds_before_domain_clamping_twin() {
     let mut host = activated_client();

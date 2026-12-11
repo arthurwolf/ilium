@@ -1,4 +1,4 @@
-//! Twin of ilium/tests/worktree_cli.rs: what the `new-pane --worktree` request does once the
+//! Twin of src/ilium/tests/worktree_cli.rs: what the `new-pane --worktree` request does once the
 //! plugin owns worktree creation (the service `create`, the same server path as the command).
 
 use serde_json::json;
@@ -20,7 +20,7 @@ fn host_with_setup() -> ilium_plugin_sdk::testing::FakeHost {
     host
 }
 
-/// REQ: F-067, F-071, PORT:ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
+/// REQ: F-067, F-071, PORT:src/ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
 #[test]
 fn port_067_the_request_creates_the_worktree_beside_the_project_on_the_requested_branch() {
     let mut host = host_with_setup();
@@ -33,7 +33,7 @@ fn port_067_the_request_creates_the_worktree_beside_the_project_on_the_requested
     );
 }
 
-/// REQ: F-067, PORT:ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
+/// REQ: F-067, PORT:src/ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
 #[test]
 fn port_067_the_agent_pane_starts_in_the_new_worktree() {
     let mut host = host_with_setup();
@@ -43,7 +43,7 @@ fn port_067_the_agent_pane_starts_in_the_new_worktree() {
     assert!(cwd_text(&panes[0]).contains("/tmp/isolated/project.worktrees/agent-cli-test"));
 }
 
-/// REQ: F-067, PORT:ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
+/// REQ: F-067, PORT:src/ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
 #[test]
 fn port_067_the_pane_owns_the_registered_worktree_with_its_branch() {
     let mut host = host_with_setup();
@@ -59,7 +59,7 @@ fn port_067_the_pane_owns_the_registered_worktree_with_its_branch() {
     );
 }
 
-/// REQ: F-071, PORT:ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
+/// REQ: F-071, PORT:src/ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
 #[test]
 fn port_071_the_setup_runs_in_the_worktree_after_git_and_before_the_agent_pane() {
     let mut host = host_with_setup();
@@ -89,7 +89,7 @@ fn port_071_the_setup_runs_in_the_worktree_after_git_and_before_the_agent_pane()
         .process_before_submission("sh", "create-pane"));
 }
 
-/// REQ: F-067, PORT:ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
+/// REQ: F-067, PORT:src/ilium/tests/worktree_cli.rs::new_pane_worktree_cli_creates_owned_workspace_and_rejects_collision
 #[test]
 fn port_067_a_second_request_for_the_same_branch_is_refused_and_creates_no_second_worktree() {
     let mut host = host_with_setup();

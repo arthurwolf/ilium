@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/worktree_dialog.rs: the defaults and checks the dialog applied are
+//! Twins of src/ilium-client/src/worktree_dialog.rs: the defaults and checks the dialog applied are
 //! decided by the server side of the plugin when the request arrives (branch, base, path, setup).
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -9,7 +9,7 @@ use crate::support::*;
 
 const PROJECT: &str = "/projects/acme";
 
-/// REQ: F-067, PORT:ilium-client/src/worktree_dialog.rs::loads_facts_and_creates_collision_free_branch_in_main_sibling
+/// REQ: F-067, PORT:src/ilium-client/src/worktree_dialog.rs::loads_facts_and_creates_collision_free_branch_in_main_sibling
 #[test]
 fn port_067_a_default_request_gets_a_collision_free_branch_a_base_of_the_checkout_and_a_main_sibling_path(
 ) {
@@ -22,7 +22,7 @@ fn port_067_a_default_request_gets_a_collision_free_branch_a_base_of_the_checkou
     assert_eq!(arguments[5], "topic");
 }
 
-/// REQ: F-067, PORT:ilium-client/src/worktree_dialog.rs::default_path_preserves_inserted_placeholder_literals_in_repository_name
+/// REQ: F-067, PORT:src/ilium-client/src/worktree_dialog.rs::default_path_preserves_inserted_placeholder_literals_in_repository_name
 #[test]
 fn port_067_a_placeholder_text_inside_the_repository_name_is_kept_literally_in_the_path() {
     let mut host = server_host_at("/projects/{branch_slug}-repo");
@@ -34,7 +34,7 @@ fn port_067_a_placeholder_text_inside_the_repository_name_is_kept_literally_in_t
     );
 }
 
-/// REQ: F-071, PORT:ilium-client/src/worktree_dialog.rs::configured_setup_is_sent_with_new_worktree_only
+/// REQ: F-071, PORT:src/ilium-client/src/worktree_dialog.rs::configured_setup_is_sent_with_new_worktree_only
 #[test]
 fn port_071_the_configured_setup_runs_for_a_new_worktree() {
     let mut host = server_host_at(PROJECT);
@@ -55,7 +55,7 @@ fn port_071_the_configured_setup_runs_for_a_new_worktree() {
     assert_eq!(shell[0].arguments, ["-c", "printf ready > setup-result"]);
 }
 
-/// REQ: F-071, PORT:ilium-client/src/worktree_dialog.rs::configured_setup_is_sent_with_new_worktree_only
+/// REQ: F-071, PORT:src/ilium-client/src/worktree_dialog.rs::configured_setup_is_sent_with_new_worktree_only
 #[test]
 fn port_071_the_configured_setup_does_not_run_for_an_existing_worktree() {
     let mut host = server_host_at(PROJECT);
@@ -74,7 +74,7 @@ fn port_071_the_configured_setup_does_not_run_for_an_existing_worktree() {
         .all(|call| call.program != "sh"));
 }
 
-/// REQ: F-072, F-071, PORT:ilium-client/src/worktree_dialog.rs::oversized_setup_is_rejected_before_submission
+/// REQ: F-072, F-071, PORT:src/ilium-client/src/worktree_dialog.rs::oversized_setup_is_rejected_before_submission
 #[test]
 fn port_072_a_setup_command_of_8193_bytes_is_refused_and_names_the_limit_8192() {
     let mut host = server_host_at(PROJECT);
@@ -89,7 +89,7 @@ fn port_072_a_setup_command_of_8193_bytes_is_refused_and_names_the_limit_8192() 
         .all(|call| call.program != "sh"));
 }
 
-/// REQ: F-072, F-067, PORT:ilium-client/src/worktree_dialog.rs::git_defaults_set_branch_base_path_and_close_policy_without_overwriting_manual_branch
+/// REQ: F-072, F-067, PORT:src/ilium-client/src/worktree_dialog.rs::git_defaults_set_branch_base_path_and_close_policy_without_overwriting_manual_branch
 #[test]
 fn port_072_prefix_template_and_default_base_decide_branch_path_and_base_of_a_default_request() {
     let mut host = server_host_at(PROJECT);
@@ -109,7 +109,7 @@ fn port_072_prefix_template_and_default_base_decide_branch_path_and_base_of_a_de
     assert_eq!(arguments[5], "main");
 }
 
-/// REQ: F-072, F-070, PORT:ilium-client/src/worktree_dialog.rs::git_defaults_set_branch_base_path_and_close_policy_without_overwriting_manual_branch
+/// REQ: F-072, F-070, PORT:src/ilium-client/src/worktree_dialog.rs::git_defaults_set_branch_base_path_and_close_policy_without_overwriting_manual_branch
 #[test]
 fn port_072_the_close_policy_default_is_stored_and_read_back() {
     let mut host: FakeHost = server_host_at(PROJECT);
@@ -125,7 +125,7 @@ fn port_072_the_close_policy_default_is_stored_and_read_back() {
     );
 }
 
-/// REQ: F-067, PORT:ilium-client/src/worktree_dialog.rs::git_defaults_set_branch_base_path_and_close_policy_without_overwriting_manual_branch
+/// REQ: F-067, PORT:src/ilium-client/src/worktree_dialog.rs::git_defaults_set_branch_base_path_and_close_policy_without_overwriting_manual_branch
 #[test]
 fn port_067_a_branch_given_in_the_request_is_never_replaced_by_the_prefix_default() {
     let mut host = server_host_at(PROJECT);
@@ -135,7 +135,7 @@ fn port_067_a_branch_given_in_the_request_is_never_replaced_by_the_prefix_defaul
     assert_eq!(add_arguments(&mut host)[3], "custom/topic");
 }
 
-/// REQ: F-067, PORT:ilium-client/src/worktree_dialog.rs::manual_branch_survives_prompt_changes_and_duplicate_is_rejected
+/// REQ: F-067, PORT:src/ilium-client/src/worktree_dialog.rs::manual_branch_survives_prompt_changes_and_duplicate_is_rejected
 #[test]
 fn port_067_a_manual_branch_is_used_as_typed() {
     let mut host = server_host_at(PROJECT);
@@ -144,7 +144,7 @@ fn port_067_a_manual_branch_is_used_as_typed() {
     assert_eq!(add_arguments(&mut host)[3], "agent/my-choice");
 }
 
-/// REQ: F-067, PORT:ilium-client/src/worktree_dialog.rs::manual_branch_survives_prompt_changes_and_duplicate_is_rejected
+/// REQ: F-067, PORT:src/ilium-client/src/worktree_dialog.rs::manual_branch_survives_prompt_changes_and_duplicate_is_rejected
 #[test]
 fn port_067_a_branch_that_already_exists_is_refused_and_git_is_not_asked_to_add() {
     let mut host = server_host_at(PROJECT);
@@ -154,7 +154,7 @@ fn port_067_a_branch_that_already_exists_is_refused_and_git_is_not_asked_to_add(
     assert!(create_panes(&submitted).is_empty());
 }
 
-/// REQ: F-067, PORT:ilium-client/src/worktree_dialog.rs::path_overlap_and_occupied_existing_are_blocked
+/// REQ: F-067, PORT:src/ilium-client/src/worktree_dialog.rs::path_overlap_and_occupied_existing_are_blocked
 #[test]
 fn port_067_a_path_inside_the_main_checkout_is_refused() {
     let mut host = server_host_at(PROJECT);
@@ -167,7 +167,7 @@ fn port_067_a_path_inside_the_main_checkout_is_refused() {
     assert!(create_panes(&submitted).is_empty());
 }
 
-/// REQ: F-068, PORT:ilium-client/src/worktree_dialog.rs::path_overlap_and_occupied_existing_are_blocked
+/// REQ: F-068, PORT:src/ilium-client/src/worktree_dialog.rs::path_overlap_and_occupied_existing_are_blocked
 #[test]
 fn port_068_an_existing_worktree_with_a_live_agent_is_refused_and_a_free_one_is_accepted() {
     let mut host = server_host_at(PROJECT);
@@ -189,7 +189,7 @@ fn port_068_an_existing_worktree_with_a_live_agent_is_refused_and_a_free_one_is_
     assert_eq!(create_panes(&host.submitted()).len(), before + 1);
 }
 
-/// REQ: F-067, F-072, PORT:ilium-client/src/worktree_dialog.rs::template_slashes_become_the_platform_separator_without_touching_other_text
+/// REQ: F-067, F-072, PORT:src/ilium-client/src/worktree_dialog.rs::template_slashes_become_the_platform_separator_without_touching_other_text
 #[test]
 fn port_067_on_windows_the_forward_slashes_of_the_template_become_backslashes() {
     let mut host = server_host_at(r"C:\repos\app");
@@ -207,7 +207,7 @@ fn port_067_on_windows_the_forward_slashes_of_the_template_become_backslashes() 
     );
 }
 
-/// REQ: F-067, F-072, PORT:ilium-client/src/worktree_dialog.rs::template_slashes_become_the_platform_separator_without_touching_other_text
+/// REQ: F-067, F-072, PORT:src/ilium-client/src/worktree_dialog.rs::template_slashes_become_the_platform_separator_without_touching_other_text
 #[test]
 fn port_067_on_linux_the_template_path_is_unchanged() {
     let mut host = server_host_at("/repos/app");
@@ -221,7 +221,7 @@ fn port_067_on_linux_the_template_path_is_unchanged() {
     assert_eq!(add_arguments(&mut host)[4], "/repos/app/.ilium/worktrees/x");
 }
 
-/// REQ: PORT:ilium-client/src/connection.rs::accepted_dialog_error_owner_survives_stale_same_kind_response
+/// REQ: PORT:src/ilium-client/src/connection.rs::accepted_dialog_error_owner_survives_stale_same_kind_response
 #[test]
 fn port_067_a_refused_request_is_not_revived_by_a_repeat_and_does_not_block_the_next_one() {
     let mut host = server_host_at(PROJECT);

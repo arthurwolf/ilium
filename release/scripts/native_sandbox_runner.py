@@ -123,7 +123,7 @@ def main(argv=None):
             raise ValueError('native sandbox artifact identity or architecture differs')
         binary = artifact_directory / 'sandbox' / artifact['filename']
         helper = args.helper.absolute()
-        source = args.workspace.resolve(strict=True).parent / 'ilium-platform/tests/native_animation_sandbox.rs'
+        source = args.workspace.resolve(strict=True).parent / 'src/ilium-platform/tests/native_animation_sandbox.rs'
         if (sha(binary) != artifact.get('sha256') or sha(helper) != artifact.get('helper_sha256')
                 or sha(source) != artifact.get('source_sha256')):
             raise ValueError('native sandbox executable, helper or test source checksum differs')

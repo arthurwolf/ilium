@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/completed_agent_action.rs::omits_the_action_when_the_pane_has_no_inner_cells
+/// REQ: PORT:src/ilium-client/src/completed_agent_action.rs::omits_the_action_when_the_pane_has_no_inner_cells
 #[test]
 fn port_completed_agent_action_omits_the_action_when_the_pane_has_no_inner_cells() {
     check(
@@ -28,7 +28,7 @@ fn port_completed_agent_action_omits_the_action_when_the_pane_has_no_inner_cells
     );
 }
 
-/// REQ: PORT:ilium-client/src/completed_agent_action.rs::reserves_the_full_bottom_inner_row_for_the_close_action
+/// REQ: PORT:src/ilium-client/src/completed_agent_action.rs::reserves_the_full_bottom_inner_row_for_the_close_action
 #[test]
 fn port_completed_agent_action_reserves_the_full_bottom_inner_row_for_the_close_action() {
     check(

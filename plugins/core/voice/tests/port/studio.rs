@@ -1,4 +1,4 @@
-//! Twins of `ilium-client/src/onboarding/studio.rs` and `studio_ui.rs` (the sound studio of the onboarding
+//! Twins of `src/ilium-client/src/onboarding/studio.rs` and `studio_ui.rs` (the sound studio of the onboarding
 //! flow). The studio is assumed to be the onboarding step `sound` of this plugin; its numbers are the kernel
 //! settings `design.<control>` of the tab `sound` (pulse rate in tenths of a hertz) and its preview is a job of
 //! kind `sound-preview`. See API_GAPS_svc01.md.
@@ -70,7 +70,7 @@ impl StudioHostExt for FakeHost {
     }
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio.rs::exact_studio_entries_preserve_non_step_values_and_reject_invalid_input
+/// REQ: PORT:src/ilium-client/src/onboarding/studio.rs::exact_studio_entries_preserve_non_step_values_and_reject_invalid_input
 #[test]
 fn port_001_exact_studio_entries_keep_non_step_values_and_reject_invalid_input() {
     let mut host = client_host();
@@ -110,7 +110,7 @@ fn port_001_exact_studio_entries_keep_non_step_values_and_reject_invalid_input()
     }
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio.rs::sound_preview_install_rejects_stale_revision_and_replaced_studio
+/// REQ: PORT:src/ilium-client/src/onboarding/studio.rs::sound_preview_install_rejects_stale_revision_and_replaced_studio
 #[test]
 fn port_002_a_preview_result_is_installed_only_for_the_current_revision_and_studio() {
     let mut host = client_host();
@@ -147,7 +147,7 @@ fn port_002_a_preview_result_is_installed_only_for_the_current_revision_and_stud
     assert!(!studio_text(&mut host, 118, 33).contains("Preview ready"));
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio.rs::sound_preview_is_not_synthesized_during_interactive_model_changes
+/// REQ: PORT:src/ilium-client/src/onboarding/studio.rs::sound_preview_is_not_synthesized_during_interactive_model_changes
 #[test]
 fn port_003_no_preview_is_synthesized_while_the_model_changes() {
     let mut host = client_host();
@@ -165,7 +165,7 @@ fn port_003_no_preview_is_synthesized_while_the_model_changes() {
     assert_eq!(preview_jobs(&mut host).len(), 2);
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio.rs::sound_preview_revision_wrap_rotates_studio_identity
+/// REQ: PORT:src/ilium-client/src/onboarding/studio.rs::sound_preview_revision_wrap_rotates_studio_identity
 #[test]
 fn port_004_a_revision_counter_wrap_rotates_the_studio_identity() {
     let mut host = client_host();
@@ -185,7 +185,7 @@ fn busy_start() -> ilium_plugin_sdk::types::PluginError {
     }
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::sound_preview_refusal_retry_reports_only_admitted_request
+/// REQ: PORT:src/ilium-client/src/app.rs::sound_preview_refusal_retry_reports_only_admitted_request
 #[test]
 fn port_005_a_refused_preview_start_reports_no_request_and_the_retry_starts_exactly_one() {
     let mut host = client_host();
@@ -207,7 +207,7 @@ fn port_005_a_refused_preview_start_reports_no_request_and_the_retry_starts_exac
     );
 }
 
-/// REQ: PORT:ilium-client/src/render_cache.rs::sound_preview_status_changes_only_after_server_completion
+/// REQ: PORT:src/ilium-client/src/render_cache.rs::sound_preview_status_changes_only_after_server_completion
 #[test]
 fn port_006_the_preview_status_changes_only_when_the_job_completes() {
     let mut host = client_host();
@@ -230,7 +230,7 @@ fn port_006_the_preview_status_changes_only_when_the_job_completes() {
     assert!(studio_text(&mut host, 118, 33).contains("Preview ready"));
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/sound_preview.rs::newer_design_cancels_running_preview_and_coalesces_to_latest_revision
+/// REQ: PORT:src/ilium-client/src/onboarding/sound_preview.rs::newer_design_cancels_running_preview_and_coalesces_to_latest_revision
 #[test]
 fn port_007_a_newer_design_cancels_the_running_preview_and_only_the_latest_revision_is_installed() {
     let mut host = client_host();
@@ -263,7 +263,7 @@ fn port_007_a_newer_design_cancels_the_running_preview_and_only_the_latest_revis
     assert!(studio_text(&mut host, 118, 33).contains("Preview ready"));
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/sound_preview.rs::waveform_is_prepared_on_cpu_worker_and_remains_charged_until_replaced
+/// REQ: PORT:src/ilium-client/src/onboarding/sound_preview.rs::waveform_is_prepared_on_cpu_worker_and_remains_charged_until_replaced
 #[test]
 fn port_008_the_waveform_is_prepared_by_a_job_and_dropped_when_the_design_changes() {
     let mut host = client_host();
@@ -301,7 +301,7 @@ fn row_of(lines: &[String], needle: &str, from: usize) -> Option<usize> {
         .map(|(index, _)| index)
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio_ui.rs::compact_sound_studio_previews_keep_a_row_between_their_frames
+/// REQ: PORT:src/ilium-client/src/onboarding/studio_ui.rs::compact_sound_studio_previews_keep_a_row_between_their_frames
 #[test]
 fn port_005_compact_previews_keep_a_blank_row_between_their_frames() {
     let mut host = client_host();
@@ -317,7 +317,7 @@ fn port_005_compact_previews_keep_a_blank_row_between_their_frames() {
     assert_eq!(lines[waveform_bottom + 1].trim(), "", "{lines:?}");
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio_ui.rs::every_control_is_reachable_at_minimum_and_wide_sizes
+/// REQ: PORT:src/ilium-client/src/onboarding/studio_ui.rs::every_control_is_reachable_at_minimum_and_wide_sizes
 #[test]
 fn port_006_every_control_is_reachable_at_minimum_and_wide_sizes() {
     for (columns, rows) in SIZES {
@@ -344,7 +344,7 @@ fn focused_row(host: &mut FakeHost, columns: u16, rows: u16) -> Option<String> {
         .find(|line| line.trim_start().starts_with('\u{25b8}'))
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio_ui.rs::keyboard_focus_wraps_and_edits_use_the_real_control_step
+/// REQ: PORT:src/ilium-client/src/onboarding/studio_ui.rs::keyboard_focus_wraps_and_edits_use_the_real_control_step
 #[test]
 fn port_007_keyboard_focus_wraps_and_edits_use_the_real_control_step() {
     let mut host = client_host();
@@ -394,7 +394,7 @@ fn port_007_keyboard_focus_wraps_and_edits_use_the_real_control_step() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio_ui.rs::numeric_chrome_and_drag_track_use_separate_exact_hit_regions
+/// REQ: PORT:src/ilium-client/src/onboarding/studio_ui.rs::numeric_chrome_and_drag_track_use_separate_exact_hit_regions
 #[test]
 fn port_008_numeric_chrome_and_drag_track_are_separate_hit_regions() {
     for columns in [24u16, 40, 80, 140] {
@@ -439,7 +439,7 @@ fn port_008_numeric_chrome_and_drag_track_are_separate_hit_regions() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio_ui.rs::painted_controls_and_mouse_targets_share_rectangles
+/// REQ: PORT:src/ilium-client/src/onboarding/studio_ui.rs::painted_controls_and_mouse_targets_share_rectangles
 #[test]
 fn port_009_painted_controls_and_mouse_targets_share_rectangles() {
     let mut host = client_host();
@@ -465,7 +465,7 @@ fn port_009_painted_controls_and_mouse_targets_share_rectangles() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio_ui.rs::render_handles_empty_tiny_and_extremely_wide_viewports
+/// REQ: PORT:src/ilium-client/src/onboarding/studio_ui.rs::render_handles_empty_tiny_and_extremely_wide_viewports
 #[test]
 fn port_010_rendering_handles_empty_tiny_and_extremely_wide_viewports() {
     let mut host = client_host();
@@ -481,7 +481,7 @@ fn port_010_rendering_handles_empty_tiny_and_extremely_wide_viewports() {
     assert!(tiny.columns > 0 && tiny.rows > 0);
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio_ui.rs::slider_gestures_reach_endpoints_and_drag_clamps_outside_track
+/// REQ: PORT:src/ilium-client/src/onboarding/studio_ui.rs::slider_gestures_reach_endpoints_and_drag_clamps_outside_track
 #[test]
 fn port_011_slider_gestures_reach_the_endpoints_and_clamp_outside_the_track() {
     let mut host = client_host();
@@ -513,7 +513,7 @@ fn port_011_slider_gestures_reach_the_endpoints_and_clamp_outside_the_track() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/onboarding/studio_ui.rs::sound_studio_previews_use_titled_rounded_frames_at_regular_and_compact_sizes
+/// REQ: PORT:src/ilium-client/src/onboarding/studio_ui.rs::sound_studio_previews_use_titled_rounded_frames_at_regular_and_compact_sizes
 #[test]
 fn port_012_previews_use_titled_rounded_frames_at_regular_and_compact_sizes() {
     let mut host = client_host();

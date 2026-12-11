@@ -1,5 +1,5 @@
-//! Ports of the baseline tests of `ilium-server/src/chatroom_router.rs`, `ilium-client` (app, filesystem,
-//! chatroom) and `ilium-server/tests/smoke.rs` that the plugin must still pass, written against the plugin
+//! Ports of the baseline tests of `src/ilium-server/src/chatroom_router.rs`, `ilium-client` (app, filesystem,
+//! chatroom) and `src/ilium-server/tests/smoke.rs` that the plugin must still pass, written against the plugin
 //! channels: `fs-changed` and `fs::tail` in, topic `chatroom` out.
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -20,7 +20,7 @@ fn append_raw(host: &mut FakeHost, text: &str) {
     host.settle();
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::parses_escaped_chat_record_and_multiple_references
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::parses_escaped_chat_record_and_multiple_references
 #[test]
 fn router_f062_an_escaped_record_is_published_with_its_escapes_intact() {
     let mut host = host_with_room();
@@ -29,7 +29,7 @@ fn router_f062_an_escaped_record_is_published_with_its_escapes_intact() {
     assert_eq!(texts, ["t | sender | hello\\n@compiler @reviewer"]);
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::notification_lines_preserve_each_enter_boundary
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::notification_lines_preserve_each_enter_boundary
 #[test]
 fn router_f062_forwarded_text_keeps_one_input_line_per_enter_boundary() {
     let mut host = host_with_room();
@@ -71,7 +71,7 @@ fn sent_inputs(host: &FakeHost, pane: u64) -> Vec<String> {
         .collect()
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/tests/smoke.rs::named_chatroom_reference_submits_each_forwarded_line_to_the_named_pane
+/// REQ: F-062, F-064, PORT:src/ilium-server/tests/smoke.rs::named_chatroom_reference_submits_each_forwarded_line_to_the_named_pane
 #[test]
 fn router_f062_a_record_naming_a_pane_submits_each_forwarded_line_to_that_pane() {
     let mut host = host_with_room();
@@ -98,7 +98,7 @@ fn router_f062_a_record_naming_no_pane_forwards_nothing() {
     assert!(sent_inputs(&host, pane).is_empty());
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::append_reader_returns_only_one_ordered_record_batch
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::append_reader_returns_only_one_ordered_record_batch
 #[test]
 fn router_f062_one_poll_publishes_at_most_64_records_and_the_next_poll_the_rest() {
     let mut host = host_with_room();
@@ -123,7 +123,7 @@ fn router_f062_one_poll_publishes_at_most_64_records_and_the_next_poll_the_rest(
     assert!(all[64].ends_with("record-64"));
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::append_reader_can_resume_after_the_last_successfully_delivered_record
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::append_reader_can_resume_after_the_last_successfully_delivered_record
 #[test]
 fn router_f062_a_failed_publish_leaves_the_record_for_the_next_poll() {
     let mut host = host_with_room();
@@ -152,7 +152,7 @@ fn router_f062_a_failed_publish_leaves_the_record_for_the_next_poll() {
     );
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::append_reader_restarts_when_equal_length_log_is_atomically_replaced
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::append_reader_restarts_when_equal_length_log_is_atomically_replaced
 #[test]
 fn router_f062_an_atomically_replaced_log_of_equal_length_is_read_again_from_the_start() {
     let mut host = host_with_room();
@@ -183,7 +183,7 @@ fn router_f062_a_longer_replacement_is_read_from_byte_zero() {
         .any(|text| text.ends_with("a longer replacement record")));
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::append_reader_bounds_bytes_even_when_record_count_is_below_its_cap
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::append_reader_bounds_bytes_even_when_record_count_is_below_its_cap
 #[test]
 fn router_f062_one_poll_reads_at_most_64_kib_even_with_fewer_than_64_records() {
     let mut host = host_with_room();
@@ -204,7 +204,7 @@ fn router_f062_one_poll_reads_at_most_64_kib_even_with_fewer_than_64_records() {
     assert_eq!(published_texts(&host).len(), 20);
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::append_reader_keeps_an_unterminated_record_for_the_next_batch
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::append_reader_keeps_an_unterminated_record_for_the_next_batch
 #[test]
 fn router_f062_an_unterminated_last_record_waits_for_its_newline() {
     let mut host = host_with_room();
@@ -216,7 +216,7 @@ fn router_f062_an_unterminated_last_record_waits_for_its_newline() {
     assert!(texts[1].ends_with("second"));
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::append_reader_refuses_a_record_beyond_its_byte_limit_without_advancing
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::append_reader_refuses_a_record_beyond_its_byte_limit_without_advancing
 #[test]
 fn router_f062_a_record_beyond_20_kib_is_refused_and_not_published() {
     let mut host = host_with_room();
@@ -245,7 +245,7 @@ fn router_f062_a_record_of_exactly_20_kib_is_still_published() {
     assert_eq!(published_texts(&host).len(), 1);
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::append_reader_rejects_a_non_regular_path_without_reading_it
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::append_reader_rejects_a_non_regular_path_without_reading_it
 #[test]
 fn router_f062_a_directory_at_the_room_path_is_not_read_and_not_published() {
     let mut host = server_host();
@@ -255,7 +255,7 @@ fn router_f062_a_directory_at_the_room_path_is_not_read_and_not_published() {
     assert!(!host.is_disabled());
 }
 
-/// REQ: F-062, F-064, PORT:ilium-server/src/chatroom_router.rs::chatroom_read_job_uses_the_finite_io_bank_and_returns_a_retained_batch
+/// REQ: F-062, F-064, PORT:src/ilium-server/src/chatroom_router.rs::chatroom_read_job_uses_the_finite_io_bank_and_returns_a_retained_batch
 #[test]
 fn router_f062_the_read_is_bounded_in_bytes_per_call_of_fs_tail() {
     let mut host = host_with_room();
@@ -269,7 +269,7 @@ fn router_f062_the_read_is_bounded_in_bytes_per_call_of_fs_tail() {
     assert_eq!(published_texts(&host), ["t | sender | bounded"]);
 }
 
-/// REQ: F-062, F-064, PORT:ilium-client/src/filesystem/tests.rs::chatroom_fingerprint_is_returned_by_ordered_io_job
+/// REQ: F-062, F-064, PORT:src/ilium-client/src/filesystem/tests.rs::chatroom_fingerprint_is_returned_by_ordered_io_job
 #[test]
 fn router_f062_the_tail_cursor_follows_the_file_length_after_each_read() {
     let mut host = host_with_room();
@@ -292,7 +292,7 @@ fn router_f062_the_tail_cursor_follows_the_file_length_after_each_read() {
     );
 }
 
-/// REQ: F-062, F-064, PORT:ilium-client/src/chatroom.rs::append_repairs_a_missing_trailing_newline_left_by_a_human_edit
+/// REQ: F-062, F-064, PORT:src/ilium-client/src/chatroom.rs::append_repairs_a_missing_trailing_newline_left_by_a_human_edit
 #[test]
 fn router_f062_append_repairs_a_missing_trailing_newline_left_by_a_human_edit() {
     let mut host = host_with_room();
@@ -309,7 +309,7 @@ fn router_f062_append_repairs_a_missing_trailing_newline_left_by_a_human_edit() 
     assert!(room_text(&mut host).contains("## Messages\n- "));
 }
 
-/// REQ: F-062, F-064, PORT:ilium-client/src/chatroom.rs::integration_repair_upgrades_an_older_hook_command_in_place
+/// REQ: F-062, F-064, PORT:src/ilium-client/src/chatroom.rs::integration_repair_upgrades_an_older_hook_command_in_place
 #[test]
 fn router_f062_a_start_with_a_room_asks_agent_setup_to_repair_the_hook_in_place() {
     let mut host = server_host();
@@ -329,7 +329,7 @@ fn router_f062_a_start_with_a_room_asks_agent_setup_to_repair_the_hook_in_place(
     );
 }
 
-/// REQ: F-062, F-064, PORT:ilium-client/src/app.rs::chatroom_reconciliation_uses_an_independent_one_second_deadline
+/// REQ: F-062, F-064, PORT:src/ilium-client/src/app.rs::chatroom_reconciliation_uses_an_independent_one_second_deadline
 #[test]
 fn router_f062_the_room_is_reconciled_on_a_one_second_deadline() {
     let mut host = host_with_room();
@@ -345,7 +345,7 @@ fn router_f062_the_room_is_reconciled_on_a_one_second_deadline() {
     assert_eq!(published_texts(&host).len(), 1);
 }
 
-/// REQ: F-062, F-064, PORT:ilium-client/src/app.rs::chatroom_full_repairs_are_throttled_between_structural_requests
+/// REQ: F-062, F-064, PORT:src/ilium-client/src/app.rs::chatroom_full_repairs_are_throttled_between_structural_requests
 #[test]
 fn router_f062_full_repairs_run_at_most_once_every_15_seconds() {
     let mut host = host_with_room();
@@ -373,7 +373,7 @@ fn router_f062_full_repairs_run_at_most_once_every_15_seconds() {
     );
 }
 
-/// REQ: F-062, F-064, PORT:ilium-client/src/app.rs::project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data
+/// REQ: F-062, F-064, PORT:src/ilium-client/src/app.rs::project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data
 #[test]
 fn router_f062_repeated_repairs_leave_the_room_untouched() {
     let mut host = host_with_room();

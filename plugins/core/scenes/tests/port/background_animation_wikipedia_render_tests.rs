@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-client/src/background_animation/wikipedia/render_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/wikipedia/render_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::a_cancelled_layout_is_blank_and_can_be_retried_without_reusing_failure
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::a_cancelled_layout_is_blank_and_can_be_retried_without_reusing_failure
 #[test]
 fn port_a_cancelled_layout_is_blank_and_can_be_retried_without_reusing_failure() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -31,7 +31,7 @@ fn port_a_cancelled_layout_is_blank_and_can_be_retried_without_reusing_failure()
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::a_new_document_arc_invalidates_even_identical_url_and_revision
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::a_new_document_arc_invalidates_even_identical_url_and_revision
 #[test]
 fn port_a_new_document_arc_invalidates_even_identical_url_and_revision() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -60,7 +60,7 @@ fn port_a_new_document_arc_invalidates_even_identical_url_and_revision() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::alpha_aware_image_sampling_has_no_black_transparency_fringe
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::alpha_aware_image_sampling_has_no_black_transparency_fringe
 #[test]
 fn port_alpha_aware_image_sampling_has_no_black_transparency_fringe() {
     let mut scene = fake_scene("waves", 40, 10);
@@ -87,7 +87,7 @@ fn port_alpha_aware_image_sampling_has_no_black_transparency_fringe() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::braille_dot_positions_match_the_native_bit_contract
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::braille_dot_positions_match_the_native_bit_contract
 #[test]
 fn port_braille_dot_positions_match_the_native_bit_contract() {
     for id in MANIFEST_SCENES {
@@ -108,7 +108,7 @@ fn port_braille_dot_positions_match_the_native_bit_contract() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::braille_float_reflow_after_hard_break_does_not_duplicate_source
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::braille_float_reflow_after_hard_break_does_not_duplicate_source
 #[test]
 fn port_braille_float_reflow_after_hard_break_does_not_duplicate_source() {
     for id in MANIFEST_SCENES {
@@ -129,7 +129,7 @@ fn port_braille_float_reflow_after_hard_break_does_not_duplicate_source() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::braille_uses_the_real_font_and_changes_with_zoom
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::braille_uses_the_real_font_and_changes_with_zoom
 #[test]
 fn port_braille_uses_the_real_font_and_changes_with_zoom() {
     for id in MANIFEST_SCENES {
@@ -150,7 +150,7 @@ fn port_braille_uses_the_real_font_and_changes_with_zoom() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::braille_word_wrap_ignores_only_invisible_trailing_space_overhang
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::braille_word_wrap_ignores_only_invisible_trailing_space_overhang
 #[test]
 fn port_braille_word_wrap_ignores_only_invisible_trailing_space_overhang() {
     for id in MANIFEST_SCENES {
@@ -171,7 +171,7 @@ fn port_braille_word_wrap_ignores_only_invisible_trailing_space_overhang() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::cache_keys_separate_layout_ink_viewport_and_scroll_settings
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::cache_keys_separate_layout_ink_viewport_and_scroll_settings
 #[test]
 fn port_cache_keys_separate_layout_ink_viewport_and_scroll_settings() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -200,7 +200,7 @@ fn port_cache_keys_separate_layout_ink_viewport_and_scroll_settings() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::dark_transparent_logo_marks_keep_ink_without_filling_alpha_gaps
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::dark_transparent_logo_marks_keep_ink_without_filling_alpha_gaps
 #[test]
 fn port_dark_transparent_logo_marks_keep_ink_without_filling_alpha_gaps() {
     let mut scene = fake_scene("waves", 40, 10);
@@ -227,7 +227,7 @@ fn port_dark_transparent_logo_marks_keep_ink_without_filling_alpha_gaps() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::decoded_aspect_and_caption_survive_both_float_directions
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::decoded_aspect_and_caption_survive_both_float_directions
 #[test]
 fn port_decoded_aspect_and_caption_survive_both_float_directions() {
     for id in MANIFEST_SCENES {
@@ -248,7 +248,7 @@ fn port_decoded_aspect_and_caption_survive_both_float_directions() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::defaults_and_normalization_match_the_packet
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::defaults_and_normalization_match_the_packet
 #[test]
 fn port_defaults_and_normalization_match_the_packet() {
     for id in MANIFEST_SCENES {
@@ -281,7 +281,7 @@ fn port_defaults_and_normalization_match_the_packet() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::explicit_source_line_break_survives_native_text_layout
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::explicit_source_line_break_survives_native_text_layout
 #[test]
 fn port_explicit_source_line_break_survives_native_text_layout() {
     let screen = fake_scene("clock", 40, 20).frame(braille_frame(40, 20, 0));
@@ -307,7 +307,7 @@ fn port_explicit_source_line_break_survives_native_text_layout() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::failed_prepare_is_memoized_does_not_pin_images_or_keep_stale_output
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::failed_prepare_is_memoized_does_not_pin_images_or_keep_stale_output
 #[test]
 fn port_failed_prepare_is_memoized_does_not_pin_images_or_keep_stale_output() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -336,7 +336,7 @@ fn port_failed_prepare_is_memoized_does_not_pin_images_or_keep_stale_output() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::font_headings_and_references_have_distinct_sizes_and_raised_reference_baselines
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::font_headings_and_references_have_distinct_sizes_and_raised_reference_baselines
 #[test]
 fn port_font_headings_and_references_have_distinct_sizes_and_raised_reference_baselines() {
     for id in MANIFEST_SCENES {
@@ -357,7 +357,7 @@ fn port_font_headings_and_references_have_distinct_sizes_and_raised_reference_ba
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::full_document_keeps_last_block_and_provenance
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::full_document_keeps_last_block_and_provenance
 #[test]
 fn port_full_document_keeps_last_block_and_provenance() {
     for id in MANIFEST_SCENES {
@@ -378,7 +378,7 @@ fn port_full_document_keeps_last_block_and_provenance() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::greyscale_is_exact_after_every_palette_and_slider_combination
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::greyscale_is_exact_after_every_palette_and_slider_combination
 #[test]
 fn port_greyscale_is_exact_after_every_palette_and_slider_combination() {
     let mut scene = fake_scene("waves", 40, 10);
@@ -405,7 +405,7 @@ fn port_greyscale_is_exact_after_every_palette_and_slider_combination() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::hard_break_at_exact_text_width_consumes_one_row
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::hard_break_at_exact_text_width_consumes_one_row
 #[test]
 fn port_hard_break_at_exact_text_width_consumes_one_row() {
     for id in MANIFEST_SCENES {
@@ -426,7 +426,7 @@ fn port_hard_break_at_exact_text_width_consumes_one_row() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::hard_break_font_offsets_consume_newline_and_preserve_empty_rows
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::hard_break_font_offsets_consume_newline_and_preserve_empty_rows
 #[test]
 fn port_hard_break_font_offsets_consume_newline_and_preserve_empty_rows() {
     for id in MANIFEST_SCENES {
@@ -447,7 +447,7 @@ fn port_hard_break_font_offsets_consume_newline_and_preserve_empty_rows() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::hostile_controls_escape_but_legitimate_wide_text_survives
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::hostile_controls_escape_but_legitimate_wide_text_survives
 #[test]
 fn port_hostile_controls_escape_but_legitimate_wide_text_survives() {
     for id in MANIFEST_SCENES {
@@ -480,7 +480,7 @@ fn port_hostile_controls_escape_but_legitimate_wide_text_survives() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::infobox_is_right_floated_when_readable_and_stacked_when_narrow
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::infobox_is_right_floated_when_readable_and_stacked_when_narrow
 #[test]
 fn port_infobox_is_right_floated_when_readable_and_stacked_when_narrow() {
     let wide = fake_scene("clock", 80, 24).frame(braille_frame(80, 24, 0));
@@ -498,7 +498,7 @@ fn port_infobox_is_right_floated_when_readable_and_stacked_when_narrow() {
     assert_eq!(narrow.cell(0, 12 / 2 - 1).symbol, "12");
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::installed_cjk_font_fallback_shapes_real_braille_glyphs
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::installed_cjk_font_fallback_shapes_real_braille_glyphs
 #[test]
 fn port_installed_cjk_font_fallback_shapes_real_braille_glyphs() {
     for id in MANIFEST_SCENES {
@@ -519,7 +519,7 @@ fn port_installed_cjk_font_fallback_shapes_real_braille_glyphs() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::intermediate_table_rules_do_not_slice_row_spanning_positioned_images
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::intermediate_table_rules_do_not_slice_row_spanning_positioned_images
 #[test]
 fn port_intermediate_table_rules_do_not_slice_row_spanning_positioned_images() {
     for (columns, rows) in [(40u16, 20u16), (80, 24)] {
@@ -536,7 +536,7 @@ fn port_intermediate_table_rules_do_not_slice_row_spanning_positioned_images() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::invalid_dimensions_offsets_and_release_never_expose_stale_cells
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::invalid_dimensions_offsets_and_release_never_expose_stale_cells
 #[test]
 fn port_invalid_dimensions_offsets_and_release_never_expose_stale_cells() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -565,7 +565,7 @@ fn port_invalid_dimensions_offsets_and_release_never_expose_stale_cells() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::merged_table_geometry_and_positioned_image_keep_their_anchor
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::merged_table_geometry_and_positioned_image_keep_their_anchor
 #[test]
 fn port_merged_table_geometry_and_positioned_image_keep_their_anchor() {
     for id in MANIFEST_SCENES {
@@ -586,7 +586,7 @@ fn port_merged_table_geometry_and_positioned_image_keep_their_anchor() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::missing_image_is_not_a_fake_picture_or_a_lost_caption
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::missing_image_is_not_a_fake_picture_or_a_lost_caption
 #[test]
 fn port_missing_image_is_not_a_fake_picture_or_a_lost_caption() {
     for id in MANIFEST_SCENES {
@@ -607,7 +607,7 @@ fn port_missing_image_is_not_a_fake_picture_or_a_lost_caption() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::narrow_multicolumn_tables_keep_every_cell_and_row_order
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::narrow_multicolumn_tables_keep_every_cell_and_row_order
 #[test]
 fn port_narrow_multicolumn_tables_keep_every_cell_and_row_order() {
     for id in MANIFEST_SCENES {
@@ -628,7 +628,7 @@ fn port_narrow_multicolumn_tables_keep_every_cell_and_row_order() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::one_pixel_black_transparent_checkerboard_cannot_alias_alpha_detection
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::one_pixel_black_transparent_checkerboard_cannot_alias_alpha_detection
 #[test]
 fn port_one_pixel_black_transparent_checkerboard_cannot_alias_alpha_detection() {
     for id in ["waves", "clock"] {
@@ -649,7 +649,7 @@ fn port_one_pixel_black_transparent_checkerboard_cannot_alias_alpha_detection() 
     }
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::opaque_black_diagram_mark_survives_white_paper_without_a_white_plane
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::opaque_black_diagram_mark_survives_white_paper_without_a_white_plane
 #[test]
 fn port_opaque_black_diagram_mark_survives_white_paper_without_a_white_plane() {
     for id in MANIFEST_SCENES {
@@ -670,7 +670,7 @@ fn port_opaque_black_diagram_mark_survives_white_paper_without_a_white_plane() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::palettes_and_each_color_slider_affect_both_text_and_images
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::palettes_and_each_color_slider_affect_both_text_and_images
 #[test]
 fn port_palettes_and_each_color_slider_affect_both_text_and_images() {
     let mut scene = fake_scene("waves", 40, 10);
@@ -697,7 +697,7 @@ fn port_palettes_and_each_color_slider_affect_both_text_and_images() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::paragraphs_expand_below_right_and_left_floats_without_losing_text
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::paragraphs_expand_below_right_and_left_floats_without_losing_text
 #[test]
 fn port_paragraphs_expand_below_right_and_left_floats_without_losing_text() {
     for id in MANIFEST_SCENES {
@@ -718,7 +718,7 @@ fn port_paragraphs_expand_below_right_and_left_floats_without_losing_text() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::regular_bold_and_italic_font_rasters_are_distinct_without_extra_font_files
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::regular_bold_and_italic_font_rasters_are_distinct_without_extra_font_files
 #[test]
 fn port_regular_bold_and_italic_font_rasters_are_distinct_without_extra_font_files() {
     for id in MANIFEST_SCENES {
@@ -739,7 +739,7 @@ fn port_regular_bold_and_italic_font_rasters_are_distinct_without_extra_font_fil
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::renderer_can_be_transferred_to_an_owned_worker
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::renderer_can_be_transferred_to_an_owned_worker
 #[test]
 fn port_renderer_can_be_transferred_to_an_owned_worker() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -768,7 +768,7 @@ fn port_renderer_can_be_transferred_to_an_owned_worker() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::rich_text_preserves_adjacency_and_cross_span_combining_clusters
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::rich_text_preserves_adjacency_and_cross_span_combining_clusters
 #[test]
 fn port_rich_text_preserves_adjacency_and_cross_span_combining_clusters() {
     for id in MANIFEST_SCENES {
@@ -789,7 +789,7 @@ fn port_rich_text_preserves_adjacency_and_cross_span_combining_clusters() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::safe_symbols_are_one_or_two_inked_terminal_columns
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::safe_symbols_are_one_or_two_inked_terminal_columns
 #[test]
 fn port_safe_symbols_are_one_or_two_inked_terminal_columns() {
     for id in MANIFEST_SCENES {
@@ -810,7 +810,7 @@ fn port_safe_symbols_are_one_or_two_inked_terminal_columns() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::settings_serde_defaults_round_trip_and_unknown_key_tolerance
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::settings_serde_defaults_round_trip_and_unknown_key_tolerance
 #[test]
 fn port_settings_serde_defaults_round_trip_and_unknown_key_tolerance() {
     for id in MANIFEST_SCENES {
@@ -843,7 +843,7 @@ fn port_settings_serde_defaults_round_trip_and_unknown_key_tolerance() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::strip_lru_is_bounded_over_a_complete_long_article
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::strip_lru_is_bounded_over_a_complete_long_article
 #[test]
 fn port_strip_lru_is_bounded_over_a_complete_long_article() {
     for id in MANIFEST_SCENES {
@@ -864,7 +864,7 @@ fn port_strip_lru_is_bounded_over_a_complete_long_article() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::superscripts_preserve_recognized_references_and_mark_fallbacks
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::superscripts_preserve_recognized_references_and_mark_fallbacks
 #[test]
 fn port_superscripts_preserve_recognized_references_and_mark_fallbacks() {
     for id in MANIFEST_SCENES {
@@ -885,7 +885,7 @@ fn port_superscripts_preserve_recognized_references_and_mark_fallbacks() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::text_mode_preserves_actual_bold_italic_and_superscript_cells
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::text_mode_preserves_actual_bold_italic_and_superscript_cells
 #[test]
 fn port_text_mode_preserves_actual_bold_italic_and_superscript_cells() {
     for id in MANIFEST_SCENES {
@@ -906,7 +906,7 @@ fn port_text_mode_preserves_actual_bold_italic_and_superscript_cells() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::transparent_or_black_images_never_fill_a_page_rectangle
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::transparent_or_black_images_never_fill_a_page_rectangle
 #[test]
 fn port_transparent_or_black_images_never_fill_a_page_rectangle() {
     for id in ["waves", "clock"] {
@@ -921,7 +921,7 @@ fn port_transparent_or_black_images_never_fill_a_page_rectangle() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::wide_text_wraps_before_boundary_and_reserves_following_cell
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::wide_text_wraps_before_boundary_and_reserves_following_cell
 #[test]
 fn port_wide_text_wraps_before_boundary_and_reserves_following_cell() {
     for id in MANIFEST_SCENES {
@@ -942,7 +942,7 @@ fn port_wide_text_wraps_before_boundary_and_reserves_following_cell() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::wikipedia_renderer_preview
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::wikipedia_renderer_preview
 #[test]
 fn port_wikipedia_renderer_preview() {
     for id in MANIFEST_SCENES {
@@ -963,7 +963,7 @@ fn port_wikipedia_renderer_preview() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/render_tests.rs::word_wrap_does_not_invent_spaces_at_format_boundaries_or_lose_long_words
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/render_tests.rs::word_wrap_does_not_invent_spaces_at_format_boundaries_or_lose_long_words
 #[test]
 fn port_word_wrap_does_not_invent_spaces_at_format_boundaries_or_lose_long_words() {
     for id in MANIFEST_SCENES {

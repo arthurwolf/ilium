@@ -1,5 +1,5 @@
 //! F-048 Desktop notifications: the notice texts, the master switch and the four event switches
-//! (src/docs/notifications.md "Desktop notifications"; ilium-server/src/notifications.rs).
+//! (docs/user/notifications.md "Desktop notifications"; src/ilium-server/src/notifications.rs).
 
 use ilium_plugin_sdk::types::{AgentActivity, Urgency};
 use serde_json::json;

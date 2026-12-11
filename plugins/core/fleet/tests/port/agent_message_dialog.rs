@@ -1,4 +1,4 @@
-//! Twins of `ilium-client/src/agent_message_dialog.rs`. The old widget had a recipient checklist,
+//! Twins of `src/ilium-client/src/agent_message_dialog.rs`. The old widget had a recipient checklist,
 //! a press-Enter option and mouse hit-testing. The plugin page specifies only the target summary
 //! line, the message field and the Send and Cancel buttons, so only that part has a twin.
 
@@ -20,7 +20,7 @@ fn open() -> ilium_plugin_sdk::testing::FakeHost {
     host
 }
 
-/// REQ: PORT:ilium-client/src/agent_message_dialog.rs::all_recipients_start_selected_and_plain_enter_edits_message
+/// REQ: PORT:src/ilium-client/src/agent_message_dialog.rs::all_recipients_start_selected_and_plain_enter_edits_message
 #[test]
 fn agent_message_dialog_all_recipients_start_selected_and_message_field_is_present() {
     let mut host = open();

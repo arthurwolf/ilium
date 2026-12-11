@@ -1,4 +1,4 @@
-//! Twins of the chatroom tests of `ilium-client/src/app.rs` and `ilium-client/src/filesystem/tests.rs`: the
+//! Twins of the chatroom tests of `src/ilium-client/src/app.rs` and `src/ilium-client/src/filesystem/tests.rs`: the
 //! reconcile and repair cadence, following the live tail, the idempotent setup, the change fingerprint.
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -26,7 +26,7 @@ fn append_quiet(host: &mut FakeHost, line: &str) {
     host.fs().seed(ROOM, text.as_bytes());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::chatroom_reconciliation_uses_an_independent_one_second_deadline
+/// REQ: PORT:src/ilium-client/src/app.rs::chatroom_reconciliation_uses_an_independent_one_second_deadline
 #[test]
 fn port_chatroom_reconciliation_waits_one_second_between_scans() {
     let mut host = host_with_room();
@@ -40,7 +40,7 @@ fn port_chatroom_reconciliation_waits_one_second_between_scans() {
     assert_eq!(published_texts(&host).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::chatroom_reconciliation_uses_an_independent_one_second_deadline
+/// REQ: PORT:src/ilium-client/src/app.rs::chatroom_reconciliation_uses_an_independent_one_second_deadline
 #[test]
 fn port_chatroom_reconciliation_deadline_moves_one_second_after_each_scan() {
     let mut host = host_with_room();
@@ -58,7 +58,7 @@ fn port_chatroom_reconciliation_deadline_moves_one_second_after_each_scan() {
     assert_eq!(published_texts(&host).len(), 2);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::chatroom_full_repairs_are_throttled_between_structural_requests
+/// REQ: PORT:src/ilium-client/src/app.rs::chatroom_full_repairs_are_throttled_between_structural_requests
 #[test]
 fn port_chatroom_full_repairs_are_throttled_to_the_fifteen_second_interval() {
     let mut host = host_with_room();
@@ -77,7 +77,7 @@ fn port_chatroom_full_repairs_are_throttled_to_the_fifteen_second_interval() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::chatroom_full_repairs_are_throttled_between_structural_requests
+/// REQ: PORT:src/ilium-client/src/app.rs::chatroom_full_repairs_are_throttled_between_structural_requests
 #[test]
 fn port_chatroom_a_structural_change_forces_a_repair_before_the_interval_ends() {
     let mut host = server_host();
@@ -93,7 +93,7 @@ fn port_chatroom_a_structural_change_forces_a_repair_before_the_interval_ends() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::chatroom_refresh_follows_only_while_the_view_is_at_the_live_tail
+/// REQ: PORT:src/ilium-client/src/app.rs::chatroom_refresh_follows_only_while_the_view_is_at_the_live_tail
 #[test]
 fn port_chatroom_refresh_follows_only_while_the_view_is_at_the_live_tail() {
     let mut host = client_host();
@@ -144,7 +144,7 @@ fn port_chatroom_refresh_follows_only_while_the_view_is_at_the_live_tail() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::chatroom_refresh_follows_only_while_the_view_is_at_the_live_tail
+/// REQ: PORT:src/ilium-client/src/app.rs::chatroom_refresh_follows_only_while_the_view_is_at_the_live_tail
 #[test]
 fn port_chatroom_refresh_with_no_change_leaves_the_view_unchanged() {
     let mut host = client_host();
@@ -160,7 +160,7 @@ fn port_chatroom_refresh_with_no_change_leaves_the_view_unchanged() {
     assert_eq!(host.render(panel, 90, 16).text(), before);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data
+/// REQ: PORT:src/ilium-client/src/app.rs::project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data
 #[test]
 fn port_project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data() {
     let mut host = server_host();
@@ -180,7 +180,7 @@ fn port_project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data() {
     assert!(install_calls(&host) >= 1);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data
+/// REQ: PORT:src/ilium-client/src/app.rs::project_chatroom_setup_refresh_is_idempotent_and_preserves_room_data
 #[test]
 fn port_project_chatroom_setup_refresh_ticks_never_rewrite_the_room() {
     let mut host = host_with_room();
@@ -192,7 +192,7 @@ fn port_project_chatroom_setup_refresh_ticks_never_rewrite_the_room() {
     assert_eq!(room_text(&mut host), before);
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/tests.rs::chatroom_fingerprint_is_returned_by_ordered_io_job
+/// REQ: PORT:src/ilium-client/src/filesystem/tests.rs::chatroom_fingerprint_is_returned_by_ordered_io_job
 #[test]
 fn port_chatroom_fingerprint_changes_when_a_message_is_appended() {
     let mut host = server_host();
@@ -224,7 +224,7 @@ fn port_chatroom_fingerprint_changes_when_a_message_is_appended() {
     assert!(published_texts(&host)[0].ends_with("| external | second message"));
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/tests.rs::chatroom_fingerprint_is_returned_by_ordered_io_job
+/// REQ: PORT:src/ilium-client/src/filesystem/tests.rs::chatroom_fingerprint_is_returned_by_ordered_io_job
 #[test]
 fn port_chatroom_fingerprint_unchanged_room_publishes_nothing_new() {
     let mut host = host_with_room();

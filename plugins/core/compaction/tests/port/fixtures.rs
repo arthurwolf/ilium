@@ -1,5 +1,5 @@
 //! Synthetic transcript trees for the scan twins (copy of the line shapes of
-//! ilium-client/src/compaction_scan/fixtures.rs; every prompt, path and token count is invented).
+//! src/ilium-client/src/compaction_scan/fixtures.rs; every prompt, path and token count is invented).
 //! Files are written into the fake `agent-homes` scope of a host.
 
 use ilium_plugin_sdk::testing::FakeHost;

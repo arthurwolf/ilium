@@ -1,6 +1,6 @@
 //! `ilium panes` (F-109, COR-040): one `pane` record per pane across every live session, a
 //! closing `summary`, selection options, the cost column from `ilium.core.cost/usage`.
-//! Wire shape per src/docs/cli-reference.md "ilium panes" and the page sample (requests
+//! Wire shape per docs/user/cli-reference.md "ilium panes" and the page sample (requests
 //! `list-panes` with `{}` to every live session).
 
 use serde_json::{json, Value};

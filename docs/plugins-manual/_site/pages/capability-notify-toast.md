@@ -192,7 +192,7 @@ A toast expires. An event the user must act on or learn about MUST also be avail
 
 | ID | Rule | Exact value | Source |
 |---|---|---|---|
-| CAP-883 | Persistent twin of a toast | A toast for an error or an action-needed event MUST be paired with a persistent text signal (panel row or status line) that remains after the toast duration. A toast with no persistent twin for such an event is refused by the plugin check with `a11y.toast-only` | `src/docs/notifications.md` |
+| CAP-883 | Persistent twin of a toast | A toast for an error or an action-needed event MUST be paired with a persistent text signal (panel row or status line) that remains after the toast duration. A toast with no persistent twin for such an event is refused by the plugin check with `a11y.toast-only` | `docs/user/notifications.md` |
 
 ### Related pages
 

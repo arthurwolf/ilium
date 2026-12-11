@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/recap/model.rs: the answer contract and the word limits.
+//! Twins of src/ilium-client/src/recap/model.rs: the answer contract and the word limits.
 
 use serde_json::json;
 
@@ -12,7 +12,7 @@ fn outcome(result: Vec<u8>) -> serde_json::Value {
     first_recap(&finish_run(&mut host, &invocation, result))
 }
 
-/// REQ: PORT:ilium-client/src/recap/model.rs::parses_both_lengths_inside_a_code_fence
+/// REQ: PORT:src/ilium-client/src/recap/model.rs::parses_both_lengths_inside_a_code_fence
 #[test]
 fn port_model_parses_both_lengths_inside_a_code_fence() {
     let body = format!("```json\n{}\n```", String::from_utf8(answer(3, 5)).unwrap());
@@ -22,7 +22,7 @@ fn port_model_parses_both_lengths_inside_a_code_fence() {
     assert_eq!(record["long"]["text"], words(5));
 }
 
-/// REQ: PORT:ilium-client/src/recap/model.rs::rejects_missing_empty_and_malformed_answers
+/// REQ: PORT:src/ilium-client/src/recap/model.rs::rejects_missing_empty_and_malformed_answers
 #[test]
 fn port_model_rejects_missing_empty_and_malformed_answers() {
     let bodies = [
@@ -46,7 +46,7 @@ fn port_model_rejects_missing_empty_and_malformed_answers() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/recap/model.rs::rejects_text_over_the_word_limit_instead_of_truncating
+/// REQ: PORT:src/ilium-client/src/recap/model.rs::rejects_text_over_the_word_limit_instead_of_truncating
 #[test]
 fn port_model_rejects_text_over_the_word_limit_instead_of_truncating() {
     assert_eq!(
@@ -61,7 +61,7 @@ fn port_model_rejects_text_over_the_word_limit_instead_of_truncating() {
     assert!(long_over["long"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/recap/model.rs::goal_lines_come_from_recorded_state_only
+/// REQ: PORT:src/ilium-client/src/recap/model.rs::goal_lines_come_from_recorded_state_only
 #[test]
 fn port_model_goal_lines_come_from_recorded_state_only() {
     let lines = goal_lines(

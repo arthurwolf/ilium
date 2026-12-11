@@ -1,4 +1,4 @@
-//! Twins of the inline tests in ilium-client/src/remote_compaction_app.rs (the Remote
+//! Twins of the inline tests in src/ilium-client/src/remote_compaction_app.rs (the Remote
 //! compaction settings tab behaviour and persistence). Gaps: `open_settings_tab`,
 //! `settings_key`, `settings_click`, `settings_row_geometry`, `settings_dialog` (see ../API_GAPS_port.md).
 
@@ -30,7 +30,7 @@ fn dismissed_tab() -> FakeHost {
     host
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::toggles_and_selects_persist_immediately
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::toggles_and_selects_persist_immediately
 #[test]
 fn rapp_toggles_and_selects_persist_immediately() {
     let mut host = dismissed_tab();
@@ -43,7 +43,7 @@ fn rapp_toggles_and_selects_persist_immediately() {
     assert_ne!(loaded["codex_technique"], "codex");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::numeric_rows_wait_for_the_debounce_then_save_once
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::numeric_rows_wait_for_the_debounce_then_save_once
 #[test]
 fn rapp_numeric_rows_wait_for_the_debounce_then_save_once() {
     let mut host = dismissed_tab();
@@ -72,7 +72,7 @@ fn rapp_numeric_rows_wait_for_the_debounce_then_save_once() {
     assert_eq!(host.settings_write_count(), writes, "saved once");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::an_immediate_save_carries_and_cancels_a_pending_numeric_change
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::an_immediate_save_carries_and_cancels_a_pending_numeric_change
 #[test]
 fn rapp_an_immediate_save_carries_and_cancels_a_pending_numeric_change() {
     let mut host = dismissed_tab();
@@ -86,7 +86,7 @@ fn rapp_an_immediate_save_carries_and_cancels_a_pending_numeric_change() {
     assert_eq!(loaded["automatic"], true);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::dismissing_the_banner_persists_forever_and_only_once
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::dismissing_the_banner_persists_forever_and_only_once
 #[test]
 fn rapp_dismissing_the_banner_persists_forever_and_only_once() {
     let mut host = tab();
@@ -100,7 +100,7 @@ fn rapp_dismissing_the_banner_persists_forever_and_only_once() {
     assert_eq!(host.settings_write_count(), writes, "no second save");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::the_custom_prompt_edits_persist_and_clear
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::the_custom_prompt_edits_persist_and_clear
 #[test]
 fn rapp_the_custom_prompt_edits_persist_and_clear() {
     let mut host = dismissed_tab();
@@ -112,7 +112,7 @@ fn rapp_the_custom_prompt_edits_persist_and_clear() {
     assert_eq!(saved(&mut host)["custom_prompt"], "");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::the_configuration_command_is_byte_accounted_even_at_the_largest_prompt
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::the_configuration_command_is_byte_accounted_even_at_the_largest_prompt
 #[test]
 fn rapp_the_configuration_command_is_byte_accounted_even_at_the_largest_prompt() {
     let mut host = dismissed_tab();
@@ -130,7 +130,7 @@ fn rapp_the_configuration_command_is_byte_accounted_even_at_the_largest_prompt()
     assert!(host.last_settings_command_bytes() < accounted);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::keyboard_closes_the_banner_for_good_and_ignores_stray_arrows
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::keyboard_closes_the_banner_for_good_and_ignores_stray_arrows
 #[test]
 fn rapp_keyboard_closes_the_banner_for_good_and_ignores_stray_arrows() {
     for dismiss in ["x", "Delete", "Enter", " "] {
@@ -160,7 +160,7 @@ fn rapp_keyboard_closes_the_banner_for_good_and_ignores_stray_arrows() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::keyboard_walks_the_rows_toggles_and_cycles_each_agent_technique
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::keyboard_walks_the_rows_toggles_and_cycles_each_agent_technique
 #[test]
 fn rapp_keyboard_walks_the_rows_toggles_and_cycles_each_agent_technique() {
     let mut host = dismissed_tab();
@@ -207,7 +207,7 @@ fn rapp_keyboard_walks_the_rows_toggles_and_cycles_each_agent_technique() {
     assert_eq!(saved(&mut host), before, "x off the banner changes nothing");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::keyboard_enter_on_the_prompt_row_opens_the_editor_and_delete_clears_the_text
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::keyboard_enter_on_the_prompt_row_opens_the_editor_and_delete_clears_the_text
 #[test]
 fn rapp_keyboard_enter_on_the_prompt_row_opens_the_editor_and_delete_clears_the_text() {
     let mut host = dismissed_tab();
@@ -225,7 +225,7 @@ fn rapp_keyboard_enter_on_the_prompt_row_opens_the_editor_and_delete_clears_the_
     assert_eq!(host.prompt_editor_text().as_deref(), Some("Again"));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::mouse_click_on_the_x_closes_the_banner_for_good_and_other_clicks_do_not
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::mouse_click_on_the_x_closes_the_banner_for_good_and_other_clicks_do_not
 #[test]
 fn rapp_mouse_click_on_the_x_closes_the_banner_for_good_and_other_clicks_do_not() {
     let mut host = tab();
@@ -246,7 +246,7 @@ fn rapp_mouse_click_on_the_x_closes_the_banner_for_good_and_other_clicks_do_not(
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::mouse_toggles_steps_and_cycles_technique_rows_from_the_control_halves
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::mouse_toggles_steps_and_cycles_technique_rows_from_the_control_halves
 #[test]
 fn rapp_mouse_toggles_steps_and_cycles_technique_rows_from_the_control_halves() {
     let mut host = dismissed_tab();
@@ -282,7 +282,7 @@ fn rapp_mouse_toggles_steps_and_cycles_technique_rows_from_the_control_halves() 
     assert_eq!(loaded["claude_technique"], "codex");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::numeric_star_accepts_direct_entry_and_persists_remote_compaction_value
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::numeric_star_accepts_direct_entry_and_persists_remote_compaction_value
 #[test]
 fn rapp_numeric_star_accepts_direct_entry_and_persists_remote_compaction_value() {
     let mut host = dismissed_tab();
@@ -304,7 +304,7 @@ fn rapp_numeric_star_accepts_direct_entry_and_persists_remote_compaction_value()
     assert!(host.settings_dialog().is_none());
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::technique_plus_opens_full_catalog_and_pointer_selection_persists
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::technique_plus_opens_full_catalog_and_pointer_selection_persists
 #[test]
 fn rapp_technique_plus_opens_full_catalog_and_pointer_selection_persists() {
     let mut host = dismissed_tab();
@@ -330,7 +330,7 @@ fn rapp_technique_plus_opens_full_catalog_and_pointer_selection_persists() {
     assert_eq!(saved(&mut host)["claude_technique"], json!(wanted));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_app.rs::the_prompt_row_opens_the_editor_on_the_stored_text
+/// REQ: PORT:src/ilium-client/src/remote_compaction_app.rs::the_prompt_row_opens_the_editor_on_the_stored_text
 #[test]
 fn rapp_the_prompt_row_opens_the_editor_on_the_stored_text() {
     let mut host = tab();

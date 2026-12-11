@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/cost_tracker.rs: per-pane cost derivation, overlay roll-ups and refresh planning.
+//! Twins of src/ilium-client/src/cost_tracker.rs: per-pane cost derivation, overlay roll-ups and refresh planning.
 //!
 //! Ops `tracker.pane-cost` (`{stats, settings, now_ms}` -> pane cost), `tracker.overlay` (`{settings, panes,
 //! agents, tree}` -> overlay), `tracker.settle` (a list of ticks over one tracker, answering one overlay per
@@ -47,7 +47,7 @@ fn near(value: &Value, expected: f64) -> bool {
         .is_some_and(|actual| (actual - expected).abs() < 1e-9)
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::a_reported_total_wins_when_larger_and_clears_the_lower_bound
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::a_reported_total_wins_when_larger_and_clears_the_lower_bound
 #[test]
 fn port_cost_tracker_a_reported_total_wins_when_larger_and_clears_the_lower_bound() {
     let stats = json!({ "usage": [usage("claude-haiku-4-5", 1_000_000, 0), usage("mystery", 5, 5)], "reported_usd": 3.5 });
@@ -57,7 +57,7 @@ fn port_cost_tracker_a_reported_total_wins_when_larger_and_clears_the_lower_boun
     assert_eq!(cost["reported_usd"], json!(3.5));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::budget_calibration_flags_agents_over_budget
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::budget_calibration_flags_agents_over_budget
 #[test]
 fn port_cost_tracker_budget_calibration_flags_agents_over_budget() {
     let settings = json!({ "calibration": "budget", "budget_usd": 2.0 });
@@ -68,7 +68,7 @@ fn port_cost_tracker_budget_calibration_flags_agents_over_budget() {
     assert_eq!(reply["rows"]["first"]["level"], reply["max_level"]);
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::changing_the_metric_recomputes_panes_that_were_already_derived
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::changing_the_metric_recomputes_panes_that_were_already_derived
 #[test]
 fn port_cost_tracker_changing_the_metric_recomputes_panes_that_were_already_derived() {
     let store = json!({ "first": quota_stats(&[(0, 9.0)], "primary") });
@@ -91,7 +91,7 @@ fn port_cost_tracker_changing_the_metric_recomputes_panes_that_were_already_deri
     assert_eq!(overlays[1]["rows"]["first"]["amount"], json!(9.0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::disabled_settings_track_nothing
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::disabled_settings_track_nothing
 #[test]
 fn port_cost_tracker_disabled_settings_track_nothing() {
     let reply = client(
@@ -102,7 +102,7 @@ fn port_cost_tracker_disabled_settings_track_nothing() {
     assert_eq!(reply["overlays"][0]["rows"], json!({}));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::invalidated_transcript_cache_removes_previously_derived_costs
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::invalidated_transcript_cache_removes_previously_derived_costs
 #[test]
 fn port_cost_tracker_invalidated_transcript_cache_removes_previously_derived_costs() {
     let settings =
@@ -123,7 +123,7 @@ fn port_cost_tracker_invalidated_transcript_cache_removes_previously_derived_cos
     assert!(overlays[1]["pane_cost"]["first"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::overlay_rolls_group_totals_up_and_keeps_loading_agents_unrated
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::overlay_rolls_group_totals_up_and_keeps_loading_agents_unrated
 #[test]
 fn port_cost_tracker_overlay_rolls_group_totals_up_and_keeps_loading_agents_unrated() {
     let settings = json!({ "calibration": "fixed_bands", "group_totals": { "enabled": true } });
@@ -143,7 +143,7 @@ fn port_cost_tracker_overlay_rolls_group_totals_up_and_keeps_loading_agents_unra
     assert_eq!(reply["ranks"]["first"], json!(6.0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::prices_models_and_marks_unknown_ones_as_a_lower_bound
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::prices_models_and_marks_unknown_ones_as_a_lower_bound
 #[test]
 fn port_cost_tracker_prices_models_and_marks_unknown_ones_as_a_lower_bound() {
     let stats =
@@ -154,7 +154,7 @@ fn port_cost_tracker_prices_models_and_marks_unknown_ones_as_a_lower_bound() {
     assert!(cost["model_costs"][1]["usd"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::quota_budget_is_a_share_of_the_window
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::quota_budget_is_a_share_of_the_window
 #[test]
 fn port_cost_tracker_quota_budget_is_a_share_of_the_window() {
     let mut settings = quota_settings();
@@ -167,7 +167,7 @@ fn port_cost_tracker_quota_budget_is_a_share_of_the_window() {
     assert_eq!(reply["rows"]["first"]["is_over_budget"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::quota_metric_sums_the_chosen_window_and_drives_burn_and_sparkline
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::quota_metric_sums_the_chosen_window_and_drives_burn_and_sparkline
 #[test]
 fn port_cost_tracker_quota_metric_sums_the_chosen_window_and_drives_burn_and_sparkline() {
     let now = 1_000 * MINUTE;
@@ -201,7 +201,7 @@ fn port_cost_tracker_quota_metric_sums_the_chosen_window_and_drives_burn_and_spa
     assert_eq!(other["quota_points"], json!(0.0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::quota_overlay_rates_codex_agents_and_leaves_claude_agents_unavailable
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::quota_overlay_rates_codex_agents_and_leaves_claude_agents_unavailable
 #[test]
 fn port_cost_tracker_quota_overlay_rates_codex_agents_and_leaves_claude_agents_unavailable() {
     let mut settings = quota_settings();
@@ -229,7 +229,7 @@ fn port_cost_tracker_quota_overlay_rates_codex_agents_and_leaves_claude_agents_u
     assert_eq!(reply["peer_totals"], json!([9.0]));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::quota_spike_needs_the_quota_floor_not_the_dollar_one
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::quota_spike_needs_the_quota_floor_not_the_dollar_one
 #[test]
 fn port_cost_tracker_quota_spike_needs_the_quota_floor_not_the_dollar_one() {
     let now = 1_000 * MINUTE;
@@ -249,7 +249,7 @@ fn port_cost_tracker_quota_spike_needs_the_quota_floor_not_the_dollar_one() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::refresh_planning_respects_cadence_and_the_worker_cap
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::refresh_planning_respects_cadence_and_the_worker_cap
 #[test]
 fn port_cost_tracker_refresh_planning_respects_cadence_and_the_worker_cap() {
     let reply = client(
@@ -272,7 +272,7 @@ fn port_cost_tracker_refresh_planning_respects_cadence_and_the_worker_cap() {
     assert_eq!(plans[3], json!([10]));
 }
 
-/// REQ: PORT:ilium-client/src/cost_tracker.rs::spend_points_feed_the_burn_rate_and_sparkline_window
+/// REQ: PORT:src/ilium-client/src/cost_tracker.rs::spend_points_feed_the_burn_rate_and_sparkline_window
 #[test]
 fn port_cost_tracker_spend_points_feed_the_burn_rate_and_sparkline_window() {
     let now = 1_000 * MINUTE;

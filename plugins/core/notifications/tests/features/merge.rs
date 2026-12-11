@@ -1,7 +1,7 @@
 //! F-049 rule 2, merge repeats: alerts of the same kind on the same pane closer together than the
 //! window collapse into the first. 30 s default, 10 s steps up to 600 s, 0 disables, values above 600
-//! are clamped. Successes and failures are counted separately (src/docs/notifications.md; the
-//! coalescer of ilium-server/src/notifications.rs).
+//! are clamped. Successes and failures are counted separately (docs/user/notifications.md; the
+//! coalescer of src/ilium-server/src/notifications.rs).
 
 use proptest::prelude::*;
 use serde_json::json;

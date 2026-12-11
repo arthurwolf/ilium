@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/terminal_links.rs tests. The original resolves a link at a cell
+//! Twins of src/ilium-client/src/terminal_links.rs tests. The original resolves a link at a cell
 //! column; the plugin exposes the `path-line` detector regex (manifest) and the `link-activated`
 //! handler (editor-open, project scope, split, zero-based line).
 
@@ -52,7 +52,7 @@ fn expect_open(path: &str, line: u32) -> Vec<Intent> {
     })]
 }
 
-/// REQ: PORT:ilium-client/src/terminal_links.rs::recognizes_url_and_file_line
+/// REQ: PORT:src/ilium-client/src/terminal_links.rs::recognizes_url_and_file_line
 #[test]
 fn port_links_recognizes_url_and_file_line() {
     assert_eq!(
@@ -64,7 +64,7 @@ fn port_links_recognizes_url_and_file_line() {
     assert_eq!(found("see https://example.test/a."), None);
 }
 
-/// REQ: PORT:ilium-client/src/terminal_links.rs::keeps_relative_references_relative_instead_of_becoming_absolute
+/// REQ: PORT:src/ilium-client/src/terminal_links.rs::keeps_relative_references_relative_instead_of_becoming_absolute
 #[test]
 fn port_links_keeps_relative_references_relative() {
     assert_eq!(
@@ -74,19 +74,19 @@ fn port_links_keeps_relative_references_relative() {
     assert_eq!(open("../src/main.rs:3"), expect_open("../src/main.rs", 2));
 }
 
-/// REQ: PORT:ilium-client/src/terminal_links.rs::expands_home_relative_references_against_the_injected_home_dir
+/// REQ: PORT:src/ilium-client/src/terminal_links.rs::expands_home_relative_references_against_the_injected_home_dir
 #[test]
 fn port_links_home_relative_reference_keeps_its_tilde_path() {
     assert_eq!(open("~/.bashrc:3"), expect_open("~/.bashrc", 2));
 }
 
-/// REQ: PORT:ilium-client/src/terminal_links.rs::keeps_a_non_numeric_middle_segment_attached_to_the_path
+/// REQ: PORT:src/ilium-client/src/terminal_links.rs::keeps_a_non_numeric_middle_segment_attached_to_the_path
 #[test]
 fn port_links_non_numeric_middle_segment_stays_in_the_path() {
     assert_eq!(open("a/b:c.txt:42"), expect_open("a/b:c.txt", 41));
 }
 
-/// REQ: PORT:ilium-client/src/terminal_links.rs::strips_markdown_backticks_around_a_fenced_path
+/// REQ: PORT:src/ilium-client/src/terminal_links.rs::strips_markdown_backticks_around_a_fenced_path
 #[test]
 fn port_links_backticks_are_not_part_of_the_match() {
     assert_eq!(
@@ -96,7 +96,7 @@ fn port_links_backticks_are_not_part_of_the_match() {
     assert_eq!(open("docs/guide.md:5"), expect_open("docs/guide.md", 4));
 }
 
-/// REQ: PORT:ilium-client/src/terminal_links.rs::strips_a_matching_opening_bracket_from_a_wrapped_url
+/// REQ: PORT:src/ilium-client/src/terminal_links.rs::strips_a_matching_opening_bracket_from_a_wrapped_url
 #[test]
 fn port_links_wrapped_url_is_not_a_path_line_match() {
     assert_eq!(found("see (https://example.test/docs) for details"), None);
@@ -106,14 +106,14 @@ fn port_links_wrapped_url_is_not_a_path_line_match() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/terminal_links.rs::recognizes_a_bare_project_local_file_with_trailing_prose_punctuation
+/// REQ: PORT:src/ilium-client/src/terminal_links.rs::recognizes_a_bare_project_local_file_with_trailing_prose_punctuation
 #[test]
 fn port_links_bare_file_with_prose_punctuation_has_no_line_so_no_match() {
     assert_eq!(found("Read STYLE.md, before continuing"), None);
     assert_eq!(found("Read STYLE.md:12, before continuing"), None);
 }
 
-/// REQ: PORT:ilium-client/src/terminal_links.rs::accounts_for_multi_byte_glyphs_when_mapping_a_cell_column
+/// REQ: PORT:src/ilium-client/src/terminal_links.rs::accounts_for_multi_byte_glyphs_when_mapping_a_cell_column
 #[test]
 fn port_links_multi_byte_glyph_before_the_path_is_not_matched() {
     assert_eq!(
@@ -123,7 +123,7 @@ fn port_links_multi_byte_glyph_before_the_path_is_not_matched() {
     assert_eq!(open("src/main.rs:42"), expect_open("src/main.rs", 41));
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::normal_tree_paste_uses_the_retained_bounded_replay
+/// REQ: PORT:src/ilium-client/src/keys.rs::normal_tree_paste_uses_the_retained_bounded_replay
 #[test]
 fn port_normal_tree_paste_uses_the_retained_bounded_replay() {
     let mut host = FakeHost::for_manifest(concat!(env!("CARGO_MANIFEST_DIR"), "/manifest.json"))

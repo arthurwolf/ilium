@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/editor_highlight.rs (and its window_* variants): rendered syntax
+//! Twins of src/ilium-client/src/editor_highlight.rs (and its window_* variants): rendered syntax
 //! colours, gutter, cursor line and wrapping (F-019, F-020).
 
 use crate::helpers::plain_host;
@@ -28,7 +28,7 @@ fn colour_at(
     screen.cell(found.0, found.1)
 }
 
-/// REQ: PORT:ilium-client/src/editor_highlight.rs::keyword_and_string_literal_get_different_colors, PORT:ilium-client/src/editor_highlight.rs::window_keyword_and_string_literal_get_different_colors
+/// REQ: PORT:src/ilium-client/src/editor_highlight.rs::keyword_and_string_literal_get_different_colors, PORT:src/ilium-client/src/editor_highlight.rs::window_keyword_and_string_literal_get_different_colors
 #[test]
 fn port_highlight_keyword_and_string_literal_get_different_colors() {
     let no_numbers = [("show_line_numbers", json!(false))];
@@ -37,7 +37,7 @@ fn port_highlight_keyword_and_string_literal_get_different_colors() {
     assert_ne!(keyword.foreground, string.foreground);
 }
 
-/// REQ: PORT:ilium-client/src/editor_highlight.rs::line_number_gutter_shows_one_based_row_numbers, PORT:ilium-client/src/editor_highlight.rs::window_line_number_gutter_shows_one_based_row_numbers
+/// REQ: PORT:src/ilium-client/src/editor_highlight.rs::line_number_gutter_shows_one_based_row_numbers, PORT:src/ilium-client/src/editor_highlight.rs::window_line_number_gutter_shows_one_based_row_numbers
 #[test]
 fn port_highlight_line_number_gutter_shows_one_based_row_numbers() {
     let mut host = host_for(
@@ -56,7 +56,7 @@ fn port_highlight_line_number_gutter_shows_one_based_row_numbers() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/editor_highlight.rs::cursor_cell_is_reversed_and_current_line_is_underlined, PORT:ilium-client/src/editor_highlight.rs::window_cursor_cell_is_reversed_and_current_line_is_underlined
+/// REQ: PORT:src/ilium-client/src/editor_highlight.rs::cursor_cell_is_reversed_and_current_line_is_underlined, PORT:src/ilium-client/src/editor_highlight.rs::window_cursor_cell_is_reversed_and_current_line_is_underlined
 #[test]
 fn port_highlight_current_line_is_underlined_and_other_rows_are_not() {
     let mut host = host_for(
@@ -75,7 +75,7 @@ fn port_highlight_current_line_is_underlined_and_other_rows_are_not() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_highlight.rs::unrecognized_language_leaves_highlighted_lines_empty
+/// REQ: PORT:src/ilium-client/src/editor_highlight.rs::unrecognized_language_leaves_highlighted_lines_empty
 #[test]
 fn port_highlight_unrecognized_language_draws_one_colour() {
     let mut host = host_for(
@@ -92,7 +92,7 @@ fn port_highlight_unrecognized_language_draws_one_colour() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_highlight.rs::wrapping_keeps_syntax_highlighting_on_every_visual_row, PORT:ilium-client/src/editor_highlight.rs::window_wrapping_keeps_syntax_highlighting_on_every_visual_row
+/// REQ: PORT:src/ilium-client/src/editor_highlight.rs::wrapping_keeps_syntax_highlighting_on_every_visual_row, PORT:src/ilium-client/src/editor_highlight.rs::window_wrapping_keeps_syntax_highlighting_on_every_visual_row
 #[test]
 fn port_highlight_wrapping_keeps_syntax_colours_on_every_visual_row() {
     let extra = [
@@ -111,7 +111,7 @@ fn port_highlight_wrapping_keeps_syntax_colours_on_every_visual_row() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_highlight.rs::wrapped_continuation_row_expands_a_tab_relative_to_its_own_start, PORT:ilium-client/src/editor_highlight.rs::window_wrapped_continuation_expands_tab_from_its_own_start
+/// REQ: PORT:src/ilium-client/src/editor_highlight.rs::wrapped_continuation_row_expands_a_tab_relative_to_its_own_start, PORT:src/ilium-client/src/editor_highlight.rs::window_wrapped_continuation_expands_tab_from_its_own_start
 #[test]
 fn port_highlight_wrapped_continuation_expands_a_tab_from_its_own_start() {
     let extra = [
@@ -128,7 +128,7 @@ fn port_highlight_wrapped_continuation_expands_a_tab_from_its_own_start() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_highlight.rs::window_multiline_comment_keeps_sequential_syntax_across_physical_lines
+/// REQ: PORT:src/ilium-client/src/editor_highlight.rs::window_multiline_comment_keeps_sequential_syntax_across_physical_lines
 #[test]
 fn port_highlight_multiline_comment_keeps_sequential_syntax_across_lines() {
     let text = "/* opening\ninside block comment\n*/ fn main() { let s = \"hi\"; }";

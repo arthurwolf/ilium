@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/value_effort.rs::all_native_efforts_and_reverse_order_are_preserved
+/// REQ: PORT:src/ilium-client/src/value_effort.rs::all_native_efforts_and_reverse_order_are_preserved
 #[test]
 fn port_value_effort_all_native_efforts_and_reverse_order_are_preserved() {
     check(
@@ -28,7 +28,7 @@ fn port_value_effort_all_native_efforts_and_reverse_order_are_preserved() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_effort.rs::choice_routes_exact_command_and_ultracode_without_submitting_user_prompt
+/// REQ: PORT:src/ilium-client/src/value_effort.rs::choice_routes_exact_command_and_ultracode_without_submitting_user_prompt
 #[test]
 fn port_value_effort_choice_routes_exact_command_and_ultracode_without_submitting_user_prompt() {
     check(
@@ -39,7 +39,7 @@ fn port_value_effort_choice_routes_exact_command_and_ultracode_without_submittin
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_effort.rs::refused_command_keeps_original_effort_and_catalog_for_retry
+/// REQ: PORT:src/ilium-client/src/value_effort.rs::refused_command_keeps_original_effort_and_catalog_for_retry
 #[test]
 fn port_value_effort_refused_command_keeps_original_effort_and_catalog_for_retry() {
     check(
@@ -50,7 +50,7 @@ fn port_value_effort_refused_command_keeps_original_effort_and_catalog_for_retry
     );
 }
 
-/// REQ: PORT:ilium-client/src/value_effort.rs::stale_effort_or_changed_provider_is_refused_without_command
+/// REQ: PORT:src/ilium-client/src/value_effort.rs::stale_effort_or_changed_provider_is_refused_without_command
 #[test]
 fn port_value_effort_stale_effort_or_changed_provider_is_refused_without_command() {
     check(

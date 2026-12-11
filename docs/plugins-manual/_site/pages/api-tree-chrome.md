@@ -471,7 +471,7 @@ export function showModel(pane: bigint, model: string): Submission {
 
 <figure>
 <pre class="term">╭──≡ ● · Fix auth  🧩 sonnet──────────────╮
-│ Reading ilium-client/src/ui.rs          │
+│ Reading src/ilium-client/src/ui.rs          │
 │                                         │
 ╰─────────────────────────────────────────╯
 </pre>

@@ -1,5 +1,5 @@
-//! Twins of `ilium/src/pane_filter.rs`, driven through `ilium panes` selection options
-//! (src/docs/cli-reference.md, "ilium panes").
+//! Twins of `src/ilium/src/pane_filter.rs`, driven through `ilium panes` selection options
+//! (docs/user/cli-reference.md, "ilium panes").
 
 use ilium_plugin_sdk::testing::FakeHost;
 use serde_json::{json, Value};
@@ -48,7 +48,7 @@ fn error_code(host: &mut FakeHost, args: &[&str]) -> (String, Option<u8>) {
     )
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::an_empty_filter_keeps_every_pane
+/// REQ: PORT:src/ilium/src/pane_filter.rs::an_empty_filter_keeps_every_pane
 #[test]
 fn pane_filter_an_empty_filter_keeps_every_pane() {
     let mut host = host_with(&[
@@ -58,7 +58,7 @@ fn pane_filter_an_empty_filter_keeps_every_pane() {
     assert_eq!(ids(&mut host, &["panes"]), [1, 2]);
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::match_is_a_case_insensitive_substring_over_all_fields_by_default
+/// REQ: PORT:src/ilium/src/pane_filter.rs::match_is_a_case_insensitive_substring_over_all_fields_by_default
 #[test]
 fn pane_filter_match_is_a_case_insensitive_substring_over_all_fields_by_default() {
     let mut host = host_with(&[
@@ -83,7 +83,7 @@ fn pane_filter_match_is_a_case_insensitive_substring_over_all_fields_by_default(
     assert_eq!(ids(&mut host, &["panes", "--match", "RENDER"]), [1, 2]);
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::repeated_text_patterns_are_alternatives_and_field_limits_the_search
+/// REQ: PORT:src/ilium/src/pane_filter.rs::repeated_text_patterns_are_alternatives_and_field_limits_the_search
 #[test]
 fn pane_filter_repeated_text_patterns_are_alternatives_and_field_limits_the_search() {
     let mut host = host_with(&[
@@ -121,7 +121,7 @@ fn pane_filter_repeated_text_patterns_are_alternatives_and_field_limits_the_sear
     assert_eq!(found, [1, 2]);
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::invert_keeps_only_panes_the_text_filter_rejects
+/// REQ: PORT:src/ilium/src/pane_filter.rs::invert_keeps_only_panes_the_text_filter_rejects
 #[test]
 fn pane_filter_invert_keeps_only_panes_the_text_filter_rejects() {
     let mut host = host_with(&[
@@ -145,7 +145,7 @@ fn pane_filter_invert_keeps_only_panes_the_text_filter_rejects() {
     );
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::invert_without_a_text_pattern_and_bad_regexes_are_refused
+/// REQ: PORT:src/ilium/src/pane_filter.rs::invert_without_a_text_pattern_and_bad_regexes_are_refused
 #[test]
 fn pane_filter_invert_without_a_text_pattern_and_bad_regexes_are_refused() {
     let mut host = host_with(&[pane(1, "a", "agent", Some("Claude"), Some("idle"), "/w/a")]);
@@ -159,7 +159,7 @@ fn pane_filter_invert_without_a_text_pattern_and_bad_regexes_are_refused() {
     );
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::projects_select_by_directory_subtree_or_by_folder_name
+/// REQ: PORT:src/ilium/src/pane_filter.rs::projects_select_by_directory_subtree_or_by_folder_name
 #[test]
 fn pane_filter_projects_select_by_directory_subtree_or_by_folder_name() {
     let mut host = host_with(&[
@@ -185,7 +185,7 @@ fn pane_filter_projects_select_by_directory_subtree_or_by_folder_name() {
     );
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::relative_project_directories_resolve_against_cwd
+/// REQ: PORT:src/ilium/src/pane_filter.rs::relative_project_directories_resolve_against_cwd
 #[test]
 fn pane_filter_relative_project_directories_resolve_against_cwd() {
     let mut host = host_with(&[
@@ -215,7 +215,7 @@ fn pane_filter_relative_project_directories_resolve_against_cwd() {
     );
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::excluded_projects_win_over_included_ones
+/// REQ: PORT:src/ilium/src/pane_filter.rs::excluded_projects_win_over_included_ones
 #[test]
 fn pane_filter_excluded_projects_win_over_included_ones() {
     let mut host = host_with(&[
@@ -237,7 +237,7 @@ fn pane_filter_excluded_projects_win_over_included_ones() {
     );
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::here_keeps_the_project_that_contains_cwd
+/// REQ: PORT:src/ilium/src/pane_filter.rs::here_keeps_the_project_that_contains_cwd
 #[test]
 fn pane_filter_here_keeps_the_project_that_contains_cwd() {
     let mut host = host_with(&[
@@ -251,7 +251,7 @@ fn pane_filter_here_keeps_the_project_that_contains_cwd() {
     );
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::agent_state_kind_session_and_pane_selectors_narrow_together
+/// REQ: PORT:src/ilium/src/pane_filter.rs::agent_state_kind_session_and_pane_selectors_narrow_together
 #[test]
 fn pane_filter_agent_state_kind_session_and_pane_selectors_narrow_together() {
     let mut host = host_with(&[
@@ -286,7 +286,7 @@ fn pane_filter_agent_state_kind_session_and_pane_selectors_narrow_together() {
     );
 }
 
-/// REQ: PORT:ilium/src/pane_filter.rs::pane_facts_describe_agents_shells_and_projects_from_a_tree
+/// REQ: PORT:src/ilium/src/pane_filter.rs::pane_facts_describe_agents_shells_and_projects_from_a_tree
 #[test]
 fn pane_filter_pane_facts_describe_agents_shells_and_projects_from_a_tree() {
     let mut host = host_with(&[

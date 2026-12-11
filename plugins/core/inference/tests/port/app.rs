@@ -1,4 +1,4 @@
-//! Twins of the tests of ilium-client/src/app.rs that belong to inference.
+//! Twins of the tests of src/ilium-client/src/app.rs that belong to inference.
 
 use ilium_plugin_sdk::testing::{FakeHost, FakeSession};
 use ilium_plugin_sdk::types::{
@@ -13,7 +13,7 @@ fn load_models(host: &mut FakeHost) {
     host.settle();
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::openai_refresh_starts_discovery_without_changing_the_saved_model
+/// REQ: PORT:src/ilium-client/src/app.rs::openai_refresh_starts_discovery_without_changing_the_saved_model
 #[test]
 fn port_084_refresh_asks_the_provider_for_its_models_and_keeps_the_saved_model() {
     let mut host = server_host(openai_settings("saved-model"));
@@ -30,7 +30,7 @@ fn port_084_refresh_asks_the_provider_for_its_models_and_keeps_the_saved_model()
     assert!(offered(&mut host).iter().any(|name| name == "saved-model"));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::openai_refresh_starts_discovery_without_changing_the_saved_model
+/// REQ: PORT:src/ilium-client/src/app.rs::openai_refresh_starts_discovery_without_changing_the_saved_model
 #[test]
 fn port_084_refresh_never_rewrites_the_saved_model_setting() {
     let mut host = server_host(openai_settings("saved-model"));
@@ -44,7 +44,7 @@ fn port_084_refresh_never_rewrites_the_saved_model_setting() {
     assert_eq!(saved["model"], "saved-model");
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::openai_catalog_preserves_saved_selection_and_last_good_list_on_failure
+/// REQ: PORT:src/ilium-client/src/app.rs::openai_catalog_preserves_saved_selection_and_last_good_list_on_failure
 #[test]
 fn port_084_a_loaded_list_keeps_the_saved_selection_and_is_offered() {
     let mut host = server_host(openai_settings("saved-model"));
@@ -67,7 +67,7 @@ fn port_084_a_loaded_list_keeps_the_saved_selection_and_is_offered() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::openai_catalog_preserves_saved_selection_and_last_good_list_on_failure
+/// REQ: PORT:src/ilium-client/src/app.rs::openai_catalog_preserves_saved_selection_and_last_good_list_on_failure
 #[test]
 fn port_084_a_401_refresh_keeps_the_last_good_list_and_the_saved_model() {
     let mut host = server_host(openai_settings("saved-model"));
@@ -108,7 +108,7 @@ fn refresh_with_change_in_flight(change: impl FnOnce(&mut FakeHost)) -> Vec<Stri
     offered(&mut host)
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::openai_discovery_rejects_credential_and_endpoint_aba_and_provider_switches
+/// REQ: PORT:src/ilium-client/src/app.rs::openai_discovery_rejects_credential_and_endpoint_aba_and_provider_switches
 #[test]
 fn port_084_a_credential_changed_and_restored_mid_flight_rejects_the_stale_list() {
     let models = refresh_with_change_in_flight(|host| {
@@ -127,7 +127,7 @@ fn port_084_a_credential_changed_and_restored_mid_flight_rejects_the_stale_list(
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::openai_discovery_rejects_credential_and_endpoint_aba_and_provider_switches
+/// REQ: PORT:src/ilium-client/src/app.rs::openai_discovery_rejects_credential_and_endpoint_aba_and_provider_switches
 #[test]
 fn port_084_an_endpoint_changed_and_restored_mid_flight_rejects_the_stale_list() {
     let models = refresh_with_change_in_flight(|host| {
@@ -147,7 +147,7 @@ fn port_084_an_endpoint_changed_and_restored_mid_flight_rejects_the_stale_list()
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::openai_discovery_rejects_credential_and_endpoint_aba_and_provider_switches
+/// REQ: PORT:src/ilium-client/src/app.rs::openai_discovery_rejects_credential_and_endpoint_aba_and_provider_switches
 #[test]
 fn port_084_switching_provider_and_back_mid_flight_rejects_the_stale_list() {
     let models = refresh_with_change_in_flight(|host| {
@@ -166,7 +166,7 @@ fn port_084_switching_provider_and_back_mid_flight_rejects_the_stale_list() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::openai_mouse_model_selection_persists_without_opening_manual_prompt
+/// REQ: PORT:src/ilium-client/src/app.rs::openai_mouse_model_selection_persists_without_opening_manual_prompt
 #[test]
 fn port_084_choosing_a_listed_model_in_the_tab_persists_the_model_key() {
     let mut host = client_host(openai_settings("saved-model"));
@@ -179,7 +179,7 @@ fn port_084_choosing_a_listed_model_in_the_tab_persists_the_model_key() {
     assert_eq!(host.settings().get("model"), Some(json!("first-model")));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::openai_mouse_model_selection_persists_without_opening_manual_prompt
+/// REQ: PORT:src/ilium-client/src/app.rs::openai_mouse_model_selection_persists_without_opening_manual_prompt
 #[test]
 fn port_084_choosing_a_model_opens_no_popup_and_leaves_the_api_key_alone() {
     let mut host = client_host(openai_settings("saved-model"));
@@ -197,7 +197,7 @@ fn port_084_choosing_a_model_opens_no_popup_and_leaves_the_api_key_alone() {
     assert!(host.settings().get("api_key").is_none());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::ollama_discovery_selects_a_returned_model_and_keeps_the_spinner_active
+/// REQ: PORT:src/ilium-client/src/app.rs::ollama_discovery_selects_a_returned_model_and_keeps_the_spinner_active
 #[test]
 fn port_084_ollama_refresh_reads_api_tags_and_offers_the_returned_models_in_order() {
     let settings = json!({"selected_provider": "ollama", "ollama": {"base_url": "http://127.0.0.1:11434", "model": ""}});
@@ -221,7 +221,7 @@ fn port_084_ollama_refresh_reads_api_tags_and_offers_the_returned_models_in_orde
     assert!(qwen < gemma, "returned order is kept: {models:?}");
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::ollama_discovery_selects_a_returned_model_and_keeps_the_spinner_active
+/// REQ: PORT:src/ilium-client/src/app.rs::ollama_discovery_selects_a_returned_model_and_keeps_the_spinner_active
 #[test]
 fn port_084_ollama_refresh_selects_the_first_returned_model_when_none_is_saved() {
     let settings = json!({"selected_provider": "ollama", "ollama": {"base_url": "http://127.0.0.1:11434", "model": ""}});
@@ -238,7 +238,7 @@ fn port_084_ollama_refresh_selects_the_first_returned_model_when_none_is_saved()
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::ollama_discovery_keeps_existing_models_and_exposes_the_transport_error
+/// REQ: PORT:src/ilium-client/src/app.rs::ollama_discovery_keeps_existing_models_and_exposes_the_transport_error
 #[test]
 fn port_084_a_failed_ollama_refresh_keeps_the_models_already_listed() {
     let settings = json!({"selected_provider": "ollama", "ollama": {"base_url": "http://127.0.0.1:11434", "model": "qwen3.6:latest"}});
@@ -260,7 +260,7 @@ fn port_084_a_failed_ollama_refresh_keeps_the_models_already_listed() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::kilo_discovery_preserves_saved_selection_and_cycles_live_free_models
+/// REQ: PORT:src/ilium-client/src/app.rs::kilo_discovery_preserves_saved_selection_and_cycles_live_free_models
 #[test]
 fn port_084_kilo_refresh_keeps_the_saved_model_and_offers_live_models() {
     let settings =
@@ -290,7 +290,7 @@ fn port_084_kilo_refresh_keeps_the_saved_model_and_offers_live_models() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::kilo_discovery_preserves_saved_selection_and_cycles_live_free_models
+/// REQ: PORT:src/ilium-client/src/app.rs::kilo_discovery_preserves_saved_selection_and_cycles_live_free_models
 #[test]
 fn port_084_kilo_models_always_include_the_stable_free_routes() {
     let settings =
@@ -313,7 +313,7 @@ fn port_084_kilo_models_always_include_the_stable_free_routes() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::inference_test_lifecycle_animates_and_keeps_failures_visible
+/// REQ: PORT:src/ilium-client/src/app.rs::inference_test_lifecycle_animates_and_keeps_failures_visible
 #[test]
 fn port_084_a_failed_provider_test_stays_visible_in_the_last_test_row() {
     let settings = json!({"selected_provider": "ollama", "ollama": {"base_url": "http://127.0.0.1:11434", "model": "llama3"}});
@@ -336,7 +336,7 @@ fn port_084_a_failed_provider_test_stays_visible_in_the_last_test_row() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::inference_test_lifecycle_animates_and_keeps_failures_visible
+/// REQ: PORT:src/ilium-client/src/app.rs::inference_test_lifecycle_animates_and_keeps_failures_visible
 #[test]
 fn port_084_the_last_test_row_keeps_failed_until_the_next_run_starts() {
     let mut host = server_host(openai_settings("saved-model"));
@@ -358,7 +358,7 @@ fn port_084_the_last_test_row_keeps_failed_until_the_next_run_starts() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::settings_tabs_cycle_through_inference_and_every_existing_tab
+/// REQ: PORT:src/ilium-client/src/app.rs::settings_tabs_cycle_through_inference_and_every_existing_tab
 #[test]
 fn port_084_the_plugin_tabs_sit_between_reset_planning_and_titles_in_the_rail() {
     let mut session = FakeSession::new();

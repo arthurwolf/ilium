@@ -4,7 +4,7 @@ use ilium_plugin_sdk::types::*;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium/tests/naming_title_tmux.rs::unasked_agent_keeps_title_across_all_restructure_apply_lanes
+/// REQ: PORT:src/ilium/tests/naming_title_tmux.rs::unasked_agent_keeps_title_across_all_restructure_apply_lanes
 #[test]
 fn port_043_restructure_renames_stay_inferred() {
     let host = organised_host(&plan_reply());

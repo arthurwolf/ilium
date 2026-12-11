@@ -9,7 +9,7 @@ Items the tests use that the skeleton or the manual page does not define. All ar
 - `host.workspace()`: `registered()` returning `WorkspaceSpec { branch, base, owner, path{scope,path} }`, `add_foreign(path, branch)`.
 - `host.fs()`: `seed`, `seed_sparse(path, size)`, `read`, `symlink`.
 - `host.panes().add_running_in(path)` (running process in a worktree).
-- `host.kernel_settings("git").get/set` for the kernel `[git]` tab, with the loader validation messages of `ilium-client/src/config.rs`.
+- `host.kernel_settings("git").get/set` for the kernel `[git]` tab, with the loader validation messages of `src/ilium-client/src/config.rs`.
 - `host.hook_chain(point)` (`reply_all`, `add`, `last_payload`) and `host.collect_point(point).add`.
 - `host.render(ViewTarget::Panel|SettingsTab, columns, rows)` returning a screen with `rows` and `row(i)`; `FakeSession::{install_core, start, server, call_service, pump}`.
 - Wire shapes absent from the manual: the existing-worktree request (`{"worktree": id}`), the `remove` channel payload (`{path, branch, merged}`), the `changed` topic extras (`branch`, `detached`, `missing`, `recorded_branch`), the `before-create` payload (`repo, branch, base, agent`), the panel id `worktrees`, the `NodeRemoved` event name.

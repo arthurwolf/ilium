@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/mouse.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/mouse.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/mouse.rs::clicking_the_top_resize_filter_switch_reveals_animation_resizes
+/// REQ: PORT:src/ilium-client/src/mouse.rs::clicking_the_top_resize_filter_switch_reveals_animation_resizes
 #[test]
 fn port_clicking_the_top_resize_filter_switch_reveals_animation_resizes() {
     for id in ["waves", "clock"] {

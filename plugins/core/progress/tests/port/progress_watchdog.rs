@@ -1,4 +1,4 @@
-//! Redelivery and the supervision of a monitor (original ilium-server/src/progress_watchdog.rs).
+//! Redelivery and the supervision of a monitor (original src/ilium-server/src/progress_watchdog.rs).
 
 use ilium_plugin_sdk::testing::{FakeHost, TreeNode};
 use ilium_plugin_sdk::types::{AgentView, NodeClass, Outcome};
@@ -13,7 +13,7 @@ fn settled(host: &mut ilium_plugin_sdk::testing::FakeHost) -> u64 {
     pane
 }
 
-/// REQ: PORT:ilium-server/src/progress_watchdog.rs::delivered_outcome_is_never_redelivered
+/// REQ: PORT:src/ilium-server/src/progress_watchdog.rs::delivered_outcome_is_never_redelivered
 #[test]
 fn port_060_a_delivered_outcome_is_never_typed_again() {
     let mut host = activated_server();
@@ -27,7 +27,7 @@ fn port_060_a_delivered_outcome_is_never_typed_again() {
     assert_eq!(typed_texts(&host, pane).len(), 1);
 }
 
-/// REQ: PORT:ilium-server/src/progress_watchdog.rs::failed_evidence_is_sticky_failed_health_with_the_reason
+/// REQ: PORT:src/ilium-server/src/progress_watchdog.rs::failed_evidence_is_sticky_failed_health_with_the_reason
 #[test]
 fn port_059_failed_health_is_sticky_and_carries_the_reason() {
     let (mut host, pane) = host_with_pane();
@@ -46,7 +46,7 @@ fn port_059_failed_health_is_sticky_and_carries_the_reason() {
         .is_empty());
 }
 
-/// REQ: PORT:ilium-server/src/progress_watchdog.rs::outcome_with_live_delivery_task_is_left_alone
+/// REQ: PORT:src/ilium-server/src/progress_watchdog.rs::outcome_with_live_delivery_task_is_left_alone
 #[test]
 fn port_060_an_outcome_whose_delivery_is_still_in_flight_is_not_typed_twice() {
     let mut host = activated_server();
@@ -61,7 +61,7 @@ fn port_060_an_outcome_whose_delivery_is_still_in_flight_is_not_typed_twice() {
     assert_eq!(typed_texts(&host, pane).len(), 1);
 }
 
-/// REQ: PORT:ilium-server/src/progress_watchdog.rs::outcome_without_supported_composer_is_not_redelivered
+/// REQ: PORT:src/ilium-server/src/progress_watchdog.rs::outcome_without_supported_composer_is_not_redelivered
 #[test]
 fn port_060_an_outcome_is_typed_into_the_pane_that_registered_it_and_no_other() {
     let (mut host, pane) = host_with_pane();
@@ -73,7 +73,7 @@ fn port_060_an_outcome_is_typed_into_the_pane_that_registered_it_and_no_other() 
     assert!(typed_texts(&host, other).is_empty());
 }
 
-/// REQ: PORT:ilium-server/src/progress_watchdog.rs::reconcile_fails_a_monitor_whose_observation_task_vanished
+/// REQ: PORT:src/ilium-server/src/progress_watchdog.rs::reconcile_fails_a_monitor_whose_observation_task_vanished
 #[test]
 fn port_059_a_monitor_whose_observation_stopped_reports_failed_health_with_its_reason() {
     let (mut host, pane) = host_with_pane();
@@ -92,7 +92,7 @@ fn port_059_a_monitor_whose_observation_stopped_reports_failed_health_with_its_r
     );
 }
 
-/// REQ: PORT:ilium-server/src/progress_watchdog.rs::running_monitor_with_live_observation_task_is_left_alone
+/// REQ: PORT:src/ilium-server/src/progress_watchdog.rs::running_monitor_with_live_observation_task_is_left_alone
 #[test]
 fn port_059_a_running_monitor_with_a_live_probe_loop_stays_healthy() {
     let (mut host, pane) = host_with_pane();
@@ -104,7 +104,7 @@ fn port_059_a_running_monitor_with_a_live_probe_loop_stays_healthy() {
     assert_eq!(health_of(&status(&mut host, pane), id), "healthy");
 }
 
-/// REQ: PORT:ilium-server/src/progress_watchdog.rs::running_monitor_without_observation_task_is_stopped
+/// REQ: PORT:src/ilium-server/src/progress_watchdog.rs::running_monitor_without_observation_task_is_stopped
 #[test]
 fn port_059_a_monitor_that_is_no_longer_observed_makes_no_further_probe_runs() {
     let (mut host, pane) = host_with_pane();
@@ -121,7 +121,7 @@ fn port_059_a_monitor_that_is_no_longer_observed_makes_no_further_probe_runs() {
     assert_eq!(probe_runs(&mut host), runs);
 }
 
-/// REQ: PORT:ilium-server/src/progress_watchdog.rs::settled_outcome_not_yet_in_composer_is_redelivered_once
+/// REQ: PORT:src/ilium-server/src/progress_watchdog.rs::settled_outcome_not_yet_in_composer_is_redelivered_once
 #[test]
 fn port_060_an_outcome_not_yet_in_the_composer_is_typed_again_once_after_twenty_seconds() {
     let mut host = activated_server();
@@ -133,7 +133,7 @@ fn port_060_an_outcome_not_yet_in_the_composer_is_typed_again_once_after_twenty_
     assert_eq!(typed_texts(&host, pane).len(), 2);
 }
 
-/// REQ: PORT:ilium-server/src/progress_watchdog.rs::uncertain_and_attempted_outcomes_are_redelivered_as_possible_duplicates
+/// REQ: PORT:src/ilium-server/src/progress_watchdog.rs::uncertain_and_attempted_outcomes_are_redelivered_as_possible_duplicates
 #[test]
 fn port_060_an_outcome_with_an_uncertain_delivery_is_typed_again_at_the_next_reconcile() {
     let mut host = activated_server();

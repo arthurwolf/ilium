@@ -1,4 +1,4 @@
-//! Footer behaviour in the application shell (original ilium-client/src/app.rs).
+//! Footer behaviour in the application shell (original src/ilium-client/src/app.rs).
 
 use ilium_plugin_sdk::types::Intent;
 use serde_json::{json, Value};
@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/app.rs::completed_progress_expiry_hides_text_without_resizing_or_losing_result
+/// REQ: PORT:src/ilium-client/src/app.rs::completed_progress_expiry_hides_text_without_resizing_or_losing_result
 #[test]
 fn port_061_an_expired_footer_hides_its_text_sends_nothing_and_shows_again_for_a_new_monitor() {
     let mut host = activated_client();
@@ -50,7 +50,7 @@ fn port_061_an_expired_footer_hides_its_text_sends_nothing_and_shows_again_for_a
     assert!(footer(&mut host, 80, 12).contains("Next job running"));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::hovering_the_progress_footer_shows_the_long_description_tooltip
+/// REQ: PORT:src/ilium-client/src/app.rs::hovering_the_progress_footer_shows_the_long_description_tooltip
 #[test]
 fn port_061_hovering_the_footer_shows_the_long_details_as_a_tooltip() {
     let mut host = activated_client();
@@ -75,7 +75,7 @@ fn port_061_hovering_the_footer_shows_the_long_details_as_a_tooltip() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::progress_fill_style_row_changes_and_persists_the_frame_family
+/// REQ: PORT:src/ilium-client/src/app.rs::progress_fill_style_row_changes_and_persists_the_frame_family
 #[test]
 fn port_061_the_frame_family_setting_takes_the_blocks_preset_and_reads_back() {
     let mut host = activated_client();
@@ -87,7 +87,7 @@ fn port_061_the_frame_family_setting_takes_the_blocks_preset_and_reads_back() {
     assert_eq!(host.settings().get("ui.task_progress_frames"), Some(blocks));
 }
 
-/// REQ: PORT:ilium/tests/pty_tui_smoke.rs::completed_progress_footer_expires_during_continuous_pty_output
+/// REQ: PORT:src/ilium/tests/pty_tui_smoke.rs::completed_progress_footer_expires_during_continuous_pty_output
 #[test]
 fn port_061_a_done_footer_expires_at_three_seconds_while_other_events_keep_arriving() {
     let mut host = activated_client();

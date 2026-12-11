@@ -34,7 +34,7 @@ class InstalledAnimationGateTests(unittest.TestCase):
                    'ilium-animation-helper': b'helper', 'VERSION': b'0.1.0\n',
                    'THIRD-PARTY.txt': b'reviewed notices'}
         for name in release_tool.APPROVED_PACKAGES:
-            content[name] = (ROOT / 'ilium-animation-js/assets/packages' / name).read_bytes()
+            content[name] = (ROOT / 'src/ilium-animation-js/assets/packages' / name).read_bytes()
         self.files = {name: release_tool.digest(data) for name, data in content.items()}
         for name, data in content.items():
             (self.installed / name).write_bytes(data)

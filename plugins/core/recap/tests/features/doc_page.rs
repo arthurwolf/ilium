@@ -6,7 +6,7 @@ use crate::feature_support::*;
 
 fn cli_doc() -> String {
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../src/docs/cli-reference.md");
+        .join("../../../docs/user/cli-reference.md");
     std::fs::read_to_string(path).expect("cli-reference.md is readable")
 }
 

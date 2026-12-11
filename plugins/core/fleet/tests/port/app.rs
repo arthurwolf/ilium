@@ -1,4 +1,4 @@
-//! Twins of `ilium-client/src/app.rs` agent-message and create-agent tests, through the
+//! Twins of `src/ilium-client/src/app.rs` agent-message and create-agent tests, through the
 //! `ask-for-update` popup and channel and through `POST /create_agent`.
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -60,7 +60,7 @@ fn agents() -> (FakeHost, u64, u64, u64) {
     (host, idle, done, shell)
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::agent_message_dialog_rejects_blank_or_unselected_input_without_requests
+/// REQ: PORT:src/ilium-client/src/app.rs::agent_message_dialog_rejects_blank_or_unselected_input_without_requests
 #[test]
 fn app_agent_message_dialog_rejects_blank_input_without_requests() {
     let mut host = open_dialog();
@@ -68,7 +68,7 @@ fn app_agent_message_dialog_rejects_blank_input_without_requests() {
     assert!(messages(&host).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::agent_message_dialog_sends_selected_snapshot_agents_and_preserves_message
+/// REQ: PORT:src/ilium-client/src/app.rs::agent_message_dialog_sends_selected_snapshot_agents_and_preserves_message
 #[test]
 fn app_agent_message_dialog_sends_the_typed_message_unchanged() {
     let mut host = open_dialog();
@@ -82,7 +82,7 @@ fn app_agent_message_dialog_sends_the_typed_message_unchanged() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::agent_message_dialog_leaves_multiline_paste_mode_to_the_server
+/// REQ: PORT:src/ilium-client/src/app.rs::agent_message_dialog_leaves_multiline_paste_mode_to_the_server
 #[test]
 fn app_agent_message_dialog_leaves_multiline_paste_mode_to_the_server() {
     let mut host = open_dialog();
@@ -100,7 +100,7 @@ fn app_agent_message_dialog_leaves_multiline_paste_mode_to_the_server() {
     assert!(inputs.iter().all(|spec| spec.delivery == Delivery::Pasted));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::ask_for_update_sends_the_fixed_prompt_to_every_idle_agent_pane_only
+/// REQ: PORT:src/ilium-client/src/app.rs::ask_for_update_sends_the_fixed_prompt_to_every_idle_agent_pane_only
 #[test]
 fn app_ask_for_update_sends_the_fixed_prompt_to_idle_and_done_agents_and_never_a_shell() {
     let (mut host, idle, done, shell) = agents();
@@ -114,7 +114,7 @@ fn app_ask_for_update_sends_the_fixed_prompt_to_idle_and_done_agents_and_never_a
         .all(|spec| spec.text == FIXED_PROMPT));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::create_agent_dialog_queues_selected_command_prompt_and_submission
+/// REQ: PORT:src/ilium-client/src/app.rs::create_agent_dialog_queues_selected_command_prompt_and_submission
 #[test]
 fn app_create_agent_queues_the_selected_command_and_prompt_as_one_creation() {
     let mut host = server_host();
@@ -132,7 +132,7 @@ fn app_create_agent_queues_the_selected_command_and_prompt_as_one_creation() {
     assert_eq!(specs[0].initial_input.as_deref(), Some("/goal custom task"));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::create_agent_line_empty_prompt_preserves_exact_draft_without_admission
+/// REQ: PORT:src/ilium-client/src/app.rs::create_agent_line_empty_prompt_preserves_exact_draft_without_admission
 #[test]
 fn app_create_agent_with_a_blank_prompt_creates_nothing() {
     let mut host = server_host();
@@ -147,7 +147,7 @@ fn app_create_agent_with_a_blank_prompt_creates_nothing() {
     assert!(created_panes(&host).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::create_agent_line_refusal_retains_exact_draft_then_retry_accepts_once
+/// REQ: PORT:src/ilium-client/src/app.rs::create_agent_line_refusal_retains_exact_draft_then_retry_accepts_once
 #[test]
 fn app_create_agent_a_refused_creation_can_be_retried_and_is_accepted_once() {
     use ilium_plugin_sdk::types::{ErrorCode, Outcome, PluginError};

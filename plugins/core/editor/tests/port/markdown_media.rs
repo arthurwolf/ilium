@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/markdown/render.rs and raster.rs image and heading tests through the
+//! Twins of src/ilium-client/src/markdown/render.rs and raster.rs image and heading tests through the
 //! rendered Markdown view (F-021).
 
 use crate::helpers::{plain_host, rendered_screen, row_of};
@@ -41,7 +41,7 @@ fn image_host(file_bytes: &[u8]) -> ilium_plugin_sdk::testing::host::FakeHost {
     host
 }
 
-/// REQ: PORT:ilium-client/src/markdown/render.rs::local_image_paints_its_color_into_the_buffer
+/// REQ: PORT:src/ilium-client/src/markdown/render.rs::local_image_paints_its_color_into_the_buffer
 #[test]
 fn port_media_local_image_paints_its_colour_and_hides_the_alt_text() {
     let mut host = image_host(&solid_bmp(20, 8, [65, 105, 225]));
@@ -54,7 +54,7 @@ fn port_media_local_image_paints_its_colour_and_hides_the_alt_text() {
     assert!(painted, "{}", screen.text());
 }
 
-/// REQ: PORT:ilium-client/src/markdown/render.rs::malformed_and_oversized_images_and_cell_layout_are_rejected
+/// REQ: PORT:src/ilium-client/src/markdown/render.rs::malformed_and_oversized_images_and_cell_layout_are_rejected
 #[test]
 fn port_media_malformed_image_falls_back_to_the_alt_text() {
     let mut host = image_host(b"not an image");
@@ -62,7 +62,7 @@ fn port_media_malformed_image_falls_back_to_the_alt_text() {
     assert!(screen.find("pic").is_some(), "{}", screen.text());
 }
 
-/// REQ: PORT:ilium-client/src/markdown/render.rs::malformed_and_oversized_images_and_cell_layout_are_rejected
+/// REQ: PORT:src/ilium-client/src/markdown/render.rs::malformed_and_oversized_images_and_cell_layout_are_rejected
 #[test]
 fn port_media_oversized_image_header_falls_back_to_the_alt_text() {
     let mut bytes = solid_bmp(2, 2, [0, 0, 0]);
@@ -82,7 +82,7 @@ fn port_media_oversized_image_header_falls_back_to_the_alt_text() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/markdown/render.rs::malformed_and_oversized_images_and_cell_layout_are_rejected
+/// REQ: PORT:src/ilium-client/src/markdown/render.rs::malformed_and_oversized_images_and_cell_layout_are_rejected
 #[test]
 fn port_media_a_thousand_row_document_still_renders_its_first_rows() {
     let text: String = (0..1000).map(|_| "body\n\n").collect();
@@ -96,7 +96,7 @@ fn port_media_a_thousand_row_document_still_renders_its_first_rows() {
     assert!(screen.find("body").is_some(), "{}", screen.text());
 }
 
-/// REQ: PORT:ilium-client/src/markdown/render.rs::heading_rasterizes_to_a_protocol_block, PORT:ilium-client/src/markdown/raster.rs::rasterizes_nonempty_header_to_nonzero_image
+/// REQ: PORT:src/ilium-client/src/markdown/render.rs::heading_rasterizes_to_a_protocol_block, PORT:src/ilium-client/src/markdown/raster.rs::rasterizes_nonempty_header_to_nonzero_image
 #[test]
 fn port_media_a_rasterized_heading_replaces_the_plain_title_text() {
     let mut host = plain_host(
@@ -112,7 +112,7 @@ fn port_media_a_rasterized_heading_replaces_the_plain_title_text() {
     assert_eq!(before.row(row).trim(), "Title", "{}", before.text());
 }
 
-/// REQ: PORT:ilium-client/src/markdown/render.rs::heading_to_body_spacing_survives_rasterization
+/// REQ: PORT:src/ilium-client/src/markdown/render.rs::heading_to_body_spacing_survives_rasterization
 #[test]
 fn port_media_a_blank_row_separates_the_heading_from_the_body() {
     let screen = rendered_screen("# Heading\n\nbody\n");
@@ -125,7 +125,7 @@ fn port_media_a_blank_row_separates_the_heading_from_the_body() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/markdown/raster.rs::smaller_tiers_produce_smaller_font_size
+/// REQ: PORT:src/ilium-client/src/markdown/raster.rs::smaller_tiers_produce_smaller_font_size
 #[test]
 fn port_media_level_one_heading_is_at_least_as_tall_as_level_six() {
     let h1 = rendered_screen("# Header\n\nbody\n");
@@ -133,7 +133,7 @@ fn port_media_level_one_heading_is_at_least_as_tall_as_level_six() {
     assert!(row_of(&h1, "body") >= row_of(&h6, "body"));
 }
 
-/// REQ: PORT:ilium-client/src/markdown/render.rs::prepared_wrapping_paints_exactly_the_original_ratatui_layout
+/// REQ: PORT:src/ilium-client/src/markdown/render.rs::prepared_wrapping_paints_exactly_the_original_ratatui_layout
 #[test]
 fn port_media_wrapped_paragraph_fits_the_width_and_keeps_every_word() {
     let mut host = plain_host(

@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/value_keyboard.rs: the prefix controls of the Keyboard tab.
+//! Twins of src/ilium-client/src/value_keyboard.rs: the prefix controls of the Keyboard tab.
 
 use serde_json::json;
 
@@ -15,7 +15,7 @@ fn change(host: &mut ilium_plugin_sdk::testing::FakeHost, key: &str, value: &str
     host.settle();
 }
 
-/// REQ: PORT:ilium-client/src/value_keyboard.rs::both_prefix_catalogs_contain_every_letter_and_paint_precise_controls
+/// REQ: PORT:src/ilium-client/src/value_keyboard.rs::both_prefix_catalogs_contain_every_letter_and_paint_precise_controls
 #[test]
 fn value_keyboard_port_both_prefix_catalogs_contain_every_letter_and_paint_precise_controls() {
     for key in ["shortcut_base", "navigation_shortcut_base"] {
@@ -41,7 +41,7 @@ fn value_keyboard_port_both_prefix_catalogs_contain_every_letter_and_paint_preci
     }
 }
 
-/// REQ: PORT:ilium-client/src/value_keyboard.rs::prefix_catalog_retains_selection_after_save_failure_then_retries_without_remapping
+/// REQ: PORT:src/ilium-client/src/value_keyboard.rs::prefix_catalog_retains_selection_after_save_failure_then_retries_without_remapping
 #[test]
 fn value_keyboard_port_prefix_catalog_retains_selection_after_save_failure_then_retries_without_remapping(
 ) {
@@ -89,7 +89,7 @@ fn value_keyboard_port_prefix_catalog_retains_selection_after_save_failure_then_
     assert!(render_text(&mut host, keyboard_page(), 100, 30).contains("Navigation prefix"));
 }
 
-/// REQ: PORT:ilium-client/src/value_keyboard.rs::settings_renderer_paints_both_prefixes_at_the_pointer_geometry
+/// REQ: PORT:src/ilium-client/src/value_keyboard.rs::settings_renderer_paints_both_prefixes_at_the_pointer_geometry
 #[test]
 fn value_keyboard_port_settings_renderer_paints_both_prefixes() {
     let mut host = host_with_tab(
@@ -116,7 +116,7 @@ fn value_keyboard_port_settings_renderer_paints_both_prefixes() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/value_keyboard.rs::onboarding_prefix_rejects_replacement_editor_and_unadmitted_steps_preserve_values
+/// REQ: PORT:src/ilium-client/src/value_keyboard.rs::onboarding_prefix_rejects_replacement_editor_and_unadmitted_steps_preserve_values
 #[test]
 fn port_001_unadmitted_prefix_changes_preserve_the_saved_values() {
     let mut host = tmux_host();

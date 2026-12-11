@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/agent_history_path.rs: resolving the verified JSONL history path of an agent session.
+//! Twins of src/ilium-client/src/agent_history_path.rs: resolving the verified JSONL history path of an agent session.
 //! Files are given relative to a virtual home directory; the reply carries the resolved path relative to it.
 
 use serde_json::{json, Value};
@@ -47,7 +47,7 @@ fn resolve(
         .clone()
 }
 
-/// REQ: PORT:ilium-client/src/agent_history_path.rs::hint_naming_another_session_is_ignored
+/// REQ: PORT:src/ilium-client/src/agent_history_path.rs::hint_naming_another_session_is_ignored
 #[test]
 fn port_agent_history_path_hint_naming_another_session_is_ignored() {
     let requested_id = "77777777-7777-4777-8777-777777777777";
@@ -65,7 +65,7 @@ fn port_agent_history_path_hint_naming_another_session_is_ignored() {
     assert_eq!(path, json!(requested_path));
 }
 
-/// REQ: PORT:ilium-client/src/agent_history_path.rs::hint_outside_the_expected_store_is_rejected
+/// REQ: PORT:src/ilium-client/src/agent_history_path.rs::hint_outside_the_expected_store_is_rejected
 #[test]
 fn port_agent_history_path_hint_outside_the_expected_store_is_rejected() {
     let session_id = "99999999-9999-4999-8999-999999999999";
@@ -80,7 +80,7 @@ fn port_agent_history_path_hint_outside_the_expected_store_is_rejected() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_history_path.rs::refuses_providers_without_a_jsonl_history_contract
+/// REQ: PORT:src/ilium-client/src/agent_history_path.rs::refuses_providers_without_a_jsonl_history_contract
 #[test]
 fn port_agent_history_path_refuses_providers_without_a_jsonl_history_contract() {
     let session_id = "33333333-3333-4333-8333-333333333333";
@@ -94,7 +94,7 @@ fn port_agent_history_path_refuses_providers_without_a_jsonl_history_contract() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_history_path.rs::resolves_codex_history_in_a_store_larger_than_the_old_menu_budget
+/// REQ: PORT:src/ilium-client/src/agent_history_path.rs::resolves_codex_history_in_a_store_larger_than_the_old_menu_budget
 #[test]
 fn port_agent_history_path_resolves_codex_history_in_a_store_larger_than_the_old_menu_budget() {
     let session_id = "55555555-5555-4555-8555-555555555555";
@@ -116,7 +116,7 @@ fn port_agent_history_path_resolves_codex_history_in_a_store_larger_than_the_old
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_history_path.rs::resolves_verified_absolute_paths_for_claude_and_codex_sessions
+/// REQ: PORT:src/ilium-client/src/agent_history_path.rs::resolves_verified_absolute_paths_for_claude_and_codex_sessions
 #[test]
 fn port_agent_history_path_resolves_verified_absolute_paths_for_claude_and_codex_sessions() {
     let claude_id = "11111111-1111-4111-8111-111111111111";
@@ -134,7 +134,7 @@ fn port_agent_history_path_resolves_verified_absolute_paths_for_claude_and_codex
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_history_path.rs::server_verified_hint_resolves_when_the_directory_scan_budget_is_exhausted
+/// REQ: PORT:src/ilium-client/src/agent_history_path.rs::server_verified_hint_resolves_when_the_directory_scan_budget_is_exhausted
 #[test]
 fn port_agent_history_path_server_verified_hint_resolves_when_the_directory_scan_budget_is_exhausted(
 ) {
@@ -160,7 +160,7 @@ fn port_agent_history_path_server_verified_hint_resolves_when_the_directory_scan
     assert_eq!(hinted, json!(target));
 }
 
-/// REQ: PORT:ilium-client/src/agent_history_path.rs::worktree_history_requires_the_panes_launch_cwd
+/// REQ: PORT:src/ilium-client/src/agent_history_path.rs::worktree_history_requires_the_panes_launch_cwd
 #[test]
 fn port_agent_history_path_worktree_history_requires_the_panes_launch_cwd() {
     let worktree = "/work/history-path-test.worktrees/agent-task";

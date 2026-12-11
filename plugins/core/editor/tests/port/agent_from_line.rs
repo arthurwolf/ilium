@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/agent_from_line.rs: the prompt a TODO-line click hands to a new
+//! Twins of src/ilium-client/src/agent_from_line.rs: the prompt a TODO-line click hands to a new
 //! terminal pane (F-023, F-114). Dialog layout and provider-button tests are covered by the
 //! kernel-owned dialog (see skipped list).
 
@@ -15,7 +15,7 @@ fn prompt_for(file: &str, text: &str, line: u32) -> String {
     spec.initial_input.clone().unwrap_or_default()
 }
 
-/// REQ: PORT:ilium-client/src/agent_from_line.rs::default_prompt_contains_line_file_and_one_based_line_number
+/// REQ: PORT:src/ilium-client/src/agent_from_line.rs::default_prompt_contains_line_file_and_one_based_line_number
 #[test]
 fn port_agent_from_line_prompt_contains_line_file_and_one_based_line_number() {
     let prompt = prompt_for("src/main.rs", "fn a() {}\nTODO fix_this();\n", 1);
@@ -24,7 +24,7 @@ fn port_agent_from_line_prompt_contains_line_file_and_one_based_line_number() {
     assert!(prompt.contains("at line 2"), "{prompt}");
 }
 
-/// REQ: PORT:ilium-client/src/agent_from_line.rs::default_prompt_preserves_source_text_without_template_or_html_interpretation
+/// REQ: PORT:src/ilium-client/src/agent_from_line.rs::default_prompt_preserves_source_text_without_template_or_html_interpretation
 #[test]
 fn port_agent_from_line_prompt_preserves_source_text_verbatim() {
     let line = "TODO {{untrusted}} <tag> & \"quoted\"";
@@ -36,7 +36,7 @@ fn port_agent_from_line_prompt_preserves_source_text_verbatim() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::clicking_create_submits_the_dialog_prompt
+/// REQ: PORT:src/ilium-client/src/mouse.rs::clicking_create_submits_the_dialog_prompt
 #[test]
 fn port_mouse_clicking_a_todo_line_submits_a_claude_pane_with_the_line_as_its_prompt() {
     let mut host = plain_host("src/main.rs", Some("rust"), "TODO do_work();\n", &[]);

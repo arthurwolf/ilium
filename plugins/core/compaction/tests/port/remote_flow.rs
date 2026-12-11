@@ -1,4 +1,4 @@
-//! Twins of the inline tests in ilium-client/src/remote_compaction_flow.rs.
+//! Twins of the inline tests in src/ilium-client/src/remote_compaction_flow.rs.
 //! Gaps: `monitor_*` trigger-monitor probes and the `flow_*` dialog harness on FakeHost
 //! (see ../API_GAPS_port.md).
 
@@ -19,7 +19,7 @@ fn resume_request() -> serde_json::Value {
     json!({"kind": "ReplacePaneWithCommand", "command_line": format!("claude --resume {SESSION}")})
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::monitor_triggers_at_the_threshold_only
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::monitor_triggers_at_the_threshold_only
 #[test]
 fn flow_monitor_triggers_at_the_threshold_only() {
     let mut host = server_host();
@@ -27,7 +27,7 @@ fn flow_monitor_triggers_at_the_threshold_only() {
     assert!(host.monitor_should_trigger(9, 65.0, 65.0, 600, 0));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::monitor_waits_out_the_cooldown_after_an_attempt
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::monitor_waits_out_the_cooldown_after_an_attempt
 #[test]
 fn flow_monitor_waits_out_the_cooldown_after_an_attempt() {
     let mut host = server_host();
@@ -36,7 +36,7 @@ fn flow_monitor_waits_out_the_cooldown_after_an_attempt() {
     assert!(host.monitor_should_trigger(9, 80.0, 65.0, 600, 600));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::monitor_stops_after_repeated_failures_until_the_context_drops
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::monitor_stops_after_repeated_failures_until_the_context_drops
 #[test]
 fn flow_monitor_stops_after_repeated_failures_until_the_context_drops() {
     let mut host = server_host();
@@ -56,7 +56,7 @@ fn flow_monitor_stops_after_repeated_failures_until_the_context_drops() {
     assert!(host.monitor_should_trigger(9, 90.0, 65.0, 0, 0));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::a_success_clears_the_failure_streak
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::a_success_clears_the_failure_streak
 #[test]
 fn flow_a_success_clears_the_failure_streak() {
     let mut host = server_host();
@@ -67,7 +67,7 @@ fn flow_a_success_clears_the_failure_streak() {
     assert!(host.monitor_should_trigger(9, 90.0, 65.0, 0, 0));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::only_claude_and_codex_map_to_a_transcript_format
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::only_claude_and_codex_map_to_a_transcript_format
 #[test]
 fn flow_only_claude_and_codex_map_to_a_transcript_format() {
     let host = server_host();
@@ -82,7 +82,7 @@ fn flow_only_claude_and_codex_map_to_a_transcript_format() {
     assert_eq!(host.transcript_format_for("antigravity"), None);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::disabled_feature_never_starts_and_never_replaces_compact
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::disabled_feature_never_starts_and_never_replaces_compact
 #[test]
 fn flow_disabled_feature_never_starts_and_never_replaces_compact() {
     let mut host = server_host();
@@ -95,7 +95,7 @@ fn flow_disabled_feature_never_starts_and_never_replaces_compact() {
     assert!(!host.flow_state()["open"].as_bool().unwrap());
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::reaching_the_pause_freezes_the_pane_and_stops_the_agent
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::reaching_the_pause_freezes_the_pane_and_stops_the_agent
 #[test]
 fn flow_reaching_the_pause_freezes_the_pane_and_stops_the_agent() {
     let mut host = started();
@@ -109,7 +109,7 @@ fn flow_reaching_the_pause_freezes_the_pane_and_stops_the_agent() {
     assert_eq!(state["phase"], "StoppingAgent");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::a_missed_pause_fails_without_freezing
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::a_missed_pause_fails_without_freezing
 #[test]
 fn flow_a_missed_pause_fails_without_freezing() {
     let mut host = started();
@@ -122,7 +122,7 @@ fn flow_a_missed_pause_fails_without_freezing() {
     assert_eq!(host.flow_state()["open"], false);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::a_stopped_agent_requests_the_compaction_job
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::a_stopped_agent_requests_the_compaction_job
 #[test]
 fn flow_a_stopped_agent_requests_the_compaction_job() {
     let mut host = started();
@@ -134,7 +134,7 @@ fn flow_a_stopped_agent_requests_the_compaction_job() {
     assert_eq!(host.flow_state()["agent_stopped"], true);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::a_failed_stop_does_not_start_the_worker
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::a_failed_stop_does_not_start_the_worker
 #[test]
 fn flow_a_failed_stop_does_not_start_the_worker() {
     let mut host = started();
@@ -144,7 +144,7 @@ fn flow_a_failed_stop_does_not_start_the_worker() {
     assert_eq!(host.flow_state()["failed"], true);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::success_resumes_the_same_session_and_closes_the_dialog
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::success_resumes_the_same_session_and_closes_the_dialog
 #[test]
 fn flow_success_resumes_the_same_session_and_closes_the_dialog() {
     let mut host = started();
@@ -153,7 +153,7 @@ fn flow_success_resumes_the_same_session_and_closes_the_dialog() {
     assert_eq!(host.flow_state()["open"], false);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::failure_after_the_stop_offers_to_resume_the_original_session
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::failure_after_the_stop_offers_to_resume_the_original_session
 #[test]
 fn flow_failure_after_the_stop_offers_to_resume_the_original_session() {
     let mut host = started();
@@ -166,7 +166,7 @@ fn flow_failure_after_the_stop_offers_to_resume_the_original_session() {
     assert_eq!(host.flow_state()["open"], false);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::escape_while_waiting_cancels_without_touching_the_agent
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::escape_while_waiting_cancels_without_touching_the_agent
 #[test]
 fn flow_escape_while_waiting_cancels_without_touching_the_agent() {
     let mut host = started();
@@ -176,7 +176,7 @@ fn flow_escape_while_waiting_cancels_without_touching_the_agent() {
     assert!(host.flow_requests().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::escape_while_compacting_asks_the_worker_to_cancel_and_keeps_the_dialog
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::escape_while_compacting_asks_the_worker_to_cancel_and_keeps_the_dialog
 #[test]
 fn flow_escape_while_compacting_asks_the_worker_to_cancel_and_keeps_the_dialog() {
     let mut host = started();
@@ -186,7 +186,7 @@ fn flow_escape_while_compacting_asks_the_worker_to_cancel_and_keeps_the_dialog()
     assert_eq!(host.flow_state()["open"], true);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::x_dismisses_the_privacy_banner_for_good
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::x_dismisses_the_privacy_banner_for_good
 #[test]
 fn flow_x_dismisses_the_privacy_banner_for_good() {
     let mut host = started();
@@ -195,7 +195,7 @@ fn flow_x_dismisses_the_privacy_banner_for_good() {
     assert_eq!(host.flow_state()["banner_shown"], false);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_flow.rs::interrupt_request_sends_escape_to_the_pane
+/// REQ: PORT:src/ilium-client/src/remote_compaction_flow.rs::interrupt_request_sends_escape_to_the_pane
 #[test]
 fn flow_interrupt_request_sends_escape_to_the_pane() {
     let mut host = started();

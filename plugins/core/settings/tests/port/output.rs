@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/presentation.rs: the terminal output worker belongs to the host, the
+//! Twins of src/ilium-client/src/presentation.rs: the terminal output worker belongs to the host, the
 //! plugin only has to keep every frame it draws bounded, deterministic and failure-tolerant
 //! (F-089, F-090).
 
@@ -8,7 +8,7 @@ use serde_json::json;
 use crate::common::*;
 use crate::helpers::*;
 
-/// REQ: PORT:ilium-client/src/presentation.rs::prepared_frame_retains_existing_cell_vector_capacity, PORT:ilium-client/src/presentation.rs::retained_acknowledged_buffers_keep_distinct_frame_admission, PORT:ilium-client/src/presentation.rs::oversized_graphics_symbol_releases_reserved_capacity, PORT:ilium-client/src/presentation.rs::terminal_diff_does_not_credit_unchanged_identical_braille, PORT:ilium-client/src/presentation.rs::diff_cursor_and_resize_follow_the_actual_emitted_base, PORT:ilium-client/src/presentation.rs::output_worker_admission_includes_the_worst_case_diff_mask_and_stack, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/presentation.rs::prepared_frame_retains_existing_cell_vector_capacity, PORT:src/ilium-client/src/presentation.rs::retained_acknowledged_buffers_keep_distinct_frame_admission, PORT:src/ilium-client/src/presentation.rs::oversized_graphics_symbol_releases_reserved_capacity, PORT:src/ilium-client/src/presentation.rs::terminal_diff_does_not_credit_unchanged_identical_braille, PORT:src/ilium-client/src/presentation.rs::diff_cursor_and_resize_follow_the_actual_emitted_base, PORT:src/ilium-client/src/presentation.rs::output_worker_admission_includes_the_worst_case_diff_mask_and_stack, F-089, F-090
 #[test]
 fn port_089_frames_are_drawn_to_the_requested_size_even_after_many_renders() {
     let mut host = client_host();
@@ -25,7 +25,7 @@ fn port_089_frames_are_drawn_to_the_requested_size_even_after_many_renders() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/presentation.rs::terminal_diff_does_not_credit_unchanged_identical_braille, PORT:ilium-client/src/presentation.rs::diff_cursor_and_resize_follow_the_actual_emitted_base, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/presentation.rs::terminal_diff_does_not_credit_unchanged_identical_braille, PORT:src/ilium-client/src/presentation.rs::diff_cursor_and_resize_follow_the_actual_emitted_base, F-089, F-090
 #[test]
 fn port_089_an_identical_scene_renders_identical_cells() {
     let mut host = client_host();
@@ -49,7 +49,7 @@ fn port_089_an_identical_scene_renders_identical_cells() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/presentation.rs::blocked_logical_drop_retains_worker_and_escaped_frame_until_actual_join, PORT:ilium-client/src/presentation.rs::blocked_output_bounds_admission_and_emits_fifo_before_shutdown, PORT:ilium-client/src/presentation.rs::cancelled_shutdown_preserves_pending_original_output_failure, PORT:ilium-client/src/presentation.rs::failed_output_returns_uncertain_custody_without_success_proof, PORT:ilium-client/src/presentation.rs::failure_receipts_share_original_storage_after_actual_worker_join, PORT:ilium-client/src/presentation.rs::uncertain_output_tail_is_not_retried_on_drop, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/presentation.rs::blocked_logical_drop_retains_worker_and_escaped_frame_until_actual_join, PORT:src/ilium-client/src/presentation.rs::blocked_output_bounds_admission_and_emits_fifo_before_shutdown, PORT:src/ilium-client/src/presentation.rs::cancelled_shutdown_preserves_pending_original_output_failure, PORT:src/ilium-client/src/presentation.rs::failed_output_returns_uncertain_custody_without_success_proof, PORT:src/ilium-client/src/presentation.rs::failure_receipts_share_original_storage_after_actual_worker_join, PORT:src/ilium-client/src/presentation.rs::uncertain_output_tail_is_not_retried_on_drop, F-089, F-090
 #[test]
 fn port_089_a_blocked_or_failed_write_leaves_the_plugin_views_usable() {
     let mut host = client_host();
@@ -72,7 +72,7 @@ fn port_089_a_blocked_or_failed_write_leaves_the_plugin_views_usable() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/presentation.rs::reservations_cannot_cross_output_owners, PORT:ilium-client/src/presentation.rs::output_worker_requests_its_admitted_native_stack, PORT:ilium-client/src/presentation.rs::storage_refusal_precedes_spawn_and_drops_original_cleanup_capture_once, PORT:ilium-client/src/presentation.rs::thread_refusal_precedes_spawn_and_initial_output_has_no_buffer_allocation, PORT:ilium-client/src/presentation.rs::output_panic_restores_on_output_thread_and_reports_failure, PORT:ilium-client/src/presentation.rs::restoration_waits_for_blocked_output_and_drain, PORT:ilium-client/src/presentation.rs::shutdown_waits_for_original_thread_local_cleanup_after_body_completion, F-089, F-090
+/// REQ: PORT:src/ilium-client/src/presentation.rs::reservations_cannot_cross_output_owners, PORT:src/ilium-client/src/presentation.rs::output_worker_requests_its_admitted_native_stack, PORT:src/ilium-client/src/presentation.rs::storage_refusal_precedes_spawn_and_drops_original_cleanup_capture_once, PORT:src/ilium-client/src/presentation.rs::thread_refusal_precedes_spawn_and_initial_output_has_no_buffer_allocation, PORT:src/ilium-client/src/presentation.rs::output_panic_restores_on_output_thread_and_reports_failure, PORT:src/ilium-client/src/presentation.rs::restoration_waits_for_blocked_output_and_drain, PORT:src/ilium-client/src/presentation.rs::shutdown_waits_for_original_thread_local_cleanup_after_body_completion, F-089, F-090
 #[test]
 fn port_089_each_view_keeps_its_own_frame_and_no_view_borrows_anothers_cells() {
     let mut host = client_host();

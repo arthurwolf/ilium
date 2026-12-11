@@ -4,7 +4,7 @@ use serde_json::json;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/session_naming.rs::custom_instructions_reach_real_inference_request
+/// REQ: PORT:src/ilium-client/src/session_naming.rs::custom_instructions_reach_real_inference_request
 #[test]
 fn port_045_instructions_reach_the_request() {
     let mut host = activated_server();
@@ -26,7 +26,7 @@ fn port_045_instructions_reach_the_request() {
         .any(|message| message.content.contains("Shared vocabulary")));
 }
 
-/// REQ: PORT:ilium-client/src/session_naming.rs::labeling_rejects_provider_name_as_session_title, PORT:ilium-client/src/session_naming.rs::response_still_requires_json_icon_and_bounded_title_lengths, PORT:ilium-client/src/session_naming.rs::transcript_from_another_project_is_rejected_before_provider_call, PORT:ilium-client/src/session_naming.rs::transcript_without_a_user_entry_never_calls_the_provider
+/// REQ: PORT:src/ilium-client/src/session_naming.rs::labeling_rejects_provider_name_as_session_title, PORT:src/ilium-client/src/session_naming.rs::response_still_requires_json_icon_and_bounded_title_lengths, PORT:src/ilium-client/src/session_naming.rs::transcript_from_another_project_is_rejected_before_provider_call, PORT:src/ilium-client/src/session_naming.rs::transcript_without_a_user_entry_never_calls_the_provider
 #[test]
 fn port_041_out_of_bounds_titles_are_not_applied() {
     for reply in [
@@ -39,7 +39,7 @@ fn port_041_out_of_bounds_titles_are_not_applied() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/session_naming.rs::every_large_dynamic_value_uses_the_shared_edge_budget, PORT:ilium-client/src/session_naming.rs::labeling_encodes_each_neighbor_without_escaping_its_data_boundary, PORT:ilium-client/src/session_naming.rs::labeling_keeps_user_requests_in_order_and_encodes_them_as_data, PORT:ilium-client/src/session_naming.rs::labeling_prompt_uses_tree_context_and_accepts_one_word_labels, PORT:ilium-client/src/session_naming.rs::pane_inference_reads_user_assistant_and_tool_context_from_verified_jsonl, PORT:ilium-client/src/session_naming.rs::prompt_contains_all_live_metadata_and_typed_transcript_entries, PORT:ilium-client/src/session_naming.rs::summarization_keeps_its_current_title_prior
+/// REQ: PORT:src/ilium-client/src/session_naming.rs::every_large_dynamic_value_uses_the_shared_edge_budget, PORT:src/ilium-client/src/session_naming.rs::labeling_encodes_each_neighbor_without_escaping_its_data_boundary, PORT:src/ilium-client/src/session_naming.rs::labeling_keeps_user_requests_in_order_and_encodes_them_as_data, PORT:src/ilium-client/src/session_naming.rs::labeling_prompt_uses_tree_context_and_accepts_one_word_labels, PORT:src/ilium-client/src/session_naming.rs::pane_inference_reads_user_assistant_and_tool_context_from_verified_jsonl, PORT:src/ilium-client/src/session_naming.rs::prompt_contains_all_live_metadata_and_typed_transcript_entries, PORT:src/ilium-client/src/session_naming.rs::summarization_keeps_its_current_title_prior
 #[test]
 fn port_041_prompt_carries_the_user_text() {
     let mut host = activated_server();

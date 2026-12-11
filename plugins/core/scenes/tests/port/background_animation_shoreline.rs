@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/shoreline.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/shoreline.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/shoreline.rs::prepared_lace_preserves_float_bits_at_all_thread_boundaries
+/// REQ: PORT:src/ilium-client/src/background_animation/shoreline.rs::prepared_lace_preserves_float_bits_at_all_thread_boundaries
 #[test]
 fn port_prepared_lace_preserves_float_bits_at_all_thread_boundaries() {
     let mut scene = fake_scene("waves", 24, 12);

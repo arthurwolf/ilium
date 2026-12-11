@@ -111,7 +111,7 @@ fn catalogue_095_every_listed_scene_name_is_documented_for_users() {
             }
             assert!(
                 doc.contains(&name.to_lowercase()),
-                "{name} missing in src/docs/{}.md",
+                "{name} missing in docs/user/{}.md",
                 row[2]
             );
         }

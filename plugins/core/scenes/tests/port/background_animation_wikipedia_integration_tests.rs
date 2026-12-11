@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-client/src/background_animation/wikipedia/integration_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/wikipedia/integration_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/integration_tests.rs::one_prepared_article_survives_background_and_preview_frames_until_release
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/integration_tests.rs::one_prepared_article_survives_background_and_preview_frames_until_release
 #[test]
 fn port_one_prepared_article_survives_background_and_preview_frames_until_release() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -31,7 +31,7 @@ fn port_one_prepared_article_survives_background_and_preview_frames_until_releas
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/integration_tests.rs::wikipedia_controls_survive_actual_project_save_reload_without_affecting_another_project
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/integration_tests.rs::wikipedia_controls_survive_actual_project_save_reload_without_affecting_another_project
 #[test]
 fn port_wikipedia_controls_survive_actual_project_save_reload_without_affecting_another_project() {
     for id in MANIFEST_SCENES {
@@ -64,7 +64,7 @@ fn port_wikipedia_controls_survive_actual_project_save_reload_without_affecting_
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/integration_tests.rs::wikipedia_help_and_controls_share_the_stable_catalog
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/integration_tests.rs::wikipedia_help_and_controls_share_the_stable_catalog
 #[test]
 fn port_wikipedia_help_and_controls_share_the_stable_catalog() {
     for id in MANIFEST_SCENES {
@@ -97,7 +97,7 @@ fn port_wikipedia_help_and_controls_share_the_stable_catalog() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/integration_tests.rs::wikipedia_is_live_and_never_uses_a_precomputed_article_loop
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/integration_tests.rs::wikipedia_is_live_and_never_uses_a_precomputed_article_loop
 #[test]
 fn port_wikipedia_is_live_and_never_uses_a_precomputed_article_loop() {
     let mut scene = fake_scene("clock", 40, 20);

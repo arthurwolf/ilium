@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-client/src/background_animation/r08_ridge_candidate.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/r08_ridge_candidate.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/src/background_animation/r08_ridge_candidate.rs::r08_ridge_grid_corners_signed_seams_and_axis_bits
+/// REQ: PORT:src/ilium-client/src/background_animation/r08_ridge_candidate.rs::r08_ridge_grid_corners_signed_seams_and_axis_bits
 #[test]
 fn port_r08_ridge_grid_corners_signed_seams_and_axis_bits() {
     for id in MANIFEST_SCENES {
@@ -23,7 +23,7 @@ fn port_r08_ridge_grid_corners_signed_seams_and_axis_bits() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r08_ridge_candidate.rs::r08_ridge_helper_full_resolution_and_cap_fallback
+/// REQ: PORT:src/ilium-client/src/background_animation/r08_ridge_candidate.rs::r08_ridge_helper_full_resolution_and_cap_fallback
 #[test]
 fn port_r08_ridge_helper_full_resolution_and_cap_fallback() {
     for id in MANIFEST_SCENES {
@@ -56,7 +56,7 @@ fn port_r08_ridge_helper_full_resolution_and_cap_fallback() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r08_ridge_candidate.rs::r08_ridge_prepared_mutations_are_detected
+/// REQ: PORT:src/ilium-client/src/background_animation/r08_ridge_candidate.rs::r08_ridge_prepared_mutations_are_detected
 #[test]
 fn port_r08_ridge_prepared_mutations_are_detected() {
     for id in MANIFEST_SCENES {

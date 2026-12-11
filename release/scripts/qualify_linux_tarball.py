@@ -45,7 +45,7 @@ SOURCE_FILES = tuple(sorted({
     'release/scripts/qualify_linux_tarball.py', 'release/scripts/release_tool.py',
     'release/scripts/audit_native.py', 'release/scripts/smoke_installed_animation.py',
     'release/tests/native_install.py', 'release/tests/embedding_acceptance.py',
-    'ilium/tests/pty_tui_smoke.rs', 'release/targets.toml',
+    'src/ilium/tests/pty_tui_smoke.rs', 'release/targets.toml',
     'release/embedding-model.json', 'release/ort-source.json', 'release/ort-runtime.json',
     'Cargo.toml', 'Cargo.lock', *animation_gate.SOURCE_FILES,
 }))

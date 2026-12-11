@@ -12,9 +12,11 @@ pub const POINT_SOURCES: &str = "ilium.core.scenes/scene-data-sources";
 /// One sidereal day in milliseconds (86,164.0905 s rounded to the millisecond).
 pub const SIDEREAL_DAY_MILLIS: u64 = 86_164_091;
 
-/// A user documentation page of the repository (src/docs/<stem>.md).
+/// A user documentation page of the repository (docs/user/<stem>.md).
 pub fn user_doc(stem: &str) -> String {
-    let path = workspace_root().join("src/docs").join(format!("{stem}.md"));
+    let path = workspace_root()
+        .join("docs/user")
+        .join(format!("{stem}.md"));
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("user doc {path:?}: {error}"))
 }
 

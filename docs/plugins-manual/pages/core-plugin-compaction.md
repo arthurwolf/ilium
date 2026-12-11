@@ -12,11 +12,11 @@ An agent's own auto-compact trigger lives inside the agent command-line tool, so
 
 ### What it covers
 
-- **Remote compaction.** The summary is built through the inference model in a job, so the agent keeps working while it runs. The user page `src/docs/remote-compaction.md` describes what the user sees.
-- **Compact button routing.** The compact button of the agent toolbar starts the same job as the palette command. See the section Starting it in `src/docs/remote-compaction.md`.
-- **Compaction optimiser.** The Optimization tab of Settings recommends a threshold, with Apply and Revert. See the Remote compaction section of `src/docs/settings.md`.
-- **Auto-compact trigger reader.** The plugin reads the trigger each agent uses (see the section Techniques in `src/docs/remote-compaction.md`), so the recommendation matches the agent.
-- **Session conversion.** Convert a session between Claude and Codex, described in `src/docs/session-recovery.md`.
+- **Remote compaction.** The summary is built through the inference model in a job, so the agent keeps working while it runs. The user page `docs/user/remote-compaction.md` describes what the user sees.
+- **Compact button routing.** The compact button of the agent toolbar starts the same job as the palette command. See the section Starting it in `docs/user/remote-compaction.md`.
+- **Compaction optimiser.** The Optimization tab of Settings recommends a threshold, with Apply and Revert. See the Remote compaction section of `docs/user/settings.md`.
+- **Auto-compact trigger reader.** The plugin reads the trigger each agent uses (see the section Techniques in `docs/user/remote-compaction.md`), so the recommendation matches the agent.
+- **Session conversion.** Convert a session between Claude and Codex, described in `docs/user/session-recovery.md`.
 
 ### See it
 

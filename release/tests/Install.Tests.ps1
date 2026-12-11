@@ -27,7 +27,7 @@ BeforeAll {
                 $stream = $entry.Open()
                 try {
                     $data = [Text.Encoding]::UTF8.GetBytes("fixture-$name-$Version")
-                    if ($name.EndsWith('.iliumanim')) { $data = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot ('../../ilium-animation-js/assets/packages/' + $name))) }
+                    if ($name.EndsWith('.iliumanim')) { $data = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot ('../../src/ilium-animation-js/assets/packages/' + $name))) }
                     if ($name -eq 'beach-1.0.0.iliumanim' -and $Mode -eq 'tampered-animation') { $data = [Text.Encoding]::UTF8.GetBytes('tampered package') }
                     if ($name -eq 'VERSION') { $data = [Text.Encoding]::UTF8.GetBytes("$Version`n") }
                     if ($name -eq 'VERSION' -and $Mode -eq 'version') { $data = [Text.Encoding]::UTF8.GetBytes("99.0.0`n") }

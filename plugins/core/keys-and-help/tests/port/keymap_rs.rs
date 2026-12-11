@@ -1,4 +1,4 @@
-//! Twins of the tests of ilium-client/src/keymap.rs. The keymap is kernel-native; the plugin owns
+//! Twins of the tests of src/ilium-client/src/keymap.rs. The keymap is kernel-native; the plugin owns
 //! the Keyboard tab and the key reference, so each twin asserts what those two surfaces show or
 //! write for the same input.
 
@@ -59,7 +59,7 @@ const ADVICE: [(char, &str); 26] = [
     ('z', "commonly suspends the foreground process and is often used for Undo"),
 ];
 
-/// REQ: PORT:ilium-client/src/keymap.rs::shortcut_base_accepts_exactly_one_ascii_letter
+/// REQ: PORT:src/ilium-client/src/keymap.rs::shortcut_base_accepts_exactly_one_ascii_letter
 #[test]
 fn keymap_port_shortcut_base_accepts_exactly_one_ascii_letter() {
     assert!(accepted_prefix("ctrl+a"));
@@ -69,7 +69,7 @@ fn keymap_port_shortcut_base_accepts_exactly_one_ascii_letter() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::shortcut_base_steps_through_all_letters_with_wrapping
+/// REQ: PORT:src/ilium-client/src/keymap.rs::shortcut_base_steps_through_all_letters_with_wrapping
 #[test]
 fn keymap_port_shortcut_base_covers_all_26_letters_and_both_ends_display() {
     for letter in 'a'..='z' {
@@ -79,7 +79,7 @@ fn keymap_port_shortcut_base_covers_all_26_letters_and_both_ends_display() {
     assert!(prefix_footer("ctrl+a").contains("Prefix is Ctrl+A."));
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::every_allowed_letter_has_specific_advice
+/// REQ: PORT:src/ilium-client/src/keymap.rs::every_allowed_letter_has_specific_advice
 #[test]
 fn keymap_port_every_allowed_letter_has_specific_advice_on_the_keyboard_tab() {
     for (letter, advice) in ADVICE {
@@ -94,13 +94,13 @@ fn keymap_port_every_allowed_letter_has_specific_advice_on_the_keyboard_tab() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::is_leader_key_matches_configured_ctrl_a
+/// REQ: PORT:src/ilium-client/src/keymap.rs::is_leader_key_matches_configured_ctrl_a
 #[test]
 fn keymap_port_the_leader_is_ctrl_a_when_configured() {
     assert!(prefix_footer("ctrl+a").contains("Prefix is Ctrl+A."));
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::is_leader_key_rejects_plain_a
+/// REQ: PORT:src/ilium-client/src/keymap.rs::is_leader_key_rejects_plain_a
 #[test]
 fn keymap_port_the_leader_is_never_the_plain_letter() {
     let text = prefix_footer("ctrl+a");
@@ -108,7 +108,7 @@ fn keymap_port_the_leader_is_never_the_plain_letter() {
     assert!(!text.contains("Prefix is a."), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::is_leader_key_changes_with_the_configured_base
+/// REQ: PORT:src/ilium-client/src/keymap.rs::is_leader_key_changes_with_the_configured_base
 #[test]
 fn keymap_port_the_leader_changes_with_the_configured_base() {
     let ctrl_b = prefix_footer("ctrl+b");
@@ -116,7 +116,7 @@ fn keymap_port_the_leader_changes_with_the_configured_base() {
     assert!(!ctrl_b.contains("Prefix is Ctrl+A."));
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::ctrl_i_and_ctrl_m_terminal_ambiguities_remain_selectable
+/// REQ: PORT:src/ilium-client/src/keymap.rs::ctrl_i_and_ctrl_m_terminal_ambiguities_remain_selectable
 #[test]
 fn keymap_port_ctrl_i_and_ctrl_m_remain_selectable() {
     assert!(accepted_prefix("ctrl+i"));
@@ -125,7 +125,7 @@ fn keymap_port_ctrl_i_and_ctrl_m_remain_selectable() {
     assert!(prefix_footer("ctrl+m").contains("Prefix is Ctrl+M."));
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::action_for_known_letter
+/// REQ: PORT:src/ilium-client/src/keymap.rs::action_for_known_letter
 #[test]
 fn keymap_port_known_letters_are_rows_of_their_actions() {
     let mut host = column_host(Column::Tmux);
@@ -140,7 +140,7 @@ fn keymap_port_known_letters_are_rows_of_their_actions() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::action_for_unknown_letter
+/// REQ: PORT:src/ilium-client/src/keymap.rs::action_for_unknown_letter
 #[test]
 fn keymap_port_an_unused_letter_is_free_to_capture() {
     let mut host = column_host(Column::Tmux);
@@ -150,7 +150,7 @@ fn keymap_port_an_unused_letter_is_free_to_capture() {
     assert!(!render_text(&mut host, keyboard_page(), 120, 60).contains("used by"));
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::action_from_name_rejects_an_unknown_name
+/// REQ: PORT:src/ilium-client/src/keymap.rs::action_from_name_rejects_an_unknown_name
 #[test]
 fn keymap_port_an_unknown_action_name_opens_no_capture() {
     let mut host = column_host(Column::Tmux);
@@ -159,7 +159,7 @@ fn keymap_port_an_unknown_action_name_opens_no_capture() {
     assert!(host.kernel_settings().writes().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::action_name_round_trips_through_action_from_name_for_every_binding
+/// REQ: PORT:src/ilium-client/src/keymap.rs::action_name_round_trips_through_action_from_name_for_every_binding
 #[test]
 fn keymap_port_every_action_name_of_the_table_opens_its_own_capture() {
     for row in action_rows() {
@@ -173,7 +173,7 @@ fn keymap_port_every_action_name_of_the_table_opens_its_own_capture() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::assignment_refuses_a_key_already_owned_by_another_action
+/// REQ: PORT:src/ilium-client/src/keymap.rs::assignment_refuses_a_key_already_owned_by_another_action
 #[test]
 fn keymap_port_a_key_owned_by_another_action_is_refused_and_the_owner_is_named() {
     let mut host = tmux_host();
@@ -194,7 +194,7 @@ fn keymap_port_a_key_owned_by_another_action_is_refused_and_the_owner_is_named()
     assert!(render_text(&mut host, keyboard_page(), 120, 20).contains('&'));
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::default_keys_follow_tmux_for_navigation
+/// REQ: PORT:src/ilium-client/src/keymap.rs::default_keys_follow_tmux_for_navigation
 #[test]
 fn keymap_port_default_keys_follow_tmux_for_navigation() {
     let mut host = column_host(Column::Default);
@@ -222,7 +222,7 @@ fn keymap_port_default_keys_follow_tmux_for_navigation() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::tmux_preset_equals_the_default_table
+/// REQ: PORT:src/ilium-client/src/keymap.rs::tmux_preset_equals_the_default_table
 #[test]
 fn keymap_port_the_tmux_column_equals_the_default_column_except_rename() {
     for row in action_rows() {
@@ -235,7 +235,7 @@ fn keymap_port_the_tmux_column_equals_the_default_column_except_rename() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::presets_have_their_documented_prefixes_and_no_collisions
+/// REQ: PORT:src/ilium-client/src/keymap.rs::presets_have_their_documented_prefixes_and_no_collisions
 #[test]
 fn keymap_port_presets_have_their_documented_prefixes_and_no_collisions() {
     for column in [Column::Default, Column::Screen, Column::Tmux] {
@@ -271,7 +271,7 @@ fn mnemonic_words_of_row(text: &str, name: &str, key: &str) -> Vec<String> {
         .collect()
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::mnemonic_words_start_with_their_registered_letters
+/// REQ: PORT:src/ilium-client/src/keymap.rs::mnemonic_words_start_with_their_registered_letters
 #[test]
 fn keymap_port_mnemonic_words_start_with_the_key_they_explain() {
     let mut host = column_host(Column::Tmux);
@@ -296,7 +296,7 @@ fn keymap_port_mnemonic_words_start_with_the_key_they_explain() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/keymap.rs::documented_preset_letters_have_mnemonics_except_explicitly_unmnemonicable_keys
+/// REQ: PORT:src/ilium-client/src/keymap.rs::documented_preset_letters_have_mnemonics_except_explicitly_unmnemonicable_keys
 #[test]
 fn keymap_port_documented_preset_letters_have_mnemonics_except_the_unmnemonicable_keys() {
     for column in [Column::Default, Column::Screen, Column::Tmux] {

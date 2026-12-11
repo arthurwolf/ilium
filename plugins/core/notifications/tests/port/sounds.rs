@@ -1,5 +1,5 @@
-//! Ports of the sound tests of ilium-server/src/sounds.rs and of the notification setting rows of
-//! ilium-client/src/app.rs, observed through the plugin's settings and `play-sound` submissions.
+//! Ports of the sound tests of src/ilium-server/src/sounds.rs and of the notification setting rows of
+//! src/ilium-client/src/app.rs, observed through the plugin's settings and `play-sound` submissions.
 //!
 //! Skipped as host internals with no plugin-API channel (see the result notes): the bounded
 //! execution bank, admission and shutdown behaviour, playback receipts, the client outbox, preview
@@ -10,7 +10,7 @@ use serde_json::json;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-server/src/sounds.rs::actor_forwards_requests_in_order_without_real_audio
+/// REQ: PORT:src/ilium-server/src/sounds.rs::actor_forwards_requests_in_order_without_real_audio
 #[test]
 fn sounds_port_alerts_are_played_in_the_order_they_were_raised() {
     let mut host = server_host();
@@ -28,7 +28,7 @@ fn sounds_port_alerts_are_played_in_the_order_they_were_raised() {
     assert_eq!(played, ["finished", "ask"]);
 }
 
-/// REQ: PORT:ilium-server/src/sounds.rs::config_watcher_updates_an_already_running_server
+/// REQ: PORT:src/ilium-server/src/sounds.rs::config_watcher_updates_an_already_running_server
 #[test]
 fn sounds_port_a_changed_sound_table_applies_to_the_running_plugin() {
     let mut host = server_host();
@@ -52,7 +52,7 @@ fn sounds_port_a_changed_sound_table_applies_to_the_running_plugin() {
     assert_eq!(played, ["ask"]);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::notification_rows_persist_every_toggle_and_stepper_without_an_ipc_update
+/// REQ: PORT:src/ilium-client/src/app.rs::notification_rows_persist_every_toggle_and_stepper_without_an_ipc_update
 #[test]
 fn sounds_port_every_notification_row_persists_and_reads_back() {
     let mut host = server_host();
@@ -104,7 +104,7 @@ fn sounds_port_every_notification_row_persists_and_reads_back() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::notification_rows_persist_every_toggle_and_stepper_without_an_ipc_update
+/// REQ: PORT:src/ilium-client/src/app.rs::notification_rows_persist_every_toggle_and_stepper_without_an_ipc_update
 #[test]
 fn sounds_port_the_merge_window_steps_by_ten_seconds_from_thirty() {
     let mut host = server_host();
@@ -125,7 +125,7 @@ fn sounds_port_the_merge_window_steps_by_ten_seconds_from_thirty() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::sound_changes_persist_and_queue_one_live_server_update
+/// REQ: PORT:src/ilium-client/src/app.rs::sound_changes_persist_and_queue_one_live_server_update
 #[test]
 fn sounds_port_a_sound_file_choice_persists_and_reaches_the_running_plugin() {
     let mut host = server_host();
@@ -147,7 +147,7 @@ fn sounds_port_a_sound_file_choice_persists_and_reaches_the_running_plugin() {
     assert_eq!(sounds(&finish_turn(&mut host, node, 1)).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::sound_preview_muted_does_not_publish_a_request
+/// REQ: PORT:src/ilium-client/src/app.rs::sound_preview_muted_does_not_publish_a_request
 #[test]
 fn sounds_port_a_muted_source_plays_nothing() {
     let mut host = server_host();
@@ -156,7 +156,7 @@ fn sounds_port_a_muted_source_plays_nothing() {
     assert!(sounds(&finish_turn(&mut host, node, 1)).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/render_cache.rs::agent_finished_trigger_uses_the_sound_transition_classifier
+/// REQ: PORT:src/ilium-client/src/render_cache.rs::agent_finished_trigger_uses_the_sound_transition_classifier
 #[test]
 fn sounds_port_a_busy_agent_reaching_done_is_agent_finished_and_busy_to_idle_is_not() {
     let mut host = server_host();

@@ -167,7 +167,7 @@ fn context_b14_the_omitted_note_follows_the_omitted_template() {
     );
 }
 
-/// REQ: chatroom-B14, PORT:ilium-client/src/chatroom.rs::capped_context_keeps_newest_records_and_counts_the_rest
+/// REQ: chatroom-B14, PORT:src/ilium-client/src/chatroom.rs::capped_context_keeps_newest_records_and_counts_the_rest
 #[test]
 fn context_b14_a_single_oversized_newest_record_is_cut_with_the_marker() {
     let mut host = server_host();

@@ -1,4 +1,4 @@
-//! Twins of the tests of ilium-client/src/setup_prompt.rs. The manual replaces the startup offer dialog with
+//! Twins of the tests of src/ilium-client/src/setup_prompt.rs. The manual replaces the startup offer dialog with
 //! the Setup tab (a check-list of `block|target` rows plus a confirm dialog), so each twin keeps the original
 //! behaviour: only missing features can be chosen, set-up rows are inert, focus skips them, Apply writes only
 //! the chosen feature, shortcuts change nothing, and hit-testing maps a click to its own row.
@@ -21,7 +21,7 @@ fn row(block: &str) -> String {
     format!("{block}|{CLAUDE_GLOBAL}")
 }
 
-/// REQ: PORT:ilium-client/src/setup_prompt.rs::missing_features_start_selected_and_existing_features_cannot_toggle
+/// REQ: PORT:src/ilium-client/src/setup_prompt.rs::missing_features_start_selected_and_existing_features_cannot_toggle
 #[test]
 fn port_sp_01_missing_features_start_focused_and_set_up_rows_cannot_be_activated() {
     let mut host = host_with_progress_missing();
@@ -40,7 +40,7 @@ fn port_sp_01_missing_features_start_focused_and_set_up_rows_cannot_be_activated
     assert!(host.render_popup(80).contains("Install Progress block"));
 }
 
-/// REQ: PORT:ilium-client/src/setup_prompt.rs::focus_skips_already_configured_feature_rows
+/// REQ: PORT:src/ilium-client/src/setup_prompt.rs::focus_skips_already_configured_feature_rows
 #[test]
 fn port_sp_02_focus_skips_already_configured_feature_rows() {
     let mut host = host_with_progress_missing();
@@ -55,7 +55,7 @@ fn port_sp_02_focus_skips_already_configured_feature_rows() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/setup_prompt.rs::unavailable_mouse_feature_row_is_inert
+/// REQ: PORT:src/ilium-client/src/setup_prompt.rs::unavailable_mouse_feature_row_is_inert
 #[test]
 fn port_sp_03_unavailable_mouse_feature_row_is_inert() {
     let mut host = host_with_progress_missing();
@@ -75,7 +75,7 @@ fn port_sp_03_unavailable_mouse_feature_row_is_inert() {
     assert_eq!(get(&mut host, claude_file()), before);
 }
 
-/// REQ: PORT:ilium-client/src/setup_prompt.rs::apply_reports_only_selected_missing_features
+/// REQ: PORT:src/ilium-client/src/setup_prompt.rs::apply_reports_only_selected_missing_features
 #[test]
 fn port_sp_04_apply_writes_only_the_feature_that_was_confirmed() {
     let mut host = project_host();
@@ -94,7 +94,7 @@ fn port_sp_04_apply_writes_only_the_feature_that_was_confirmed() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/setup_prompt.rs::keyboard_shortcuts_return_non_mutating_decisions
+/// REQ: PORT:src/ilium-client/src/setup_prompt.rs::keyboard_shortcuts_return_non_mutating_decisions
 #[test]
 fn port_sp_05_keyboard_shortcuts_close_the_dialog_without_mutating() {
     let mut host = project_host();
@@ -110,7 +110,7 @@ fn port_sp_05_keyboard_shortcuts_close_the_dialog_without_mutating() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/setup_prompt.rs::hit_test_tracks_each_visible_control_row
+/// REQ: PORT:src/ilium-client/src/setup_prompt.rs::hit_test_tracks_each_visible_control_row
 #[test]
 fn port_sp_06_hit_test_tracks_each_visible_control_row() {
     let mut host = project_host();

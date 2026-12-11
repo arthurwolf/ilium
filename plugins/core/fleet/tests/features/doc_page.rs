@@ -248,7 +248,7 @@ fn doc_036_the_notifications_handoff_sample_uses_the_agent_question_channel() {
 #[test]
 fn doc_058_the_automation_doc_lists_the_four_request_fields() {
     let automation = std::fs::read_to_string(
-        crate::manual_pages::workspace_root().join("src/docs/automation.md"),
+        crate::manual_pages::workspace_root().join("docs/user/automation.md"),
     )
     .expect("doc");
     for field in ["`agent_type`", "`project`", "`prompt`", "`workspace`"] {

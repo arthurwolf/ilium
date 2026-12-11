@@ -1,4 +1,4 @@
-//! Twins of the board-related ilium-client/src/app.rs tests: creating a board from a Markdown file,
+//! Twins of the board-related src/ilium-client/src/app.rs tests: creating a board from a Markdown file,
 //! the dialog, and the board settings. Command id and popup id are assumed (API_GAPS.md).
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -55,7 +55,7 @@ fn boards(submissions: &[Submission]) -> usize {
         .count()
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::markdown_editor_tree_action_creates_a_sibling_board_from_the_same_file, PORT:ilium-client/src/app.rs::request_new_markdown_board_preserves_the_existing_file_as_its_storage, PORT:ilium-client/src/app.rs::board_creation_resolves_relative_path_and_preflights_storage_before_request, PORT:ilium/tests/pty_tui_smoke.rs::existing_markdown_creates_populated_boards_from_tree_and_dialog, PORT:ilium-client/src/render_cache.rs::new_board_snapshot_loads_an_existing_markdown_file_without_overwriting_it, PORT:ilium-client/src/mouse.rs::right_clicking_a_markdown_editor_row_exposes_and_runs_create_board
+/// REQ: PORT:src/ilium-client/src/app.rs::markdown_editor_tree_action_creates_a_sibling_board_from_the_same_file, PORT:src/ilium-client/src/app.rs::request_new_markdown_board_preserves_the_existing_file_as_its_storage, PORT:src/ilium-client/src/app.rs::board_creation_resolves_relative_path_and_preflights_storage_before_request, PORT:src/ilium/tests/pty_tui_smoke.rs::existing_markdown_creates_populated_boards_from_tree_and_dialog, PORT:src/ilium-client/src/render_cache.rs::new_board_snapshot_loads_an_existing_markdown_file_without_overwriting_it, PORT:src/ilium-client/src/mouse.rs::right_clicking_a_markdown_editor_row_exposes_and_runs_create_board
 #[test]
 fn port_app_markdown_editor_yields_a_board_on_the_same_file_without_rewriting_it() {
     let mut host = client_host_with(Some(SAMPLE_BOARD));
@@ -64,7 +64,7 @@ fn port_app_markdown_editor_yields_a_board_on_the_same_file_without_rewriting_it
     assert_eq!(board_file(&mut host), SAMPLE_BOARD);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::create_board_tree_action_is_hidden_for_non_markdown_editors
+/// REQ: PORT:src/ilium-client/src/app.rs::create_board_tree_action_is_hidden_for_non_markdown_editors
 #[test]
 fn port_app_non_markdown_editor_gets_no_board() {
     let mut host = client_host_with(None);
@@ -72,7 +72,7 @@ fn port_app_non_markdown_editor_gets_no_board() {
     assert_eq!(boards(&invoke(&mut host, pane)), 0);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::board_creation_rejects_an_unreadable_storage_shape_without_queuing_a_dead_pane
+/// REQ: PORT:src/ilium-client/src/app.rs::board_creation_rejects_an_unreadable_storage_shape_without_queuing_a_dead_pane
 #[test]
 fn port_app_an_unreadable_storage_path_queues_no_board_pane() {
     let mut host = client_host_with(None);
@@ -80,7 +80,7 @@ fn port_app_an_unreadable_storage_path_queues_no_board_pane() {
     assert_eq!(boards(&invoke(&mut host, pane)), 0);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::new_board_dialog_skips_existing_and_already_open_default_paths, PORT:ilium-client/src/mouse.rs::board_form_fields_and_create_button_are_fully_mouse_operable
+/// REQ: PORT:src/ilium-client/src/app.rs::new_board_dialog_skips_existing_and_already_open_default_paths, PORT:src/ilium-client/src/mouse.rs::board_form_fields_and_create_button_are_fully_mouse_operable
 #[test]
 fn port_app_asking_twice_for_the_same_file_opens_only_one_board() {
     let mut host = client_host_with(Some(SAMPLE_BOARD));
@@ -92,7 +92,7 @@ fn port_app_asking_twice_for_the_same_file_opens_only_one_board() {
     assert_eq!(second, 0);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::kanban_layout_settings_persist_with_bounded_adjustments
+/// REQ: PORT:src/ilium-client/src/app.rs::kanban_layout_settings_persist_with_bounded_adjustments
 #[test]
 fn port_app_layout_settings_persist_and_are_bounded() {
     let mut host = client_host_with(None);
@@ -109,7 +109,7 @@ fn port_app_layout_settings_persist_and_are_bounded() {
     assert_eq!(host.settings().get("card_preview"), Some(json!(false)));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::captured_project_accepts_board_open_without_retargeting, PORT:ilium-client/src/app.rs::removed_board_parent_cancels_open_without_request_or_pending_focus, PORT:ilium-client/src/app.rs::completed_board_open_survives_real_outbound_saturation_without_ghost_focus
+/// REQ: PORT:src/ilium-client/src/app.rs::captured_project_accepts_board_open_without_retargeting, PORT:src/ilium-client/src/app.rs::removed_board_parent_cancels_open_without_request_or_pending_focus, PORT:src/ilium-client/src/app.rs::completed_board_open_survives_real_outbound_saturation_without_ghost_focus
 #[test]
 fn port_app_a_board_pane_opens_on_its_file_and_a_removed_pane_leaves_no_ghost() {
     let (mut host, node) = board_host(SAMPLE_BOARD);
@@ -122,7 +122,7 @@ fn port_app_a_board_pane_opens_on_its_file_and_a_removed_pane_leaves_no_ghost() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::clicking_a_board_card_opens_scrolls_and_closes_its_detail_panel
+/// REQ: PORT:src/ilium-client/src/app.rs::clicking_a_board_card_opens_scrolls_and_closes_its_detail_panel
 #[test]
 fn port_app_clicking_a_card_opens_and_escape_closes_its_detail_panel() {
     let (mut host, node) = board_host("## To do\n- Task\n  complete body\n");
@@ -142,7 +142,7 @@ fn port_app_clicking_a_card_opens_and_escape_closes_its_detail_panel() {
         .is_none_or(|(_, c)| c < 80));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::successful_editor_and_board_edits_report_node_activity, PORT:ilium-client/src/app.rs::shutdown_without_editor_drains_board_creation_and_reports_open_cancellation
+/// REQ: PORT:src/ilium-client/src/app.rs::successful_editor_and_board_edits_report_node_activity, PORT:src/ilium-client/src/app.rs::shutdown_without_editor_drains_board_creation_and_reports_open_cancellation
 #[test]
 fn port_app_a_successful_board_edit_is_written_and_nothing_is_lost_on_deactivation() {
     let (mut host, node) = board_host(SAMPLE_BOARD);
@@ -153,7 +153,7 @@ fn port_app_a_successful_board_edit_is_written_and_nothing_is_lost_on_deactivati
     assert_eq!(board_file(&mut host), saved);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::cancelled_create_dialog_preserves_completed_file_without_delayed_open
+/// REQ: PORT:src/ilium-client/src/app.rs::cancelled_create_dialog_preserves_completed_file_without_delayed_open
 #[test]
 fn port_app_a_cancelled_creation_keeps_the_completed_file_and_opens_nothing_later() {
     let mut host = client_host_with(Some(SAMPLE_BOARD));

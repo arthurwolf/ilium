@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/compaction_app/tests.rs (the Optimization tab flow).
+//! Twins of src/ilium-client/src/compaction_app/tests.rs (the Optimization tab flow).
 //! Gap methods used on FakeHost are listed in ../API_GAPS_port.md.
 
 use crate::common::*;
@@ -20,7 +20,7 @@ fn scanned_codex() -> ilium_plugin_sdk::testing::FakeHost {
     host
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::opening_the_tab_reads_the_current_settings_and_never_starts_a_scan
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::opening_the_tab_reads_the_current_settings_and_never_starts_a_scan
 #[test]
 fn app_opening_the_tab_reads_the_current_settings_and_never_starts_a_scan() {
     let mut host = client_host();
@@ -38,14 +38,14 @@ fn app_opening_the_tab_reads_the_current_settings_and_never_starts_a_scan() {
     assert!(host.scans_started().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::a_missing_configuration_file_reads_as_not_set
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::a_missing_configuration_file_reads_as_not_set
 #[test]
 fn app_a_missing_configuration_file_reads_as_not_set() {
     let mut host = opened();
     assert!(screen_text(&mut host, 160, 50).contains("does not exist"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::the_current_values_are_read_again_each_time_the_tab_becomes_visible
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::the_current_values_are_read_again_each_time_the_tab_becomes_visible
 #[test]
 fn app_the_current_values_are_read_again_each_time_the_tab_becomes_visible() {
     let mut host = client_host();
@@ -64,7 +64,7 @@ fn app_the_current_values_are_read_again_each_time_the_tab_becomes_visible() {
     assert!(screen_text(&mut host, 160, 50).contains("150,000"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::scan_settings_carry_the_current_value_and_the_cost_tab_price_overrides
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::scan_settings_carry_the_current_value_and_the_cost_tab_price_overrides
 #[test]
 fn app_scan_settings_carry_the_current_value_and_the_cost_tab_price_overrides() {
     let mut host = client_host();
@@ -88,7 +88,7 @@ fn app_scan_settings_carry_the_current_value_and_the_cost_tab_price_overrides() 
     assert!(host.scan_request(1)["current_setting_value"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::left_right_and_clicks_switch_the_agent_and_reset_the_scroll
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::left_right_and_clicks_switch_the_agent_and_reset_the_scroll
 #[test]
 fn app_left_right_and_clicks_switch_the_agent_and_reset_the_scroll() {
     let mut host = opened();
@@ -110,7 +110,7 @@ fn app_left_right_and_clicks_switch_the_agent_and_reset_the_scroll() {
     assert!(screen_text(&mut host, 160, 50).contains("COMPACTION OPTIMIZER - CLAUDE CODE"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::the_report_scrolls_with_arrows_pages_home_end_and_the_wheel_within_bounds
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::the_report_scrolls_with_arrows_pages_home_end_and_the_wheel_within_bounds
 #[test]
 fn app_the_report_scrolls_with_arrows_pages_home_end_and_the_wheel_within_bounds() {
     let mut host = scanned_codex();
@@ -140,7 +140,7 @@ fn app_the_report_scrolls_with_arrows_pages_home_end_and_the_wheel_within_bounds
     assert_eq!(screen_text(&mut host, 160, 30), top);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::enter_scans_then_the_page_shows_the_report_with_the_apply_button_on_top
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::enter_scans_then_the_page_shows_the_report_with_the_apply_button_on_top
 #[test]
 fn app_enter_scans_then_the_page_shows_the_report_with_the_apply_button_on_top() {
     let mut host = opened();
@@ -163,7 +163,7 @@ fn app_enter_scans_then_the_page_shows_the_report_with_the_apply_button_on_top()
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::escape_cancels_a_running_scan_instead_of_closing_settings_and_keeps_the_report
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::escape_cancels_a_running_scan_instead_of_closing_settings_and_keeps_the_report
 #[test]
 fn app_escape_cancels_a_running_scan_instead_of_closing_settings_and_keeps_the_report() {
     let mut host = scanned_codex();
@@ -185,7 +185,7 @@ fn app_escape_cancels_a_running_scan_instead_of_closing_settings_and_keeps_the_r
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::a_second_scan_cannot_start_while_one_runs
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::a_second_scan_cannot_start_while_one_runs
 #[test]
 fn app_a_second_scan_cannot_start_while_one_runs() {
     let mut host = opened();
@@ -195,7 +195,7 @@ fn app_a_second_scan_cannot_start_while_one_runs() {
     host.finish_scans();
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::the_cancel_button_and_c_key_stop_a_running_scan
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::the_cancel_button_and_c_key_stop_a_running_scan
 #[test]
 fn app_the_cancel_button_and_c_key_stop_a_running_scan() {
     let mut host = opened();
@@ -206,7 +206,7 @@ fn app_the_cancel_button_and_c_key_stop_a_running_scan() {
     assert!(!host.is_scanning("codex"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::apply_confirm_writes_one_key_keeps_a_record_and_revert_restores_it
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::apply_confirm_writes_one_key_keeps_a_record_and_revert_restores_it
 #[test]
 fn app_apply_confirm_writes_one_key_keeps_a_record_and_revert_restores_it() {
     let mut host = scanned_codex();
@@ -252,7 +252,7 @@ fn group_thousands(value: u64) -> String {
     grouped
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::the_e_key_applies_the_extrapolated_alternative_through_the_same_confirmation
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::the_e_key_applies_the_extrapolated_alternative_through_the_same_confirmation
 #[test]
 fn app_the_e_key_applies_the_extrapolated_alternative_through_the_same_confirmation() {
     let mut host = scanned_codex();
@@ -268,7 +268,7 @@ fn app_the_e_key_applies_the_extrapolated_alternative_through_the_same_confirmat
     }
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::revert_restores_the_previous_value_and_refuses_after_an_outside_edit
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::revert_restores_the_previous_value_and_refuses_after_an_outside_edit
 #[test]
 fn app_revert_restores_the_previous_value_and_refuses_after_an_outside_edit() {
     let mut host = scanned_codex();
@@ -286,7 +286,7 @@ fn app_revert_restores_the_previous_value_and_refuses_after_an_outside_edit() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::a_stale_file_is_reported_in_the_tab_and_nothing_is_written
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::a_stale_file_is_reported_in_the_tab_and_nothing_is_written
 #[test]
 fn app_a_stale_file_is_reported_in_the_tab_and_nothing_is_written() {
     let mut host = scanned_codex();
@@ -300,7 +300,7 @@ fn app_a_stale_file_is_reported_in_the_tab_and_nothing_is_written() {
     assert_eq!(read_text(&mut host, CODEX_FILE), outside);
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::applying_without_a_configuration_file_is_a_clear_error_not_a_created_file
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::applying_without_a_configuration_file_is_a_clear_error_not_a_created_file
 #[test]
 fn app_applying_without_a_configuration_file_is_a_clear_error_not_a_created_file() {
     let mut host = opened();
@@ -315,7 +315,7 @@ fn app_applying_without_a_configuration_file_is_a_clear_error_not_a_created_file
     );
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::claude_apply_targets_settings_json_and_reports_environment_overrides
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::claude_apply_targets_settings_json_and_reports_environment_overrides
 #[test]
 fn app_claude_apply_targets_settings_json_and_reports_environment_overrides() {
     let mut host = opened();
@@ -349,7 +349,7 @@ fn app_claude_apply_targets_settings_json_and_reports_environment_overrides() {
     assert!(after.contains("\"theme\": \"dark\""));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::the_confirmation_buttons_and_wheel_work_with_the_mouse
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::the_confirmation_buttons_and_wheel_work_with_the_mouse
 #[test]
 fn app_the_confirmation_buttons_and_wheel_work_with_the_mouse() {
     let mut host = scanned_codex();
@@ -384,7 +384,7 @@ fn app_the_confirmation_buttons_and_wheel_work_with_the_mouse() {
     assert!(read_text(&mut host, CODEX_FILE).contains(&format!("= {recommended}")));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::clicking_the_page_buttons_runs_scan_apply_and_revert
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::clicking_the_page_buttons_runs_scan_apply_and_revert
 #[test]
 fn app_clicking_the_page_buttons_runs_scan_apply_and_revert() {
     let mut host = opened();
@@ -412,7 +412,7 @@ fn app_clicking_the_page_buttons_runs_scan_apply_and_revert() {
     assert!(read_text(&mut host, CODEX_FILE).contains("123456"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::help_icons_open_the_help_topics_of_the_tab
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::help_icons_open_the_help_topics_of_the_tab
 #[test]
 fn app_help_icons_open_the_help_topics_of_the_tab() {
     let mut host = opened();
@@ -425,7 +425,7 @@ fn app_help_icons_open_the_help_topics_of_the_tab() {
     assert_eq!(host.open_help_topic(), Some("OPT-02".to_string()));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::write_errors_get_actionable_wording
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::write_errors_get_actionable_wording
 #[test]
 fn app_write_errors_get_actionable_wording() {
     // Stale file: the wording names the path and ends with the instruction to apply again.
@@ -453,7 +453,7 @@ fn app_write_errors_get_actionable_wording() {
     assert!(screen_text(&mut host, 200, 50).contains("Claude Code"));
 }
 
-/// REQ: PORT:ilium-client/src/compaction_app/tests.rs::control_keys_and_unrelated_keys_fall_through_to_settings
+/// REQ: PORT:src/ilium-client/src/compaction_app/tests.rs::control_keys_and_unrelated_keys_fall_through_to_settings
 #[test]
 fn app_control_keys_and_unrelated_keys_fall_through_to_settings() {
     let mut host = opened();

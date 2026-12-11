@@ -1,8 +1,8 @@
 # CLAUDE.md — ilium
 
-Project-specific rules. This is a Rust project; the global `~/.claude/CLAUDE.md` stack/style section (TypeScript/Bun/Vue) does not apply here — its behavioral rules (scope discipline, verification gate, explore-before-acting, no worktrees, architecture-is-mandatory, no stopping to ask "should I continue") still apply in full. See `ARCHITECTURE.md` for the product design, architecture, crate choices, and milestone plan — read it before touching code. `README.md` is the short user-facing overview and `src/docs/` holds the full user documentation; keep both free of internal design history.
+Project-specific rules. This is a Rust project; the global `~/.claude/CLAUDE.md` stack/style section (TypeScript/Bun/Vue) does not apply here — its behavioral rules (scope discipline, verification gate, explore-before-acting, no worktrees, architecture-is-mandatory, no stopping to ask "should I continue") still apply in full. See `ARCHITECTURE.md` for the product design, architecture, crate choices, and milestone plan — read it before touching code. `README.md` is the short user-facing overview and `docs/user/` holds the full user documentation; keep both free of internal design history.
 
-Documentation lives at the repository root: `README.md` (short user overview), `src/docs/` (full user documentation, tracked), `ARCHITECTURE.md` (design), `CLAUDE.md` (these rules). `docs/` is deliberately git-ignored — it is a scratch area for working notes and plans, so never put anything there that a fresh clone needs.
+Documentation lives at the repository root: `README.md` (short user overview), `docs/user/` (full user documentation, tracked), `ARCHITECTURE.md` (design), `CLAUDE.md` (these rules). The rest of `docs/` is git-ignored — a scratch area for working notes and plans — so apart from the tracked folders (`docs/user/`, `docs/plugins-manual/`) never put anything there that a fresh clone needs.
 
 ## Compilation and Rust build coordination
 
@@ -27,33 +27,34 @@ Cargo workspace, one crate per architectural layer (see ARCHITECTURE.md "Crate r
 ```
 ilium/                     # workspace root
 ├── Cargo.toml               # workspace root manifest
-├── ilium-core/              # domain: Tree of Node/NodeKind (Group|Pane), no I/O
-│   └── src/lib.rs             # single-file crate: Tree, Node, NodeId, NodeKind, PaneStatus, PaneContentKind, AgentClass, AgentActivity
-├── ilium-pty/               # adapter: portable-pty + vt100 + xterm mouse-protocol encoding
-│   └── src/{session,mouse,query,error}.rs
-├── ilium-detect/            # agent identity + activity classification
-│   └── src/lib.rs             # single-file crate: AGENT_SIGNATURES registry, identify_agent, classify_activity
-├── ilium-ipc/                # shared request/event types, wire (de)serialization
-│   └── src/{protocol,framing,error}.rs
-├── ilium-platform/          # adapter: every OS-specific decision, one place
-│   └── src/{secure_fs,file_lock,runtime_dir,process_info,process_control,detached,thread_priority}.rs
-├── ilium-transport/         # adapter: the local client/server channel --
-│   └── src/{endpoint,stream,unix,windows}.rs   # UDS on Unix, named pipe on Windows
-├── ilium-ambient/           # pure ambient-background scene engines (pipes, stars, night lights, clouds, video, spectrum, images); no ratatui, hosted by ilium-client
-│   └── src/{scene,control,registry,raster,source,location,geocode,worldmap,debug}.rs, scenes/*
-├── ilium-kilo-gateway/      # adapter: Kilo Gateway (OpenAI-compatible) HTTP client, used only by ilium-client's background naming workers
-│   └── src/lib.rs
-├── ilium-server/            # owns PTYs + tree, IPC server, adaptive detection loop -- one process per session
-│   ├── src/main.rs            # daemon entrypoint: resolves real paths (paths.rs), calls lib.rs's run()
-│   ├── src/lib.rs              # run(): binds the UDS listener, owns the top-level select! loop
-│   └── src/{config,detection,error,mouse,notifications,pane,paths,persistence,state}.rs, src/ipc/{mod,connection,handlers}.rs
-├── ilium-client/             # ratatui TUI, thin renderer over ilium-ipc (see its module map in src/lib.rs)
-│   ├── src/lib.rs              # module map + run(): terminal lifecycle, connects, drives the event loop
-│   └── src/{app,config,connection,render_cache,keys,mouse,tick,naming_workers}.rs, plus presentation/local-file-I/O
-│       modules (ui, tree_ui, modal, help, theme, layout, editor_*, markdown/, naming*, session_*, project_*, ...)
-│       that don't care whether their data came from a local Tree or a render-cache mirror of one
-└── ilium/                    # the `ilium` bin: clap entrypoint, spawns ilium-server as a detached
-    └── src/{main,session,error}.rs   # process and hands off to ilium_client::run for the TUI
+└── src/                     # every ilium crate
+    ├── ilium-core/              # domain: Tree of Node/NodeKind (Group|Pane), no I/O
+    │   └── src/lib.rs             # single-file crate: Tree, Node, NodeId, NodeKind, PaneStatus, PaneContentKind, AgentClass, AgentActivity
+    ├── ilium-pty/               # adapter: portable-pty + vt100 + xterm mouse-protocol encoding
+    │   └── src/{session,mouse,query,error}.rs
+    ├── ilium-detect/            # agent identity + activity classification
+    │   └── src/lib.rs             # single-file crate: AGENT_SIGNATURES registry, identify_agent, classify_activity
+    ├── ilium-ipc/                # shared request/event types, wire (de)serialization
+    │   └── src/{protocol,framing,error}.rs
+    ├── ilium-platform/          # adapter: every OS-specific decision, one place
+    │   └── src/{secure_fs,file_lock,runtime_dir,process_info,process_control,detached,thread_priority}.rs
+    ├── ilium-transport/         # adapter: the local client/server channel --
+    │   └── src/{endpoint,stream,unix,windows}.rs   # UDS on Unix, named pipe on Windows
+    ├── ilium-ambient/           # pure ambient-background scene engines (pipes, stars, night lights, clouds, video, spectrum, images); no ratatui, hosted by ilium-client
+    │   └── src/{scene,control,registry,raster,source,location,geocode,worldmap,debug}.rs, scenes/*
+    ├── ilium-kilo-gateway/      # adapter: Kilo Gateway (OpenAI-compatible) HTTP client, used only by ilium-client's background naming workers
+    │   └── src/lib.rs
+    ├── ilium-server/            # owns PTYs + tree, IPC server, adaptive detection loop -- one process per session
+    │   ├── src/main.rs            # daemon entrypoint: resolves real paths (paths.rs), calls lib.rs's run()
+    │   ├── src/lib.rs              # run(): binds the UDS listener, owns the top-level select! loop
+    │   └── src/{config,detection,error,mouse,notifications,pane,paths,persistence,state}.rs, src/ipc/{mod,connection,handlers}.rs
+    ├── ilium-client/             # ratatui TUI, thin renderer over ilium-ipc (see its module map in src/lib.rs)
+    │   ├── src/lib.rs              # module map + run(): terminal lifecycle, connects, drives the event loop
+    │   └── src/{app,config,connection,render_cache,keys,mouse,tick,naming_workers}.rs, plus presentation/local-file-I/O
+    │       modules (ui, tree_ui, modal, help, theme, layout, editor_*, markdown/, naming*, session_*, project_*, ...)
+    │       that don't care whether their data came from a local Tree or a render-cache mirror of one
+    └── ilium/                    # the `ilium` bin: clap entrypoint, spawns ilium-server as a detached
+        └── src/{main,session,error}.rs   # process and hands off to ilium_client::run for the TUI
 ```
 
 `ilium-platform` owns every operating-system decision (owner-only files, locks, runtime
@@ -138,7 +139,7 @@ The user installs manually, when they decide to bring recent changes in. Never m
 ## Testing
 
 - `ilium-core` and `ilium-detect`: plain `#[test]` unit tests, no I/O, run in milliseconds. This is where most test coverage should live, since these are the crates with zero external dependencies to fake.
-- `ilium-detect` test fixtures: store captured real screen text (a handful of representative `vt100` screen dumps — Claude Code mid-turn, Claude Code idle, Claude Code awaiting approval, Codex equivalents, a plain shell prompt) as fixture files under `ilium-detect/tests/fixtures/`, and assert classification against each. When Claude Code/Codex change their UI and a fixture's expected classification starts failing, that's a real signal to update the signature registry — treat it as a bug report, not a flaky test to loosen.
+- `ilium-detect` test fixtures: store captured real screen text (a handful of representative `vt100` screen dumps — Claude Code mid-turn, Claude Code idle, Claude Code awaiting approval, Codex equivalents, a plain shell prompt) as fixture files under `src/ilium-detect/tests/fixtures/`, and assert classification against each. When Claude Code/Codex change their UI and a fixture's expected classification starts failing, that's a real signal to update the signature registry — treat it as a bug report, not a flaky test to loosen.
 - `ilium-pty`: integration-level tests that actually spawn a PTY and a trivial command (`echo`, `cat`) are fine here — this crate's whole job is talking to the OS, so faking that away would test nothing real.
 - `ilium-server` IPC protocol: round-trip (de)serialize every message type; a client/server version mismatch should fail loudly, not silently misparse.
 - No test should depend on a real `claude` or `codex` binary being installed — detection tests run against captured fixture text, never by shelling out to the real CLI.
@@ -147,8 +148,8 @@ The user installs manually, when they decide to bring recent changes in. Never m
 
 Every crate has unit or integration tests exercising it directly, per the per-crate policy above. End-to-end tests cover both a real PTY-rendered TUI and a live agent-CLI process through detection:
 
-- `ilium/tests/pty_tui_smoke.rs` drives the real `ilium` binary under a genuine PTY (`ilium-pty`, not `std::process::Command` with inherited stdio). In addition to attach/help/settings coverage, it creates two live terminal panes, moves them into a vertical split through the real dialogs, asserts both viewport streams render together, focuses each child, and verifies distinct input reaches each PTY while both remain visible.
-- `ilium-server/tests/live_agent_detection.rs` spawns a fake `codex`-named script by absolute path (never `PATH`, to avoid ever racing a real `codex` install), drives a real `ilium-server` end to end — real `sysinfo` process-tree walk finds it, `ilium-pty`'s live `vt100` feed is scraped, `ilium_detect::classify_activity` runs unmodified — and asserts Codex's visible `Pursuing goal (5m)` status reaches the client as `AgentWithGoal`, followed by the real `Working -> Idle`/`Done` transition and exactly one queued sound through an injected silent recorder.
+- `src/ilium/tests/pty_tui_smoke.rs` drives the real `ilium` binary under a genuine PTY (`ilium-pty`, not `std::process::Command` with inherited stdio). In addition to attach/help/settings coverage, it creates two live terminal panes, moves them into a vertical split through the real dialogs, asserts both viewport streams render together, focuses each child, and verifies distinct input reaches each PTY while both remain visible.
+- `src/ilium-server/tests/live_agent_detection.rs` spawns a fake `codex`-named script by absolute path (never `PATH`, to avoid ever racing a real `codex` install), drives a real `ilium-server` end to end — real `sysinfo` process-tree walk finds it, `ilium-pty`'s live `vt100` feed is scraped, `ilium_detect::classify_activity` runs unmodified — and asserts Codex's visible `Pursuing goal (5m)` status reaches the client as `AgentWithGoal`, followed by the real `Working -> Idle`/`Done` transition and exactly one queued sound through an injected silent recorder.
 
 Genuinely still manual: whether the rendered output actually looks right on a real terminal emulator — font rendering, color contrast, the drag-and-drop/animation "feel." These tests assert structural/textual correctness (the right text lands on the right row at the right time), not visual quality, which has no meaningful automated oracle.
 
@@ -158,7 +159,7 @@ Use the `directories` crate, never hardcode `~`:
 
 - Config: `directories::ProjectDirs::from("", "", "ilium").config_dir()` → `~/.config/ilium/config.toml` on Linux.
 - Session snapshots: `<project>/.ilium/sessions/<session_name>.json`. The canonical launch directory is the project boundary; a bare `ilium` owns that directory's `default` session.
-- One UDS socket per project session under `$XDG_RUNTIME_DIR/ilium/` (or the OS temp dir when no runtime directory exists). `ilium/src/session.rs` creates a Claude-style readable path slug plus a digest of the canonical project path, so socket identity cannot collide or exceed `sockaddr_un` limits. The CLI passes that exact path to both detached server and client.
+- One UDS socket per project session under `$XDG_RUNTIME_DIR/ilium/` (or the OS temp dir when no runtime directory exists). `src/ilium/src/session.rs` creates a Claude-style readable path slug plus a digest of the canonical project path, so socket identity cannot collide or exceed `sockaddr_un` limits. The CLI passes that exact path to both detached server and client.
 
 ## Controlled tmux session
 
@@ -184,9 +185,9 @@ Use the `directories` crate, never hardcode `~`:
 Every background animation (built-in, hosted `ilium-ambient` scene, Wikipedia, and every future one) must get the shared look and pattern controls for free, never by re-implementing them:
 
 - **Colour is global, not per scene.** `ilium_ambient::style::Appearance` (one value on `AnimationSettings`) owns colour mode (Color / Greyscale / Monotone), palette (38+ presets incl. pastel), colour source, reverse/shift/spread, brightness, contrast, gamma, colour intensity, hue shift, invert, edge fade, grey tint, style presets, and the pattern contrast/invert. The client applies it per cell after dithering (`background_composition::LookPaint`). A scene draws tone into the raster and, only if it has natural colours, per-cell colours; it must not add its own brightness/contrast/hue/palette/saturation controls. Scene-internal colour choices that are the scene's content (a map's land/sea colours, a game's team colours) are allowed; they are then recoloured through the shared look.
-- **Style presets and colour filters are global too.** `StylePreset` (50+ ready-made looks) and `style_filters::Filter` (46 true colour transforms: gels, sepia, duotones, thermal, night vision, channel swaps...) live in the shared `Appearance`; add new ones in `ilium-ambient/src/style.rs` / `style_filters.rs`, never in a scene.
+- **Style presets and colour filters are global too.** `StylePreset` (50+ ready-made looks) and `style_filters::Filter` (46 true colour transforms: gels, sepia, duotones, thermal, night vision, channel swaps...) live in the shared `Appearance`; add new ones in `src/ilium-ambient/src/style.rs` / `style_filters.rs`, never in a scene.
 - **The palette is passed to every scene.** `SceneEnv::palette` (a `ScenePalette`, empty unless Color mode uses a real palette) is available in every scene constructor and `Scene::set_palette` delivers later changes. Scenes with natural colours should shift them with `ScenePalette::recolor`/`at`; monochrome scenes may ignore it. Every scene constructor carries a `PALETTE (future plugin contract)` note: plugins will receive the current palette in their constructor and must follow it. Keep that note on new scenes. `AmbientSettings::create_scene` wraps every scene in `PaletteScene`, which shifts colour scenes' cell colours onto the palette by brightness; a scene may do better natively.
-- **Dithering is global.** Every `DitherMode` (matrix and error-diffusion) is available to every scene through the shared Dither row; add new algorithms in `ilium-ambient/src/dither.rs`, never inside a scene.
+- **Dithering is global.** Every `DitherMode` (matrix and error-diffusion) is available to every scene through the shared Dither row; add new algorithms in `src/ilium-ambient/src/dither.rs`, never inside a scene.
 - **Display is global.** Panel placement (both / left / right), frame-rate cap, speed, density and background on/off are shared rows, not scene settings.
 - **Scene settings are only what is specific to the scene.** If something can reasonably be configured and is not, add it as a scene control (`Control` rows, with range clamping in `normalized`, persistence, a help topic and a test).
 - **A new animation is not done until** it appears in the Settings list, the shared rows apply to it (the row-model tests cover every `AnimationKind`), its scene controls round-trip through `set_control`, its help topic exists, and `README.md`/`ARCHITECTURE.md` mention it. New shared controls get a help id in `animation_rows::STYLE_HELP_IDS` and a topic in `settings_help/catalog/topics.json`.

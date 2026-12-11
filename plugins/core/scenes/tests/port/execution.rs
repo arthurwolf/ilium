@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/execution.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/execution.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/execution.rs::ambient_storage_admits_wikipedia_replacement_overlap
+/// REQ: PORT:src/ilium-client/src/execution.rs::ambient_storage_admits_wikipedia_replacement_overlap
 #[test]
 fn port_ambient_storage_admits_wikipedia_replacement_overlap() {
     let mut old = fake_scene("waves", 24, 12);
@@ -22,7 +22,7 @@ fn port_ambient_storage_admits_wikipedia_replacement_overlap() {
     assert_eq!((old_again.columns, old_again.rows), (24, 12));
 }
 
-/// REQ: PORT:ilium-client/src/execution.rs::selected_single_video_owner_declarations_fit_and_release
+/// REQ: PORT:src/ilium-client/src/execution.rs::selected_single_video_owner_declarations_fit_and_release
 #[test]
 fn port_selected_single_video_owner_declarations_fit_and_release() {
     let mut scene = fake_scene("waves", 24, 12);

@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/goal_resume_link.rs::finds_command_in_footer_with_exact_columns
+/// REQ: PORT:src/ilium-client/src/goal_resume_link.rs::finds_command_in_footer_with_exact_columns
 #[test]
 fn port_goal_resume_link_finds_command_in_footer_with_exact_columns() {
     check(
@@ -28,7 +28,7 @@ fn port_goal_resume_link_finds_command_in_footer_with_exact_columns() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/goal_resume_link.rs::ignores_transcript_text_above_the_footer
+/// REQ: PORT:src/ilium-client/src/goal_resume_link.rs::ignores_transcript_text_above_the_footer
 #[test]
 fn port_goal_resume_link_ignores_transcript_text_above_the_footer() {
     check(
@@ -39,7 +39,7 @@ fn port_goal_resume_link_ignores_transcript_text_above_the_footer() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/goal_resume_link.rs::paints_blue_underline_and_hover_variant
+/// REQ: PORT:src/ilium-client/src/goal_resume_link.rs::paints_blue_underline_and_hover_variant
 #[test]
 fn port_goal_resume_link_paints_blue_underline_and_hover_variant() {
     check(
@@ -50,7 +50,7 @@ fn port_goal_resume_link_paints_blue_underline_and_hover_variant() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/goal_resume_link.rs::rejects_longer_tokens
+/// REQ: PORT:src/ilium-client/src/goal_resume_link.rs::rejects_longer_tokens
 #[test]
 fn port_goal_resume_link_rejects_longer_tokens() {
     check(

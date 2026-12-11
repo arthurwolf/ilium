@@ -1,12 +1,12 @@
 //! Twins of the single settings-related tests of ilium-client lib.rs, render_cache.rs, ui.rs and
-//! of ilium-server/tests/common/mod.rs (F-089, F-090, F-091, F-092).
+//! of src/ilium-server/tests/common/mod.rs (F-089, F-090, F-091, F-092).
 
 use ilium_plugin_sdk::types::{ActionKind, ActionValue};
 use serde_json::json;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/lib.rs::client_surface_key_distinguishes_settings_tabs_without_owned_text, F-090
+/// REQ: PORT:src/ilium-client/src/lib.rs::client_surface_key_distinguishes_settings_tabs_without_owned_text, F-090
 #[test]
 fn port_090_each_tab_renders_its_own_label_and_not_the_label_of_another_tab() {
     let mut host = client_host();
@@ -16,7 +16,7 @@ fn port_090_each_tab_renders_its_own_label_and_not_the_label_of_another_tab() {
     assert_ne!(debug, about);
 }
 
-/// REQ: PORT:ilium-client/src/lib.rs::client_surface_key_distinguishes_settings_tabs_without_owned_text, F-090
+/// REQ: PORT:src/ilium-client/src/lib.rs::client_surface_key_distinguishes_settings_tabs_without_owned_text, F-090
 #[test]
 fn port_090_the_normal_surface_has_no_settings_page_text() {
     let mut host = client_host();
@@ -28,7 +28,7 @@ fn port_090_the_normal_surface_has_no_settings_page_text() {
     assert!(!overview.text().contains("Debug"));
 }
 
-/// REQ: PORT:ilium-client/src/render_cache.rs::removed_selection_successor_follows_the_configured_sidebar_order, F-090
+/// REQ: PORT:src/ilium-client/src/render_cache.rs::removed_selection_successor_follows_the_configured_sidebar_order, F-090
 #[test]
 fn port_090_the_tree_order_choice_accepts_name_ascending_and_keeps_it() {
     let mut host = client_host();
@@ -44,7 +44,7 @@ fn port_090_the_tree_order_choice_accepts_name_ascending_and_keeps_it() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/render_cache.rs::removed_selection_successor_follows_the_configured_sidebar_order, F-090
+/// REQ: PORT:src/ilium-client/src/render_cache.rs::removed_selection_successor_follows_the_configured_sidebar_order, F-090
 #[test]
 fn port_090_the_tree_order_choice_refuses_an_unknown_order() {
     let mut host = client_host();
@@ -58,7 +58,7 @@ fn port_090_the_tree_order_choice_refuses_an_unknown_order() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ui.rs::split_view_renders_configured_directional_screen_transfer_controls, F-090
+/// REQ: PORT:src/ilium-client/src/ui.rs::split_view_renders_configured_directional_screen_transfer_controls, F-090
 #[test]
 fn port_090_the_icons_tab_saves_the_screen_transfer_icons() {
     let mut host = client_host();
@@ -84,7 +84,7 @@ fn port_090_the_icons_tab_saves_the_screen_transfer_icons() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ui.rs::split_view_renders_configured_directional_screen_transfer_controls, F-090
+/// REQ: PORT:src/ilium-client/src/ui.rs::split_view_renders_configured_directional_screen_transfer_controls, F-090
 #[test]
 fn port_090_the_icons_tab_shows_the_configured_transfer_icon() {
     let mut host = client_host();
@@ -98,7 +98,7 @@ fn port_090_the_icons_tab_shows_the_configured_transfer_icon() {
     assert!(text.contains('\u{21e2}'), "{text}");
 }
 
-/// REQ: PORT:ilium-server/tests/common/mod.rs::initial_state_consumes_pane_snapshot_and_settings_through_sync_complete, F-091
+/// REQ: PORT:src/ilium-server/tests/common/mod.rs::initial_state_consumes_pane_snapshot_and_settings_through_sync_complete, F-091
 #[test]
 fn port_091_the_agent_detection_polling_values_of_the_initial_state_are_readable() {
     let mut host = client_host();
@@ -118,7 +118,7 @@ fn port_091_the_agent_detection_polling_values_of_the_initial_state_are_readable
     );
 }
 
-/// REQ: PORT:ilium-server/tests/common/mod.rs::initial_state_consumes_pane_snapshot_and_settings_through_sync_complete, F-091
+/// REQ: PORT:src/ilium-server/tests/common/mod.rs::initial_state_consumes_pane_snapshot_and_settings_through_sync_complete, F-091
 #[test]
 fn port_091_a_later_settings_change_is_visible_after_the_first_read() {
     let mut host = client_host();

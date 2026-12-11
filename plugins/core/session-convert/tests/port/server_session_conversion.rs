@@ -1,11 +1,11 @@
-//! Twins of `ilium-server/tests/session_conversion.rs`: stopping the process of a pane keeps the pane,
+//! Twins of `src/ilium-server/tests/session_conversion.rs`: stopping the process of a pane keeps the pane,
 //! replacing swaps the frozen pane for a new one, and refusals leave the pane alone.
 
 use ilium_plugin_sdk::types::{ErrorCode, Outcome, PluginError};
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-server/tests/session_conversion.rs::terminate_keeps_the_pane_and_replace_swaps_it_in_place
+/// REQ: PORT:src/ilium-server/tests/session_conversion.rs::terminate_keeps_the_pane_and_replace_swaps_it_in_place
 #[test]
 fn port_session_conversion_server_terminate_keeps_the_pane_and_replace_swaps_it() {
     let (mut host, pane) = server_with_pane("codex", true);
@@ -26,7 +26,7 @@ fn port_session_conversion_server_terminate_keeps_the_pane_and_replace_swaps_it(
     assert_eq!(closed(&submissions), [pane]);
 }
 
-/// REQ: PORT:ilium-server/tests/session_conversion.rs::freeze_rejects_generic_command_without_stopping_the_pane
+/// REQ: PORT:src/ilium-server/tests/session_conversion.rs::freeze_rejects_generic_command_without_stopping_the_pane
 #[test]
 fn port_session_conversion_server_a_pane_without_session_identity_is_not_frozen_or_stopped() {
     let mut host = server_host();
@@ -36,7 +36,7 @@ fn port_session_conversion_server_a_pane_without_session_identity_is_not_frozen_
     assert!(terminated(&submissions).is_empty());
 }
 
-/// REQ: PORT:ilium-server/tests/session_conversion.rs::freeze_rejects_generic_command_without_stopping_the_pane
+/// REQ: PORT:src/ilium-server/tests/session_conversion.rs::freeze_rejects_generic_command_without_stopping_the_pane
 #[test]
 fn port_session_conversion_server_unfreezing_a_pane_that_is_not_frozen_submits_nothing() {
     let (mut host, pane) = server_with_pane("claude", true);
@@ -44,7 +44,7 @@ fn port_session_conversion_server_unfreezing_a_pane_that_is_not_frozen_submits_n
     assert!(unfrozen(&submissions).is_empty());
 }
 
-/// REQ: PORT:ilium-server/tests/session_conversion.rs::terminating_an_unknown_pane_reports_the_failure
+/// REQ: PORT:src/ilium-server/tests/session_conversion.rs::terminating_an_unknown_pane_reports_the_failure
 #[test]
 fn port_session_conversion_server_an_unknown_pane_is_refused_without_a_stop() {
     let (mut host, _pane) = server_with_pane("claude", true);
@@ -53,7 +53,7 @@ fn port_session_conversion_server_an_unknown_pane_is_refused_without_a_stop() {
     assert!(terminated(&submissions).is_empty());
 }
 
-/// REQ: PORT:ilium-server/tests/session_conversion.rs::terminating_an_unknown_pane_reports_the_failure
+/// REQ: PORT:src/ilium-server/tests/session_conversion.rs::terminating_an_unknown_pane_reports_the_failure
 #[test]
 fn port_session_conversion_server_a_failed_stop_is_reported_to_the_client() {
     let (mut host, pane) = server_with_pane("codex", true);

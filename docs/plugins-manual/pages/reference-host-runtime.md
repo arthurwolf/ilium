@@ -176,7 +176,7 @@ Each Store is created with limits and data from the manifest `limits` after clam
 The `ResourceLimiter` MUST trap on growth failure (`trap_on_grow_failure(true)`), so a guest never observes a failed growth as `-1`. The same rule applies to table growth past the table limit. The Store data record has this layout:
 
 ```rust
-// ilium-plugin-host/src/store_data.rs (illustration of the contract)
+// src/ilium-plugin-host/src/store_data.rs (illustration of the contract)
 pub struct StoreData {
     pub plugin: PluginId,
     pub side: Side,                  // Server, Client or Scene
@@ -254,7 +254,7 @@ The host validates a component when a package is installed and again when the pa
 The host crate compiles through ni-build on ni-vm like every crate of the workspace (see the project instructions). The release build step that produces `.cwasm` files is a build-script-free tool, `ilium-plugin-precompile`, that links the same `Config` function as the host (`runtime_config()` in `ilium-plugin-host`) so the two cannot drift. The step writes `<artifact>.cwasm` and a header with the config fingerprint (HST-057).
 
 ```rust
-// ilium-plugin-host/src/runtime_config.rs (illustration of the contract)
+// src/ilium-plugin-host/src/runtime_config.rs (illustration of the contract)
 pub fn runtime_config() -> wasmtime::Config {
     let mut config = wasmtime::Config::new();
     config

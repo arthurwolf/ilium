@@ -29,7 +29,7 @@ fn panel_text(host: &mut FakeHost) -> String {
         .text()
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::plain_terminal_uses_exact_angular_frames_at_both_activity_cadences
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::plain_terminal_uses_exact_angular_frames_at_both_activity_cadences
 #[test]
 fn port_030_a_working_agent_animates_ten_frames_at_one_cadence() {
     let mut host = server_host();
@@ -40,7 +40,7 @@ fn port_030_a_working_agent_animates_ten_frames_at_one_cadence() {
     assert_eq!(spec.frame_ms, 100);
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::hidden_agent_identifier_preserves_every_activity_indicator
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::hidden_agent_identifier_preserves_every_activity_indicator
 #[test]
 fn port_030_every_activity_keeps_its_indicator() {
     let mut host = server_host();
@@ -57,7 +57,7 @@ fn port_030_every_activity_keeps_its_indicator() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::goal_owns_the_long_term_slot_before_the_right_now_slot
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::goal_owns_the_long_term_slot_before_the_right_now_slot
 #[test]
 fn port_030_the_goal_has_its_own_slot_apart_from_the_activity() {
     let mut host = server_host();
@@ -74,7 +74,7 @@ fn port_030_the_goal_has_its_own_slot_apart_from_the_activity() {
     assert_ne!(activity_specs[0].slot, goal_specs[0].slot);
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::goal_phase_icons_follow_the_configurable_semantic_targets
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::goal_phase_icons_follow_the_configurable_semantic_targets
 #[test]
 fn port_030_a_goal_change_sets_a_badge_and_no_goal_clears_it() {
     let mut host = server_host();
@@ -88,7 +88,7 @@ fn port_030_a_goal_change_sets_a_badge_and_no_goal_clears_it() {
     assert_eq!(cleared(&removed, "goal"), [NodeId(7)]);
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::background_task_still_running_renders_its_own_configured_activity_icon
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::background_task_still_running_renders_its_own_configured_activity_icon
 #[test]
 fn port_030_activity_changes_to_the_same_value_replace_the_decoration() {
     let mut host = server_host();
@@ -109,7 +109,7 @@ fn port_030_activity_changes_to_the_same_value_replace_the_decoration() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::agent_identifier_modes_render_full_names_letters_icons_or_nothing
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::agent_identifier_modes_render_full_names_letters_icons_or_nothing
 #[test]
 fn port_030_the_panel_lists_each_agent_by_its_pane_name() {
     let mut host = server_host();
@@ -126,7 +126,7 @@ fn port_030_the_panel_lists_each_agent_by_its_pane_name() {
     assert!(text.contains("Write docs"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/agent_monitoring.rs::attention_shows_running_only_when_nothing_higher_applies
+/// REQ: PORT:src/ilium-client/src/agent_monitoring.rs::attention_shows_running_only_when_nothing_higher_applies
 #[test]
 fn port_030_attention_mode_shows_approval_and_hides_running_agents() {
     let mut host = server_host();
@@ -144,7 +144,7 @@ fn port_030_attention_mode_shows_approval_and_hides_running_agents() {
     assert!(!text.contains("runner"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/agent_monitoring.rs::goal_attention_is_ordered_and_unread_success_is_retained
+/// REQ: PORT:src/ilium-client/src/agent_monitoring.rs::goal_attention_is_ordered_and_unread_success_is_retained
 #[test]
 fn port_030_attention_mode_retains_a_finished_agent() {
     let mut host = server_host();
@@ -156,7 +156,7 @@ fn port_030_attention_mode_retains_a_finished_agent() {
     assert!(!text.contains("resting"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/agent_monitoring.rs::acknowledged_success_and_healthy_activity_need_no_attention
+/// REQ: PORT:src/ilium-client/src/agent_monitoring.rs::acknowledged_success_and_healthy_activity_need_no_attention
 #[test]
 fn port_030_attention_mode_hides_healthy_activity() {
     let mut host = server_host();

@@ -179,7 +179,7 @@ fn search_009_meaning_group_is_headed_meaning() {
     assert!(!text.contains("Agents"));
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::full_screen_render_shows_live_query_and_places_the_native_cursor
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::full_screen_render_shows_live_query_and_places_the_native_cursor
 #[test]
 fn port_search_ui_render_shows_the_live_query_in_the_field_at_48_columns() {
     let mut host = client_showing("needle", json!([]));
@@ -192,7 +192,7 @@ fn port_search_ui_render_shows_the_live_query_in_the_field_at_48_columns() {
     );
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::full_screen_render_shows_object_metadata_and_highlighted_match
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::full_screen_render_shows_object_metadata_and_highlighted_match
 #[test]
 fn port_search_ui_render_shows_title_last_command_and_the_match_once() {
     let hits = json!([{
@@ -207,7 +207,7 @@ fn port_search_ui_render_shows_title_last_command_and_the_match_once() {
     assert!(text.contains("before needle after"), "{text}");
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::search_frames_and_page_sizes_use_the_same_inner_geometry
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::search_frames_and_page_sizes_use_the_same_inner_geometry
 #[test]
 fn port_search_ui_frames_stay_inside_the_area_at_every_size() {
     for (columns, rows) in [(120u16, 40u16), (80, 24), (40, 12), (12, 6), (10, 3)] {
@@ -226,7 +226,7 @@ fn port_search_ui_frames_stay_inside_the_area_at_every_size() {
     }
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::overflowing_results_reserve_a_separate_scrollbar_column
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::overflowing_results_reserve_a_separate_scrollbar_column
 #[test]
 fn port_search_ui_overflowing_results_reserve_a_separate_scrollbar_column() {
     let many: Vec<Value> = (0..30)
@@ -248,7 +248,7 @@ fn port_search_ui_overflowing_results_reserve_a_separate_scrollbar_column() {
     assert!(screen.text().contains("file-00.md"));
 }
 
-/// REQ: F-009, PORT:ilium-client/src/search_ui.rs::overflowing_results_reserve_a_separate_scrollbar_column
+/// REQ: F-009, PORT:src/ilium-client/src/search_ui.rs::overflowing_results_reserve_a_separate_scrollbar_column
 #[test]
 fn port_search_ui_few_results_draw_no_scrollbar() {
     let mut host = client_showing(

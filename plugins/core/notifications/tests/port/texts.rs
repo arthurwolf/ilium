@@ -1,4 +1,4 @@
-//! Ports of the notice-text tests of ilium-server/src/notifications.rs: the title and body of the
+//! Ports of the notice-text tests of src/ilium-server/src/notifications.rs: the title and body of the
 //! finished, approval and task-outcome notices, as carried by the plugin's `notify` submissions.
 //!
 //! The session name and the long agent description reach the original through its arguments; the
@@ -25,7 +25,7 @@ fn finished_body(name: &str, objective: Option<&str>) -> (String, String) {
     (found[0].title.clone(), found[0].body.clone().expect("body"))
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::notification_appends_distinct_long_agent_description_after_current_text
+/// REQ: PORT:src/ilium-server/src/notifications.rs::notification_appends_distinct_long_agent_description_after_current_text
 #[test]
 fn texts_port_a_distinct_long_description_follows_the_current_text() {
     let (title, body) = finished_body("Auth Bug", Some("Fix Authentication Bug In Login Flow"));
@@ -39,7 +39,7 @@ fn texts_port_a_distinct_long_description_follows_the_current_text() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::notification_without_distinct_long_description_preserves_current_text
+/// REQ: PORT:src/ilium-server/src/notifications.rs::notification_without_distinct_long_description_preserves_current_text
 #[test]
 fn texts_port_no_long_description_keeps_the_current_text() {
     let (title, body) = finished_body("Manually Named Pane", None);
@@ -51,7 +51,7 @@ fn texts_port_no_long_description_keeps_the_current_text() {
     assert!(!body.contains("About:"), "{body}");
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::equal_short_and_long_names_do_not_duplicate_the_description
+/// REQ: PORT:src/ilium-server/src/notifications.rs::equal_short_and_long_names_do_not_duplicate_the_description
 #[test]
 fn texts_port_equal_short_and_long_names_do_not_duplicate_the_description() {
     let (_, body) = finished_body("Agent Work", Some("Agent Work"));
@@ -62,7 +62,7 @@ fn texts_port_equal_short_and_long_names_do_not_duplicate_the_description() {
     assert!(!body.contains("About:"), "{body}");
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::approval_notification_names_the_pane_and_the_prompt
+/// REQ: PORT:src/ilium-server/src/notifications.rs::approval_notification_names_the_pane_and_the_prompt
 #[test]
 fn texts_port_the_approval_notice_names_the_pane_and_the_prompt() {
     let mut host = server_host();
@@ -93,7 +93,7 @@ fn task_notice(name: &str, activity: Option<AgentActivity>, status: &str) -> (St
     (found[0].title.clone(), found[0].body.clone().expect("body"))
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcome_text_leads_with_the_pane_and_names_the_agent_state
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcome_text_leads_with_the_pane_and_names_the_agent_state
 #[test]
 fn texts_port_a_task_notice_on_a_working_agent_says_the_agent_is_still_working() {
     let (title, body) = task_notice("Auth Bug", Some(AgentActivity::Working), "done");
@@ -104,7 +104,7 @@ fn texts_port_a_task_notice_on_a_working_agent_says_the_agent_is_still_working()
     assert!(body.contains("The agent is still working"), "{body}");
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcome_text_leads_with_the_pane_and_names_the_agent_state
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcome_text_leads_with_the_pane_and_names_the_agent_state
 #[test]
 fn texts_port_a_failed_task_notice_on_a_working_agent_says_the_agent_may_be_continuing() {
     let (title, _) = task_notice("Auth Bug", Some(AgentActivity::Working), "error");
@@ -114,7 +114,7 @@ fn texts_port_a_failed_task_notice_on_a_working_agent_says_the_agent_may_be_cont
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::task_outcome_text_leads_with_the_pane_and_names_the_agent_state
+/// REQ: PORT:src/ilium-server/src/notifications.rs::task_outcome_text_leads_with_the_pane_and_names_the_agent_state
 #[test]
 fn texts_port_a_task_notice_on_a_plain_shell_names_no_agent_state() {
     let (title, body) = task_notice("Shell", None, "done");

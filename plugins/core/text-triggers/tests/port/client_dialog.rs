@@ -6,7 +6,7 @@ use serde_json::json;
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog.rs::a_new_trigger_starts_at_sixty_seconds
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog.rs::a_new_trigger_starts_at_sixty_seconds
 #[test]
 fn port_001_a_new_trigger_starts_at_sixty_seconds() {
     let mut host = client_host();
@@ -15,7 +15,7 @@ fn port_001_a_new_trigger_starts_at_sixty_seconds() {
     assert!(render_tab(&mut host, 80).contains("60"));
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog.rs::an_existing_trigger_keeps_its_delay_and_blank_means_default
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog.rs::an_existing_trigger_keeps_its_delay_and_blank_means_default
 #[test]
 fn port_002_an_existing_trigger_keeps_its_delay_and_blank_means_default() {
     let mut host = client_host();
@@ -36,7 +36,7 @@ fn port_002_an_existing_trigger_keeps_its_delay_and_blank_means_default() {
     assert_eq!(host.settings().get("delays"), Some(json!([90])));
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog.rs::delay_buttons_preserve_authored_rule_and_stop_at_domain_bounds
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog.rs::delay_buttons_preserve_authored_rule_and_stop_at_domain_bounds
 #[test]
 fn port_003_delay_buttons_preserve_authored_rule_and_stop_at_domain_bounds() {
     let mut host = client_host();
@@ -71,7 +71,7 @@ fn port_003_delay_buttons_preserve_authored_rule_and_stop_at_domain_bounds() {
     assert_eq!(host.settings().get("patterns"), Some(json!(["a"])));
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog.rs::delay_star_retains_exact_draft_and_blank_steps_from_native_default
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog.rs::delay_star_retains_exact_draft_and_blank_steps_from_native_default
 #[test]
 fn port_004_delay_star_retains_exact_draft_and_blank_steps_from_native_default() {
     let mut host = client_host();
@@ -94,7 +94,7 @@ fn port_004_delay_star_retains_exact_draft_and_blank_steps_from_native_default()
     assert_eq!(host.settings().get("delays"), Some(json!([60])));
 }
 
-/// REQ: PORT:ilium-client/src/text_trigger_dialog.rs::target_selector_paints_and_hits_both_directions_and_catalogue
+/// REQ: PORT:src/ilium-client/src/text_trigger_dialog.rs::target_selector_paints_and_hits_both_directions_and_catalogue
 #[test]
 fn port_005_target_selector_paints_and_hits_both_directions_and_catalogue() {
     let mut host = client_host();
@@ -112,7 +112,7 @@ fn port_005_target_selector_paints_and_hits_both_directions_and_catalogue() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::acknowledged_exact_text_trigger_save_still_closes_only_its_dialog
+/// REQ: PORT:src/ilium-client/src/app.rs::acknowledged_exact_text_trigger_save_still_closes_only_its_dialog
 #[test]
 fn port_006_acknowledged_exact_text_trigger_save_still_closes_only_its_dialog() {
     let mut host = client_host();
@@ -129,7 +129,7 @@ fn port_006_acknowledged_exact_text_trigger_save_still_closes_only_its_dialog() 
     assert!(host.outcomes().iter().all(|o| matches!(o, Outcome::Ok)));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::editing_text_trigger_preserves_its_id_persists_and_queues_live_update
+/// REQ: PORT:src/ilium-client/src/app.rs::editing_text_trigger_preserves_its_id_persists_and_queues_live_update
 #[test]
 fn port_007_editing_text_trigger_preserves_its_id_persists_and_queues_live_update() {
     let mut host = client_host();
@@ -148,7 +148,7 @@ fn port_007_editing_text_trigger_preserves_its_id_persists_and_queues_live_updat
     );
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/tests.rs::text_trigger_modal_waits_for_real_durable_writer_and_server_request
+/// REQ: PORT:src/ilium-client/src/filesystem/tests.rs::text_trigger_modal_waits_for_real_durable_writer_and_server_request
 #[test]
 fn port_008_text_trigger_modal_waits_for_real_durable_writer_and_server_request() {
     let mut host = client_host();
@@ -167,7 +167,7 @@ fn port_008_text_trigger_modal_waits_for_real_durable_writer_and_server_request(
     assert_eq!(host.kernel_settings().tab("text_triggers"), None);
 }
 
-/// REQ: PORT:ilium-client/src/ui.rs::text_trigger_dialog_visually_marks_matches_and_loop_risk
+/// REQ: PORT:src/ilium-client/src/ui.rs::text_trigger_dialog_visually_marks_matches_and_loop_risk
 #[test]
 fn port_009_text_trigger_dialog_visually_marks_matches_and_loop_risk() {
     let mut host = client_host();

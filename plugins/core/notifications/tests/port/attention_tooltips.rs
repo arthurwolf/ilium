@@ -1,11 +1,11 @@
-//! Twin of the Attention-mode tooltip test of `ilium-client/src/ui.rs`: the plugin supplies the reason of the
+//! Twin of the Attention-mode tooltip test of `src/ilium-client/src/ui.rs`: the plugin supplies the reason of the
 //! attention mark, and a stalled goal alone never becomes the reason of an approval prompt.
 
 use ilium_plugin_sdk::types::AgentActivity;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/ui.rs::attention_mode_hides_tooltips_for_status_slots_without_a_glyph
+/// REQ: PORT:src/ilium-client/src/ui.rs::attention_mode_hides_tooltips_for_status_slots_without_a_glyph
 #[test]
 fn port_009_an_approval_prompt_is_marked_with_its_own_reason_and_not_a_stalled_goal_text() {
     let mut host = server_host();

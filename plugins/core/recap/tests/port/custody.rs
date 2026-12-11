@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/recap/custody.rs: redaction before text leaves Ilium and the denied paths.
+//! Twins of src/ilium-client/src/recap/custody.rs: redaction before text leaves Ilium and the denied paths.
 
 use crate::support::*;
 
@@ -7,7 +7,7 @@ fn evidence_of(screen: &[&str]) -> String {
     job_evidence(&mut host)
 }
 
-/// REQ: PORT:ilium-client/src/recap/custody.rs::redacts_token_value_suffix_without_hiding_the_key_name
+/// REQ: PORT:src/ilium-client/src/recap/custody.rs::redacts_token_value_suffix_without_hiding_the_key_name
 #[test]
 fn port_custody_redacts_token_value_suffix_without_hiding_the_key_name() {
     let evidence = evidence_of(&["export TOKEN_VALUE=supersecretvalue123"]);
@@ -18,7 +18,7 @@ fn port_custody_redacts_token_value_suffix_without_hiding_the_key_name() {
     assert!(!evidence.contains("supersecretvalue123"));
 }
 
-/// REQ: PORT:ilium-client/src/recap/custody.rs::redacts_key_values_but_keeps_key_names
+/// REQ: PORT:src/ilium-client/src/recap/custody.rs::redacts_key_values_but_keeps_key_names
 #[test]
 fn port_custody_redacts_key_values_but_keeps_key_names() {
     let evidence =
@@ -29,7 +29,7 @@ fn port_custody_redacts_key_values_but_keeps_key_names() {
     assert!(evidence.matches("[redacted]").count() >= 2, "{evidence}");
 }
 
-/// REQ: PORT:ilium-client/src/recap/custody.rs::redacts_token_shapes_and_private_key_blocks
+/// REQ: PORT:src/ilium-client/src/recap/custody.rs::redacts_token_shapes_and_private_key_blocks
 #[test]
 fn port_custody_redacts_token_shapes_and_private_key_blocks() {
     let evidence = evidence_of(&[
@@ -44,7 +44,7 @@ fn port_custody_redacts_token_shapes_and_private_key_blocks() {
     assert!(evidence.contains("[redacted]"));
 }
 
-/// REQ: PORT:ilium-client/src/recap/custody.rs::leaves_ordinary_prose_untouched
+/// REQ: PORT:src/ilium-client/src/recap/custody.rs::leaves_ordinary_prose_untouched
 #[test]
 fn port_custody_leaves_ordinary_prose_untouched() {
     let text = "Ran cargo test; 12 tests passed in src/lib.rs.";
@@ -62,7 +62,7 @@ fn pointer_outcome(path: &str) -> serde_json::Value {
     )
 }
 
-/// REQ: PORT:ilium-client/src/recap/custody.rs::denies_credential_stores_and_key_files
+/// REQ: PORT:src/ilium-client/src/recap/custody.rs::denies_credential_stores_and_key_files
 #[test]
 fn port_custody_denies_credential_stores_and_key_files() {
     for path in [
@@ -79,7 +79,7 @@ fn port_custody_denies_credential_stores_and_key_files() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/recap/custody.rs::allows_ordinary_project_files
+/// REQ: PORT:src/ilium-client/src/recap/custody.rs::allows_ordinary_project_files
 #[test]
 fn port_custody_allows_ordinary_project_files() {
     for path in ["src/lib.rs", "docs/TODO.md"] {

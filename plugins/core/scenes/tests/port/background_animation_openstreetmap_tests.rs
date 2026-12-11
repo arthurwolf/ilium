@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/openstreetmap_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/openstreetmap_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/openstreetmap_tests.rs::openstreetmap_attribution_reaches_client_glyphs_and_leaves_with_the_scene
+/// REQ: PORT:src/ilium-client/src/background_animation/openstreetmap_tests.rs::openstreetmap_attribution_reaches_client_glyphs_and_leaves_with_the_scene
 #[test]
 fn port_openstreetmap_attribution_reaches_client_glyphs_and_leaves_with_the_scene() {
     for id in MANIFEST_SCENES {
@@ -22,7 +22,7 @@ fn port_openstreetmap_attribution_reaches_client_glyphs_and_leaves_with_the_scen
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/openstreetmap_tests.rs::openstreetmap_exposes_world_map_and_address_location_picker
+/// REQ: PORT:src/ilium-client/src/background_animation/openstreetmap_tests.rs::openstreetmap_exposes_world_map_and_address_location_picker
 #[test]
 fn port_openstreetmap_exposes_world_map_and_address_location_picker() {
     for id in MANIFEST_SCENES {
@@ -43,7 +43,7 @@ fn port_openstreetmap_exposes_world_map_and_address_location_picker() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/openstreetmap_tests.rs::openstreetmap_shared_palette_and_density_reuse_map_and_zero_brightness_clears_dots
+/// REQ: PORT:src/ilium-client/src/background_animation/openstreetmap_tests.rs::openstreetmap_shared_palette_and_density_reuse_map_and_zero_brightness_clears_dots
 #[test]
 fn port_openstreetmap_shared_palette_and_density_reuse_map_and_zero_brightness_clears_dots() {
     let mut scene = fake_scene("waves", 40, 10);

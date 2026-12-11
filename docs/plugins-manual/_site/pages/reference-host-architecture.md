@@ -61,7 +61,7 @@ The table lists every allowed edge that involves a plugin crate. Any edge not li
 The kernel facade is a Rust trait with one method per intent family and one per host import family. Its shape is an implementation choice, but it MUST be object safe and MUST return the outcome types of `ilium-plugin-api`.
 
 ```rust
-// ilium-plugin-host/src/facade.rs (illustration of the contract, not generated)
+// src/ilium-plugin-host/src/facade.rs (illustration of the contract, not generated)
 pub trait KernelFacade: Send + Sync {
     /// Apply one intent that the caller already authorised. The facade
     /// never sees Wasmtime values; it sees api-crate types only.

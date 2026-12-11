@@ -1,4 +1,4 @@
-//! Twins of the inline tests in ilium-client/src/remote_compaction_dialog.rs (the progress
+//! Twins of the inline tests in src/ilium-client/src/remote_compaction_dialog.rs (the progress
 //! dialog of a remote compaction). Gaps: `dialog_open`, `dialog_event`, `dialog_state`,
 //! `dialog_fail`, `dialog_set_agent_stopped`, `dialog_render`, `dialog_hint`,
 //! `dialog_banner_close_width`, `dialog_token_bar_lines` (see ../API_GAPS_port.md).
@@ -25,7 +25,7 @@ fn dialog() -> FakeHost {
     host
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_dialog.rs::events_update_steps_progress_tokens_and_log
+/// REQ: PORT:src/ilium-client/src/remote_compaction_dialog.rs::events_update_steps_progress_tokens_and_log
 #[test]
 fn rdlg_events_update_steps_progress_tokens_and_log() {
     let mut host = dialog();
@@ -51,7 +51,7 @@ fn rdlg_events_update_steps_progress_tokens_and_log() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_dialog.rs::failure_marks_the_running_stage
+/// REQ: PORT:src/ilium-client/src/remote_compaction_dialog.rs::failure_marks_the_running_stage
 #[test]
 fn rdlg_failure_marks_the_running_stage() {
     let mut host = dialog();
@@ -69,7 +69,7 @@ fn rdlg_failure_marks_the_running_stage() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_dialog.rs::render_shows_stages_tokens_destination_and_banner
+/// REQ: PORT:src/ilium-client/src/remote_compaction_dialog.rs::render_shows_stages_tokens_destination_and_banner
 #[test]
 fn rdlg_render_shows_stages_tokens_destination_and_banner() {
     let mut host = dialog();
@@ -102,7 +102,7 @@ fn rdlg_render_shows_stages_tokens_destination_and_banner() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_dialog.rs::render_without_banner_publishes_no_close_rect
+/// REQ: PORT:src/ilium-client/src/remote_compaction_dialog.rs::render_without_banner_publishes_no_close_rect
 #[test]
 fn rdlg_render_without_banner_publishes_no_close_rect() {
     let host = dialog();
@@ -111,7 +111,7 @@ fn rdlg_render_without_banner_publishes_no_close_rect() {
     assert_eq!(host.dialog_banner_close_width(), 0);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_dialog.rs::failed_dialog_offers_resume_once_the_agent_is_stopped
+/// REQ: PORT:src/ilium-client/src/remote_compaction_dialog.rs::failed_dialog_offers_resume_once_the_agent_is_stopped
 #[test]
 fn rdlg_failed_dialog_offers_resume_once_the_agent_is_stopped() {
     let mut host = dialog();
@@ -121,7 +121,7 @@ fn rdlg_failed_dialog_offers_resume_once_the_agent_is_stopped() {
     assert!(host.dialog_hint().contains("resume the original session"));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_dialog.rs::failed_dialog_keeps_disclosure_error_and_actions_at_narrow_and_wide_sizes
+/// REQ: PORT:src/ilium-client/src/remote_compaction_dialog.rs::failed_dialog_keeps_disclosure_error_and_actions_at_narrow_and_wide_sizes
 #[test]
 fn rdlg_failed_dialog_keeps_disclosure_error_and_actions_at_narrow_and_wide_sizes() {
     let mut host = dialog();
@@ -158,7 +158,7 @@ fn rdlg_failed_dialog_keeps_disclosure_error_and_actions_at_narrow_and_wide_size
     assert_eq!(host.dialog_banner_close_width(), 0);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_dialog.rs::running_dialog_keeps_disclosure_phase_progress_and_cancel_at_narrow_sizes
+/// REQ: PORT:src/ilium-client/src/remote_compaction_dialog.rs::running_dialog_keeps_disclosure_phase_progress_and_cancel_at_narrow_sizes
 #[test]
 fn rdlg_running_dialog_keeps_disclosure_phase_progress_and_cancel_at_narrow_sizes() {
     let mut host = dialog();
@@ -181,7 +181,7 @@ fn rdlg_running_dialog_keeps_disclosure_phase_progress_and_cancel_at_narrow_size
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_dialog.rs::oversized_disclosure_requests_more_room_without_hiding_failure_actions
+/// REQ: PORT:src/ilium-client/src/remote_compaction_dialog.rs::oversized_disclosure_requests_more_room_without_hiding_failure_actions
 #[test]
 fn rdlg_oversized_disclosure_requests_more_room_without_hiding_failure_actions() {
     let mut host = dialog();
@@ -198,7 +198,7 @@ fn rdlg_oversized_disclosure_requests_more_room_without_hiding_failure_actions()
     assert_eq!(host.dialog_banner_close_width(), 0);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_dialog.rs::bars_scale_to_the_largest_figure_and_show_small_values
+/// REQ: PORT:src/ilium-client/src/remote_compaction_dialog.rs::bars_scale_to_the_largest_figure_and_show_small_values
 #[test]
 fn rdlg_bars_scale_to_the_largest_figure_and_show_small_values() {
     let host = dialog();

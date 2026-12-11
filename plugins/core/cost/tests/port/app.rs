@@ -1,4 +1,4 @@
-//! Twins of the cost tests in ilium-client/src/app.rs: settings changes persist immediately.
+//! Twins of the cost tests in src/ilium-client/src/app.rs: settings changes persist immediately.
 //!
 //! `app.cost-row` applies a row adjustment to a fresh app with a temporary config directory and answers the
 //! app state plus the settings read back from the saved `config.toml`.
@@ -11,7 +11,7 @@ fn run(request: Value) -> Value {
     client("app.cost-row", request)
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::an_unchanged_cost_row_does_not_touch_the_config_file
+/// REQ: PORT:src/ilium-client/src/app.rs::an_unchanged_cost_row_does_not_touch_the_config_file
 #[test]
 fn port_app_an_unchanged_cost_row_does_not_touch_the_config_file() {
     // Selecting the already-selected calibration changes nothing.
@@ -19,7 +19,7 @@ fn port_app_an_unchanged_cost_row_does_not_touch_the_config_file() {
     assert_eq!(reply["config_file_exists"], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::cost_controls_persist_immediately_and_sorting_follows_the_switch
+/// REQ: PORT:src/ilium-client/src/app.rs::cost_controls_persist_immediately_and_sorting_follows_the_switch
 #[test]
 fn port_app_cost_controls_persist_immediately_and_sorting_follows_the_switch() {
     let reply = run(json!({
@@ -48,7 +48,7 @@ fn port_app_cost_controls_persist_immediately_and_sorting_follows_the_switch() {
     assert_eq!(manual["persisted_cost"]["sort_by_cost"], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::reset_planning_controls_are_independent_and_persist_immediately
+/// REQ: PORT:src/ilium-client/src/app.rs::reset_planning_controls_are_independent_and_persist_immediately
 #[test]
 fn port_app_reset_planning_controls_are_independent_and_persist_immediately() {
     let initial = run(json!({}));

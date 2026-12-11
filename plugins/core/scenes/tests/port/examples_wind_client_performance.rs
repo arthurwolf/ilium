@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-client/examples/wind_client_performance.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/examples/wind_client_performance.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/examples/wind_client_performance.rs::accepts_only_relative_capture_subdirectories_without_parent_traversal
+/// REQ: PORT:src/ilium-client/examples/wind_client_performance.rs::accepts_only_relative_capture_subdirectories_without_parent_traversal
 #[test]
 fn port_accepts_only_relative_capture_subdirectories_without_parent_traversal() {
     for id in MANIFEST_SCENES {
@@ -23,7 +23,7 @@ fn port_accepts_only_relative_capture_subdirectories_without_parent_traversal() 
     );
 }
 
-/// REQ: PORT:ilium-client/examples/wind_client_performance.rs::maps_merged_wind_density_glyphs_to_capture_pixels
+/// REQ: PORT:src/ilium-client/examples/wind_client_performance.rs::maps_merged_wind_density_glyphs_to_capture_pixels
 #[test]
 fn port_maps_merged_wind_density_glyphs_to_capture_pixels() {
     let pixels = frame(80, 40, 0);
@@ -45,7 +45,7 @@ fn port_maps_merged_wind_density_glyphs_to_capture_pixels() {
     );
 }
 
-/// REQ: PORT:ilium-client/examples/wind_client_performance.rs::paired_pointer_workload_runs_unforced_and_center_forced_cases
+/// REQ: PORT:src/ilium-client/examples/wind_client_performance.rs::paired_pointer_workload_runs_unforced_and_center_forced_cases
 #[test]
 fn port_paired_pointer_workload_runs_unforced_and_center_forced_cases() {
     for id in ["waves", "clock"] {
@@ -68,7 +68,7 @@ fn port_paired_pointer_workload_runs_unforced_and_center_forced_cases() {
     );
 }
 
-/// REQ: PORT:ilium-client/examples/wind_client_performance.rs::parses_normalized_pointer_coordinates
+/// REQ: PORT:src/ilium-client/examples/wind_client_performance.rs::parses_normalized_pointer_coordinates
 #[test]
 fn port_parses_normalized_pointer_coordinates() {
     for id in ["waves", "clock"] {
@@ -91,7 +91,7 @@ fn port_parses_normalized_pointer_coordinates() {
     );
 }
 
-/// REQ: PORT:ilium-client/examples/wind_client_performance.rs::rejects_malformed_non_finite_and_out_of_range_pointer_coordinates
+/// REQ: PORT:src/ilium-client/examples/wind_client_performance.rs::rejects_malformed_non_finite_and_out_of_range_pointer_coordinates
 #[test]
 fn port_rejects_malformed_non_finite_and_out_of_range_pointer_coordinates() {
     for id in ["waves", "clock"] {
@@ -114,7 +114,7 @@ fn port_rejects_malformed_non_finite_and_out_of_range_pointer_coordinates() {
     );
 }
 
-/// REQ: PORT:ilium-client/examples/wind_client_performance.rs::source_manifest_hashes_existing_files_and_omits_absent_optional_files
+/// REQ: PORT:src/ilium-client/examples/wind_client_performance.rs::source_manifest_hashes_existing_files_and_omits_absent_optional_files
 #[test]
 fn port_source_manifest_hashes_existing_files_and_omits_absent_optional_files() {
     for id in MANIFEST_SCENES {

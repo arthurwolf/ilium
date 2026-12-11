@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/app.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/app.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/app.rs::agent_animations_wake_at_their_exact_visible_phase_boundaries
+/// REQ: PORT:src/ilium-client/src/app.rs::agent_animations_wake_at_their_exact_visible_phase_boundaries
 #[test]
 fn port_agent_animations_wake_at_their_exact_visible_phase_boundaries() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -26,7 +26,7 @@ fn port_agent_animations_wake_at_their_exact_visible_phase_boundaries() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::tree_width_animation_labels_its_pty_resize_request
+/// REQ: PORT:src/ilium-client/src/app.rs::tree_width_animation_labels_its_pty_resize_request
 #[test]
 fn port_tree_width_animation_labels_its_pty_resize_request() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -51,7 +51,7 @@ fn port_tree_width_animation_labels_its_pty_resize_request() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::waiting_background_keeps_wall_clock_animation_redraws_active
+/// REQ: PORT:src/ilium-client/src/app.rs::waiting_background_keeps_wall_clock_animation_redraws_active
 #[test]
 fn port_waiting_background_keeps_wall_clock_animation_redraws_active() {
     let mut scene = fake_scene("waves", 24, 12);

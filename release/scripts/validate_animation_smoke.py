@@ -23,7 +23,7 @@ SOURCE_FILES = (*animation.SOURCE_FILES,
                 'release/scripts/smoke_windows_installers.py',
                 'release/scripts/smoke_linux_packages.py',
                 'release/scripts/native_sandbox_runner.py',
-                'ilium-platform/tests/native_animation_sandbox.rs')
+                'src/ilium-platform/tests/native_animation_sandbox.rs')
 HOST_FORMATS = ('deb', 'snap', 'flatpak', 'appimage')
 
 
@@ -421,7 +421,7 @@ def validate(marker, *, target, tag, audit_path, source_root, packages, archive_
             marker.get('native_sandbox_artifact_sha256'))
         require(isinstance(artifact, dict) and
                 artifact.get('helper_sha256') == audit['files']['ilium-animation-helper'] and
-                artifact.get('source_sha256') == marker['source_files']['ilium-platform/tests/native_animation_sandbox.rs'],
+                artifact.get('source_sha256') == marker['source_files']['src/ilium-platform/tests/native_animation_sandbox.rs'],
                 'native sandbox artifact differs from audited helper or source')
         validate_native_sandbox_receipt(marker.get('native_sandbox'), artifact,
                                         marker.get('native_sandbox_artifact_sha256'),

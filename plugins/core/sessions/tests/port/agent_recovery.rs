@@ -1,10 +1,10 @@
-//! Twins of ilium-core/src/agent_recovery.rs: a historical agent identity (a pane whose agent is
+//! Twins of src/ilium-core/src/agent_recovery.rs: a historical agent identity (a pane whose agent is
 //! gone and whose shell owns the terminal) must never be treated as a live, addressable agent.
 //! In the plugin world the observable consequence is what the Sessions plugin submits for it.
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-core/src/agent_recovery.rs::historical_working_identity_does_not_authorize_a_live_agent
+/// REQ: PORT:src/ilium-core/src/agent_recovery.rs::historical_working_identity_does_not_authorize_a_live_agent
 #[test]
 fn port_historical_working_identity_does_not_authorize_a_live_agent() {
     // The pane is a shell again (no live agent view), its former agent is only a historical record.
@@ -16,7 +16,7 @@ fn port_historical_working_identity_does_not_authorize_a_live_agent() {
     assert!(replace_commands(&submitted).is_empty());
 }
 
-/// REQ: PORT:ilium-core/src/agent_recovery.rs::unavailable_projection_does_not_present_a_historical_goal_or_turn_as_live
+/// REQ: PORT:src/ilium-core/src/agent_recovery.rs::unavailable_projection_does_not_present_a_historical_goal_or_turn_as_live
 #[test]
 fn port_unavailable_projection_does_not_present_a_historical_goal_or_turn_as_live() {
     // A pane whose agent is unavailable has no verified session reference: it is never resumed,
@@ -32,7 +32,7 @@ fn port_unavailable_projection_does_not_present_a_historical_goal_or_turn_as_liv
     }
 }
 
-/// REQ: PORT:ilium-core/src/agent_recovery.rs::exit_labels_distinguish_observed_status_from_unknown_cause
+/// REQ: PORT:src/ilium-core/src/agent_recovery.rs::exit_labels_distinguish_observed_status_from_unknown_cause
 #[test]
 fn port_exit_labels_distinguish_observed_status_from_unknown_cause() {
     // The labels stay kernel text; the plugin must not infer a crash from a missing session: an

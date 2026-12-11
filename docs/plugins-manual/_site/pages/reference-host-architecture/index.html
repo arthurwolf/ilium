@@ -571,7 +571,7 @@
 <li><strong>[HST-006]</strong> <code>ilium-plugin-host</code> MUST reach the tree, panes, settings and commands only through the kernel facade trait, so that the host can be tested with a fake kernel and no PTY.</li>
 </ul>
 <p>The kernel facade is a Rust trait with one method per intent family and one per host import family. Its shape is an implementation choice, but it MUST be object safe and MUST return the outcome types of <code>ilium-plugin-api</code>.</p>
-<pre><code class="language-rust">// ilium-plugin-host/src/facade.rs (illustration of the contract, not generated)
+<pre><code class="language-rust">// src/ilium-plugin-host/src/facade.rs (illustration of the contract, not generated)
 pub trait KernelFacade: Send + Sync {
     /// Apply one intent that the caller already authorised. The facade
     /// never sees Wasmtime values; it sees api-crate types only.

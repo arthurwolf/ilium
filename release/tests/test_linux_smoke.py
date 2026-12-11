@@ -28,7 +28,7 @@ from container_fixture_support import fixture_record, probe_stdout, linux_record
 def audited_tree(directory, package_format='snap'):  # Create independent nonexecutable audited fixture members.
     tree = Path(directory).resolve()  # Avoid ambient temporary-parent symlinks.
     contents = {'ilium': b'fixture client', 'ilium-server': b'fixture server', 'ilium-animation-helper': b'fixture helper',
-                **{name: (root / 'ilium-animation-js/assets/packages' / name).read_bytes() for name in release_tool.APPROVED_PACKAGES},
+                **{name: (root / 'src/ilium-animation-js/assets/packages' / name).read_bytes() for name in release_tool.APPROVED_PACKAGES},
                 'libonnxruntime.so.1': b'fixture runtime', 'VERSION': b'0.1.0\n', 'THIRD-PARTY.txt': b'fixture notices'}  # Include every required category.
     prefix = 'lib/ilium' if package_format in ('snap', 'flatpak') else 'usr/lib/ilium'  # Encode the supplied packaging contract independently.
     for name, data in contents.items():  # Create actual installed-path readback inputs.

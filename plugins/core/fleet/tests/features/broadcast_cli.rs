@@ -1,6 +1,6 @@
 //! `ilium broadcast` (F-110, F-036, COR-040): message intake, selection, delivery to the agents of
 //! this session through `send-input` (`delivery: submitted`), delivery to other sessions through
-//! `sessions.send`, output records and exit codes (src/docs/cli-reference.md "ilium broadcast").
+//! `sessions.send`, output records and exit codes (docs/user/cli-reference.md "ilium broadcast").
 
 use ilium_plugin_sdk::testing::FakeHost;
 use ilium_plugin_sdk::types::{AgentActivity, Delivery, ErrorCode, NodeId, Outcome, PluginError};

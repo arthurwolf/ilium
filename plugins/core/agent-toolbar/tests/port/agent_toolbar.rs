@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::adjacent_buttons_keep_at_least_a_two_column_gap
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::adjacent_buttons_keep_at_least_a_two_column_gap
 #[test]
 fn port_agent_toolbar_adjacent_buttons_keep_at_least_a_two_column_gap() {
     check(
@@ -28,7 +28,7 @@ fn port_agent_toolbar_adjacent_buttons_keep_at_least_a_two_column_gap() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::antigravity_hides_compact_and_fast
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::antigravity_hides_compact_and_fast
 #[test]
 fn port_agent_toolbar_antigravity_hides_compact_and_fast() {
     check(
@@ -39,7 +39,7 @@ fn port_agent_toolbar_antigravity_hides_compact_and_fast() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::center_group_is_actually_centered
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::center_group_is_actually_centered
 #[test]
 fn port_agent_toolbar_center_group_is_actually_centered() {
     check(
@@ -50,7 +50,7 @@ fn port_agent_toolbar_center_group_is_actually_centered() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::claude_exposes_four_models_and_effort_and_fast
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::claude_exposes_four_models_and_effort_and_fast
 #[test]
 fn port_agent_toolbar_claude_exposes_four_models_and_effort_and_fast() {
     check(
@@ -61,7 +61,7 @@ fn port_agent_toolbar_claude_exposes_four_models_and_effort_and_fast() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::claude_models_use_their_individually_configurable_icons
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::claude_models_use_their_individually_configurable_icons
 #[test]
 fn port_agent_toolbar_claude_models_use_their_individually_configurable_icons() {
     check(
@@ -72,7 +72,7 @@ fn port_agent_toolbar_claude_models_use_their_individually_configurable_icons() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::click_outside_toolbar_row_misses
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::click_outside_toolbar_row_misses
 #[test]
 fn port_agent_toolbar_click_outside_toolbar_row_misses() {
     check(
@@ -83,7 +83,7 @@ fn port_agent_toolbar_click_outside_toolbar_row_misses() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::codex_keystroke_stages_open_picker_then_pick_model_then_level
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::codex_keystroke_stages_open_picker_then_pick_model_then_level
 #[test]
 fn port_agent_toolbar_codex_keystroke_stages_open_picker_then_pick_model_then_level() {
     check(
@@ -94,7 +94,7 @@ fn port_agent_toolbar_codex_keystroke_stages_open_picker_then_pick_model_then_le
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::codex_max_and_ultra_add_an_advanced_reasoning_stage
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::codex_max_and_ultra_add_an_advanced_reasoning_stage
 #[test]
 fn port_agent_toolbar_codex_max_and_ultra_add_an_advanced_reasoning_stage() {
     check(
@@ -105,7 +105,7 @@ fn port_agent_toolbar_codex_max_and_ultra_add_an_advanced_reasoning_stage() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::codex_toolbar_exposes_sol_astra_luna_tiers_not_flat_models
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::codex_toolbar_exposes_sol_astra_luna_tiers_not_flat_models
 #[test]
 fn port_agent_toolbar_codex_toolbar_exposes_sol_astra_luna_tiers_not_flat_models() {
     check(
@@ -116,7 +116,7 @@ fn port_agent_toolbar_codex_toolbar_exposes_sol_astra_luna_tiers_not_flat_models
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::effort_chrome_paints_and_hits_full_native_values_with_provider_gating
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::effort_chrome_paints_and_hits_full_native_values_with_provider_gating
 #[test]
 fn port_agent_toolbar_effort_chrome_paints_and_hits_full_native_values_with_provider_gating() {
     check(
@@ -127,7 +127,7 @@ fn port_agent_toolbar_effort_chrome_paints_and_hits_full_native_values_with_prov
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::effort_cycles_through_every_level_and_wraps
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::effort_cycles_through_every_level_and_wraps
 #[test]
 fn port_agent_toolbar_effort_cycles_through_every_level_and_wraps() {
     check(
@@ -138,7 +138,7 @@ fn port_agent_toolbar_effort_cycles_through_every_level_and_wraps() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::keystroke_stages_for_rejects_codex_reasoning_level_on_other_providers
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::keystroke_stages_for_rejects_codex_reasoning_level_on_other_providers
 #[test]
 fn port_agent_toolbar_keystroke_stages_for_rejects_codex_reasoning_level_on_other_providers() {
     check(
@@ -149,7 +149,7 @@ fn port_agent_toolbar_keystroke_stages_for_rejects_codex_reasoning_level_on_othe
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::keystroke_stages_for_single_command_actions_matches_command_for_plus_enter
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::keystroke_stages_for_single_command_actions_matches_command_for_plus_enter
 #[test]
 fn port_agent_toolbar_keystroke_stages_for_single_command_actions_matches_command_for_plus_enter() {
     check(
@@ -160,7 +160,7 @@ fn port_agent_toolbar_keystroke_stages_for_single_command_actions_matches_comman
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::luna_reasoning_levels_omit_ultra
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::luna_reasoning_levels_omit_ultra
 #[test]
 fn port_agent_toolbar_luna_reasoning_levels_omit_ultra() {
     check(
@@ -171,7 +171,7 @@ fn port_agent_toolbar_luna_reasoning_levels_omit_ultra() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::narrow_toolbar_drops_center_buttons_before_hiding_close
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::narrow_toolbar_drops_center_buttons_before_hiding_close
 #[test]
 fn port_agent_toolbar_narrow_toolbar_drops_center_buttons_before_hiding_close() {
     check(
@@ -182,7 +182,7 @@ fn port_agent_toolbar_narrow_toolbar_drops_center_buttons_before_hiding_close() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::selection_toggle_button_reflects_current_on_off_state
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::selection_toggle_button_reflects_current_on_off_state
 #[test]
 fn port_agent_toolbar_selection_toggle_button_reflects_current_on_off_state() {
     check(
@@ -193,7 +193,7 @@ fn port_agent_toolbar_selection_toggle_button_reflects_current_on_off_state() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::selection_toggle_tooltip_names_current_state
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::selection_toggle_tooltip_names_current_state
 #[test]
 fn port_agent_toolbar_selection_toggle_tooltip_names_current_state() {
     check(
@@ -204,7 +204,7 @@ fn port_agent_toolbar_selection_toggle_tooltip_names_current_state() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::show_labels_appends_readable_text_after_icon_only_buttons
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::show_labels_appends_readable_text_after_icon_only_buttons
 #[test]
 fn port_agent_toolbar_show_labels_appends_readable_text_after_icon_only_buttons() {
     check(
@@ -215,7 +215,7 @@ fn port_agent_toolbar_show_labels_appends_readable_text_after_icon_only_buttons(
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::tooltip_fits_beside_the_buttons_when_area_has_room
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::tooltip_fits_beside_the_buttons_when_area_has_room
 #[test]
 fn port_agent_toolbar_tooltip_fits_beside_the_buttons_when_area_has_room() {
     check(
@@ -226,7 +226,7 @@ fn port_agent_toolbar_tooltip_fits_beside_the_buttons_when_area_has_room() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::tree_model_icons_follow_the_same_model_button_glyphs
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::tree_model_icons_follow_the_same_model_button_glyphs
 #[test]
 fn port_agent_toolbar_tree_model_icons_follow_the_same_model_button_glyphs() {
     check(
@@ -237,7 +237,7 @@ fn port_agent_toolbar_tree_model_icons_follow_the_same_model_button_glyphs() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_toolbar.rs::universal_buttons_present_without_a_known_provider
+/// REQ: PORT:src/ilium-client/src/agent_toolbar.rs::universal_buttons_present_without_a_known_provider
 #[test]
 fn port_agent_toolbar_universal_buttons_present_without_a_known_provider() {
     check(

@@ -1,4 +1,4 @@
-//! Server request handling for the monitor (original ilium-server/src/ipc/handlers.rs).
+//! Server request handling for the monitor (original src/ilium-server/src/ipc/handlers.rs).
 
 use ilium_plugin_sdk::testing::TreeNode;
 use ilium_plugin_sdk::types::DeactivationReason;
@@ -8,7 +8,7 @@ use serde_json::json;
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::clear_pane_progress_monitor_stops_the_loop_and_clears_reported_progress
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::clear_pane_progress_monitor_stops_the_loop_and_clears_reported_progress
 #[test]
 fn port_060_clearing_a_monitor_stops_its_probe_loop_and_clears_its_progress() {
     let (mut host, pane) = host_with_pane();
@@ -22,7 +22,7 @@ fn port_060_clearing_a_monitor_stops_its_probe_loop_and_clears_its_progress() {
     assert_eq!(status(&mut host, pane)["monitor_count"], 0);
 }
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::disabling_progress_monitor_setting_rejects_new_requests_and_stops_running_ones
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::disabling_progress_monitor_setting_rejects_new_requests_and_stops_running_ones
 #[test]
 fn port_059_disabling_the_setting_fails_running_monitors_and_rejects_new_requests_disabled() {
     let (mut host, pane) = host_with_pane();
@@ -42,7 +42,7 @@ fn port_059_disabling_the_setting_fails_running_monitors_and_rejects_new_request
     assert_eq!(code(&run), "disabled");
 }
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::held_progress_wait_takes_the_outcome_instead_of_the_composer
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::held_progress_wait_takes_the_outcome_instead_of_the_composer
 #[test]
 fn port_060_a_held_wait_takes_the_outcome_and_a_dead_waiter_leaves_it_to_the_composer() {
     let (mut host, pane) = host_with_pane();
@@ -70,7 +70,7 @@ fn port_060_a_held_wait_takes_the_outcome_and_a_dead_waiter_leaves_it_to_the_com
     assert_eq!(typed_texts(&other, other_pane).len(), 1);
 }
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::progress_set_acknowledges_only_after_snapshot_contains_the_monitor
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::progress_set_acknowledges_only_after_snapshot_contains_the_monitor
 #[test]
 fn port_059_an_acknowledged_set_is_already_in_the_state_a_restart_restores() {
     let (mut host, pane) = host_with_pane();
@@ -85,7 +85,7 @@ fn port_059_an_acknowledged_set_is_already_in_the_state_a_restart_restores() {
     assert_eq!(status(&mut host, pane)["monitor_count"], 1);
 }
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::repeated_progress_set_request_replays_one_committed_result_without_rerunning_probe
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::repeated_progress_set_request_replays_one_committed_result_without_rerunning_probe
 #[test]
 fn port_059_the_same_probe_set_twice_returns_the_one_existing_monitor() {
     let (mut host, pane) = host_with_pane();
@@ -95,7 +95,7 @@ fn port_059_the_same_probe_set_twice_returns_the_one_existing_monitor() {
     assert_eq!(status(&mut host, pane)["monitor_count"], 1);
 }
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::set_pane_progress_monitor_rejects_an_empty_command_and_a_non_terminal_pane
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::set_pane_progress_monitor_rejects_an_empty_command_and_a_non_terminal_pane
 #[test]
 fn port_060_set_rejects_a_blank_command_and_a_non_terminal_pane_invalid_request() {
     let (mut host, pane) = host_with_pane();
@@ -115,7 +115,7 @@ fn port_060_set_rejects_a_blank_command_and_a_non_terminal_pane_invalid_request(
     assert_eq!(code(&run), "invalid-request");
 }
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::set_pane_progress_monitor_runs_the_command_and_broadcasts_reported_progress
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::set_pane_progress_monitor_runs_the_command_and_broadcasts_reported_progress
 #[test]
 fn port_060_set_runs_the_command_and_reports_its_progress() {
     let (mut host, pane) = host_with_pane();

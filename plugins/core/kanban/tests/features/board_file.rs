@@ -1,4 +1,4 @@
-//! The single-file board format (src/docs/editors-and-boards.md "How boards are stored") as the
+//! The single-file board format (docs/user/editors-and-boards.md "How boards are stored") as the
 //! plugin reads it, observed on the drawn screen, and the canonical form it writes back.
 
 use proptest::prelude::*;

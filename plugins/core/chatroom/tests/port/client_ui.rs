@@ -1,4 +1,4 @@
-//! Twins of the tests of `ilium-client/src/chatroom_ui.rs` and the chatroom case of `ilium-client/src/mouse.rs`,
+//! Twins of the tests of `src/ilium-client/src/chatroom_ui.rs` and the chatroom case of `src/ilium-client/src/mouse.rs`,
 //! through the message view of the client side: `render` of the panel, the actions `scrolled` and `changed`.
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -33,7 +33,7 @@ fn scroll_to(host: &mut FakeHost, offset: f64) {
     host.settle();
 }
 
-/// REQ: PORT:ilium-client/src/chatroom_ui.rs::overflowing_room_draws_a_scrollbar_and_starts_at_the_live_tail
+/// REQ: PORT:src/ilium-client/src/chatroom_ui.rs::overflowing_room_draws_a_scrollbar_and_starts_at_the_live_tail
 #[test]
 fn port_overflowing_room_draws_a_scrollbar_and_starts_at_the_live_tail() {
     let mut host = client_host();
@@ -47,7 +47,7 @@ fn port_overflowing_room_draws_a_scrollbar_and_starts_at_the_live_tail() {
     assert!(!text.contains("unique chatroom message 00"));
 }
 
-/// REQ: PORT:ilium-client/src/chatroom_ui.rs::overflowing_room_draws_a_scrollbar_and_starts_at_the_live_tail
+/// REQ: PORT:src/ilium-client/src/chatroom_ui.rs::overflowing_room_draws_a_scrollbar_and_starts_at_the_live_tail
 #[test]
 fn port_a_room_that_fits_draws_no_scrollbar_thumb() {
     let mut host = client_host();
@@ -59,7 +59,7 @@ fn port_a_room_that_fits_draws_no_scrollbar_thumb() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/chatroom_ui.rs::composer_keeps_the_tail_of_a_long_draft_visible
+/// REQ: PORT:src/ilium-client/src/chatroom_ui.rs::composer_keeps_the_tail_of_a_long_draft_visible
 #[test]
 fn port_composer_keeps_the_tail_of_a_long_draft_visible() {
     let mut host = client_host();
@@ -79,7 +79,7 @@ fn port_composer_keeps_the_tail_of_a_long_draft_visible() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/chatroom_ui.rs::composer_keeps_the_tail_of_a_long_draft_visible
+/// REQ: PORT:src/ilium-client/src/chatroom_ui.rs::composer_keeps_the_tail_of_a_long_draft_visible
 #[test]
 fn port_composer_shows_a_short_draft_from_its_first_character() {
     let mut host = client_host();
@@ -93,7 +93,7 @@ fn port_composer_shows_a_short_draft_from_its_first_character() {
     assert!(draw(&mut host, 100, 18).contains("short draft"));
 }
 
-/// REQ: PORT:ilium-client/src/chatroom_ui.rs::tail_relative_offset_resolves_to_oldest_and_newest_viewports
+/// REQ: PORT:src/ilium-client/src/chatroom_ui.rs::tail_relative_offset_resolves_to_oldest_and_newest_viewports
 #[test]
 fn port_tail_relative_offset_resolves_to_oldest_and_newest_viewports() {
     let mut host = client_host();
@@ -108,7 +108,7 @@ fn port_tail_relative_offset_resolves_to_oldest_and_newest_viewports() {
     assert!(!newest.contains("unique chatroom message 00"));
 }
 
-/// REQ: PORT:ilium-client/src/chatroom_ui.rs::scrollbar_track_rows_map_to_bounded_history_positions
+/// REQ: PORT:src/ilium-client/src/chatroom_ui.rs::scrollbar_track_rows_map_to_bounded_history_positions
 #[test]
 fn port_scrollbar_track_rows_map_to_bounded_history_positions() {
     let mut host = client_host();
@@ -126,7 +126,7 @@ fn port_scrollbar_track_rows_map_to_bounded_history_positions() {
     assert!(!middle.contains("history message 00") && !middle.contains("history message 99"));
 }
 
-/// REQ: PORT:ilium-client/src/chatroom_ui.rs::scrollbar_track_rows_map_to_bounded_history_positions
+/// REQ: PORT:src/ilium-client/src/chatroom_ui.rs::scrollbar_track_rows_map_to_bounded_history_positions
 #[test]
 fn port_scrollbar_a_position_above_the_track_is_clamped_to_the_oldest_message() {
     let mut host = client_host();
@@ -137,7 +137,7 @@ fn port_scrollbar_a_position_above_the_track_is_clamped_to_the_oldest_message() 
     assert!(!host.is_disabled());
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::wheel_and_scrollbar_drag_route_through_the_virtual_chatroom_view
+/// REQ: PORT:src/ilium-client/src/mouse.rs::wheel_and_scrollbar_drag_route_through_the_virtual_chatroom_view
 #[test]
 fn port_wheel_and_scrollbar_drag_route_through_the_virtual_chatroom_view() {
     let mut host = client_host();
@@ -155,7 +155,7 @@ fn port_wheel_and_scrollbar_drag_route_through_the_virtual_chatroom_view() {
     assert!(draw(&mut host, 100, 18).contains("mouse history message 29"));
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::wheel_and_scrollbar_drag_route_through_the_virtual_chatroom_view
+/// REQ: PORT:src/ilium-client/src/mouse.rs::wheel_and_scrollbar_drag_route_through_the_virtual_chatroom_view
 #[test]
 fn port_scrolling_away_from_the_tail_and_back_restores_the_identical_live_tail_view() {
     let mut host = client_host();

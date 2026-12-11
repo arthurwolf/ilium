@@ -1,4 +1,4 @@
-//! Twins of the native audio start-up tests of `ilium-client/src/startup_audio.rs`. The monolith audited the
+//! Twins of the native audio start-up tests of `src/ilium-client/src/startup_audio.rs`. The monolith audited the
 //! byte budget and admission of its native discovery work; a plugin sees only the outcome: the device list the
 //! settings page shows, the device name a capture is opened with, and the refusals of the audio import.
 //! See API_GAPS_svc01.md (items 4 to 7).
@@ -30,7 +30,7 @@ fn open_device_rows(host: &mut FakeHost) -> String {
     host.render(page(), 100, 30).text()
 }
 
-/// REQ: PORT:ilium-client/src/startup_audio.rs::admission_refusal_does_not_enter_native_discovery
+/// REQ: PORT:src/ilium-client/src/startup_audio.rs::admission_refusal_does_not_enter_native_discovery
 #[test]
 fn port_014_a_refused_discovery_lists_only_the_system_default_and_opens_no_capture() {
     let mut host = client_host();
@@ -50,7 +50,7 @@ fn port_014_a_refused_discovery_lists_only_the_system_default_and_opens_no_captu
     assert_eq!(host.audio().captures().len(), 0);
 }
 
-/// REQ: PORT:ilium-client/src/startup_audio.rs::byte_audit_includes_spare_device_name_storage
+/// REQ: PORT:src/ilium-client/src/startup_audio.rs::byte_audit_includes_spare_device_name_storage
 #[test]
 fn port_015_a_long_saved_device_name_reaches_the_capture_unchanged() {
     let name = format!("USB Microphone {}", "x".repeat(200));
@@ -70,7 +70,7 @@ fn port_015_a_long_saved_device_name_reaches_the_capture_unchanged() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/startup_audio.rs::cancelling_observation_keeps_running_native_work_admitted
+/// REQ: PORT:src/ilium-client/src/startup_audio.rs::cancelling_observation_keeps_running_native_work_admitted
 #[test]
 fn port_016_closing_the_device_list_does_not_lose_the_pending_choice() {
     let mut host = client_host();
@@ -100,7 +100,7 @@ fn port_016_closing_the_device_list_does_not_lose_the_pending_choice() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/startup_audio.rs::native_io_catalogue_moves_originals_with_their_storage_charge
+/// REQ: PORT:src/ilium-client/src/startup_audio.rs::native_io_catalogue_moves_originals_with_their_storage_charge
 #[test]
 fn port_017_a_new_catalogue_leaves_the_saved_original_name_intact() {
     let mut host = client_host();

@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/scenes.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/scenes.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/scenes.rs::fixed_cloudlet_sources_preserve_every_dot_at_all_legal_counts
+/// REQ: PORT:src/ilium-client/src/background_animation/scenes.rs::fixed_cloudlet_sources_preserve_every_dot_at_all_legal_counts
 #[test]
 fn port_fixed_cloudlet_sources_preserve_every_dot_at_all_legal_counts() {
     for id in MANIFEST_SCENES {
@@ -22,7 +22,7 @@ fn port_fixed_cloudlet_sources_preserve_every_dot_at_all_legal_counts() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/scenes.rs::overhaul_front_leaf_hides_the_rear_edge
+/// REQ: PORT:src/ilium-client/src/background_animation/scenes.rs::overhaul_front_leaf_hides_the_rear_edge
 #[test]
 fn port_overhaul_front_leaf_hides_the_rear_edge() {
     for id in MANIFEST_SCENES {
@@ -39,7 +39,7 @@ fn port_overhaul_front_leaf_hides_the_rear_edge() {
     assert!(!lit.is_empty(), "waves draws something at 1500 ms");
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/scenes.rs::paired_kelp_edges_preserve_every_dot_including_zero_current
+/// REQ: PORT:src/ilium-client/src/background_animation/scenes.rs::paired_kelp_edges_preserve_every_dot_including_zero_current
 #[test]
 fn port_paired_kelp_edges_preserve_every_dot_including_zero_current() {
     // Waves tone depends only on the pixel position, so the left 40 columns of a wide frame equal the narrow frame.
@@ -56,7 +56,7 @@ fn port_paired_kelp_edges_preserve_every_dot_including_zero_current() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/scenes.rs::rooted_placement_is_repeatable_bounded_and_distinct
+/// REQ: PORT:src/ilium-client/src/background_animation/scenes.rs::rooted_placement_is_repeatable_bounded_and_distinct
 #[test]
 fn port_rooted_placement_is_repeatable_bounded_and_distinct() {
     for id in MANIFEST_SCENES {
@@ -73,7 +73,7 @@ fn port_rooted_placement_is_repeatable_bounded_and_distinct() {
     assert!(!lit.is_empty(), "waves draws something at 1500 ms");
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/scenes.rs::zero_ribbon_shortcut_preserves_every_moon_dot
+/// REQ: PORT:src/ilium-client/src/background_animation/scenes.rs::zero_ribbon_shortcut_preserves_every_moon_dot
 #[test]
 fn port_zero_ribbon_shortcut_preserves_every_moon_dot() {
     for id in MANIFEST_SCENES {

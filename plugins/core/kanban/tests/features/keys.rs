@@ -1,4 +1,4 @@
-//! Keyboard use of the board (src/docs/editors-and-boards.md "Use a board") and the changes it saves.
+//! Keyboard use of the board (docs/user/editors-and-boards.md "Use a board") and the changes it saves.
 
 use crate::common::{
     board_file, board_host, draw, press, sections, select_first_header, SAMPLE_BOARD,

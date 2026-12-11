@@ -1740,7 +1740,7 @@ Every user-visible feature of Ilium maps to exactly one core plugin. Each plugin
 
 The samples on these pages are short and focused. Together they illustrate the whole ABI: the matrix assigns each ABI area (API pages, widgets, settings row types, services, events and intents) one primary plugin, and that plugin's samples use it. Across the 30 pages the "ABI used" sections hold 395 links to ABI pages (link occurrences, not distinct pages; the same page is linked by several plugins), between 8 and 20 per plugin. Each sample is given in Rust and in TypeScript, and every name in it appears on the linked ABI page. The `calendar` and `api-gpu` areas are unstable and the samples say so.
 
-Renders and samples marked Illustrative are not test oracles. When a page differs from `src/docs` at the baseline commit, `src/docs` wins and the page is a defect. The exact values a test uses are in the "Behaviour contract" table of the pages that have one (currently the scheduler, chatroom and progress pages; the other core-plugin pages state their values in prose): a table with one row per rule, an id of the form `<plugin>-B<nn>`, the exact value or text, and the baseline source (`src/docs/<file>.md#<anchor>`, or the source file of the baseline crate when the user documentation is silent). The test oracle for a plugin is that table, checked against the baseline binary through the golden outputs in [CLI compatibility](/pages/reference-cli-compatibility/).
+Renders and samples marked Illustrative are not test oracles. When a page differs from `docs/user` at the baseline commit, `docs/user` wins and the page is a defect. The exact values a test uses are in the "Behaviour contract" table of the pages that have one (currently the scheduler, chatroom and progress pages; the other core-plugin pages state their values in prose): a table with one row per rule, an id of the form `<plugin>-B<nn>`, the exact value or text, and the baseline source (`docs/user/<file>.md#<anchor>`, or the source file of the baseline crate when the user documentation is silent). The test oracle for a plugin is that table, checked against the baseline binary through the golden outputs in [CLI compatibility](/pages/reference-cli-compatibility/).
 
 ### Alert channels
 
@@ -1748,7 +1748,7 @@ The `notifications` core plugin sends sound, desktop notice and in-app text as s
 
 | ID | Rule | Exact value | Source |
 |---|---|---|---|
-| CAP-885 | Core notifications fan-out | For one event the in-app text is always delivered; a `refused` or `failed` result on the sound or desktop channel is logged and does not remove the other channels | `src/docs/notifications.md` |
+| CAP-885 | Core notifications fan-out | For one event the in-app text is always delivered; a `refused` or `failed` result on the sound or desktop channel is logged and does not remove the other channels | `docs/user/notifications.md` |
 
 ### Security
 
@@ -5042,7 +5042,7 @@ Walking the process tree and scraping the vt100 screen are kernel-native. The ke
 - Activity classification and status indicators (see Agent monitoring, "Status indicators and their defaults").
 - Pane status signals and the three icon slots in the tree (see Agent monitoring, "The three icon slots in the tree").
 - Goal tracking and the `/goal` badge (see Agent monitoring, "The /goal badge").
-- The Normal and Attention display modes, and custom signatures (see Agent monitoring, "Normal mode and Attention mode" and "The Agent Monitoring settings tab").
+- The Normal and Attention display modes, and custom signatures (see Agent monitoring, "Display modes" and "The Agent Monitoring settings tab").
 - Agent icons and identifiers in the tree.
 
 ### See it
@@ -5546,6 +5546,8 @@ export function render() {
 #### Normal and Attention modes
 
 A display mode changes what the tree emphasises. The plugin declares `display_modes` in the manifest and listens for `display-mode-changed` ([events and intents](/pages/events-and-intents/), [events](/pages/api-events/)). In Attention mode the panel lists only agents that need the user or have just finished: those awaiting approval and those whose activity is `done`.
+
+The Custom display mode (`ui.agent_monitoring_mode = "custom"`) is not a plugin display mode. It is client-owned: ordered user rules over shared pane facts choose each pane's status icon, so the manifest declares only Attention. A plugin written like the example below treats any mode it does not recognise, `custom` included, as Normal.
 
 **Rust**
 
@@ -7760,7 +7762,7 @@ Ilium keeps one rule about names: a title that you typed by hand is never replac
 
 ### See it
 
-<figure><img src="/assets/demos/03-contextual-titles.gif" alt="A terminal gains an inferred title while the manually named Keep pane stays unchanged" loading="lazy"><figcaption>Current Ilium applies an automatic title from a supplied local response fixture. The manually named Keep pane stays unchanged.</figcaption></figure>
+<figure><img src="/assets/demos/03-contextual-titles.gif" alt="Ilium applies fixture-generated titles while the manually named Stamp desk remains unchanged" loading="lazy"><figcaption>Ilium applies deterministic local title responses while preserving the manually named Stamp desk. Claude uses a local model through loopback; Codex is a local fixture with a seeded prompt. A stale title proposal is retried, setup and model wait are cut, and Claude's turn is unfinished.</figcaption></figure>
 
 <figure><img src="/assets/demos/01-ai-tree.gif" alt="A scripted plan regroups current Ilium panes by topic" loading="lazy"><figcaption>A scripted plan is applied to current Ilium, then the same panes are visited after thematic grouping. Local agent fixtures; no model inference.</figcaption></figure>
 
@@ -8317,6 +8319,15 @@ A package adds this entry in its manifest. It needs no code.
 - [Core plugins](/pages/core-plugins/)
 - [Inference providers](/pages/core-plugin-inference/), which supplies the model
 - [Contract overview](/pages/getting-started-overview/)
+
+
+### Correction: Contextual Titles recording
+
+**Coordinator instruction (not a user quotation):** Correct the Contextual Titles caption and document its fixture and local-model limitations.
+
+Session record: `/home/arthur/.codex/sessions/2026/11/03/rollout-2026-11-03T00-28-23-01a19e97-b05d-7661-8fcb-b02eafa9ae17.jsonl`
+
+**Correction to “See it” above:** the current recording shows the manually named **Stamp desk**, not Keep, staying unchanged while Ilium applies automatic titles. The Claude CLI uses a model alias routed over loopback to local Qwen; no provider call is made. The Codex-shaped process and title responses are deterministic local fixtures, and the fixture transcript is seeded with the prompt later typed. A stale title proposal is rejected and retried. Claude’s turn is unfinished. Setup and 57 seconds of model wait are cut; captions, arrows, highlights and reading holds are added.
 
 ---
 
@@ -9996,7 +10007,7 @@ Writing into a pane is a kernel service. The plugin only submits the `send-input
 
 <figure><img src="/assets/demos/04-scheduled-input.gif" alt="A five-second countdown sends ping once to an echo-only local fixture" loading="lazy"><figcaption>Current Ilium sends ping once after a five-second countdown. The receiving terminal is a labelled local echo-only fixture.</figcaption></figure>
 
-<figure><img src="/assets/demos/06-prompt-queue.gif" alt="Two prompts are queued for a local Codex-shaped fixture and sent in order after each turn; no model is used and the output is synthetic" loading="lazy"><figcaption>Current Ilium sends two queued prompts in order. A local Codex-shaped fixture supplies synthetic output; no model is used.</figcaption></figure>
+<figure><img src="/assets/demos/06-prompt-queue.gif" alt="Two prompts are queued for a real Claude agent and sent in order after each turn; tree names are staged and waits are cut." loading="lazy"><figcaption>A real Claude agent receives two queued prompts in order. The tree names are staged; the idle wait before the first prompt and part of the first turn's idle time are cut, and short reading holds are added.</figcaption></figure>
 
 ### What the user sees
 
@@ -10037,27 +10048,27 @@ Every value below is the baseline value. A calendar mode or a queue panel with e
 
 | Id | Rule | Exact value or text | Baseline source |
 |---|---|---|---|
-| scheduler-B01 | Menu entry for scheduled input | "Hit key(s) X time from now", on terminal panes only (shell or agent); editors and boards do not have it | `src/docs/automation.md#scheduled-input` |
-| scheduler-B02 | Dialog fields | Hours: any whole number, blank is 0. Minutes: 0 to 59, blank is 0. Seconds: 0 to 59, initial 30. Payload: single line, any Unicode. Send Enter: on by default | `src/docs/automation.md#scheduled-input` |
-| scheduler-B03 | Dialog keys | Tab and Shift+Tab move between fields, Space toggles Send Enter, Ctrl+Enter schedules, Esc cancels | `src/docs/automation.md#scheduled-input` |
-| scheduler-B04 | Zero delay | Refused: "Choose a delay of at least one second" | `src/docs/automation.md#scheduled-input` |
-| scheduler-B05 | Empty payload with Send Enter off | Refused: "Enter text, enable Send Enter, or use both" | `src/docs/automation.md#scheduled-input` |
-| scheduler-B06 | Minutes or seconds above 59 | Refused with a message naming the field. A non-digit typed in a number field is ignored | `src/docs/automation.md#scheduled-input` |
-| scheduler-B07 | Pending schedules per pane | One. A new schedule replaces the old one | `src/docs/automation.md#scheduled-input` |
-| scheduler-B08 | Text and Enter | The text is written, then Enter as a separate step, while the pane input gate is held so typed input cannot interleave. Text only writes no Enter. Enter only sends a single Enter | `src/docs/automation.md#scheduled-input` |
-| scheduler-B09 | Deadline passes | The scheduler waits for the input gate and, when the working directory of the pane is missing, retries after workspace recovery. It does not check whether the agent is idle | `src/docs/automation.md#scheduled-input` |
-| scheduler-B10 | Restart | The deadline survives a restart. The pane closing discards the schedule | `src/docs/automation.md#scheduled-input` |
-| scheduler-B11 | Queue entry | Menu entry "Queue prompt..."; dialog "Queue prompt after agent finishes". Enter inserts a new line; Ctrl+Enter enqueues | `src/docs/automation.md#prompt-queue` |
-| scheduler-B12 | Delivery modes | Once; Run X times (count field default 2, a positive whole number); Enqueue forever, marked DANGER | `src/docs/automation.md#prompt-queue` |
-| scheduler-B13 | Warning text of Enqueue forever | "DANGER: this will re-send forever whenever the agent finishes. Do not run it unmonitored." | `src/docs/automation.md#prompt-queue` |
-| scheduler-B14 | Empty prompt | Refused: "Write a prompt before enqueueing it" | `src/docs/automation.md#prompt-queue` |
-| scheduler-B15 | Clear | Menu entry "Clear prompt queue", shown only while the queue is not empty | `src/docs/automation.md#prompt-queue` |
-| scheduler-B16 | Delivery trigger | One prompt per finished turn (Working to Idle or Done), not a timer | `src/docs/automation.md#prompt-queue` |
-| scheduler-B17 | Order | First in, first out. A repeating entry goes back to the tail with its count decreased | `src/docs/automation.md#prompt-queue` |
-| scheduler-B18 | Capacity | At most 100 entries per pane | `src/docs/automation.md#prompt-queue` |
-| scheduler-B19 | Fenced delivery | Before writing, the server records that it is about to deliver the head and saves the session. A prompt that may have reached the PTY is not replayed after a crash | `src/docs/automation.md#prompt-queue` |
-| scheduler-B20 | Record | Each delivery is recorded in the agent debug log as a queued prompt | `src/docs/automation.md#prompt-queue` |
-| scheduler-B21 | Storage | Snapshot section `ilium.core.scheduler`, holding `scheduled_input` and `prompt_queue` per pane (see [config and data migration](/pages/reference-config-and-data-migration/)) | `ilium-core/src/lib.rs` |
+| scheduler-B01 | Menu entry for scheduled input | "Hit key(s) X time from now", on terminal panes only (shell or agent); editors and boards do not have it | `docs/user/automation.md#scheduled-input` |
+| scheduler-B02 | Dialog fields | Hours: any whole number, blank is 0. Minutes: 0 to 59, blank is 0. Seconds: 0 to 59, initial 30. Payload: single line, any Unicode. Send Enter: on by default | `docs/user/automation.md#scheduled-input` |
+| scheduler-B03 | Dialog keys | Tab and Shift+Tab move between fields, Space toggles Send Enter, Ctrl+Enter schedules, Esc cancels | `docs/user/automation.md#scheduled-input` |
+| scheduler-B04 | Zero delay | Refused: "Choose a delay of at least one second" | `docs/user/automation.md#scheduled-input` |
+| scheduler-B05 | Empty payload with Send Enter off | Refused: "Enter text, enable Send Enter, or use both" | `docs/user/automation.md#scheduled-input` |
+| scheduler-B06 | Minutes or seconds above 59 | Refused with a message naming the field. A non-digit typed in a number field is ignored | `docs/user/automation.md#scheduled-input` |
+| scheduler-B07 | Pending schedules per pane | One. A new schedule replaces the old one | `docs/user/automation.md#scheduled-input` |
+| scheduler-B08 | Text and Enter | The text is written, then Enter as a separate step, while the pane input gate is held so typed input cannot interleave. Text only writes no Enter. Enter only sends a single Enter | `docs/user/automation.md#scheduled-input` |
+| scheduler-B09 | Deadline passes | The scheduler waits for the input gate and, when the working directory of the pane is missing, retries after workspace recovery. It does not check whether the agent is idle | `docs/user/automation.md#scheduled-input` |
+| scheduler-B10 | Restart | The deadline survives a restart. The pane closing discards the schedule | `docs/user/automation.md#scheduled-input` |
+| scheduler-B11 | Queue entry | Menu entry "Queue prompt..."; dialog "Queue prompt after agent finishes". Enter inserts a new line; Ctrl+Enter enqueues | `docs/user/automation.md#prompt-queue` |
+| scheduler-B12 | Delivery modes | Once; Run X times (count field default 2, a positive whole number); Enqueue forever, marked DANGER | `docs/user/automation.md#prompt-queue` |
+| scheduler-B13 | Warning text of Enqueue forever | "DANGER: this will re-send forever whenever the agent finishes. Do not run it unmonitored." | `docs/user/automation.md#prompt-queue` |
+| scheduler-B14 | Empty prompt | Refused: "Write a prompt before enqueueing it" | `docs/user/automation.md#prompt-queue` |
+| scheduler-B15 | Clear | Menu entry "Clear prompt queue", shown only while the queue is not empty | `docs/user/automation.md#prompt-queue` |
+| scheduler-B16 | Delivery trigger | One prompt per finished turn (Working to Idle or Done), not a timer | `docs/user/automation.md#prompt-queue` |
+| scheduler-B17 | Order | First in, first out. A repeating entry goes back to the tail with its count decreased | `docs/user/automation.md#prompt-queue` |
+| scheduler-B18 | Capacity | At most 100 entries per pane | `docs/user/automation.md#prompt-queue` |
+| scheduler-B19 | Fenced delivery | Before writing, the server records that it is about to deliver the head and saves the session. A prompt that may have reached the PTY is not replayed after a crash | `docs/user/automation.md#prompt-queue` |
+| scheduler-B20 | Record | Each delivery is recorded in the agent debug log as a queued prompt | `docs/user/automation.md#prompt-queue` |
+| scheduler-B21 | Storage | Snapshot section `ilium.core.scheduler`, holding `scheduled_input` and `prompt_queue` per pane (see [config and data migration](/pages/reference-config-and-data-migration/)) | `src/ilium-core/src/lib.rs` |
 
 ### Manifest
 
@@ -11043,30 +11054,32 @@ Progress monitors let a long task show how far it is. An agent or a script regis
 <figcaption>Rendered at 80 columns or fewer. Illustrative. Each record is one line on a real terminal; it is wrapped here, and the text of <code>next</code> and the nested <code>progress</code> object are cut. The registration record comes first. The final <code>progress_wait</code> record ends the wait and the exit status is 0 for done.</figcaption>
 </figure>
 
+Logical waits have no elapsed-time deadline. The removed `--timeout-seconds` wait flag is unsupported. A terminal or outer-tool yield is not a task outcome; keeping the model suspended across those boundaries requires agent runtime integration.
+
 ### Behaviour contract
 
 Field order and names equal the baseline; extra fields are not allowed. The records are:
 
 - `progress_set`: `{"type":"progress_set","request_id":<n>,"pane_id":<n>,"monitor_id":<n>,"progress":{"monitor_id":<n>,"report":{...},"monitor_health":{"state":"..."},"last_observed_unix_millis":<n>}}`
-- `progress_wait`: `{"type":"progress_wait","pane_id":<n>,"monitor_id":<n>,"outcome":"done|error|monitor-failed|cleared|no-monitor|still-running","exit_code":<n>,"waited_seconds":<n>,"composer_notice":"suppressed|may-also-arrive|none","next":"...","progress":{...}}`
+- `progress_wait`: `{"type":"progress_wait","pane_id":<n>,"monitor_id":<n>,"outcome":"done|error|monitor-failed|cleared|no-monitor","exit_code":<n>,"waited_seconds":<n>,"composer_notice":"suppressed|may-also-arrive|none","next":"...","progress":{...}}`
 
 | Id | Rule | Exact value or text | Baseline source |
 |---|---|---|---|
-| progress-B01 | Exit status of `progress set --wait` and `progress wait` | 0 done, 2 usage or rejected (for example `monitor-ambiguous`), 3 task error, 4 monitor failed (outcome unknown), 5 monitor replaced or cleared, 6 `--timeout-seconds` elapsed while the task is still running (`outcome` `still-running`) | `src/docs/cli-reference.md#progress-wait` |
-| progress-B02 | `outcome` for each exit | 0 `done`, 3 `error`, 4 `monitor-failed`, 5 `cleared` or `no-monitor`, 6 `still-running` | `src/docs/cli-reference.md#progress-wait` |
-| progress-B03 | Text of `next` | `done`: "The task finished. Verify its output, then continue." `error`: "The task reported failure. Inspect its log or error, fix, and retry." `monitor-failed`: "The probe stopped working, so the task outcome is unknown. Check the task directly; do not assume success." `cleared`: "The monitor was cleared, or is not registered on this pane. Check `ilium progress status`." `no-monitor`: "This pane has no progress monitor. Register one with `ilium progress set`." `still-running`: "The task is still running. Run the same wait command again to keep waiting." A settled outcome adds " When you have handled it, remove this monitor with `ilium progress clear --monitor-id <id>`." | `ilium/src/progress_wait.rs` |
-| progress-B04 | `composer_notice` | `suppressed` while a wait takes the outcome, `may-also-arrive` for a settled outcome without a wait, `none` otherwise | `src/docs/cli-reference.md#progress-wait` |
-| progress-B05 | Monitors per pane | At most 8. The 9th live monitor is rejected with code `too-many-monitors`. A settled monitor whose outcome was delivered makes room | `src/docs/cli-reference.md#progress-set` |
-| progress-B06 | `--interval-seconds` | Default 1, range 1 to 86400 | `src/docs/cli-reference.md#progress-set` |
-| progress-B07 | Probe size limits | Command line 16 KiB, stdout 64 KiB, stderr 16 KiB, `job_id` 256 bytes, `message` 2048 bytes, `details` 8192 bytes, `error` 4096 bytes | `src/docs/cli-reference.md#the-probe-contract` |
-| progress-B08 | Probe run | One shell command line, run by the server with the session project root as working directory, at most 30 s (`timeout_millis: 30_000`) | `src/docs/cli-reference.md#the-probe-contract` |
-| progress-B09 | Probe failure counting | After 3 consecutive probe failures the monitor becomes `failed` (monitor health), not the task | `src/docs/cli-reference.md#the-probe-contract` |
-| progress-B10 | CLI reply wait | The CLI waits up to 45 s for the server reply | `src/docs/cli-reference.md#progress-status` |
-| progress-B11 | Same probe twice | Registering the same probe command again in the same pane while its monitor runs returns the existing monitor id | `src/docs/automation.md#progress-monitor` |
-| progress-B12 | Restore after restart | A monitor is re-established only after one preflight probe returns the same `job_id`, and it gets a fresh monitor id | `ilium-server/src/persistence.rs` |
-| progress-B13 | Delivery states | `not-queued`, `queued`, `attempted`, `delivered-to-pty`, `uncertain`, `not-deliverable`, `collected-by-waiter`. Only `queued` is retried after a restart. A settled outcome whose delivery is `not-deliverable`, or `uncertain` after a server restart, is re-sent by the 20 s reconciler, at most 5 times per monitor generation; it then stops. A re-sent notice carries a possible-duplicate prefix instead of a dedup key, so the agent may see it twice and ignores it if already handled | `ilium-server/src/agent_delivery.rs` |
-| progress-B14 | Terminal result | Typed into the agent composer once (`composer_notice`); not typed when a running wait collected it | `src/docs/automation.md#progress-monitor` |
-| progress-B15 | Rejection codes | `disabled`, `invalid-request`, `invalid-probe-report`, `probe-spawn-failed`, `probe-timed-out`, `probe-exited-non-zero`, `probe-output-too-large`, `probe-io-failed`, `pane-not-found`, `stale-monitor`, `too-many-monitors`, `monitor-ambiguous` | `src/docs/cli-reference.md#progress-status` |
+| progress-B01 | Exit status of `progress set --wait` and `progress wait` | 0 done, 2 usage or rejected (for example `monitor-ambiguous`), 3 task error, 4 monitor failed (outcome unknown), 5 monitor replaced or cleared | `docs/user/cli-reference.md#progress-wait` |
+| progress-B02 | `outcome` for each exit | 0 `done`, 3 `error`, 4 `monitor-failed`, 5 `cleared` or `no-monitor` | `docs/user/cli-reference.md#progress-wait` |
+| progress-B03 | Text of `next` | `done`: "The task finished. Verify its output, then continue." `error`: "The task reported failure. Inspect its log or error, fix, and retry." `monitor-failed`: "The probe stopped working, so the task outcome is unknown. Check the task directly; do not assume success." `cleared`: "The monitor was cleared, or is not registered on this pane. Check `ilium progress status`." `no-monitor`: "This pane has no progress monitor. Register one with `ilium progress set`." A settled outcome adds " When you have handled it, remove this monitor with `ilium progress clear --monitor-id <id>`." | `src/ilium/src/progress_wait.rs` |
+| progress-B04 | `composer_notice` | `suppressed` while a wait takes the outcome, `may-also-arrive` for a settled outcome without a wait, `none` otherwise | `docs/user/cli-reference.md#progress-wait` |
+| progress-B05 | Monitors per pane | At most 8. The 9th live monitor is rejected with code `too-many-monitors`. A settled monitor whose outcome was delivered makes room | `docs/user/cli-reference.md#progress-set` |
+| progress-B06 | `--interval-seconds` | Default 1, range 1 to 86400 | `docs/user/cli-reference.md#progress-set` |
+| progress-B07 | Probe size limits | Command line 16 KiB, stdout 64 KiB, stderr 16 KiB, `job_id` 256 bytes, `message` 2048 bytes, `details` 8192 bytes, `error` 4096 bytes | `docs/user/cli-reference.md#the-probe-contract` |
+| progress-B08 | Probe run | One shell command line, run by the server with the session project root as working directory, at most 30 s (`timeout_millis: 30_000`) | `docs/user/cli-reference.md#the-probe-contract` |
+| progress-B09 | Probe failure counting | After 3 consecutive probe failures the monitor becomes `failed` (monitor health), not the task | `docs/user/cli-reference.md#the-probe-contract` |
+| progress-B10 | CLI reply wait | The CLI waits up to 45 s for the server reply | `docs/user/cli-reference.md#progress-status` |
+| progress-B11 | Same probe twice | Registering the same probe command again in the same pane while its monitor runs returns the existing monitor id | `docs/user/automation.md#progress-monitor` |
+| progress-B12 | Restore after restart | A monitor is re-established only after one preflight probe returns the same `job_id`, and it gets a fresh monitor id | `src/ilium-server/src/persistence.rs` |
+| progress-B13 | Delivery states | `not-queued`, `queued`, `attempted`, `delivered-to-pty`, `uncertain`, `not-deliverable`, `collected-by-waiter`. Only `queued` is retried after a restart. A settled outcome whose delivery is `not-deliverable`, or `uncertain` after a server restart, is re-sent by the 20 s reconciler, at most 5 times per monitor generation; it then stops. A re-sent notice carries a possible-duplicate prefix instead of a dedup key, so the agent may see it twice and ignores it if already handled | `src/ilium-server/src/agent_delivery.rs` |
+| progress-B14 | Terminal result | Typed into the agent composer once (`composer_notice`); not typed when a running wait collected it | `docs/user/automation.md#progress-monitor` |
+| progress-B15 | Rejection codes | `disabled`, `invalid-request`, `invalid-probe-report`, `probe-spawn-failed`, `probe-timed-out`, `probe-exited-non-zero`, `probe-output-too-large`, `probe-io-failed`, `pane-not-found`, `stale-monitor`, `too-many-monitors`, `monitor-ambiguous` | `docs/user/cli-reference.md#progress-status` |
 
 ### Settings it reads
 
@@ -11074,10 +11087,10 @@ The plugin owns no tab. It reads four keys of the User Interface table that the 
 
 | Key | Default | Range or values | Baseline source |
 |---|---|---|---|
-| `[ui] progress_monitor_enabled` | true | true or false. Off stops observation and rejects new registrations with `disabled` | `src/docs/automation.md#progress-monitor` |
-| `[ui] progress_max_lines` | 4 | Footer lines, 1 to 20 | `src/docs/automation.md#progress-monitor` |
-| `[ui] completed_progress_hide_after_seconds` | 60 | Steps of 30; 0 means never hide | `src/docs/automation.md#progress-monitor` |
-| `[ui] task_progress_frames` | the built-in preset 0 of the Agent Monitoring tab frame picker (the client default; the other presets are bars, moon phases and quarter circles) | 2 to 13 printable frames, all one cell wide or all two cells wide | `src/docs/automation.md#progress-monitor` |
+| `[ui] progress_monitor_enabled` | true | true or false. Off stops observation and rejects new registrations with `disabled` | `docs/user/automation.md#progress-monitor` |
+| `[ui] progress_max_lines` | 4 | Footer lines, 1 to 20 | `docs/user/automation.md#progress-monitor` |
+| `[ui] completed_progress_hide_after_seconds` | 60 | Steps of 30; 0 means never hide | `docs/user/automation.md#progress-monitor` |
+| `[ui] task_progress_frames` | the built-in preset 0 of the Agent Monitoring tab frame picker (the client default; the other presets are bars, moon phases and quarter circles) | 2 to 13 printable frames, all one cell wide or all two cells wide | `docs/user/automation.md#progress-monitor` |
 
 All four are written by the Agent Monitoring tab ([config and data migration](/pages/reference-config-and-data-migration/)); this plugin never writes them.
 
@@ -11528,23 +11541,23 @@ Agent setup owns the Setup tab, both instruction blocks and the hook entries. Ch
 
 | Id | Rule | Exact value or text | Baseline source |
 |---|---|---|---|
-| chatroom-B01 | Record line | `- YYYY-MM-DD HH:mm:ss +HH:MM \| <author> \| <content>`, local time with its offset | `src/docs/automation.md#file-format-and-limits` |
-| chatroom-B02 | Escaping | Newline and tab in content are escaped as `\n` and `\t`, backslash as `\\`; other control characters are removed | `ilium-client/src/chatroom.rs` |
-| chatroom-B03 | Message limit | At most 4000 characters; author and message must not be empty | `src/docs/cli-reference.md#ilium-chat` |
-| chatroom-B04 | Default author | `$ILIUM_CHATROOM_AUTHOR`, then `$AGENT_NAME`, then `agent` | `src/docs/cli-reference.md#ilium-chat` |
-| chatroom-B05 | Initial file | The title `# ILIUM CHATROOM`, the marker `<!-- ilium-chatroom: v1 -->`, the guidance paragraph of the prompt template `agent/coordination-guidance` byte for byte, and the heading `## Messages`. An existing file is never overwritten; a symlinked or non-regular file is refused | `src/docs/automation.md#set-it-up` |
-| chatroom-B06 | Ignore lines | `.gitignore` gets the lines `/CHATROOM.md` and `/CHATROOM.archive.md`, created if needed. The baseline writes both (`CHATROOM_ARCHIVE_IGNORE`); the user guide names only the first and is corrected | `ilium-client/src/chatroom.rs` |
-| chatroom-B07 | View limits | The view reads at most the last 8 MiB and shows the newest 200 messages; retention while reading is 4 MiB; the unread scan covers at most 2000 records | `ilium-client/src/chatroom.rs` |
-| chatroom-B08 | Composer | Placeholder "Write message - Enter sends"; Enter sends; the author is `user`. Empty view: "No messages yet. Type below to post as user." | `src/docs/automation.md#use-it-in-the-tui` |
-| chatroom-B09 | View rows | `<YYYY-MM-DD HH:mm:ss> <author> <content>`, newest at the bottom, under the list "Agents in this project" | `src/docs/automation.md#use-it-in-the-tui` |
-| chatroom-B10 | Command output | `init` prints `chatroom ready at <path>`; `send` prints `chatroom message sent`; `tail` prints `timestamp \| author \| content`, default 100 records | `src/docs/cli-reference.md#ilium-chat` |
-| chatroom-B11 | Send errors | Printed as `ilium: <text>` on stderr with exit 1: `this project does not have a chatroom`; `chatroom author and message must not be empty`; `chatroom messages are limited to 4000 characters` | `ilium-client/src/chatroom.rs` |
-| chatroom-B12 | Hook command | `ilium chat context --limit 40 --since-last-read --max-bytes 2048`, timeout 10 s, status message "Checking ilium chatroom" (installed by Agent setup) | `ilium-client/src/chatroom.rs` |
-| chatroom-B13 | Context text | Rendered from the prompt templates `agent/chatroom-context`, `agent/chatroom-empty-context`, `agent/chatroom-omitted` and `agent/chatroom-context-row`, byte-identical to the baseline. A first read starts with "Ilium chatroom is enabled"; a since-last-read output starts with "New ilium chatroom messages" | `ilium-client/src/chatroom.rs` |
-| chatroom-B14 | Output cap | When the output exceeds `--max-bytes`, 160 bytes are reserved for the omitted note and a cut row ends with the marker `…` followed by a newline. A session-start hook gets 4 times the budget | `ilium-client/src/chatroom.rs` |
-| chatroom-B15 | Reader cursor | The file `.ilium/chat-readers/<first 32 hex chars of sha256(reader key)>` holds the 64-hex sha256 of `timestamp\0author\0content\0` of the last message read. The reader key is `--reader`, else `ILIUM_PANE_ID` | `ilium-client/src/chatroom.rs` |
+| chatroom-B01 | Record line | `- YYYY-MM-DD HH:mm:ss +HH:MM \| <author> \| <content>`, local time with its offset | `docs/user/automation.md#file-format-and-limits` |
+| chatroom-B02 | Escaping | Newline and tab in content are escaped as `\n` and `\t`, backslash as `\\`; other control characters are removed | `src/ilium-client/src/chatroom.rs` |
+| chatroom-B03 | Message limit | At most 4000 characters; author and message must not be empty | `docs/user/cli-reference.md#ilium-chat` |
+| chatroom-B04 | Default author | `$ILIUM_CHATROOM_AUTHOR`, then `$AGENT_NAME`, then `agent` | `docs/user/cli-reference.md#ilium-chat` |
+| chatroom-B05 | Initial file | The title `# ILIUM CHATROOM`, the marker `<!-- ilium-chatroom: v1 -->`, the guidance paragraph of the prompt template `agent/coordination-guidance` byte for byte, and the heading `## Messages`. An existing file is never overwritten; a symlinked or non-regular file is refused | `docs/user/automation.md#set-it-up` |
+| chatroom-B06 | Ignore lines | `.gitignore` gets the lines `/CHATROOM.md` and `/CHATROOM.archive.md`, created if needed. The baseline writes both (`CHATROOM_ARCHIVE_IGNORE`); the user guide names only the first and is corrected | `src/ilium-client/src/chatroom.rs` |
+| chatroom-B07 | View limits | The view reads at most the last 8 MiB and shows the newest 200 messages; retention while reading is 4 MiB; the unread scan covers at most 2000 records | `src/ilium-client/src/chatroom.rs` |
+| chatroom-B08 | Composer | Placeholder "Write message - Enter sends"; Enter sends; the author is `user`. Empty view: "No messages yet. Type below to post as user." | `docs/user/automation.md#use-it-in-the-tui` |
+| chatroom-B09 | View rows | `<YYYY-MM-DD HH:mm:ss> <author> <content>`, newest at the bottom, under the list "Agents in this project" | `docs/user/automation.md#use-it-in-the-tui` |
+| chatroom-B10 | Command output | `init` prints `chatroom ready at <path>`; `send` prints `chatroom message sent`; `tail` prints `timestamp \| author \| content`, default 100 records | `docs/user/cli-reference.md#ilium-chat` |
+| chatroom-B11 | Send errors | Printed as `ilium: <text>` on stderr with exit 1: `this project does not have a chatroom`; `chatroom author and message must not be empty`; `chatroom messages are limited to 4000 characters` | `src/ilium-client/src/chatroom.rs` |
+| chatroom-B12 | Hook command | `ilium chat context --limit 40 --since-last-read --max-bytes 2048`, timeout 10 s, status message "Checking ilium chatroom" (installed by Agent setup) | `src/ilium-client/src/chatroom.rs` |
+| chatroom-B13 | Context text | Rendered from the prompt templates `agent/chatroom-context`, `agent/chatroom-empty-context`, `agent/chatroom-omitted` and `agent/chatroom-context-row`, byte-identical to the baseline. A first read starts with "Ilium chatroom is enabled"; a since-last-read output starts with "New ilium chatroom messages" | `src/ilium-client/src/chatroom.rs` |
+| chatroom-B14 | Output cap | When the output exceeds `--max-bytes`, 160 bytes are reserved for the omitted note and a cut row ends with the marker `…` followed by a newline. A session-start hook gets 4 times the budget | `src/ilium-client/src/chatroom.rs` |
+| chatroom-B15 | Reader cursor | The file `.ilium/chat-readers/<first 32 hex chars of sha256(reader key)>` holds the 64-hex sha256 of `timestamp\0author\0content\0` of the last message read. The reader key is `--reader`, else `ILIUM_PANE_ID` | `src/ilium-client/src/chatroom.rs` |
 | chatroom-B16 | Unread count | The tree row shows "(N new)", computed for the reader key `user`. New in the plugin build, not parity | none |
-| chatroom-B17 | Locked append | Every append, from the CLI and from the composer, takes the exclusive advisory lock of the baseline (`ilium-platform` file lock on `CHATROOM.md`) and appends one line. A whole-file rewrite is allowed only for archive rotation, under the same lock | `src/docs/automation.md#file-format-and-limits` |
+| chatroom-B17 | Locked append | Every append, from the CLI and from the composer, takes the exclusive advisory lock of the baseline (`ilium-platform` file lock on `CHATROOM.md`) and appends one line. A whole-file rewrite is allowed only for archive rotation, under the same lock | `docs/user/automation.md#file-format-and-limits` |
 
 The test for chatroom-B17: 50 concurrent `ilium chat send` calls and 50 composer sends produce 100 records, none lost and none interleaved.
 
@@ -12034,7 +12047,7 @@ The kernel never runs Git itself. The plugin runs `git worktree add` through pro
 
 ### See it
 
-<figure><img src="/assets/demos/25-worktree-agent.gif" alt="Ilium creates a Git worktree; a local Codex-shaped fixture runs inside it and the terminal shows its branch and file diff. Typing is shortened and three editorial captions were added." loading="lazy"><figcaption>A documented local Codex-shaped fixture runs from its absolute path inside the worktree; the built-in provider launch is not intercepted or represented. Typing is shortened, and three editorial captions were added.</figcaption></figure>
+<figure><img src="/assets/demos/25-worktree-agent.gif" alt="Ilium creates a worktree through its native workflow and starts a local fixture in an isolated demo project." loading="lazy"><figcaption>Ilium creates a real worktree through its native workflow in an isolated demo project and starts a local fixture instead of a provider agent. Terminal states are held, captions are added, and a path is redacted.</figcaption></figure>
 
 ### What the user sees
 
@@ -12450,7 +12463,7 @@ The snapshot files, the rolling backups, the ordered event journal and the `iliu
 
 ### What it covers
 
-- JSON snapshots and rolling snapshot backups, described in the user documentation page `session-recovery.md` ("Session recovery" in the Ilium user docs, `src/docs/session-recovery.md`).
+- JSON snapshots and rolling snapshot backups, described in the user documentation page `session-recovery.md` ("Session recovery" in the Ilium user docs, `docs/user/session-recovery.md`).
 - Restore after a restart and the recovery policy.
 - Resuming verified agent sessions, so an agent pane continues its own conversation.
 - Detach and reattach, and sessions per project.
@@ -12459,9 +12472,9 @@ The snapshot files, the rolling backups, the ordered event journal and the `iliu
 
 ### See it
 
-<figure><img src="/assets/demos/19-snapshot-resume.gif" alt="After a restart the panes return and an agent resumes its previous session" loading="lazy"><figcaption>The snapshot restores the layout and an agent pane resumes with its verified session id.</figcaption></figure>
+<figure><img src="/assets/demos/19-snapshot-resume.gif" alt="An isolated Ilium server shuts down and relaunches; a local session fixture recovers a saved note" loading="lazy"><figcaption>An isolated Ilium server actually shuts down and relaunches, and a local session fixture recovers a saved note. No real provider is used. Idle waits are cut and caption holds are added.</figcaption></figure>
 
-<figure><img src="/assets/demos/24-agents-survive-reboots.gif" alt="Agents come back after the machine restarts" loading="lazy"><figcaption>Agents come back after the machine restarts, with their scrollback kept.</figcaption></figure>
+<figure><img src="/assets/demos/24-agents-survive-reboots.gif" alt="A simulated reboot card precedes an isolated Ilium server shutdown and relaunch; a local fixture recovers a saved note" loading="lazy"><figcaption>The reboot card is simulated and editorial; no machine reboot or real provider is used. The isolated Ilium server shutdown and relaunch are real. Idle waits are cut and caption holds are added.</figcaption></figure>
 
 <figure><img src="/assets/demos/11-detach-reattach.gif" alt="The user detaches the client and reattaches to find the panes still running" loading="lazy"><figcaption>Detach leaves the panes running. Reattach shows the current screen.</figcaption></figure>
 
@@ -12831,11 +12844,11 @@ An agent's own auto-compact trigger lives inside the agent command-line tool, so
 
 ### What it covers
 
-- **Remote compaction.** The summary is built through the inference model in a job, so the agent keeps working while it runs. The user page `src/docs/remote-compaction.md` describes what the user sees.
-- **Compact button routing.** The compact button of the agent toolbar starts the same job as the palette command. See the section Starting it in `src/docs/remote-compaction.md`.
-- **Compaction optimiser.** The Optimization tab of Settings recommends a threshold, with Apply and Revert. See the Remote compaction section of `src/docs/settings.md`.
-- **Auto-compact trigger reader.** The plugin reads the trigger each agent uses (see the section Techniques in `src/docs/remote-compaction.md`), so the recommendation matches the agent.
-- **Session conversion.** Convert a session between Claude and Codex, described in `src/docs/session-recovery.md`.
+- **Remote compaction.** The summary is built through the inference model in a job, so the agent keeps working while it runs. The user page `docs/user/remote-compaction.md` describes what the user sees.
+- **Compact button routing.** The compact button of the agent toolbar starts the same job as the palette command. See the section Starting it in `docs/user/remote-compaction.md`.
+- **Compaction optimiser.** The Optimization tab of Settings recommends a threshold, with Apply and Revert. See the Remote compaction section of `docs/user/settings.md`.
+- **Auto-compact trigger reader.** The plugin reads the trigger each agent uses (see the section Techniques in `docs/user/remote-compaction.md`), so the recommendation matches the agent.
+- **Session conversion.** Convert a session between Claude and Codex, described in `docs/user/session-recovery.md`.
 
 ### See it
 
@@ -13502,7 +13515,7 @@ The Settings plugin draws the tab strip and the auto-save behaviour. Each tab's 
 | 24 | `about` | About | [Settings](/pages/core-plugin-settings/) |
 | 25 | `setup` | Setup | [Agent setup](/pages/core-plugin-agent-setup/) |
 
-The table order is the rail order, equal to `src/docs/settings.md`. Plugin tabs follow after About and Setup. The labels are the baseline labels; the high-risk marking of the API tab is a notice row inside the tab, not part of the label.
+The table order is the rail order, equal to `docs/user/settings.md`. Plugin tabs follow after About and Setup. The labels are the baseline labels; the high-risk marking of the API tab is a notice row inside the tab, not part of the label.
 
 ### Guided setup and per-option help
 
@@ -42258,7 +42271,7 @@ The `codec` import does the byte-level work that plugins need without shipping t
 - No grant. `codec` is always granted in the server, client and scene worlds, and in job instances.
 - Rust: the `ilium-plugin-sdk` crate, module `ilium_plugin_sdk::host::codec`.
 - TypeScript: the `@ilium/plugin-sdk` package, subpath `@ilium/plugin-sdk/host/codec`.
-- Inputs of up to 16 MiB per call. Larger work belongs in a job, see [background jobs](/pages/background-jobs/).
+- Compression and image inputs are limited to 16 MiB per call. SHA-256 has no codec-specific input limit.
 
 ### Interface
 
@@ -42287,11 +42300,11 @@ Names follow the SDK naming rules. In Rust the functions are snake_case and the 
 
 | Function | Parameters | Returns | What it does |
 |---|---|---|---|
-| `inflate` | `format`, `data`, `max-output: u32` | bytes | Decompresses zlib, gzip or raw deflate data. Refused if the output is longer than `max-output`, which may be at most 64 MiB. |
+| `inflate` | `format`, `data`, `max-output: u32` | bytes | Decompresses one complete zlib, gzip or raw deflate stream. Trailing bytes, including additional gzip members, are refused. Refused if the output is longer than `max-output`, which may be at most 64 MiB. |
 | `deflate` | `format`, `data`, `level: u8` | bytes | Compresses data. `level` runs from 0 to 9. Higher levels are slower and produce smaller output. |
 | `image-info` | `data` | `image-info` | Reads the width, height and frame count from the header. It does not decode any pixels. |
 | `decode-image` | `data`, `frame: u32`, `max-pixels: u32` | `decoded-image` | Decodes one frame, counted from 0, to 8-bit RGBA. Refused if the image has more pixels than `max-pixels`. |
-| `sha256` | `data` | 32 bytes | Returns the SHA-256 digest. It fails with `invalid-argument` for input above 16 MiB. |
+| `sha256` | `data` | 32 bytes | Returns the SHA-256 digest. |
 | `rasterize-text` | `request: raster-text` | `decoded-image` | Draws text as white pixels. The alpha channel holds the ink tone: 0 is background, 255 is full ink. Text wraps at word boundaries to `max-width-px`. |
 
 Records:
@@ -42310,12 +42323,14 @@ The native crates behind the import are flate2, the image decoders, sha2 and cos
 
 | Limit | Value | Refused with |
 |---|---|---|
-| Input of any function | 16 MiB | `invalid-argument` |
+| Compression or image input | 16 MiB | `invalid-argument` |
 | `inflate` `max-output` | at most 64 MiB | `invalid-argument` |
-| Pixels in `decode-image` | `max-pixels`, and never more than 67,108,864 | `invalid-argument` |
+| Pixels in `decode-image` | `max-pixels` | `quota-exceeded` |
+| `decode-image` `max-pixels` | at most 67,108,864 | `invalid-argument` |
 | `rasterize-text` text | 64 KiB | `invalid-argument` |
 | `rasterize-text` `size-px` | 1 to 512 | `invalid-argument` |
 | `rasterize-text` `max-width-px` | 1 to 16,384 | `invalid-argument` |
+| `rasterize-text` output | at most 1 GiB of RGBA bytes | `quota-exceeded` |
 
 ### Example 1: decode a PNG into a surface
 
@@ -42452,7 +42467,7 @@ The `codec` interface (`ilium:host/codec@0.1.0`) has several consumers of its ou
 <line x1="96" y1="79" x2="150" y2="58" stroke="currentColor" marker-end="url(#codec-arrow)"/>
 <rect x="152" y="36" width="110" height="38" rx="6" fill="none" stroke="currentColor"/>
 <text x="207" y="52" font-size="11" text-anchor="middle" fill="currentColor">codec</text>
-<text x="207" y="66" font-size="9" text-anchor="middle" fill="currentColor">sync, 16 MiB in</text>
+<text x="207" y="66" font-size="9" text-anchor="middle" fill="currentColor">sync codec calls</text>
 <line x1="262" y1="55" x2="316" y2="55" stroke="currentColor" marker-end="url(#codec-arrow)"/>
 <text x="289" y="48" font-size="9" text-anchor="middle" fill="currentColor">rgba, digest</text>
 <rect x="318" y="14" width="116" height="34" rx="6" fill="none" stroke="currentColor"/>
@@ -42479,10 +42494,12 @@ Illustrative, not generated. The numbers follow the 640 by 480 example above.
 
 | Code | Raised by | When |
 |---|---|---|
-| `invalid-argument` | every function | Input over 16 MiB. |
-| `invalid-argument` | `inflate` | `max-output` over 64 MiB, output longer than `max-output`, or corrupt data. |
+| `invalid-argument` | compression and image functions | Input over 16 MiB. |
+| `invalid-argument` | `inflate` | `max-output` over 64 MiB, or corrupt data. |
+| `quota-exceeded` | `inflate` | Output longer than `max-output`. |
 | `invalid-argument` | `deflate` | `level` over 9. |
-| `invalid-argument` | `image-info`, `decode-image` | Corrupt data, `frame` out of range, or more pixels than `max-pixels` or 67,108,864. |
+| `invalid-argument` | `image-info`, `decode-image` | Corrupt data, `frame` out of range, or a `max-pixels` argument above 67,108,864. |
+| `quota-exceeded` | `decode-image` | Width times height exceeds `max-pixels`. |
 | `invalid-argument` | `rasterize-text` | Text over 64 KiB, `size-px` of 0 or over 512, or `max-width-px` of 0 or over 16,384. |
 | `unsupported` | `image-info`, `decode-image` | The format is not PNG, JPEG, GIF, WebP or BMP. |
 
@@ -44379,7 +44396,7 @@ The diagram shows how a path is checked. The grant is tested first, and the esca
 |---|---|
 | `not-permitted` | The grant is missing, declined or revoked, the path escapes the root, or the call writes to a read-only scope. |
 | `not-found` | The entry, or the parent folder of a new entry, does not exist. |
-| `invalid-argument` | A bad path or glob, `max_entries` over 4,096 for `list_dir` or over 65,536 for `scan`, `max_bytes` over 1 MiB, a write over `fs_write_mib`, or `rename` across two scopes. |
+| `invalid-argument` | A bad path or glob, `max_entries` over 4,096 for `list_dir` or over 100,000 for `scan`, `max_bytes` over 1 MiB, a write over `fs_write_mib`, or `rename` across two scopes. |
 | `conflict` | `create-new` finds a file, a held lock blocks a zero-timeout request, a rename target is a non-empty folder, or a `write_atomic` revision is stale. |
 | `timed-out` | A lock is still held when its timeout ends. |
 | `quota-exceeded` | A file is larger than the `read_all` limit, a `scan` finds more matches than `max_entries`, or the `data` and `cache` disk limit is full. |
@@ -55016,7 +55033,7 @@ export function showModel(pane: bigint, model: string): Submission {
 
 <figure>
 <pre class="term">╭──≡ ● · Fix auth  🧩 sonnet──────────────╮
-│ Reading ilium-client/src/ui.rs          │
+│ Reading src/ilium-client/src/ui.rs          │
 │                                         │
 ╰─────────────────────────────────────────╯
 </pre>
@@ -75543,7 +75560,7 @@ The desktop may hide a notice (focus or do-not-disturb rules) and `ok` only mean
 
 | ID | Rule | Exact value | Source |
 |---|---|---|---|
-| CAP-882 | In-app twin of a desktop notice | Every `notify` intent MUST be accompanied by an in-app text signal of the same event that stays until the user dismisses it or the event ends. Dismissal is the user closing or clearing the row, and the event ends when the condition the notice reports stops being true (for example the agent leaves the waiting state), after which the row is removed within 1 second. The desktop notice alone is not a valid signal | `src/docs/notifications.md` |
+| CAP-882 | In-app twin of a desktop notice | Every `notify` intent MUST be accompanied by an in-app text signal of the same event that stays until the user dismisses it or the event ends. Dismissal is the user closing or clearing the row, and the event ends when the condition the notice reports stops being true (for example the agent leaves the waiting state), after which the row is removed within 1 second. The desktop notice alone is not a valid signal | `docs/user/notifications.md` |
 
 ### Risk and tier rules
 
@@ -78161,8 +78178,8 @@ A sound cannot be heard by every user, on every terminal or in every room. A plu
 
 | ID | Rule | Exact value | Source |
 |---|---|---|---|
-| CAP-880 | Visible pair for every sound | Every `play-sound` for an event MUST be accompanied, in the same batch, by a visible text signal for that event (panel row, status line or toast). A batch with a `play-sound` and no visible signal for the event is rejected by the plugin check with `a11y.sound-only` | `src/docs/notifications.md` |
-| CAP-881 | Failed sound keeps the visible signal | `failed(io)`, `refused(rate-limited)` and a muted sound setting MUST NOT suppress or delay the paired visible signal | `src/docs/notifications.md` |
+| CAP-880 | Visible pair for every sound | Every `play-sound` for an event MUST be accompanied, in the same batch, by a visible text signal for that event (panel row, status line or toast). A batch with a `play-sound` and no visible signal for the event is rejected by the plugin check with `a11y.sound-only` | `docs/user/notifications.md` |
+| CAP-881 | Failed sound keeps the visible signal | `failed(io)`, `refused(rate-limited)` and a muted sound setting MUST NOT suppress or delay the paired visible signal | `docs/user/notifications.md` |
 
 ### Who requests it
 
@@ -85043,7 +85060,7 @@ A toast expires. An event the user must act on or learn about MUST also be avail
 
 | ID | Rule | Exact value | Source |
 |---|---|---|---|
-| CAP-883 | Persistent twin of a toast | A toast for an error or an action-needed event MUST be paired with a persistent text signal (panel row or status line) that remains after the toast duration. A toast with no persistent twin for such an event is refused by the plugin check with `a11y.toast-only` | `src/docs/notifications.md` |
+| CAP-883 | Persistent twin of a toast | A toast for an error or an action-needed event MUST be paired with a persistent text signal (panel row or status line) that remains after the toast duration. A toast with no persistent twin for such an event is refused by the plugin check with `a11y.toast-only` | `docs/user/notifications.md` |
 
 ### Related pages
 
@@ -91330,7 +91347,7 @@ The current `cli` contract allows one subcommand per plugin and one output form 
 
 [COR-040] A plugin MUST declare every `ilium` subcommand it owns in the `cli` key. A built-in command that has no declared owner MUST NOT exist after the move.
 
-[COR-041] The arguments, option names, defaults, output records, exit codes and error codes of every command in the table MUST equal those in the CLI reference of the user documentation (`src/docs/cli-reference.md`) at the baseline commit.
+[COR-041] The arguments, option names, defaults, output records, exit codes and error codes of every command in the table MUST equal those in the CLI reference of the user documentation (`docs/user/cli-reference.md`) at the baseline commit.
 
 ### Disabled owner
 
@@ -91464,7 +91481,7 @@ The 25 frozen tab ids and their owners. The owner is the only plugin that may ho
 | `about` | About | none | Settings | none | none |
 | `setup` | Setup | `[agent_setup]` | Agent setup | none | `[agent_setup]` |
 
-The table order is the rail order, equal to `src/docs/settings.md`: User Interface, Icons, Agent Monitoring, Agent Cost, Optimization, Remote compaction, Keyboard, Terminal, Editor, Session, Git, Kanban Board, Animations, Sound, Voice control, Reset planning, Inference, LLM Instructions, Titles, Triggers, Text Triggers, Debug, API, About, Setup. Plugin tabs follow after About and Setup. The labels are the baseline labels. The high-risk marking of the API tab is a notice row inside the tab, not part of the label.
+The table order is the rail order, equal to `docs/user/settings.md`: User Interface, Icons, Agent Monitoring, Agent Cost, Optimization, Remote compaction, Keyboard, Terminal, Editor, Session, Git, Kanban Board, Animations, Sound, Voice control, Reset planning, Inference, LLM Instructions, Titles, Triggers, Text Triggers, Debug, API, About, Setup. Plugin tabs follow after About and Setup. The labels are the baseline labels. The high-risk marking of the API tab is a notice row inside the tab, not part of the label.
 
 **[COR-034]** The "Keys written" column is enforced by the host. A write through `settings.write-kernel:<tab>` that names a key outside the column fails with `settings.key-not-owned` and nothing is written, even when another tab of the same table holds that key. Several tabs share the `[ui]`, `[inference]` and `[voice]` tables; each tab rewrites only its own keys, as the baseline Settings screen does.
 
@@ -91501,9 +91518,9 @@ The tables below are the complete list of keys the kernel knows today (see the [
 | `[reset_planning]` | `monitor_claude`, `monitor_codex`, `time_style` | Cost | yes |
 | `[inference]` | `selected_provider`, `title_style`, `restructure_prompt_token_limit`, the sub-table `[inference.instructions]` (next row), and the provider tables `kilo_gateway`, `ollama`, `openai`, `anthropic`, `openrouter` | Inference, Titles | yes |
 | `[inference.instructions]` | seven instruction inputs | Inference, Titles, Recap, Smart copy | yes |
-| `[triggers]` | eight event keys, each with an action list; the key names are the event names in the Triggers tab of `src/docs/settings.md` | Titles | yes |
+| `[triggers]` | eight event keys, each with an action list; the key names are the event names in the Triggers tab of `docs/user/settings.md` | Titles | yes |
 | `[text_triggers]` | rule list | Text triggers | yes (server-owned) |
-| `[agent_setup]` | the global instruction file paths and the never-ask choices; the field names are those of the Setup tab in `src/docs/settings.md` | Agent setup | yes |
+| `[agent_setup]` | the global instruction file paths and the never-ask choices; the field names are those of the Setup tab in `docs/user/settings.md` | Agent setup | yes |
 | `[debug]` | `file_logging_enabled` | Kernel logger, Diagnostics | yes |
 | `[api]` | `port` | Kernel HTTP listener | at next server start |
 | `[onboarding]` | guided-setup progress, no credentials | Settings | yes |
@@ -92607,7 +92624,7 @@ Contract: `ilium:plugin@0.1.0`.
 
 ## Feature traceability
 
-This page maps every user-visible Ilium feature to its owner after the move to plugins. The ids F-001 to F-111 are the feature numbers of the feature inventory (`docs/research/plugin-platform/feature-inventory.md`, features 1 to 111). F-112 to F-116 are features the inventory folds into other rows; they get their own rows so each has its own parity test. The "User doc" column names the page in `src/docs/` that describes the feature today. The "Kind" column uses the inventory classification: native-kernel, plugin-wasm, primitive-extended and plugin-js. The "Wave" column uses the phases and waves of the [roadmap](/pages/roadmap/). The COR ids point to [core parity requirements](/pages/reference-requirements-core-parity/).
+This page maps every user-visible Ilium feature to its owner after the move to plugins. The ids F-001 to F-111 are the feature numbers of the feature inventory (`docs/research/plugin-platform/feature-inventory.md`, features 1 to 111). F-112 to F-116 are features the inventory folds into other rows; they get their own rows so each has its own parity test. The "User doc" column names the page in `docs/user/` that describes the feature today. The "Kind" column uses the inventory classification: native-kernel, plugin-wasm, primitive-extended and plugin-js. The "Wave" column uses the phases and waves of the [roadmap](/pages/roadmap/). The COR ids point to [core parity requirements](/pages/reference-requirements-core-parity/).
 
 [COR-003] Two checks run over this table. A row whose Kind is `native-kernel` names `kernel` first in its Owner cell. Every table named in the Config keys column appears in the key-by-key table of [config and data migration](/pages/reference-config-and-data-migration/). [COR-001] Every feature in this table MUST keep working with the same behaviour when its owner plugin is enabled. [COR-002] Every row MUST have one primary owner, the first one named in its Owner cell; later names are supporting owners. A feature that two pages claim is listed once, under "Resolved duplicates".
 
@@ -92661,7 +92678,7 @@ Related pages: [kernel and boot](/pages/reference-kernel-and-boot/), [config and
 | F-027 | Activity classification | `agent-monitoring` | primitive-extended | agent-detect plugin | server | detect.classify | [detection] | none | 4a | COR-011 |
 | F-028 | Pane status signals | `agent-monitoring` | primitive-extended | agent-detect plugin | both | agent.read | none | none | 4b | COR-011 |
 | F-029 | Goal state tracking | `agent-monitoring` | primitive-extended | agent-detect plugin | both | agent.read | none | none | 4b | COR-011 |
-| F-030 | Display modes and custom signatures | `agent-monitoring` | primitive-extended | agent-detect plugin | both | detect.signature | [ui] agent_monitoring_mode; [detection] custom_signatures | none | 4a | COR-011 |
+| F-030 | Display modes (Normal, Attention, Custom) and custom signatures | `agent-monitoring` | primitive-extended | agent-detect plugin (Normal, Attention); Custom status rules are client-owned | both | detect.signature | [ui] agent_monitoring_mode; [detection] custom_signatures | none | 4a | COR-011 |
 | F-031 | Session stats and popover | `agent-cost` | plugin-wasm | cost plugin | both | agent.read, ui.panels | [cost] | stats store | 4b | COR-011 |
 | F-032 | Agent debug history | `agent-monitoring` | primitive-extended | diagnostics plugin | both | agent.read | [ui] agent_debug_menu_enabled | debug history | 4b | COR-011 |
 | F-033 | Last-prompt banner | `agent-monitoring` | primitive-extended | agent-toolbar plugin | both | agent.transcript, ui.chrome | [ui] last_prompt_enabled, last_prompt_max_lines | none | 4b | COR-011 |
@@ -93268,7 +93285,7 @@ The table lists every allowed edge that involves a plugin crate. Any edge not li
 The kernel facade is a Rust trait with one method per intent family and one per host import family. Its shape is an implementation choice, but it MUST be object safe and MUST return the outcome types of `ilium-plugin-api`.
 
 ```rust
-// ilium-plugin-host/src/facade.rs (illustration of the contract, not generated)
+// src/ilium-plugin-host/src/facade.rs (illustration of the contract, not generated)
 pub trait KernelFacade: Send + Sync {
     /// Apply one intent that the caller already authorised. The facade
     /// never sees Wasmtime values; it sees api-crate types only.
@@ -94553,7 +94570,7 @@ Each Store is created with limits and data from the manifest `limits` after clam
 The `ResourceLimiter` MUST trap on growth failure (`trap_on_grow_failure(true)`), so a guest never observes a failed growth as `-1`. The same rule applies to table growth past the table limit. The Store data record has this layout:
 
 ```rust
-// ilium-plugin-host/src/store_data.rs (illustration of the contract)
+// src/ilium-plugin-host/src/store_data.rs (illustration of the contract)
 pub struct StoreData {
     pub plugin: PluginId,
     pub side: Side,                  // Server, Client or Scene
@@ -94631,7 +94648,7 @@ The host validates a component when a package is installed and again when the pa
 The host crate compiles through ni-build on ni-vm like every crate of the workspace (see the project instructions). The release build step that produces `.cwasm` files is a build-script-free tool, `ilium-plugin-precompile`, that links the same `Config` function as the host (`runtime_config()` in `ilium-plugin-host`) so the two cannot drift. The step writes `<artifact>.cwasm` and a header with the config fingerprint (HST-057).
 
 ```rust
-// ilium-plugin-host/src/runtime_config.rs (illustration of the contract)
+// src/ilium-plugin-host/src/runtime_config.rs (illustration of the contract)
 pub fn runtime_config() -> wasmtime::Config {
     let mut config = wasmtime::Config::new();
     config
@@ -100843,7 +100860,7 @@ Related pages: [feature traceability](/pages/reference-feature-traceability/), [
 | [COR-034] | A write through `settings.write-kernel:<tab>` that names a key outside the tab's "Keys written" column MUST fail with `settings.key-not-owned` and write nothing. | [Config and data migration](/pages/reference-config-and-data-migration/) | Write a key owned by another tab of the same table; assert `settings.key-not-owned` and an unchanged file. |
 | [COR-090] | A `config.toml` or `.ilium/config.yaml` that cannot be parsed MUST be left unchanged on disk and MUST NOT be rewritten while it stays unparseable. The host MUST use the built-in defaults for that file for the run, MUST print one `warning` with the code `config.parse-error` that names the file, and MUST still boot. | [Config and data migration](/pages/reference-config-and-data-migration/) | Start a server with `config.toml` holding `[ui`; assert the bytes are unchanged, the warning, and a running server. |
 | [COR-040] | A plugin MUST declare every `ilium` subcommand it owns; no built-in command without a declared owner MUST NOT remain. | [CLI compatibility](/pages/reference-cli-compatibility/) | Compare `ilium --help` with the ownership table; every non-kernel command names a plugin. |
-| [COR-041] | Arguments, options, defaults, output records and exit codes of every command MUST equal the baseline CLI reference. | [CLI compatibility](/pages/reference-cli-compatibility/) | Replay the examples of `src/docs/cli-reference.md` (a file of the repository user documentation, outside this manual) and compare the JSONL records and exit codes. |
+| [COR-041] | Arguments, options, defaults, output records and exit codes of every command MUST equal the baseline CLI reference. | [CLI compatibility](/pages/reference-cli-compatibility/) | Replay the examples of `docs/user/cli-reference.md` (a file of the repository user documentation, outside this manual) and compare the JSONL records and exit codes. |
 | [COR-042] | A disabled or failed owner MUST give exit code 1 and a record with `cli.owner-disabled` or `cli.owner-failed` that names the plugin. | [CLI compatibility](/pages/reference-cli-compatibility/) | Disable chatroom; run `ilium chat tail`; check record, plugin id and exit code 1. |
 | [COR-043] | Every manifest and sample on a core-plugin page MUST pass `ilium plugin check` with the `ilium:plugin@0.1.0` rules. | [Core plugins](/pages/core-plugins/) | Extract the Complete manifest block of each of the 30 pages and run the check; zero errors. |
 | [COR-050] | Each of the 30 core-plugin pages MUST hold a Complete manifest section whose sides, worlds, grants and contributions match its tables; the core-plugins index MUST state 30. | [Core plugins](/pages/core-plugins/) | Script: parse each manifest; compare sides and grants with the page tables; compare the index count with the page count; every number of pages stated in `core-plugins.md` equals the count of `core-plugin-*.md` files; every `cli` key in a page's Manifest fragment appears with the same value in its Complete manifest. |
@@ -104745,12 +104762,12 @@ Terms:
 
 ## Setup: the builder
 
-A host is built in steps, then activated. Setup is complete at `activate`. Grants and tier cannot change the builder after that, except through the runtime calls below.
+A host is built in steps, then activated. Setup is complete at `build` or `activate`. Grants and tier cannot change the builder after that, except through the runtime calls below.
 
 | Rust | TypeScript | Effect |
 |---|---|---|
 | `FakeHost::new()` | `createFakeHost()` | Empty host: no grants, tier T1, side server, empty tree |
-| `FakeHost::for_manifest(path)` | `createFakeHost().forManifest(path)` | Takes id, side, grants and tier from a manifest. Returns `Result` in Rust. |
+| `FakeHost::for_manifest(path)` | `createFakeHost().forManifest(path)` | Takes id and side grants from a manifest. Trust tier defaults to T1 until explicitly set. Returns `Result` in Rust. |
 | `.grant(name)` | `.grant(name)` | Adds one grant |
 | `.grants(&[names])` | `.grants([names])` | Adds several grants |
 | `.tier(Tier::T2)` | `.tier('T2')` | Sets the tier |
@@ -104760,11 +104777,19 @@ A host is built in steps, then activated. Setup is complete at `activate`. Grant
 | `.seed(u64)` | `.seed(bigint)` | Sets the random seed |
 | `.build()` | `.build()` | Optional. Ends the setup without activating. |
 
-- **[DEV-410]** Every builder method MUST return the builder, so calls chain. Calling a builder method after `activate` MUST fail with `harness.setup-closed`.
+- **[DEV-410]** Every builder method MUST return the builder, so calls chain. Calling a builder method after `build` or `activate` MUST fail with `harness.setup-closed`.
 - **[DEV-411]** A host built with `for_manifest` MUST take its grants from the `capabilities` object of the manifest for the chosen side. A grant not in the manifest MUST be refused by `.grant` and by `host.grant_now` with `harness.grant-not-declared`, because a plugin can never hold a grant its manifest does not request. `FakeHost::new()` has no manifest and accepts any grant name that exists in the grant catalogue.
 - **[DEV-412]** An unknown grant name MUST fail with `harness.grant-unknown`.
 - **[DEV-413]** The default seed MUST be 1. `ILIUM_PLUGIN_TEST_SEED` overrides the default. An explicit `.seed` call wins.
 - **[DEV-414]** The default clock MUST be the fake clock at `2030-01-01 00:00:00` UTC. Wall time never leaks into a test.
+
+`build()` closes the builder but leaves the host inactive; `activate` remains valid afterwards. Activation closes setup even when it returns an error. `for_manifest` initially selects the first declared component in server, client, scene order; `.side` selects a declared component and replaces the initial grants with that side's list. A manifest has no package trust-tier field: `limits_tier` is a resource class, so it does not override T1. The platform defaults to the running system's supported platform name; explicit tier, side and platform names are case-sensitive and validated.
+
+The environment seed is unsigned decimal text within `u64`, and mode is exactly `native` or `component`. Invalid, empty or non-UTF-8 values fail with `harness.config-invalid` when read, built or activated. An explicit `.seed` or `.mode` before setup closes replaces its environment value, including an invalid value. These are harness diagnostics, not plugin errors. Grant lists are validated before mutation, deduplicated and sorted. A manifest-backed host accepts only exact grant strings requested by the selected side.
+
+Manifest reads fail with `harness.manifest-read`. Invalid UTF-8 is `manifest.json-invalid`; strict parser/schema errors retain the first canonical diagnostic code and include all returned codes, JSON pointers and messages. This is source-manifest parsing, without install-only file inventory, signatures or trust checks.
+
+Implementation status of the first Rust native kernel: component mode is selectable and reported faithfully, but activation returns `PluginError{code: unsupported}` and never calls native code in that mode. The native lifecycle and SDK macros forward callbacks, and the native harness delivers events and tracks pending submissions. Host imports, fixture execution, general effect fakes, timer delivery and automatic failure recovery still require implementation. An activation error is returned and recorded and leaves the native host inactive; it does not yet schedule the recovery required by DEV-490.
 
 ### Grants
 
@@ -105274,7 +105299,13 @@ Every dotted code named on this page and on the conformance page is in this tabl
 
 | Code | Meaning |
 |---|---|
-| `harness.setup-closed` | Builder call after activation |
+| `harness.setup-closed` | Builder call after build or activation |
+| `harness.config-invalid` | Invalid setup name or environment value |
+| `harness.manifest-read` | Manifest file could not be read |
+| `manifest.*` | Source-manifest parser/schema code, preserved with all returned diagnostics |
+| `harness.activation-failed` | Grant change committed but the new activation returned a plugin error; message includes its enum code and message |
+| `harness.instance-type` | `instance_mut` requested a different type from the stored native plugin |
+| `harness.instance-exhausted` | Activation instance counter cannot increment beyond `u64::MAX` |
 | `harness.grant-not-declared` | Grant not in the manifest |
 | `harness.grant-unknown` | Grant name not in the catalogue |
 | `harness.batch-too-large` | More than 256 events in one `deliver` |
@@ -109349,7 +109380,7 @@ Meaning carried by sound, a desktop notice or a toast MUST also be carried by te
 
 | ID | Rule | Exact value | Source |
 |---|---|---|---|
-| CAP-884 | Channels are independent | Turning off sound, desktop notices or toasts, or a channel failing, MUST leave the text signal of the same event unchanged. Colour or sound alone never carries a state: every state has a text label | `src/docs/notifications.md` |
+| CAP-884 | Channels are independent | Turning off sound, desktop notices or toasts, or a channel failing, MUST leave the text signal of the same event unchanged. Colour or sound alone never carries a state: every state has a text label | `docs/user/notifications.md` |
 
 ## Edge cases and errors
 

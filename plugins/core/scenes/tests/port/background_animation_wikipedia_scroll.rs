@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/wikipedia/scroll.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/wikipedia/scroll.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/scroll.rs::a_reflowed_longer_page_receives_a_full_new_bottom_dwell
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/scroll.rs::a_reflowed_longer_page_receives_a_full_new_bottom_dwell
 #[test]
 fn port_a_reflowed_longer_page_receives_a_full_new_bottom_dwell() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -30,7 +30,7 @@ fn port_a_reflowed_longer_page_receives_a_full_new_bottom_dwell() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/scroll.rs::a_slow_fractional_speed_remains_motion_rather_than_rounding_to_pause
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/scroll.rs::a_slow_fractional_speed_remains_motion_rather_than_rounding_to_pause
 #[test]
 fn port_a_slow_fractional_speed_remains_motion_rather_than_rounding_to_pause() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -59,7 +59,7 @@ fn port_a_slow_fractional_speed_remains_motion_rather_than_rounding_to_pause() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/scroll.rs::paused_pages_never_rotate_even_when_short
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/scroll.rs::paused_pages_never_rotate_even_when_short
 #[test]
 fn port_paused_pages_never_rotate_even_when_short() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -88,7 +88,7 @@ fn port_paused_pages_never_rotate_even_when_short() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/scroll.rs::slow_scroll_visits_bottom_and_dwells_before_rotating
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/scroll.rs::slow_scroll_visits_bottom_and_dwells_before_rotating
 #[test]
 fn port_slow_scroll_visits_bottom_and_dwells_before_rotating() {
     let at = |t: u64| {
@@ -108,7 +108,7 @@ fn port_slow_scroll_visits_bottom_and_dwells_before_rotating() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/scroll.rs::speed_edits_do_not_jump_and_resize_clamps_position
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/scroll.rs::speed_edits_do_not_jump_and_resize_clamps_position
 #[test]
 fn port_speed_edits_do_not_jump_and_resize_clamps_position() {
     let mut scene = fake_scene("waves", 24, 12);

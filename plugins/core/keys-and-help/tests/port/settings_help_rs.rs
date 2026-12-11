@@ -1,9 +1,9 @@
-//! Twins of the ilium-client/src/settings_help tests that concern the help dialog surface.
+//! Twins of the src/ilium-client/src/settings_help tests that concern the help dialog surface.
 
 use crate::common::*;
 use ilium_plugin_sdk::prelude::*;
 
-/// REQ: PORT:ilium-client/src/settings_help/dialog/tests.rs::dialog_layout_stays_inside_tiny_terminal_bounds
+/// REQ: PORT:src/ilium-client/src/settings_help/dialog/tests.rs::dialog_layout_stays_inside_tiny_terminal_bounds
 #[test]
 fn settings_help_port_dialog_layout_stays_inside_tiny_terminal_bounds() {
     let mut host = tmux_host();
@@ -14,7 +14,7 @@ fn settings_help_port_dialog_layout_stays_inside_tiny_terminal_bounds() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/settings_help/dialog/tests.rs::wide_dialog_gives_the_explanation_and_illustration_separate_columns
+/// REQ: PORT:src/ilium-client/src/settings_help/dialog/tests.rs::wide_dialog_gives_the_explanation_and_illustration_separate_columns
 #[test]
 fn settings_help_port_wide_dialog_gives_separate_columns() {
     let mut host = column_host(Column::Tmux);
@@ -22,7 +22,7 @@ fn settings_help_port_wide_dialog_gives_separate_columns() {
     assert!(text.contains(" │ "), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/settings_help/tests.rs::closing_help_restores_the_exact_settings_navigation_state
+/// REQ: PORT:src/ilium-client/src/settings_help/tests.rs::closing_help_restores_the_exact_settings_navigation_state
 #[test]
 fn settings_help_port_closing_help_restores_the_exact_settings_navigation_state() {
     let mut host = column_host(Column::Tmux);
@@ -35,7 +35,7 @@ fn settings_help_port_closing_help_restores_the_exact_settings_navigation_state(
     assert!(host.kernel_settings().writes().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/settings_help/dialog/tests.rs::narrow_dialog_stacks_its_panels_without_clipping_the_footer_area
+/// REQ: PORT:src/ilium-client/src/settings_help/dialog/tests.rs::narrow_dialog_stacks_its_panels_without_clipping_the_footer_area
 #[test]
 fn settings_help_port_narrow_dialog_keeps_the_footer_hint_unclipped() {
     let mut host = column_host(Column::Tmux);
@@ -46,7 +46,7 @@ fn settings_help_port_narrow_dialog_keeps_the_footer_hint_unclipped() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/settings_help/tests.rs::catalog_covers_every_settings_help_id_once_with_complete_content
+/// REQ: PORT:src/ilium-client/src/settings_help/tests.rs::catalog_covers_every_settings_help_id_once_with_complete_content
 #[test]
 fn settings_help_port_catalog_lists_the_keys_overview_topic_once_with_content() {
     let manifest = std::fs::read_to_string(manifest_path()).expect("manifest");
@@ -59,7 +59,7 @@ fn settings_help_port_catalog_lists_the_keys_overview_topic_once_with_content() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/settings_help/tests.rs::scene_status_help_retains_complete_report_after_host_release_and_scrolls
+/// REQ: PORT:src/ilium-client/src/settings_help/tests.rs::scene_status_help_retains_complete_report_after_host_release_and_scrolls
 #[test]
 fn port_001_a_long_help_topic_keeps_its_complete_text_reachable_by_scrolling() {
     let topic = "ilium.core.keys-and-help/keys-overview";

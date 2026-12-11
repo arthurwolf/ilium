@@ -124,7 +124,7 @@ The Settings plugin draws the tab strip and the auto-save behaviour. Each tab's 
 | 24 | `about` | About | [Settings](/pages/core-plugin-settings/) |
 | 25 | `setup` | Setup | [Agent setup](/pages/core-plugin-agent-setup/) |
 
-The table order is the rail order, equal to `src/docs/settings.md`. Plugin tabs follow after About and Setup. The labels are the baseline labels; the high-risk marking of the API tab is a notice row inside the tab, not part of the label.
+The table order is the rail order, equal to `docs/user/settings.md`. Plugin tabs follow after About and Setup. The labels are the baseline labels; the high-risk marking of the API tab is a notice row inside the tab, not part of the label.
 
 ### Guided setup and per-option help
 

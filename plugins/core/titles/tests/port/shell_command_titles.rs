@@ -4,7 +4,7 @@ use ilium_plugin_sdk::types::*;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-server/tests/shell_command_titles.rs::completed_shell_commands_update_the_title_for_other_clients_until_user_rename
+/// REQ: PORT:src/ilium-server/tests/shell_command_titles.rs::completed_shell_commands_update_the_title_for_other_clients_until_user_rename
 #[test]
 fn port_041_inferred_title_is_applied_once() {
     let mut host = activated_server();

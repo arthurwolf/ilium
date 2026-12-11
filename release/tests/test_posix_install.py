@@ -81,7 +81,7 @@ class PosixInstallTests(unittest.TestCase):
                 files = {"THIRD-PARTY.txt": b"Synthetic test licence\n", "VERSION": (version + "\n").encode(), "ilium": client.encode(), "ilium-server": f'#!/bin/sh\nprintf "ilium-server {version}\\n"\n'.encode()}
                 helper = "#!/bin/sh\nprintf '%s\\n' " + shlex.quote(release_tool.helper_version_record(version)) + "\n"
                 files["ilium-animation-helper"] = helper.encode()
-                files.update({name: (ROOT / "ilium-animation-js/assets/packages" / name).read_bytes() for name in release_tool.APPROVED_PACKAGES})
+                files.update({name: (ROOT / "src/ilium-animation-js/assets/packages" / name).read_bytes() for name in release_tool.APPROVED_PACKAGES})
                 if native_client:
                     files["ilium"] = Path("/bin/sh").read_bytes()
                 entries = [(prefix, None)] + [(prefix + "/" + name, data) for name, data in sorted(files.items())]

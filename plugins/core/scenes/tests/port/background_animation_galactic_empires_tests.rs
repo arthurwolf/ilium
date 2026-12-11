@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-client/src/background_animation/galactic_empires_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/galactic_empires_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/src/background_animation/galactic_empires_tests.rs::galactic_empires_uses_live_host_and_project_settings
+/// REQ: PORT:src/ilium-client/src/background_animation/galactic_empires_tests.rs::galactic_empires_uses_live_host_and_project_settings
 #[test]
 fn port_galactic_empires_uses_live_host_and_project_settings() {
     for id in MANIFEST_SCENES {

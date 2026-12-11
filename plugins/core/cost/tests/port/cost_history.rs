@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/cost_history.rs: scan of the agents' on-disk session history for calibration.
+//! Twins of src/ilium-client/src/cost_history.rs: scan of the agents' on-disk session history for calibration.
 //!
 //! The scan runs over a virtual home described in the request: each session file is
 //! `{agent:"claude"|"codex", name, reported_usd|null}` or a codex file with `model`, `input`, `cached`,
@@ -21,7 +21,7 @@ fn error_of(reply: &Value) -> String {
     reply["error"].as_str().unwrap_or("").to_string()
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::a_stop_request_ends_the_scan_without_panicking
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::a_stop_request_ends_the_scan_without_panicking
 #[test]
 fn port_cost_history_a_stop_request_ends_the_scan_without_panicking() {
     let reply =
@@ -29,7 +29,7 @@ fn port_cost_history_a_stop_request_ends_the_scan_without_panicking() {
     assert!(error_of(&reply).contains("incomplete"), "{reply}");
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::cancelled_scan_is_an_error_and_does_not_publish_partial_cache
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::cancelled_scan_is_an_error_and_does_not_publish_partial_cache
 #[test]
 fn port_cost_history_cancelled_scan_is_an_error_and_does_not_publish_partial_cache() {
     let reply = scan(json!({
@@ -42,14 +42,14 @@ fn port_cost_history_cancelled_scan_is_an_error_and_does_not_publish_partial_cac
     assert_eq!(reply["cache_bytes"], json!("original-cache-bytes"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::claude_sessions_carry_no_quota
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::claude_sessions_carry_no_quota
 #[test]
 fn port_cost_history_claude_sessions_carry_no_quota() {
     let reply = scan(json!({ "files": [claude("a", Some(3.0))], "window_days": 30 }));
     assert_eq!(reply["primary"], json!([]));
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::codex_quota_use_is_the_rise_inside_one_window_period
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::codex_quota_use_is_the_rise_inside_one_window_period
 #[test]
 fn port_cost_history_codex_quota_use_is_the_rise_inside_one_window_period() {
     let quota =
@@ -70,7 +70,7 @@ fn port_cost_history_codex_quota_use_is_the_rise_inside_one_window_period() {
     assert_eq!(reply["secondary"], json!([]));
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::last_line_extraction_handles_missing_and_partial_lines
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::last_line_extraction_handles_missing_and_partial_lines
 #[test]
 fn port_cost_history_last_line_extraction_handles_missing_and_partial_lines() {
     let find = |text: &str, needle: &str| {
@@ -85,7 +85,7 @@ fn port_cost_history_last_line_extraction_handles_missing_and_partial_lines() {
     assert_eq!(find(text, "absent"), Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::old_files_are_ignored
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::old_files_are_ignored
 #[test]
 fn port_cost_history_old_files_are_ignored() {
     let reply = scan(
@@ -94,7 +94,7 @@ fn port_cost_history_old_files_are_ignored() {
     assert_eq!(reply["entries"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::prices_codex_sessions_from_cumulative_tokens_and_the_last_model
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::prices_codex_sessions_from_cumulative_tokens_and_the_last_model
 #[test]
 fn port_cost_history_prices_codex_sessions_from_cumulative_tokens_and_the_last_model() {
     let codex = |name: &str, model: &str, input: u64, cached: u64, output: u64| json!({ "agent": "codex", "name": name, "model": model, "input": input, "cached": cached, "output": output });
@@ -111,7 +111,7 @@ fn port_cost_history_prices_codex_sessions_from_cumulative_tokens_and_the_last_m
     assert!(near(&totals[0], 6.4), "{totals:?}");
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::reads_the_last_reported_claude_total_and_skips_files_without_one
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::reads_the_last_reported_claude_total_and_skips_files_without_one
 #[test]
 fn port_cost_history_reads_the_last_reported_claude_total_and_skips_files_without_one() {
     let reply =
@@ -120,7 +120,7 @@ fn port_cost_history_reads_the_last_reported_claude_total_and_skips_files_withou
     assert_eq!(reply["totals"], json!([12.5]));
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::refuses_calibration_when_a_configured_history_root_cannot_be_scanned
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::refuses_calibration_when_a_configured_history_root_cannot_be_scanned
 #[test]
 fn port_cost_history_refuses_calibration_when_a_configured_history_root_cannot_be_scanned() {
     let reply = scan(json!({ "files": [], "window_days": 30, "claude_projects_is_a_file": true }));
@@ -128,7 +128,7 @@ fn port_cost_history_refuses_calibration_when_a_configured_history_root_cannot_b
     assert!(error_of(&reply).contains(".claude/projects"), "{reply}");
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::unchanged_files_come_from_the_cache_and_changes_are_reparsed
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::unchanged_files_come_from_the_cache_and_changes_are_reparsed
 #[test]
 fn port_cost_history_unchanged_files_come_from_the_cache_and_changes_are_reparsed() {
     let first = scan(
@@ -152,7 +152,7 @@ fn port_cost_history_unchanged_files_come_from_the_cache_and_changes_are_reparse
     assert_eq!(third["totals"], json!([7.0]));
 }
 
-/// REQ: PORT:ilium-client/src/cost_history.rs::worker_delivers_a_result_and_then_honours_the_rescan_interval
+/// REQ: PORT:src/ilium-client/src/cost_history.rs::worker_delivers_a_result_and_then_honours_the_rescan_interval
 #[test]
 fn port_cost_history_worker_delivers_a_result_and_then_honours_the_rescan_interval() {
     let reply = client(

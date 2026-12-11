@@ -19,7 +19,7 @@ fn context(pane: u64) -> MenuContext {
     }
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::right_click_menu_offers_copy_selection_only_when_the_pane_has_one
+/// REQ: PORT:src/ilium-client/src/app.rs::right_click_menu_offers_copy_selection_only_when_the_pane_has_one
 #[test]
 fn port_menu_copy_is_enabled_only_when_the_pane_has_a_selection() {
     let mut host = client_host();
@@ -45,7 +45,7 @@ fn port_menu_copy_is_enabled_only_when_the_pane_has_a_selection() {
     assert_eq!(after[0].disabled_reason, None);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::right_click_opens_the_terminal_menu_even_when_the_agent_tracks_the_mouse
+/// REQ: PORT:src/ilium-client/src/app.rs::right_click_opens_the_terminal_menu_even_when_the_agent_tracks_the_mouse
 #[test]
 fn port_menu_is_offered_for_a_terminal_pane_regardless_of_mouse_tracking() {
     let mut host = client_host();

@@ -1,4 +1,4 @@
-//! Dragging a card (src/docs/editors-and-boards.md "Use a board" and the page sample "Drop marker during a drag").
+//! Dragging a card (docs/user/editors-and-boards.md "Use a board" and the page sample "Drop marker during a drag").
 //!
 //! The drag keys are assumed: `card-<column>-<row>` for a card and `column-<column>` for a column
 //! (see API_GAPS.md).

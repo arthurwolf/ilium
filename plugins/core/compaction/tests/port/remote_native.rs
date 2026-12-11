@@ -1,4 +1,4 @@
-//! Twins of the inline tests in ilium-client/src/remote_compaction_native.rs.
+//! Twins of the inline tests in src/ilium-client/src/remote_compaction_native.rs.
 //! Gap: `FakeHost::native_trigger_evaluate(target, limit, window, threshold_percent) -> Value`
 //! and `FakeHost::native_trigger_detect(target) -> Value` (see ../API_GAPS_port.md).
 
@@ -13,7 +13,7 @@ fn evaluate(target: &str, limit: Value, window: u64, threshold: u64) -> Value {
     server_host().native_trigger_evaluate(target, limit, window, threshold)
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_native.rs::claude_default_fires_33k_below_the_window
+/// REQ: PORT:src/ilium-client/src/remote_compaction_native.rs::claude_default_fires_33k_below_the_window
 #[test]
 fn native_claude_default_fires_33k_below_the_window() {
     let result = evaluate(CLAUDE, json!("Default"), 200_000, 65);
@@ -22,7 +22,7 @@ fn native_claude_default_fires_33k_below_the_window() {
     assert_eq!(result["is_remote_shadowed"], false);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_native.rs::codex_default_is_ninety_percent
+/// REQ: PORT:src/ilium-client/src/remote_compaction_native.rs::codex_default_is_ninety_percent
 #[test]
 fn native_codex_default_is_ninety_percent() {
     let result = evaluate(CODEX, json!("Default"), 272_000, 65);
@@ -30,7 +30,7 @@ fn native_codex_default_is_ninety_percent() {
     assert_eq!(result["is_remote_shadowed"], false);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_native.rs::a_low_setting_shadows_the_remote_threshold
+/// REQ: PORT:src/ilium-client/src/remote_compaction_native.rs::a_low_setting_shadows_the_remote_threshold
 #[test]
 fn native_a_low_setting_shadows_the_remote_threshold() {
     let result = evaluate(CLAUDE, json!({"Setting": 130_000}), 200_000, 65);
@@ -39,14 +39,14 @@ fn native_a_low_setting_shadows_the_remote_threshold() {
     assert_eq!(result["highest_working_percent"], 47);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_native.rs::codex_limit_above_the_clamp_is_reduced_to_ninety_percent
+/// REQ: PORT:src/ilium-client/src/remote_compaction_native.rs::codex_limit_above_the_clamp_is_reduced_to_ninety_percent
 #[test]
 fn native_codex_limit_above_the_clamp_is_reduced_to_ninety_percent() {
     let result = evaluate(CODEX, json!({"Setting": 999_999}), 272_000, 65);
     assert_eq!(result["effective_trigger_tokens"], 244_800);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_native.rs::percent_override_and_disable_resolve
+/// REQ: PORT:src/ilium-client/src/remote_compaction_native.rs::percent_override_and_disable_resolve
 #[test]
 fn native_percent_override_and_disable_resolve() {
     assert_eq!(
@@ -59,7 +59,7 @@ fn native_percent_override_and_disable_resolve() {
     assert!(off["highest_working_percent"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_native.rs::equal_triggers_count_as_shadowed
+/// REQ: PORT:src/ilium-client/src/remote_compaction_native.rs::equal_triggers_count_as_shadowed
 #[test]
 fn native_equal_triggers_count_as_shadowed() {
     assert_eq!(
@@ -68,7 +68,7 @@ fn native_equal_triggers_count_as_shadowed() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_native.rs::detect_prefers_environment_then_user_file
+/// REQ: PORT:src/ilium-client/src/remote_compaction_native.rs::detect_prefers_environment_then_user_file
 #[test]
 fn native_detect_prefers_environment_then_user_file() {
     let mut host = server_host();

@@ -15,11 +15,11 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-api/**",
+    "src/ilium-plugin-api/**",
     "wit/**",
     "tools/extract_wit.py",
     "tools/gen_plugin_api.py",
-    "ilium-plugin-sdk-core/src/generated/**"
+    "src/ilium-plugin-sdk-core/src/generated/**"
    ]
   },
   "kernel-boot": {
@@ -33,9 +33,9 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/kernel_boot/**",
-    "ilium-server/tests/plugin_kernel_boot/**",
-    "ilium/tests/plugin_safe_start/**"
+    "src/ilium-plugin-host/tests/kernel_boot/**",
+    "src/ilium-server/tests/plugin_kernel_boot/**",
+    "src/ilium/tests/plugin_safe_start/**"
    ]
   },
   "host-runtime": {
@@ -47,7 +47,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/runtime/**"
+    "src/ilium-plugin-host/tests/runtime/**"
    ]
   },
   "host-sched": {
@@ -57,8 +57,8 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/sched/**",
-    "ilium-plugin-host/tests/loom/**"
+    "src/ilium-plugin-host/tests/sched/**",
+    "src/ilium-plugin-host/tests/loom/**"
    ]
   },
   "host-ipc": {
@@ -68,8 +68,8 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-ipc/tests/plugin_records/**",
-    "ilium-plugin-host/tests/ipc/**"
+    "src/ilium-ipc/tests/plugin_records/**",
+    "src/ilium-plugin-host/tests/ipc/**"
    ]
   },
   "helper-sandbox": {
@@ -80,7 +80,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-helper/tests/**"
+    "src/ilium-plugin-helper/tests/**"
    ]
   },
   "observability": {
@@ -92,8 +92,8 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/telemetry/**",
-    "ilium-plugin-host/tests/cli_debug/**"
+    "src/ilium-plugin-host/tests/telemetry/**",
+    "src/ilium-plugin-host/tests/cli_debug/**"
    ]
   },
   "events-intents": {
@@ -109,7 +109,7 @@
    ],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/events/**"
+    "src/ilium-plugin-host/tests/events/**"
    ]
   },
   "extensions-services": {
@@ -134,7 +134,7 @@
    ],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/extensions/**"
+    "src/ilium-plugin-host/tests/extensions/**"
    ]
   },
   "render-widgets": {
@@ -150,8 +150,8 @@
    ],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/render/**",
-    "ilium-client/tests/plugin_render/**"
+    "src/ilium-plugin-host/tests/render/**",
+    "src/ilium-client/tests/plugin_render/**"
    ]
   },
   "primitives-panes": {
@@ -166,8 +166,8 @@
    ],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/primitives/**",
-    "ilium-server/tests/plugin_panes/**"
+    "src/ilium-plugin-host/tests/primitives/**",
+    "src/ilium-server/tests/plugin_panes/**"
    ]
   },
   "imports-core": {
@@ -193,7 +193,7 @@
    ],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/imports_core/**"
+    "src/ilium-plugin-host/tests/imports_core/**"
    ]
   },
   "imports-ui": {
@@ -224,7 +224,7 @@
    ],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/imports_ui/**"
+    "src/ilium-plugin-host/tests/imports_ui/**"
    ]
   },
   "grants": {
@@ -235,8 +235,8 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-api/tests/grants/**",
-    "ilium-plugin-host/tests/grants/**"
+    "src/ilium-plugin-api/tests/grants/**",
+    "src/ilium-plugin-host/tests/grants/**"
    ]
   },
   "manifest": {
@@ -247,7 +247,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-api/tests/manifest/**"
+    "src/ilium-plugin-api/tests/manifest/**"
    ]
   },
   "package-signing": {
@@ -261,7 +261,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/package/**"
+    "src/ilium-plugin-host/tests/package/**"
    ]
   },
   "install-deps": {
@@ -273,7 +273,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/install/**"
+    "src/ilium-plugin-host/tests/install/**"
    ]
   },
   "registry-publish": {
@@ -291,7 +291,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/registry/**"
+    "src/ilium-plugin-host/tests/registry/**"
    ]
   },
   "lifecycle": {
@@ -305,7 +305,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/lifecycle/**"
+    "src/ilium-plugin-host/tests/lifecycle/**"
    ]
   },
   "lifecycle-ops": {
@@ -318,7 +318,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/lifecycle_ops/**"
+    "src/ilium-plugin-host/tests/lifecycle_ops/**"
    ]
   },
   "config-migration": {
@@ -332,8 +332,8 @@
    ],
    "port_plugins": [],
    "owns": [
-    "ilium-server/tests/plugin_config_migration/**",
-    "ilium-plugin-host/tests/data_migration/**"
+    "src/ilium-server/tests/plugin_config_migration/**",
+    "src/ilium-plugin-host/tests/data_migration/**"
    ]
   },
   "security": {
@@ -347,7 +347,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/security/**"
+    "src/ilium-plugin-host/tests/security/**"
    ]
   },
   "sdk-fakehost": {
@@ -357,9 +357,9 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-testkit/tests/**",
-    "ilium-plugin-sdk/tests/sdk/**",
-    "ilium-plugin-sdk-macros/tests/**"
+    "src/ilium-plugin-testkit/tests/**",
+    "src/ilium-plugin-sdk/tests/sdk/**",
+    "src/ilium-plugin-sdk-macros/tests/**"
    ]
   },
   "cli-commands": {
@@ -369,8 +369,8 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/cli/**",
-    "ilium/tests/plugin_cli/**"
+    "src/ilium-plugin-host/tests/cli/**",
+    "src/ilium/tests/plugin_cli/**"
    ]
   },
   "dev-pipeline": {
@@ -384,8 +384,8 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/tests/devtools/**",
-    "ilium-plugin-conformance/tests/manual_lint/**"
+    "src/ilium-plugin-host/tests/devtools/**",
+    "src/ilium-plugin-conformance/tests/manual_lint/**"
    ]
   },
   "conformance": {
@@ -398,7 +398,7 @@
    ],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-conformance/**",
+    "src/ilium-plugin-conformance/**",
     "plugins/fixtures/**"
    ]
   },
@@ -413,7 +413,7 @@
    ],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-bench/**"
+    "src/ilium-plugin-bench/**"
    ]
   },
   "user-admin": {
@@ -423,8 +423,8 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-client/tests/plugin_screens/**",
-    "ilium/tests/plugin_user_flows/**"
+    "src/ilium-client/tests/plugin_screens/**",
+    "src/ilium/tests/plugin_user_flows/**"
    ]
   },
   "authoring": {
@@ -434,7 +434,7 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-sdk/tests/authoring/**"
+    "src/ilium-plugin-sdk/tests/authoring/**"
    ]
   },
   "port-compat": {
@@ -463,8 +463,8 @@
    "owns": [
     "tools/classify_existing_tests.py",
     "tools/test_port_map.tsv",
-    "ilium/tests/cli_compat/**",
-    "ilium-server/tests/plugin_parity/**"
+    "src/ilium/tests/cli_compat/**",
+    "src/ilium-server/tests/plugin_parity/**"
    ]
   },
   "skel-host": {
@@ -472,12 +472,12 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-host/src/**",
-    "ilium-plugin-helper/src/**",
-    "ilium-ipc/src/plugin.rs",
-    "ilium-server/src/plugin_host.rs",
-    "ilium-client/src/plugin_host.rs",
-    "ilium/src/plugin_cmd.rs"
+    "src/ilium-plugin-host/src/**",
+    "src/ilium-plugin-helper/src/**",
+    "src/ilium-ipc/src/plugin.rs",
+    "src/ilium-server/src/plugin_host.rs",
+    "src/ilium-client/src/plugin_host.rs",
+    "src/ilium/src/plugin_cmd.rs"
    ]
   },
   "skel-sdk": {
@@ -485,10 +485,10 @@
    "patterns": [],
    "port_plugins": [],
    "owns": [
-    "ilium-plugin-sdk-core/**",
-    "ilium-plugin-sdk-macros/**",
-    "ilium-plugin-sdk/**",
-    "ilium-plugin-testkit/src/**"
+    "src/ilium-plugin-sdk-core/**",
+    "src/ilium-plugin-sdk-macros/**",
+    "src/ilium-plugin-sdk/**",
+    "src/ilium-plugin-testkit/src/**"
    ]
   },
   "skel-workspace": {

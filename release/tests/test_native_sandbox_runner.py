@@ -20,7 +20,7 @@ import native_sandbox_runner as runner
 class NativeSandboxRunnerTests(unittest.TestCase):
     def test_required_runner_cases_exist_in_the_native_rust_test_source(self):
         import re
-        source = (ROOT / 'ilium-platform/tests/native_animation_sandbox.rs').read_text()
+        source = (ROOT / 'src/ilium-platform/tests/native_animation_sandbox.rs').read_text()
         names = set(re.findall(r'^fn ([a-z_][a-z0-9_]*)\(', source, re.MULTILINE))
         self.assertEqual(set(runner.CASES) - names, set(),
                          'native runner requires cases absent from its checked Rust source')
@@ -44,7 +44,7 @@ class NativeSandboxRunnerTests(unittest.TestCase):
             (artifact / 'sandbox').mkdir(parents=True)
             binary = artifact / 'sandbox/native-sandbox-test-binary'
             helper = root / 'helper'
-            source = root / 'ilium-platform/tests/native_animation_sandbox.rs'
+            source = root / 'src/ilium-platform/tests/native_animation_sandbox.rs'
             source.parent.mkdir(parents=True)
             workspace = root / 'Cargo.toml'
             for path in (binary, helper, source, workspace):
@@ -86,7 +86,7 @@ class NativeSandboxRunnerTests(unittest.TestCase):
             (artifact / 'sandbox').mkdir(parents=True)
             binary = artifact / 'sandbox/native-sandbox-test-binary'
             helper = root / 'helper'
-            source = root / 'ilium-platform/tests/native_animation_sandbox.rs'
+            source = root / 'src/ilium-platform/tests/native_animation_sandbox.rs'
             source.parent.mkdir(parents=True)
             workspace = root / 'Cargo.toml'
             for path in (binary, helper, source, workspace):

@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/mouse.rs::compact_assignment_pointer_steps_both_directions_and_opens_catalog
+/// REQ: PORT:src/ilium-client/src/mouse.rs::compact_assignment_pointer_steps_both_directions_and_opens_catalog
 #[test]
 fn pmisc_compact_assignment_pointer_steps_both_directions_and_opens_catalog() {
     let mut host = client_host();
@@ -34,7 +34,7 @@ fn pmisc_compact_assignment_pointer_steps_both_directions_and_opens_catalog() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::selected_row_extends_through_its_blank_tail_in_compact_and_expanded_sidebars
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::selected_row_extends_through_its_blank_tail_in_compact_and_expanded_sidebars
 #[test]
 fn pmisc_selected_row_extends_through_its_blank_tail_in_compact_and_expanded_sidebars() {
     let mut host = client_host();
@@ -53,7 +53,7 @@ fn pmisc_selected_row_extends_through_its_blank_tail_in_compact_and_expanded_sid
     }
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::toolbar_hit_testing_maps_each_compact_icon
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::toolbar_hit_testing_maps_each_compact_icon
 #[test]
 fn pmisc_toolbar_hit_testing_maps_each_compact_icon() {
     let host = client_host();
@@ -62,7 +62,7 @@ fn pmisc_toolbar_hit_testing_maps_each_compact_icon() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/ui.rs::active_codex_reset_watch_keeps_a_compact_label_at_typical_terminal_width
+/// REQ: PORT:src/ilium-client/src/ui.rs::active_codex_reset_watch_keeps_a_compact_label_at_typical_terminal_width
 #[test]
 fn pmisc_active_codex_reset_watch_keeps_a_compact_label_at_typical_terminal_width() {
     let mut host = client_host();

@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/board_ui.rs tests, on the drawn screen and mouse clicks.
+//! Twins of src/ilium-client/src/board_ui.rs tests, on the drawn screen and mouse clicks.
 
 use ilium_plugin_sdk::types::ViewTarget;
 use serde_json::json;
@@ -13,7 +13,7 @@ fn board_with(cards: &[&str]) -> String {
     text
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::board_footer_hints_fit_and_keep_their_viewport_rows
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::board_footer_hints_fit_and_keep_their_viewport_rows
 #[test]
 fn port_board_ui_footer_hints_name_the_board_actions_and_fit_every_width() {
     let (mut host, node) = board_host(SAMPLE_BOARD);
@@ -36,7 +36,7 @@ fn port_board_ui_footer_hints_name_the_board_actions_and_fit_every_width() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::detail_panel_owns_exactly_the_rightmost_third
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::detail_panel_owns_exactly_the_rightmost_third
 #[test]
 fn port_board_ui_detail_panel_owns_the_rightmost_third() {
     let (mut host, node) = board_host("## To do\n- Task\n  complete body\n");
@@ -50,7 +50,7 @@ fn port_board_ui_detail_panel_owns_the_rightmost_third() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::minimum_width_pages_columns_and_exposes_horizontal_scrollbar
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::minimum_width_pages_columns_and_exposes_horizontal_scrollbar
 #[test]
 fn port_board_ui_minimum_width_pages_columns_and_shows_a_horizontal_scrollbar() {
     let mut text = String::new();
@@ -72,7 +72,7 @@ fn port_board_ui_minimum_width_pages_columns_and_shows_a_horizontal_scrollbar() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::cards_leave_a_spacer_row_and_follow_the_preview_line_setting
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::cards_leave_a_spacer_row_and_follow_the_preview_line_setting
 #[test]
 fn port_board_ui_cards_leave_a_spacer_row_between_them() {
     let (mut host, node) = board_host(&board_with(&["alpha", "beta"]));
@@ -82,7 +82,7 @@ fn port_board_ui_cards_leave_a_spacer_row_between_them() {
     assert!(beta >= alpha + 3, "alpha row {alpha}, beta row {beta}");
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::long_unicode_column_titles_leave_room_for_the_card_count
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::long_unicode_column_titles_leave_room_for_the_card_count
 #[test]
 fn port_board_ui_long_unicode_titles_keep_the_card_count_visible() {
     let (mut host, node) = board_host("## 制作中 👩‍💻 Very long column name\n- one\n");
@@ -92,7 +92,7 @@ fn port_board_ui_long_unicode_titles_keep_the_card_count_visible() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::selected_cards_beyond_the_first_page_remain_visible_and_clickable
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::selected_cards_beyond_the_first_page_remain_visible_and_clickable
 #[test]
 fn port_board_ui_selected_card_beyond_the_first_page_stays_visible() {
     let titles: Vec<String> = (0..8).map(|index| format!("Card {index}")).collect();
@@ -111,7 +111,7 @@ fn port_board_ui_selected_card_beyond_the_first_page_stays_visible() {
     assert!(host.click(ViewTarget::Pane(node), column, row));
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::hit_testing_uses_the_same_three_line_card_geometry
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::hit_testing_uses_the_same_three_line_card_geometry
 #[test]
 fn port_board_ui_clicks_hit_the_card_that_is_drawn_there() {
     let (mut host, node) = board_host(&board_with(&["first card", "second item"]));
@@ -123,7 +123,7 @@ fn port_board_ui_clicks_hit_the_card_that_is_drawn_there() {
     assert!(draw(&mut host, node, 60, 20).text().contains("second item"));
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::render_shows_three_wrapped_lines_without_a_blank_card_row
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::render_shows_three_wrapped_lines_without_a_blank_card_row
 #[test]
 fn port_board_ui_a_long_title_wraps_into_three_lines() {
     let (mut host, node) = board_host(&board_with(&[
@@ -141,7 +141,7 @@ fn port_board_ui_a_long_title_wraps_into_three_lines() {
     assert!(rows[8].contains("second item"), "{rows:?}");
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::checkbox_hit_uses_the_wrapped_card_rendering, PORT:ilium-client/src/board_ui.rs::checkbox_index_stays_aligned_when_an_earlier_marker_would_have_wrapped
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::checkbox_hit_uses_the_wrapped_card_rendering, PORT:src/ilium-client/src/board_ui.rs::checkbox_index_stays_aligned_when_an_earlier_marker_would_have_wrapped
 #[test]
 fn port_board_ui_checkbox_click_toggles_the_marker_that_was_hit() {
     let (mut host, node) = board_host(&board_with(&["AAAA [ ] second [x] third"]));
@@ -158,7 +158,7 @@ fn port_board_ui_checkbox_click_toggles_the_marker_that_was_hit() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::active_drag_renders_a_visible_insertion_line
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::active_drag_renders_a_visible_insertion_line
 #[test]
 fn port_board_ui_an_active_drag_draws_an_insertion_line() {
     use ilium_plugin_sdk::types::{ActionKind, ActionValue, DragOverValue};
@@ -178,7 +178,7 @@ fn port_board_ui_an_active_drag_draws_an_insertion_line() {
     assert!(draw(&mut host, node, 30, 20).text().contains('\u{2501}'));
 }
 
-/// REQ: PORT:ilium-client/src/board_ui.rs::atomic_checkbox_title_keeps_each_marker_as_one_unbreakable_word, PORT:ilium-client/src/board_ui.rs::checkbox_marker_survives_a_wrap_point_between_its_brackets, PORT:ilium-client/src/board_ui.rs::checkbox_index_survives_an_earlier_marker_hard_split_inside_a_long_word
+/// REQ: PORT:src/ilium-client/src/board_ui.rs::atomic_checkbox_title_keeps_each_marker_as_one_unbreakable_word, PORT:src/ilium-client/src/board_ui.rs::checkbox_marker_survives_a_wrap_point_between_its_brackets, PORT:src/ilium-client/src/board_ui.rs::checkbox_index_survives_an_earlier_marker_hard_split_inside_a_long_word
 #[test]
 fn port_board_ui_a_checkbox_marker_is_never_split_across_a_wrap_point() {
     let (mut host, node) = board_host(&board_with(&["AAAA [ ]"]));

@@ -32,7 +32,7 @@ fn copy_reason(text: &str, rows: (u32, u32, u32, u32)) -> Option<String> {
     host.menu_items(context).remove(0).disabled_reason
 }
 
-/// REQ: PORT:ilium-client/src/terminal_selection.rs::a_fresh_selection_is_empty
+/// REQ: PORT:src/ilium-client/src/terminal_selection.rs::a_fresh_selection_is_empty
 #[test]
 fn port_selection_an_empty_selection_leaves_copy_disabled() {
     assert_eq!(
@@ -41,19 +41,19 @@ fn port_selection_an_empty_selection_leaves_copy_disabled() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/terminal_selection.rs::extracts_text_within_a_single_row
+/// REQ: PORT:src/ilium-client/src/terminal_selection.rs::extracts_text_within_a_single_row
 #[test]
 fn port_selection_a_single_row_selection_enables_copy() {
     assert_eq!(copy_reason("hello", (0, 0, 0, 4)), None);
 }
 
-/// REQ: PORT:ilium-client/src/terminal_selection.rs::extracts_text_spanning_multiple_rows
+/// REQ: PORT:src/ilium-client/src/terminal_selection.rs::extracts_text_spanning_multiple_rows
 #[test]
 fn port_selection_a_multi_row_selection_enables_copy() {
     assert_eq!(copy_reason("line\nsecond line\nthird", (0, 6, 2, 4)), None);
 }
 
-/// REQ: PORT:ilium-client/src/terminal_selection.rs::normalized_orders_a_backward_drag
+/// REQ: PORT:src/ilium-client/src/terminal_selection.rs::normalized_orders_a_backward_drag
 #[test]
 fn port_selection_a_backward_selection_enables_copy() {
     assert_eq!(copy_reason("hello", (0, 4, 0, 0)), None);

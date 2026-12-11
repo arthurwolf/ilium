@@ -5,7 +5,7 @@ use serde_json::json;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/restructure.rs::a_terminal_panes_command_hint_is_prefixed_onto_title_and_short_title, PORT:ilium-client/src/restructure.rs::an_empty_command_hint_leaves_a_terminal_panes_title_unprefixed
+/// REQ: PORT:src/ilium-client/src/restructure.rs::a_terminal_panes_command_hint_is_prefixed_onto_title_and_short_title, PORT:src/ilium-client/src/restructure.rs::an_empty_command_hint_leaves_a_terminal_panes_title_unprefixed
 #[test]
 fn port_043_command_hint_prefixes_pane_titles() {
     let reply = json!({"children": [
@@ -18,7 +18,7 @@ fn port_043_command_hint_prefixes_pane_titles() {
     assert!(titles.contains(&"Shell".to_string()));
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::configured_token_budget_reaches_provider_and_corrective_retry, PORT:ilium-client/src/restructure.rs::custom_instructions_survive_corrective_retry
+/// REQ: PORT:src/ilium-client/src/restructure.rs::configured_token_budget_reaches_provider_and_corrective_retry, PORT:src/ilium-client/src/restructure.rs::custom_instructions_survive_corrective_retry
 #[test]
 fn port_043_corrective_retry_repeats_instructions() {
     let mut host = host_with_two_panes();
@@ -44,7 +44,7 @@ fn port_043_corrective_retry_repeats_instructions() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::tolerates_a_response_wrapped_in_a_json_code_fence, PORT:ilium-client/src/restructure.rs::tolerates_a_response_wrapped_in_a_plain_code_fence
+/// REQ: PORT:src/ilium-client/src/restructure.rs::tolerates_a_response_wrapped_in_a_json_code_fence, PORT:src/ilium-client/src/restructure.rs::tolerates_a_response_wrapped_in_a_plain_code_fence
 #[test]
 fn port_043_fenced_replies_are_tolerated() {
     let host = organised_host(&format!("```json\n{}\n```", plan_reply()));
@@ -53,7 +53,7 @@ fn port_043_fenced_replies_are_tolerated() {
     assert_eq!(restructures(&host.submitted()).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::restructure_preserves_an_existing_leaf_icon_over_a_model_recommendation
+/// REQ: PORT:src/ilium-client/src/restructure.rs::restructure_preserves_an_existing_leaf_icon_over_a_model_recommendation
 #[test]
 fn port_046_icons_do_not_discard_the_plan() {
     let reply = json!({"children": [
@@ -64,7 +64,7 @@ fn port_046_icons_do_not_discard_the_plan() {
     assert_eq!(restructures(&host.submitted()).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::labeling_retries_a_generated_label_beyond_its_word_limit, PORT:ilium-client/src/restructure.rs::missing_or_invalid_generated_icons_fall_back_without_discarding_the_plan, PORT:ilium-client/src/restructure.rs::rejects_a_response_missing_an_existing_id, PORT:ilium-client/src/restructure.rs::rejects_a_response_with_a_duplicated_id, PORT:ilium-client/src/restructure.rs::rejects_a_response_with_an_empty_title, PORT:ilium-client/src/restructure.rs::rejects_non_json_responses, PORT:ilium-client/src/restructure.rs::split_view_with_a_nested_group_child_is_rejected_before_apply, PORT:ilium-client/src/restructure.rs::wrong_existing_leaf_kind_is_rejected_before_apply
+/// REQ: PORT:src/ilium-client/src/restructure.rs::labeling_retries_a_generated_label_beyond_its_word_limit, PORT:src/ilium-client/src/restructure.rs::missing_or_invalid_generated_icons_fall_back_without_discarding_the_plan, PORT:src/ilium-client/src/restructure.rs::rejects_a_response_missing_an_existing_id, PORT:src/ilium-client/src/restructure.rs::rejects_a_response_with_a_duplicated_id, PORT:src/ilium-client/src/restructure.rs::rejects_a_response_with_an_empty_title, PORT:src/ilium-client/src/restructure.rs::rejects_non_json_responses, PORT:src/ilium-client/src/restructure.rs::split_view_with_a_nested_group_child_is_rejected_before_apply, PORT:src/ilium-client/src/restructure.rs::wrong_existing_leaf_kind_is_rejected_before_apply
 #[test]
 fn port_043_invalid_plans_are_not_applied() {
     for reply in [
@@ -78,7 +78,7 @@ fn port_043_invalid_plans_are_not_applied() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::configured_budget_accepts_large_instructions_and_reports_tokens
+/// REQ: PORT:src/ilium-client/src/restructure.rs::configured_budget_accepts_large_instructions_and_reports_tokens
 #[test]
 fn port_043_large_budget_is_accepted() {
     let mut host = host_with_two_panes();
@@ -91,7 +91,7 @@ fn port_043_large_budget_is_accepted() {
     assert!(!restructure_requests(&host).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::empty_contexts_never_call_the_gateway
+/// REQ: PORT:src/ilium-client/src/restructure.rs::empty_contexts_never_call_the_gateway
 #[test]
 fn port_043_no_panes_no_restructure_request() {
     let mut host = activated_server();
@@ -100,7 +100,7 @@ fn port_043_no_panes_no_restructure_request() {
     assert!(restructure_requests(&host).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::a_command_hint_on_a_non_terminal_pane_is_ignored
+/// REQ: PORT:src/ilium-client/src/restructure.rs::a_command_hint_on_a_non_terminal_pane_is_ignored
 #[test]
 fn port_043_non_terminal_panes_ignore_command_hints() {
     let mut host = activated_server();
@@ -121,7 +121,7 @@ fn port_043_non_terminal_panes_ignore_command_hints() {
         .any(|title| title.starts_with("[vim]")));
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::prompt_includes_current_hierarchy_and_manual_or_llm_structure_sources, PORT:ilium-client/src/restructure.rs::prompt_includes_every_item_and_the_json_output_example
+/// REQ: PORT:src/ilium-client/src/restructure.rs::prompt_includes_current_hierarchy_and_manual_or_llm_structure_sources, PORT:src/ilium-client/src/restructure.rs::prompt_includes_every_item_and_the_json_output_example
 #[test]
 fn port_043_prompt_lists_every_pane() {
     let mut host = host_with_two_panes();
@@ -139,7 +139,7 @@ fn port_043_prompt_lists_every_pane() {
     assert!(text.contains("shell-2"));
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::tolerates_prose_surrounding_the_json_object
+/// REQ: PORT:src/ilium-client/src/restructure.rs::tolerates_prose_surrounding_the_json_object
 #[test]
 fn port_043_prose_around_json_is_tolerated() {
     let host = organised_host(&format!(
@@ -149,7 +149,7 @@ fn port_043_prose_around_json_is_tolerated() {
     assert_eq!(restructures(&host.submitted()).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::retries_after_a_non_json_reply_and_succeeds_on_a_later_attempt
+/// REQ: PORT:src/ilium-client/src/restructure.rs::retries_after_a_non_json_reply_and_succeeds_on_a_later_attempt
 #[test]
 fn port_043_retry_after_garbage_succeeds() {
     let mut host = host_with_two_panes();
@@ -165,7 +165,7 @@ fn port_043_retry_after_garbage_succeeds() {
     assert_eq!(restructures(&host.submitted()).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::gives_up_after_exhausting_every_retry_on_persistent_garbage
+/// REQ: PORT:src/ilium-client/src/restructure.rs::gives_up_after_exhausting_every_retry_on_persistent_garbage
 #[test]
 fn port_043_three_attempts_then_give_up() {
     let host = rejected_host("garbage");
@@ -173,7 +173,7 @@ fn port_043_three_attempts_then_give_up() {
     assert!(restructures(&host.submitted()).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/restructure.rs::ineligible_title_bundle_survives_inference_normalization, PORT:ilium-client/src/restructure.rs::labeling_normalizes_generated_names_without_changing_fixed_names, PORT:ilium-client/src/restructure.rs::labeling_restructure_names_items_for_tree_retrieval, PORT:ilium-client/src/restructure.rs::valid_response_builds_the_expected_plan
+/// REQ: PORT:src/ilium-client/src/restructure.rs::ineligible_title_bundle_survives_inference_normalization, PORT:src/ilium-client/src/restructure.rs::labeling_normalizes_generated_names_without_changing_fixed_names, PORT:src/ilium-client/src/restructure.rs::labeling_restructure_names_items_for_tree_retrieval, PORT:src/ilium-client/src/restructure.rs::valid_response_builds_the_expected_plan
 #[test]
 fn port_043_valid_plan_is_applied() {
     let host = organised_host(&plan_reply());

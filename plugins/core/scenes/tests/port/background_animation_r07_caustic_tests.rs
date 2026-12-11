@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/r07_caustic_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/r07_caustic_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/r07_caustic_tests.rs::r07_full_frame_oracle_and_all_preparation_keys
+/// REQ: PORT:src/ilium-client/src/background_animation/r07_caustic_tests.rs::r07_full_frame_oracle_and_all_preparation_keys
 #[test]
 fn port_r07_full_frame_oracle_and_all_preparation_keys() {
     for id in MANIFEST_SCENES {
@@ -22,7 +22,7 @@ fn port_r07_full_frame_oracle_and_all_preparation_keys() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r07_caustic_tests.rs::r07_lattice_boundaries_neighbors_and_fallback_keep_exact_samples
+/// REQ: PORT:src/ilium-client/src/background_animation/r07_caustic_tests.rs::r07_lattice_boundaries_neighbors_and_fallback_keep_exact_samples
 #[test]
 fn port_r07_lattice_boundaries_neighbors_and_fallback_keep_exact_samples() {
     for id in MANIFEST_SCENES {
@@ -43,7 +43,7 @@ fn port_r07_lattice_boundaries_neighbors_and_fallback_keep_exact_samples() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r07_caustic_tests.rs::r07_site_coordinates_keep_translated_f32_rounding
+/// REQ: PORT:src/ilium-client/src/background_animation/r07_caustic_tests.rs::r07_site_coordinates_keep_translated_f32_rounding
 #[test]
 fn port_r07_site_coordinates_keep_translated_f32_rounding() {
     for id in MANIFEST_SCENES {
@@ -64,7 +64,7 @@ fn port_r07_site_coordinates_keep_translated_f32_rounding() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r07_caustic_tests.rs::r07_texture_matches_every_full_resolution_r04_sample
+/// REQ: PORT:src/ilium-client/src/background_animation/r07_caustic_tests.rs::r07_texture_matches_every_full_resolution_r04_sample
 #[test]
 fn port_r07_texture_matches_every_full_resolution_r04_sample() {
     for id in MANIFEST_SCENES {

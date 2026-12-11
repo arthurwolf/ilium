@@ -15,8 +15,8 @@ output path. The first line is "// @generated from wit/ sha256=<hash>", where
 
 Extra output for ilium-plugin-api only:
 
-    ilium-plugin-api/tests/abi/generated_roundtrip.rs  serde round trip of every generated type
-    ilium-plugin-api/tests/abi/golden/generated.sha256  sha256 of each generated file (drift golden)
+    src/ilium-plugin-api/tests/abi/generated_roundtrip.rs  serde round trip of every generated type
+    src/ilium-plugin-api/tests/abi/golden/generated.sha256  sha256 of each generated file (drift golden)
 
 Mapping (test plan 1.3, generator contract):
 
@@ -52,8 +52,8 @@ import shutil
 import subprocess
 import sys
 
-CRATES = ("ilium-plugin-api", "ilium-plugin-sdk-core")
-ROUNDTRIP_CRATE = "ilium-plugin-api"
+CRATES = ("src/ilium-plugin-api", "src/ilium-plugin-sdk-core")
+ROUNDTRIP_CRATE = "src/ilium-plugin-api"
 PACKAGE_ORDER = ("types", "host", "primitives", "anim", "exports")
 PACKAGE_OF_DIRECTORY = {
     "types": "ilium:types",

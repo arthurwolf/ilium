@@ -681,13 +681,13 @@ export const { lifecycle, handler } = definePlugin({
 <td>CAP-880</td>
 <td>Visible pair for every sound</td>
 <td>Every <code>play-sound</code> for an event MUST be accompanied, in the same batch, by a visible text signal for that event (panel row, status line or toast). A batch with a <code>play-sound</code> and no visible signal for the event is rejected by the plugin check with <code>a11y.sound-only</code></td>
-<td><code>src/docs/notifications.md</code></td>
+<td><code>docs/user/notifications.md</code></td>
 </tr>
 <tr>
 <td>CAP-881</td>
 <td>Failed sound keeps the visible signal</td>
 <td><code>failed(io)</code>, <code>refused(rate-limited)</code> and a muted sound setting MUST NOT suppress or delay the paired visible signal</td>
-<td><code>src/docs/notifications.md</code></td>
+<td><code>docs/user/notifications.md</code></td>
 </tr>
 </tbody>
 </table>

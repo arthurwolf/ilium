@@ -250,7 +250,7 @@ def build(arguments):
         shutil.copy2(source, candidate / name)
         binaries[name] = {'source_path': str(source), 'sha256': sha(source)}
     for name in target['packages']:
-        source = plain(ROOT / 'ilium-animation-js/assets/packages' / name)
+        source = plain(ROOT / 'src/ilium-animation-js/assets/packages' / name)
         require(sha(source) == APPROVED_PACKAGES[name], 'Official animation package differs from compiled release identity: ' + name)
         shutil.copyfile(source, candidate / name)
         require(sha(candidate / name) == APPROVED_PACKAGES[name], 'Copied animation package changed: ' + name)

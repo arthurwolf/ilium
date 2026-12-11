@@ -1,4 +1,4 @@
-//! Twins of the pure text-edit tests of ilium-client/src/agent_config_writer.rs (F-037): JSON and TOML
+//! Twins of the pure text-edit tests of src/ilium-client/src/agent_config_writer.rs (F-037): JSON and TOML
 //! patching of one top-level key, byte-exact. The plugin exposes the edit as
 //! `ilium_plugin_core_agent_setup::config_writer` (API_GAPS_port.md).
 
@@ -19,7 +19,7 @@ fn toml_set(text: &str, value: u64) -> String {
     edit_config_text(CODEX, text, KeyChange::Set(value)).expect("toml set")
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_replaces_the_value_and_keeps_every_other_byte
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_replaces_the_value_and_keeps_every_other_byte
 #[test]
 fn port_cw_01_json_replaces_the_value_and_keeps_every_other_byte() {
     let original = "{\n  \"theme\": \"dark\",\n  \"autoCompactWindow\":   567000 ,\n  \"name\": \"Zoë 😀\",\n  \"list\": [1,  2]\n}\n";
@@ -29,7 +29,7 @@ fn port_cw_01_json_replaces_the_value_and_keeps_every_other_byte() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_inserts_first_key_with_tab_indentation_and_crlf
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_inserts_first_key_with_tab_indentation_and_crlf
 #[test]
 fn port_cw_02_json_inserts_first_key_with_tab_indentation_and_crlf() {
     let edited = json_set("{\r\n\t\"alpha\": 1,\r\n\t\"beta\": [1, 2]\r\n}", 300_000);
@@ -43,7 +43,7 @@ fn port_cw_02_json_inserts_first_key_with_tab_indentation_and_crlf() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_inserts_first_key_with_two_space_indentation_and_trailing_newline
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_inserts_first_key_with_two_space_indentation_and_trailing_newline
 #[test]
 fn port_cw_03_json_inserts_first_key_with_two_space_indentation_and_trailing_newline() {
     assert_eq!(
@@ -55,7 +55,7 @@ fn port_cw_03_json_inserts_first_key_with_two_space_indentation_and_trailing_new
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_inserts_into_compact_and_spaced_objects
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_inserts_into_compact_and_spaced_objects
 #[test]
 fn port_cw_04_json_inserts_into_compact_and_spaced_objects() {
     assert_eq!(
@@ -68,7 +68,7 @@ fn port_cw_04_json_inserts_into_compact_and_spaced_objects() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_inserts_into_empty_objects
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_inserts_into_empty_objects
 #[test]
 fn port_cw_05_json_inserts_into_empty_objects() {
     assert_eq!(json_set("{}", 200_000), "{\"autoCompactWindow\": 200000}");
@@ -82,7 +82,7 @@ fn port_cw_05_json_inserts_into_empty_objects() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_nested_same_named_key_is_not_the_top_level_key
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_nested_same_named_key_is_not_the_top_level_key
 #[test]
 fn port_cw_06_json_nested_same_named_key_is_not_the_top_level_key() {
     let original = "{\n  \"nested\": {\"autoCompactWindow\": 5},\n  \"other\": 1\n}\n";
@@ -92,7 +92,7 @@ fn port_cw_06_json_nested_same_named_key_is_not_the_top_level_key() {
     assert_eq!(parse_setting(CLAUDE, &edited), Ok(Some(250_000)));
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_values_with_braces_and_escapes_do_not_confuse_the_scanner
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_values_with_braces_and_escapes_do_not_confuse_the_scanner
 #[test]
 fn port_cw_07_json_values_with_braces_and_escapes_do_not_confuse_the_scanner() {
     let original = "{\n  \"cmd\": \"echo \\\"}\\\" , {\",\n  \"arr\": [\"]\", {\"k\": \"}\"}],\n  \"autoCompactWindow\": 400000\n}\n";
@@ -102,7 +102,7 @@ fn port_cw_07_json_values_with_braces_and_escapes_do_not_confuse_the_scanner() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_insert_then_remove_restores_the_original_bytes
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_insert_then_remove_restores_the_original_bytes
 #[test]
 fn port_cw_08_json_insert_then_remove_restores_the_original_bytes() {
     let shapes = [
@@ -119,7 +119,7 @@ fn port_cw_08_json_insert_then_remove_restores_the_original_bytes() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_removal_handles_first_middle_last_and_only_members
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_removal_handles_first_middle_last_and_only_members
 #[test]
 fn port_cw_09_json_removal_handles_first_middle_last_and_only_members() {
     let key = "autoCompactWindow";
@@ -156,7 +156,7 @@ fn port_cw_09_json_removal_handles_first_middle_last_and_only_members() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::json_invalid_duplicate_and_mistyped_input_is_refused
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::json_invalid_duplicate_and_mistyped_input_is_refused
 #[test]
 fn port_cw_10_json_invalid_duplicate_and_mistyped_input_is_refused_as_invalid_argument_text() {
     let cases = [
@@ -189,7 +189,7 @@ fn port_cw_10_json_invalid_duplicate_and_mistyped_input_is_refused_as_invalid_ar
     }
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::toml_inserts_before_the_first_table_and_leaves_table_keys_alone
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::toml_inserts_before_the_first_table_and_leaves_table_keys_alone
 #[test]
 fn port_cw_11_toml_inserts_before_the_first_table_and_leaves_table_keys_alone() {
     assert_eq!(
@@ -198,7 +198,7 @@ fn port_cw_11_toml_inserts_before_the_first_table_and_leaves_table_keys_alone() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::toml_replaces_an_existing_top_level_value_keeping_its_comment
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::toml_replaces_an_existing_top_level_value_keeping_its_comment
 #[test]
 fn port_cw_12_toml_replaces_an_existing_top_level_value_keeping_its_comment() {
     let original =
@@ -209,7 +209,7 @@ fn port_cw_12_toml_replaces_an_existing_top_level_value_keeping_its_comment() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::toml_insert_then_remove_restores_the_original_bytes
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::toml_insert_then_remove_restores_the_original_bytes
 #[test]
 fn port_cw_13_toml_insert_then_remove_restores_the_original_bytes() {
     let shapes = [
@@ -236,7 +236,7 @@ fn port_cw_13_toml_insert_then_remove_restores_the_original_bytes() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::toml_insertion_follows_the_file_line_ending
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::toml_insertion_follows_the_file_line_ending
 #[test]
 fn port_cw_14_toml_insertion_follows_the_file_line_ending() {
     assert_eq!(
@@ -249,7 +249,7 @@ fn port_cw_14_toml_insertion_follows_the_file_line_ending() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::toml_parse_errors_never_echo_source_lines
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::toml_parse_errors_never_echo_source_lines
 #[test]
 fn port_cw_15_toml_parse_errors_never_echo_source_lines() {
     let text = "a = 1\nSECRET_KEY = \"sk-SECRET123\" oops\n";
@@ -259,7 +259,7 @@ fn port_cw_15_toml_parse_errors_never_echo_source_lines() {
     assert!(error.contains("line 2"), "{error}");
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::toml_invalid_duplicate_and_mistyped_input_is_refused
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::toml_invalid_duplicate_and_mistyped_input_is_refused
 #[test]
 fn port_cw_16_toml_invalid_duplicate_and_mistyped_input_is_refused() {
     let cases = [
@@ -285,7 +285,7 @@ fn port_cw_16_toml_invalid_duplicate_and_mistyped_input_is_refused() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::toml_removal_refuses_a_line_that_gained_a_comment
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::toml_removal_refuses_a_line_that_gained_a_comment
 #[test]
 fn port_cw_17_toml_removal_refuses_a_line_that_gained_a_comment() {
     let error = edit_config_text(
@@ -297,7 +297,7 @@ fn port_cw_17_toml_removal_refuses_a_line_that_gained_a_comment() {
     assert!(error.contains("comment"), "{error}");
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::toml_large_file_with_many_tables_changes_only_one_line
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::toml_large_file_with_many_tables_changes_only_one_line
 #[test]
 fn port_cw_18_toml_large_file_with_many_tables_changes_only_one_line() {
     let mut original = String::from("# header\nmodel = \"gpt-6\"\n\n");

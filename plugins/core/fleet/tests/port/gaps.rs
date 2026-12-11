@@ -91,7 +91,7 @@ fn initial_input_for(prompt: &str) -> Option<String> {
     specs[0].initial_input.clone()
 }
 
-/// REQ: PORT:ilium-client/src/agent_message_dialog.rs::agent_message_overflow_track_is_visible_and_does_not_toggle_a_recipient
+/// REQ: PORT:src/ilium-client/src/agent_message_dialog.rs::agent_message_overflow_track_is_visible_and_does_not_toggle_a_recipient
 #[test]
 fn port_001_a_small_popup_keeps_its_fields_and_a_border_click_sends_nothing() {
     let mut host = open_dialog();
@@ -103,7 +103,7 @@ fn port_001_a_small_popup_keeps_its_fields_and_a_border_click_sends_nothing() {
     assert_eq!(messages(&host), Vec::<(String, Vec<u8>)>::new());
 }
 
-/// REQ: PORT:ilium-client/src/agent_message_dialog.rs::mouse_toggles_exact_painted_recipient_and_submit_control
+/// REQ: PORT:src/ilium-client/src/agent_message_dialog.rs::mouse_toggles_exact_painted_recipient_and_submit_control
 #[test]
 fn port_003_clicking_the_painted_send_button_sends_the_typed_message_once() {
     let mut host = open_dialog();
@@ -118,7 +118,7 @@ fn port_003_clicking_the_painted_send_button_sends_the_typed_message_once() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_message_dialog.rs::top_level_mouse_dispatch_preserves_agent_message_recipient_selection
+/// REQ: PORT:src/ilium-client/src/agent_message_dialog.rs::top_level_mouse_dispatch_preserves_agent_message_recipient_selection
 #[test]
 fn port_006_a_stray_click_keeps_the_typed_text_for_the_later_send() {
     let mut host = open_dialog();
@@ -136,7 +136,7 @@ fn port_006_a_stray_click_keeps_the_typed_text_for_the_later_send() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::agent_message_dialog_marks_removed_snapshot_recipient_unavailable
+/// REQ: PORT:src/ilium-client/src/app.rs::agent_message_dialog_marks_removed_snapshot_recipient_unavailable
 #[test]
 fn port_008_a_removed_agent_pane_receives_nothing_and_the_other_still_does() {
     let mut host = server_host();
@@ -147,7 +147,7 @@ fn port_008_a_removed_agent_pane_receives_nothing_and_the_other_still_does() {
     assert_eq!(sent_panes(&host), [NodeId(kept)]);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::agent_message_dialog_without_enter_sends_message_bytes_without_newline
+/// REQ: PORT:src/ilium-client/src/app.rs::agent_message_dialog_without_enter_sends_message_bytes_without_newline
 #[test]
 fn port_009_a_single_line_message_is_delivered_without_a_trailing_newline() {
     let mut host = server_host();
@@ -161,7 +161,7 @@ fn port_009_a_single_line_message_is_delivered_without_a_trailing_newline() {
     assert_eq!(texts, vec!["hello".to_string(), "hello".to_string()]);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::ask_for_update_includes_literal_custom_instructions
+/// REQ: PORT:src/ilium-client/src/app.rs::ask_for_update_includes_literal_custom_instructions
 #[test]
 fn port_011_custom_instructions_are_delivered_literally() {
     let mut host = server_host();
@@ -174,7 +174,7 @@ fn port_011_custom_instructions_are_delivered_literally() {
     assert_eq!(texts, vec!["Be brief: {x} $HOME `ls`".to_string()]);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::ask_for_update_menu_entry_only_appears_where_an_eligible_pane_exists
+/// REQ: PORT:src/ilium-client/src/app.rs::ask_for_update_menu_entry_only_appears_where_an_eligible_pane_exists
 #[test]
 fn port_012_with_only_a_shell_pane_the_ask_reaches_no_pane() {
     let mut host = server_host();
@@ -183,7 +183,7 @@ fn port_012_with_only_a_shell_pane_the_ask_reaches_no_pane() {
     assert_eq!(sent_panes(&host), Vec::<NodeId>::new());
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::create_agent_line_closed_admission_preserves_draft_and_parent_modal
+/// REQ: PORT:src/ilium-client/src/app.rs::create_agent_line_closed_admission_preserves_draft_and_parent_modal
 #[test]
 fn port_013_a_refused_request_creates_nothing_and_the_same_prompt_is_accepted_on_retry() {
     let mut host = server_host();
@@ -203,7 +203,7 @@ fn port_013_a_refused_request_creates_nothing_and_the_same_prompt_is_accepted_on
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::create_agent_line_removed_parent_keeps_draft_without_retargeting
+/// REQ: PORT:src/ilium-client/src/app.rs::create_agent_line_removed_parent_keeps_draft_without_retargeting
 #[test]
 fn port_014_a_missing_project_is_refused_then_accepted_once_it_exists() {
     let mut host = server_host();
@@ -218,7 +218,7 @@ fn port_014_a_missing_project_is_refused_then_accepted_once_it_exists() {
     assert_eq!(specs[0].initial_input.as_deref(), Some("keep me"));
 }
 
-/// REQ: PORT:ilium-client/src/render_cache.rs::tree_snapshot_creates_a_terminal_view_for_a_new_pane
+/// REQ: PORT:src/ilium-client/src/render_cache.rs::tree_snapshot_creates_a_terminal_view_for_a_new_pane
 #[test]
 fn port_018_an_agent_pane_added_after_activation_receives_the_ask() {
     let mut host = server_host();
@@ -227,7 +227,7 @@ fn port_018_an_agent_pane_added_after_activation_receives_the_ask() {
     assert_eq!(sent_panes(&host), [NodeId(late)]);
 }
 
-/// REQ: PORT:ilium-server/src/http_api.rs::admitted_lookup_runs_on_native_bank_and_json_bytes_keep_original_charge
+/// REQ: PORT:src/ilium-server/src/http_api.rs::admitted_lookup_runs_on_native_bank_and_json_bytes_keep_original_charge
 #[test]
 fn port_034_an_admitted_lookup_replies_with_the_json_of_the_created_pane() {
     let mut host = server_host();
@@ -245,7 +245,7 @@ fn port_034_an_admitted_lookup_replies_with_the_json_of_the_created_pane() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/http_api.rs::lookup_error_preserves_original_json_and_charge_until_last_byte_clone
+/// REQ: PORT:src/ilium-server/src/http_api.rs::lookup_error_preserves_original_json_and_charge_until_last_byte_clone
 #[test]
 fn port_036_a_lookup_that_finds_no_project_replies_400_with_a_json_error() {
     let mut host = server_host();
@@ -257,7 +257,7 @@ fn port_036_a_lookup_that_finds_no_project_replies_400_with_a_json_error() {
     assert_eq!(created_panes(&host).len(), 0);
 }
 
-/// REQ: PORT:ilium-server/src/initial_prompt.rs::a_lone_carriage_return_becomes_a_line_break_not_a_premature_enter
+/// REQ: PORT:src/ilium-server/src/initial_prompt.rs::a_lone_carriage_return_becomes_a_line_break_not_a_premature_enter
 #[test]
 fn port_038_a_lone_carriage_return_reaches_create_pane_unchanged_for_the_kernel_to_frame() {
     assert_eq!(
@@ -266,7 +266,7 @@ fn port_038_a_lone_carriage_return_reaches_create_pane_unchanged_for_the_kernel_
     );
 }
 
-/// REQ: PORT:ilium-server/src/initial_prompt.rs::a_single_line_paste_start_marker_is_stripped_so_it_cannot_open_a_phantom_paste
+/// REQ: PORT:src/ilium-server/src/initial_prompt.rs::a_single_line_paste_start_marker_is_stripped_so_it_cannot_open_a_phantom_paste
 #[test]
 fn port_039_a_paste_start_marker_in_a_single_line_prompt_is_passed_through_unchanged() {
     assert_eq!(
@@ -275,7 +275,7 @@ fn port_039_a_paste_start_marker_in_a_single_line_prompt_is_passed_through_uncha
     );
 }
 
-/// REQ: PORT:ilium-server/src/initial_prompt.rs::an_embedded_paste_end_marker_is_stripped_so_it_cannot_end_the_paste_early
+/// REQ: PORT:src/ilium-server/src/initial_prompt.rs::an_embedded_paste_end_marker_is_stripped_so_it_cannot_end_the_paste_early
 #[test]
 fn port_040_an_embedded_paste_end_marker_is_passed_through_unchanged() {
     assert_eq!(
@@ -284,7 +284,7 @@ fn port_040_an_embedded_paste_end_marker_is_passed_through_unchanged() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/initial_prompt.rs::an_embedded_paste_start_marker_inside_a_multiline_paste_is_stripped
+/// REQ: PORT:src/ilium-server/src/initial_prompt.rs::an_embedded_paste_start_marker_inside_a_multiline_paste_is_stripped
 #[test]
 fn port_041_an_embedded_paste_start_marker_in_a_multiline_prompt_is_passed_through_unchanged() {
     assert_eq!(
@@ -293,7 +293,7 @@ fn port_041_an_embedded_paste_start_marker_in_a_multiline_prompt_is_passed_throu
     );
 }
 
-/// REQ: PORT:ilium-server/src/initial_prompt.rs::crlf_line_endings_are_normalized_before_bracketing
+/// REQ: PORT:src/ilium-server/src/initial_prompt.rs::crlf_line_endings_are_normalized_before_bracketing
 #[test]
 fn port_042_crlf_line_endings_reach_create_pane_unchanged_for_the_kernel_to_normalise() {
     assert_eq!(
@@ -302,7 +302,7 @@ fn port_042_crlf_line_endings_reach_create_pane_unchanged_for_the_kernel_to_norm
     );
 }
 
-/// REQ: PORT:ilium/tests/pty_tui_smoke.rs::attaching_tui_renders_the_pane_created_by_new_pane_and_responds_to_the_help_keystroke
+/// REQ: PORT:src/ilium/tests/pty_tui_smoke.rs::attaching_tui_renders_the_pane_created_by_new_pane_and_responds_to_the_help_keystroke
 #[test]
 fn port_052_new_pane_creates_exactly_one_terminal_pane_for_the_attached_tui() {
     let mut host = server_host();

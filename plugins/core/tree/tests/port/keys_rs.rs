@@ -1,4 +1,4 @@
-//! Twins of the tree key tests of ilium-client/src/keys.rs (indent, outdent and the Order By context menu).
+//! Twins of the tree key tests of src/ilium-client/src/keys.rs (indent, outdent and the Order By context menu).
 //! Assumed commands `ilium.core.tree/indent` and `ilium.core.tree/outdent` (context pane = the node) that submit
 //! one `move-node`, and the context menu items `order` (opens the submenu) and `order-type`; see API_GAPS.md.
 
@@ -31,7 +31,7 @@ fn moves(submissions: &[ilium_plugin_sdk::types::Submission]) -> Vec<MoveNodeSpe
         .collect()
 }
 
-/// REQ: F-004, PORT:ilium-client/src/keys.rs::indent_with_no_preceding_sibling_group_is_a_no_op
+/// REQ: F-004, PORT:src/ilium-client/src/keys.rs::indent_with_no_preceding_sibling_group_is_a_no_op
 #[test]
 fn port_020_indent_with_no_preceding_sibling_group_is_a_no_op() {
     let mut host = server_host();
@@ -46,7 +46,7 @@ fn port_020_indent_with_no_preceding_sibling_group_is_a_no_op() {
     assert_eq!(moves(&host.submitted()), Vec::<MoveNodeSpec>::new());
 }
 
-/// REQ: F-004, PORT:ilium-client/src/keys.rs::outdent_allows_a_split_view_out_of_a_top_level_group_to_the_root
+/// REQ: F-004, PORT:src/ilium-client/src/keys.rs::outdent_allows_a_split_view_out_of_a_top_level_group_to_the_root
 #[test]
 fn port_021_outdent_moves_a_split_view_out_of_a_top_level_group_to_the_root() {
     let mut host = server_host();
@@ -65,7 +65,7 @@ fn port_021_outdent_moves_a_split_view_out_of_a_top_level_group_to_the_root() {
     );
 }
 
-/// REQ: F-006, PORT:ilium-client/src/keys.rs::context_menu_keyboard_opens_order_submenu_and_applies_selection
+/// REQ: F-006, PORT:src/ilium-client/src/keys.rs::context_menu_keyboard_opens_order_submenu_and_applies_selection
 #[test]
 fn port_022_context_menu_keyboard_opens_the_order_submenu_and_applies_the_selection() {
     let mut host = client_host();

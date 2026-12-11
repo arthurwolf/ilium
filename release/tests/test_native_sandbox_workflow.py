@@ -13,7 +13,7 @@ import validate_animation_smoke as smoke
 class NativeSandboxWorkflowTests(unittest.TestCase):
     def test_candidate_provenance_binds_runner_and_native_test_source(self):
         for name in ('release/scripts/native_sandbox_runner.py',
-                     'ilium-platform/tests/native_animation_sandbox.rs'):
+                     'src/ilium-platform/tests/native_animation_sandbox.rs'):
             with self.subTest(name=name):
                 self.assertIn(name, smoke.SOURCE_FILES,
                               'Candidate/seal source checks must reject changed sandbox qualification inputs')

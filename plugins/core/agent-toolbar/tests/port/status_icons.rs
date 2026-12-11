@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::detector_provenance_names_the_rule_and_sanitizes_terminal_text
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::detector_provenance_names_the_rule_and_sanitizes_terminal_text
 #[test]
 fn port_status_icons_detector_provenance_names_the_rule_and_sanitizes_terminal_text() {
     check(
@@ -28,7 +28,7 @@ fn port_status_icons_detector_provenance_names_the_rule_and_sanitizes_terminal_t
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::every_non_empty_signal_has_an_explanation
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::every_non_empty_signal_has_an_explanation
 #[test]
 fn port_status_icons_every_non_empty_signal_has_an_explanation() {
     check(
@@ -39,7 +39,7 @@ fn port_status_icons_every_non_empty_signal_has_an_explanation() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::family_members_animate_from_their_own_frame_and_others_stay_static
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::family_members_animate_from_their_own_frame_and_others_stay_static
 #[test]
 fn port_status_icons_family_members_animate_from_their_own_frame_and_others_stay_static() {
     check(
@@ -50,7 +50,7 @@ fn port_status_icons_family_members_animate_from_their_own_frame_and_others_stay
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::goal_and_parked_explanations_describe_observed_state_without_claiming_control
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::goal_and_parked_explanations_describe_observed_state_without_claiming_control
 #[test]
 fn port_status_icons_goal_and_parked_explanations_describe_observed_state_without_claiming_control()
 {
@@ -62,7 +62,7 @@ fn port_status_icons_goal_and_parked_explanations_describe_observed_state_withou
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::identity_provenance_fallback_matches_the_server_status_kind
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::identity_provenance_fallback_matches_the_server_status_kind
 #[test]
 fn port_status_icons_identity_provenance_fallback_matches_the_server_status_kind() {
     check(
@@ -73,7 +73,7 @@ fn port_status_icons_identity_provenance_fallback_matches_the_server_status_kind
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::missing_identity_provenance_matches_each_pane_content_kind
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::missing_identity_provenance_matches_each_pane_content_kind
 #[test]
 fn port_status_icons_missing_identity_provenance_matches_each_pane_content_kind() {
     check(
@@ -84,7 +84,7 @@ fn port_status_icons_missing_identity_provenance_matches_each_pane_content_kind(
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::missing_worktree_and_control_characters_are_explicit
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::missing_worktree_and_control_characters_are_explicit
 #[test]
 fn port_status_icons_missing_worktree_and_control_characters_are_explicit() {
     check(
@@ -95,7 +95,7 @@ fn port_status_icons_missing_worktree_and_control_characters_are_explicit() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::owned_worktree_tooltip_renders_above_a_second_line_anchor_near_bottom
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::owned_worktree_tooltip_renders_above_a_second_line_anchor_near_bottom
 #[test]
 fn port_status_icons_owned_worktree_tooltip_renders_above_a_second_line_anchor_near_bottom() {
     check(
@@ -106,7 +106,7 @@ fn port_status_icons_owned_worktree_tooltip_renders_above_a_second_line_anchor_n
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::progress_frames_are_two_cells_and_monotonic_in_fill
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::progress_frames_are_two_cells_and_monotonic_in_fill
 #[test]
 fn port_status_icons_progress_frames_are_two_cells_and_monotonic_in_fill() {
     check(
@@ -117,7 +117,7 @@ fn port_status_icons_progress_frames_are_two_cells_and_monotonic_in_fill() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::provenance_is_rendered_below_the_description_in_muted_text
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::provenance_is_rendered_below_the_description_in_muted_text
 #[test]
 fn port_status_icons_provenance_is_rendered_below_the_description_in_muted_text() {
     check(
@@ -128,7 +128,7 @@ fn port_status_icons_provenance_is_rendered_below_the_description_in_muted_text(
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::provenance_stays_visible_when_a_long_body_exceeds_the_screen_height
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::provenance_stays_visible_when_a_long_body_exceeds_the_screen_height
 #[test]
 fn port_status_icons_provenance_stays_visible_when_a_long_body_exceeds_the_screen_height() {
     check(
@@ -139,7 +139,7 @@ fn port_status_icons_provenance_stays_visible_when_a_long_body_exceeds_the_scree
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::shell_activity_provenance_reports_the_latest_cause_and_suppresses_stale_phase
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::shell_activity_provenance_reports_the_latest_cause_and_suppresses_stale_phase
 #[test]
 fn port_status_icons_shell_activity_provenance_reports_the_latest_cause_and_suppresses_stale_phase()
 {
@@ -151,7 +151,7 @@ fn port_status_icons_shell_activity_provenance_reports_the_latest_cause_and_supp
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::shell_activity_reason_sanitizes_and_bounds_observed_terminal_text
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::shell_activity_reason_sanitizes_and_bounds_observed_terminal_text
 #[test]
 fn port_status_icons_shell_activity_reason_sanitizes_and_bounds_observed_terminal_text() {
     check(
@@ -162,7 +162,7 @@ fn port_status_icons_shell_activity_reason_sanitizes_and_bounds_observed_termina
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::shorter_progress_family_maps_zero_and_bucket_boundaries
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::shorter_progress_family_maps_zero_and_bucket_boundaries
 #[test]
 fn port_status_icons_shorter_progress_family_maps_zero_and_bucket_boundaries() {
     check(
@@ -173,7 +173,7 @@ fn port_status_icons_shorter_progress_family_maps_zero_and_bucket_boundaries() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::unavailable_agent_has_distinct_recovery_glyph_and_explicit_uncertainty
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::unavailable_agent_has_distinct_recovery_glyph_and_explicit_uncertainty
 #[test]
 fn port_status_icons_unavailable_agent_has_distinct_recovery_glyph_and_explicit_uncertainty() {
     check(
@@ -184,7 +184,7 @@ fn port_status_icons_unavailable_agent_has_distinct_recovery_glyph_and_explicit_
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::workspace_tooltip_distinguishes_unchecked_live_state_from_a_clean_checkout
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::workspace_tooltip_distinguishes_unchecked_live_state_from_a_clean_checkout
 #[test]
 fn port_status_icons_workspace_tooltip_distinguishes_unchecked_live_state_from_a_clean_checkout() {
     check(
@@ -195,7 +195,7 @@ fn port_status_icons_workspace_tooltip_distinguishes_unchecked_live_state_from_a
     );
 }
 
-/// REQ: PORT:ilium-client/src/status_icons.rs::workspace_tooltip_reports_live_counts_and_foreign_ownership
+/// REQ: PORT:src/ilium-client/src/status_icons.rs::workspace_tooltip_reports_live_counts_and_foreign_ownership
 #[test]
 fn port_status_icons_workspace_tooltip_reports_live_counts_and_foreign_ownership() {
     check(

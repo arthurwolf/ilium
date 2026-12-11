@@ -4,7 +4,7 @@ use serde_json::json;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/terminal_title_inference.rs::a_pane_already_loading_is_not_eligible_again, PORT:ilium-client/src/terminal_title_inference.rs::a_user_renamed_pane_is_never_eligible, PORT:ilium-client/src/terminal_title_inference.rs::an_agent_pane_is_never_eligible, PORT:ilium-client/src/terminal_title_inference.rs::an_editor_pane_is_never_eligible, PORT:ilium-client/src/terminal_title_inference.rs::an_unknown_node_id_is_not_eligible
+/// REQ: PORT:src/ilium-client/src/terminal_title_inference.rs::a_pane_already_loading_is_not_eligible_again, PORT:src/ilium-client/src/terminal_title_inference.rs::a_user_renamed_pane_is_never_eligible, PORT:src/ilium-client/src/terminal_title_inference.rs::an_agent_pane_is_never_eligible, PORT:src/ilium-client/src/terminal_title_inference.rs::an_editor_pane_is_never_eligible, PORT:src/ilium-client/src/terminal_title_inference.rs::an_unknown_node_id_is_not_eligible
 #[test]
 fn port_044_cleared_trigger_starts_no_inference() {
     let mut host = activated_server();
@@ -18,7 +18,7 @@ fn port_044_cleared_trigger_starts_no_inference() {
     assert!(renames(&host.submitted()).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/terminal_title_inference.rs::a_plain_shell_pane_is_eligible
+/// REQ: PORT:src/ilium-client/src/terminal_title_inference.rs::a_plain_shell_pane_is_eligible
 #[test]
 fn port_044_plain_shell_is_eligible() {
     let mut host = activated_server();

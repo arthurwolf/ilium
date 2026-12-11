@@ -33,13 +33,13 @@ With isolated file logging enabled and `RUST_LOG=ilium_startup=debug`, numeric s
   result for the worker-architecture change is accepted until both release
   binaries are bound to source hashes and run through this protocol.
 - Current-source qualification note (2026-10-07): the owner of release benchmark
-  monitor 82 reported at 19:09 that `ilium-client/src/filesystem/tests.rs` and
-  `ilium-client/src/editor_input_backlog.rs` changed after the run began. The
+  monitor 82 reported at 19:09 that `src/ilium-client/src/filesystem/tests.rs` and
+  `src/ilium-client/src/editor_input_backlog.rs` changed after the run began. The
   monitor's final source manifest and terminal receipt must determine whether
   the run is usable; do not accept its measurements without that readback.
 - Instrumentation readiness (2026-10-08): the client now emits successful-frame
   trace fields for animation request-to-emission, completed-frame age, prepared
-  frame age and output duration (`ilium-client/src/lib.rs`). These are per-frame
+  frame age and output duration (`src/ilium-client/src/lib.rs`). These are per-frame
   trace events, not yet a source-hash-bound harness reporting distributions or
   associating a marked input with its successful visible presentation. Capture
   requires `[debug].file_logging_enabled = true` and `RUST_LOG=ilium_client=trace`
@@ -534,7 +534,7 @@ re-measured in this run.
 | Chatroom maintenance gated on file change | Done, unmeasured | Implemented with a unit test. The bench does not run a chatroom. |
 | Pane-only broadcasts for single-pane mutations | Partly done | Queued-prompt acknowledgement and scheduled-input countdown send one pane update. Structural changes (add, close, move, rename) keep the full snapshot. |
 | Codex transcript path caching | Not done | The bench does not exercise the transcript path, so there is no measured cost. |
-| Cost tracking above 1024 panes | Not done | `MAX_PANES` in `ilium-client/src/cost_tracker/preparation.rs` is a capacity gate and stays at 1024. Measured targets stop at 200. |
+| Cost tracking above 1024 panes | Not done | `MAX_PANES` in `src/ilium-client/src/cost_tracker/preparation.rs` is a capacity gate and stays at 1024. Measured targets stop at 200. |
 
 **Not verified in this pass.**
 

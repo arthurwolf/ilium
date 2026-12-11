@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/cost_settings_ui.rs: the Cost settings page, its hit-testing and its dialogs.
+//! Twins of src/ilium-client/src/cost_settings_ui.rs: the Cost settings page, its hit-testing and its dialogs.
 //!
 //! The page is asked through `settings-ui.view` (`{settings, width}` answering `{page, rows:[{row,first_line,
 //! control_x,control_line}], bars, bar_widths}`), `settings-ui.hit` (`{settings, width, x, y}` answering
@@ -39,7 +39,7 @@ fn hit(settings: Value, width: u64, x: u64, y: u64) -> Value {
     )
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::clicking_a_metric_control_steps_it_and_the_window_row_toggles
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::clicking_a_metric_control_steps_it_and_the_window_row_toggles
 #[test]
 fn port_cost_settings_ui_clicking_a_metric_control_steps_it_and_the_window_row_toggles() {
     let reply = client(
@@ -58,7 +58,7 @@ fn port_cost_settings_ui_clicking_a_metric_control_steps_it_and_the_window_row_t
     assert_eq!(click["direction"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::clicking_cost_number_star_opens_keyboard_entry_dialog
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::clicking_cost_number_star_opens_keyboard_entry_dialog
 #[test]
 fn port_cost_settings_ui_clicking_cost_number_star_opens_keyboard_entry_dialog() {
     let reply = client(
@@ -72,7 +72,7 @@ fn port_cost_settings_ui_clicking_cost_number_star_opens_keyboard_entry_dialog()
     assert_eq!(reply["mode_after"], json!("settings"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::clicks_toggle_options_and_step_parameters
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::clicks_toggle_options_and_step_parameters
 #[test]
 fn port_cost_settings_ui_clicks_toggle_options_and_step_parameters() {
     let view_value = view(json!({}), 110);
@@ -131,7 +131,7 @@ fn port_cost_settings_ui_clicks_toggle_options_and_step_parameters() {
     assert_eq!(click["direction"], json!(1));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::cost_choice_right_click_reverses_and_plus_opens_the_complete_dialog
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::cost_choice_right_click_reverses_and_plus_opens_the_complete_dialog
 #[test]
 fn port_cost_settings_ui_cost_choice_right_click_reverses_and_plus_opens_the_complete_dialog() {
     let reply = client(
@@ -147,7 +147,7 @@ fn port_cost_settings_ui_cost_choice_right_click_reverses_and_plus_opens_the_com
     assert_eq!(reply["persisted_cost"]["metric"], json!("dollars"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::cost_settings_sections_use_rounded_title_bars_without_widening_the_page
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::cost_settings_sections_use_rounded_title_bars_without_widening_the_page
 #[test]
 fn port_cost_settings_ui_cost_settings_sections_use_rounded_title_bars_without_widening_the_page() {
     for width in [110u64, 28] {
@@ -176,7 +176,7 @@ fn port_cost_settings_ui_cost_settings_sections_use_rounded_title_bars_without_w
     }
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::every_display_option_has_a_checkbox_visibility_and_sample
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::every_display_option_has_a_checkbox_visibility_and_sample
 #[test]
 fn port_cost_settings_ui_every_display_option_has_a_checkbox_visibility_and_sample() {
     let text = page(json!({}), 110);
@@ -198,7 +198,7 @@ fn port_cost_settings_ui_every_display_option_has_a_checkbox_visibility_and_samp
     );
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::metric_selector_switches_every_unit_and_quota_window
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::metric_selector_switches_every_unit_and_quota_window
 #[test]
 fn port_cost_settings_ui_metric_selector_switches_every_unit_and_quota_window() {
     let text = page(json!({}), 110);
@@ -235,7 +235,7 @@ fn port_cost_settings_ui_metric_selector_switches_every_unit_and_quota_window() 
     assert!(text.contains("quota_budget_percent"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::page_explains_every_calibration_and_shows_live_ladders
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::page_explains_every_calibration_and_shows_live_ladders
 #[test]
 fn port_cost_settings_ui_page_explains_every_calibration_and_shows_live_ladders() {
     let text = page(json!({}), 110);
@@ -248,7 +248,7 @@ fn port_cost_settings_ui_page_explains_every_calibration_and_shows_live_ladders(
     assert!(text.contains("History window"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::row_spans_cover_every_row_once_in_order
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::row_spans_cover_every_row_once_in_order
 #[test]
 fn port_cost_settings_ui_row_spans_cover_every_row_once_in_order() {
     let reply = view(json!({}), 110);
@@ -279,7 +279,7 @@ fn port_cost_settings_ui_row_spans_cover_every_row_once_in_order() {
     assert!(lines.windows(2).all(|pair| pair[0] < pair[1]));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::scroll_follows_the_selection_in_both_directions
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::scroll_follows_the_selection_in_both_directions
 #[test]
 fn port_cost_settings_ui_scroll_follows_the_selection_in_both_directions() {
     let down = client(
@@ -300,7 +300,7 @@ fn port_cost_settings_ui_scroll_follows_the_selection_in_both_directions() {
     assert!(max["max_scroll"].as_u64().unwrap_or(0) > 0);
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::selecting_a_calibration_reveals_its_parameter_row
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::selecting_a_calibration_reveals_its_parameter_row
 #[test]
 fn port_cost_settings_ui_selecting_a_calibration_reveals_its_parameter_row() {
     assert!(!page(json!({}), 110).contains("Budget per agent"));
@@ -310,7 +310,7 @@ fn port_cost_settings_ui_selecting_a_calibration_reveals_its_parameter_row() {
     assert!(!text.contains("History window"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings_ui.rs::shared_cost_chrome_renders_and_hits_every_numeric_and_choice_variant
+/// REQ: PORT:src/ilium-client/src/cost_settings_ui.rs::shared_cost_chrome_renders_and_hits_every_numeric_and_choice_variant
 #[test]
 fn port_cost_settings_ui_shared_cost_chrome_renders_and_hits_every_numeric_and_choice_variant() {
     for metric in ["dollars", "quota"] {
@@ -341,7 +341,7 @@ fn port_cost_settings_ui_shared_cost_chrome_renders_and_hits_every_numeric_and_c
     }
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::cost_tab_keyboard_selects_toggles_steps_and_scrolls_the_selection_into_view
+/// REQ: PORT:src/ilium-client/src/keys.rs::cost_tab_keyboard_selects_toggles_steps_and_scrolls_the_selection_into_view
 #[test]
 fn port_cost_settings_ui_cost_tab_keyboard_selects_toggles_steps_and_scrolls_the_selection_into_view(
 ) {
@@ -389,7 +389,7 @@ fn port_cost_settings_ui_cost_tab_keyboard_selects_toggles_steps_and_scrolls_the
     );
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::cost_window_accepts_an_exact_typed_value_and_keeps_the_field_open_on_a_typo
+/// REQ: PORT:src/ilium-client/src/keys.rs::cost_window_accepts_an_exact_typed_value_and_keeps_the_field_open_on_a_typo
 #[test]
 fn port_cost_settings_ui_cost_window_accepts_an_exact_typed_value_and_keeps_the_field_open_on_a_typo(
 ) {

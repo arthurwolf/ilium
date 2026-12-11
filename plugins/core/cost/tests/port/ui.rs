@@ -1,10 +1,10 @@
-//! Twin of the cost-related test in ilium-client/src/ui.rs: late layers and the scene-history withholding.
+//! Twin of the cost-related test in src/ilium-client/src/ui.rs: late layers and the scene-history withholding.
 
 use serde_json::json;
 
 use crate::common::client;
 
-/// REQ: PORT:ilium-client/src/ui.rs::late_modal_and_suspended_parent_withhold_scene_history
+/// REQ: PORT:src/ilium-client/src/ui.rs::late_modal_and_suspended_parent_withhold_scene_history
 #[test]
 fn port_ui_late_modal_and_suspended_parent_withhold_scene_history() {
     let transparent = |mode: &str, stacked: Option<&str>| {

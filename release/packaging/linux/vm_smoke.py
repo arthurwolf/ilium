@@ -256,7 +256,7 @@ def main(argv=None):
         if arguments.native_directory is not None:
             uploads += ((arguments.native_directory.resolve() / 'candidate', 'repo/native-linux/candidate'),
                         (arguments.native_directory.resolve() / 'evidence', 'repo/native-linux/evidence'),
-                        (ROOT / 'ilium-platform/tests/native_animation_sandbox.rs',
+                        (ROOT / 'src/ilium-platform/tests/native_animation_sandbox.rs',
                          'repo/ilium-platform/tests/native_animation_sandbox.rs'))
         manifest = {}
         for index, (source, target) in enumerate(uploads):  # Preserve transfer evidence separately from smoke output.

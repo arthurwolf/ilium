@@ -1,4 +1,4 @@
-//! Twins of the icon stepping tests of ilium-client/src/{app,mouse}.rs: arrows and pointer buttons step the
+//! Twins of the icon stepping tests of src/ilium-client/src/{app,mouse}.rs: arrows and pointer buttons step the
 //! full icon catalogue and open its picker. Request/reply shape: see API_GAPS_ports.md (ops `icon-picker.cycle`,
 //! `icon-picker.pointer`, `icon-picker.status-controls`).
 use crate::common::{ask, Place};
@@ -22,7 +22,7 @@ fn check(op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::icon_arrows_cycle_the_full_catalog_in_both_directions
+/// REQ: PORT:src/ilium-client/src/app.rs::icon_arrows_cycle_the_full_catalog_in_both_directions
 #[test]
 fn port_icon_cycle_arrows_step_the_full_catalogue_forward_back_and_wrap_at_both_ends() {
     check(
@@ -47,7 +47,7 @@ fn port_icon_cycle_arrows_step_the_full_catalogue_forward_back_and_wrap_at_both_
     );
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::assignment_pointer_preserves_label_and_reverses_value_then_opens_full_catalog
+/// REQ: PORT:src/ilium-client/src/mouse.rs::assignment_pointer_preserves_label_and_reverses_value_then_opens_full_catalog
 #[test]
 fn port_icon_cycle_pointer_on_the_label_keeps_the_glyph_the_value_steps_both_ways_and_open_shows_the_catalogue(
 ) {
@@ -73,7 +73,7 @@ fn port_icon_cycle_pointer_on_the_label_keeps_the_glyph_the_value_steps_both_way
     );
 }
 
-/// REQ: PORT:ilium-client/src/mouse.rs::status_icon_controls_step_in_both_directions_and_open_the_catalog
+/// REQ: PORT:src/ilium-client/src/mouse.rs::status_icon_controls_step_in_both_directions_and_open_the_catalog
 #[test]
 fn port_icon_cycle_status_icon_controls_step_both_ways_wrap_through_the_suggestions_and_open_the_picker(
 ) {

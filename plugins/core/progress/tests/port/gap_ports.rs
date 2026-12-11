@@ -43,7 +43,7 @@ fn write_settings(host: &FakeHost, contents: &str) {
     std::fs::write(path, contents).unwrap();
 }
 
-/// REQ: PORT:ilium-client/src/progress_guard.rs::installer_writes_one_bash_guard_and_is_idempotent
+/// REQ: PORT:src/ilium-client/src/progress_guard.rs::installer_writes_one_bash_guard_and_is_idempotent
 #[test]
 fn port_060_the_installer_writes_one_bash_guard_and_is_idempotent() {
     let mut host = activated_client();
@@ -55,7 +55,7 @@ fn port_060_the_installer_writes_one_bash_guard_and_is_idempotent() {
     assert_eq!(root["hooks"]["PreToolUse"][0]["hooks"][0]["timeout"], 10);
 }
 
-/// REQ: PORT:ilium-client/src/progress_guard.rs::installer_rewrites_the_legacy_command_and_keeps_other_hooks
+/// REQ: PORT:src/ilium-client/src/progress_guard.rs::installer_rewrites_the_legacy_command_and_keeps_other_hooks
 #[test]
 fn port_060_the_installer_rewrites_the_legacy_command_and_keeps_other_hooks() {
     let mut host = activated_client();
@@ -73,7 +73,7 @@ fn port_060_the_installer_rewrites_the_legacy_command_and_keeps_other_hooks() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/progress_guard.rs::installer_keeps_a_user_written_guard_wrapper
+/// REQ: PORT:src/ilium-client/src/progress_guard.rs::installer_keeps_a_user_written_guard_wrapper
 #[test]
 fn port_060_the_installer_keeps_a_user_written_guard_wrapper_byte_for_byte() {
     let mut host = activated_client();
@@ -84,7 +84,7 @@ fn port_060_the_installer_keeps_a_user_written_guard_wrapper_byte_for_byte() {
     assert_eq!(read_settings(&host), original);
 }
 
-/// REQ: PORT:ilium-client/src/progress_guard.rs::installer_rejects_a_settings_file_that_is_not_an_object
+/// REQ: PORT:src/ilium-client/src/progress_guard.rs::installer_rejects_a_settings_file_that_is_not_an_object
 #[test]
 fn port_060_the_installer_rejects_a_settings_file_that_is_not_an_object_and_leaves_it_alone() {
     let mut host = activated_client();
@@ -96,7 +96,7 @@ fn port_060_the_installer_rejects_a_settings_file_that_is_not_an_object_and_leav
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::completed_progress_expiry_is_independent_in_both_split_orientations
+/// REQ: PORT:src/ilium-client/src/app.rs::completed_progress_expiry_is_independent_in_both_split_orientations
 #[test]
 fn port_061_expiry_of_a_done_footer_is_independent_of_a_running_one_in_both_split_orientations() {
     for orientation in ["vertical", "horizontal"] {
@@ -142,7 +142,7 @@ fn port_061_expiry_of_a_done_footer_is_independent_of_a_running_one_in_both_spli
     }
 }
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::failed_progress_snapshot_write_rejects_replacement_and_preserves_old_monitor
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::failed_progress_snapshot_write_rejects_replacement_and_preserves_old_monitor
 #[test]
 fn port_059_a_failed_durable_write_rejects_the_replacement_and_keeps_the_old_monitor() {
     let (mut host, pane) = host_with_pane();
@@ -172,7 +172,7 @@ fn port_059_a_failed_durable_write_rejects_the_replacement_and_keeps_the_old_mon
     assert_eq!(record["monitors"][0]["report"]["job_id"], "preserved-job");
 }
 
-/// REQ: PORT:ilium-server/src/startup_progress.rs::native_publication_runs_off_caller_and_preserves_record_readback
+/// REQ: PORT:src/ilium-server/src/startup_progress.rs::native_publication_runs_off_caller_and_preserves_record_readback
 #[test]
 fn port_061_a_published_startup_record_reads_back_and_finish_removes_the_marker() {
     let mut host = server_host();
@@ -193,7 +193,7 @@ fn port_061_a_published_startup_record_reads_back_and_finish_removes_the_marker(
     assert_eq!(host.startup_marker(), None);
 }
 
-/// REQ: PORT:ilium-server/src/startup_progress.rs::finish_fences_a_late_write_and_cannot_clear_a_newer_phase
+/// REQ: PORT:src/ilium-server/src/startup_progress.rs::finish_fences_a_late_write_and_cannot_clear_a_newer_phase
 #[test]
 fn port_061_finish_fences_a_late_write_and_cannot_clear_a_newer_phase() {
     let mut host = server_host();
@@ -219,7 +219,7 @@ fn port_061_finish_fences_a_late_write_and_cannot_clear_a_newer_phase() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/startup_progress.rs::finish_closes_its_phase_even_if_a_younger_update_returns_first
+/// REQ: PORT:src/ilium-server/src/startup_progress.rs::finish_closes_its_phase_even_if_a_younger_update_returns_first
 #[test]
 fn port_061_finish_closes_its_phase_even_if_a_younger_update_returns_first() {
     let mut host = server_host();
@@ -237,7 +237,7 @@ fn port_061_finish_closes_its_phase_even_if_a_younger_update_returns_first() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/startup_progress.rs::cancellation_keeps_a_blocked_callback_admitted_until_native_return
+/// REQ: PORT:src/ilium-server/src/startup_progress.rs::cancellation_keeps_a_blocked_callback_admitted_until_native_return
 #[test]
 fn port_061_cancellation_keeps_a_blocked_callback_admitted_until_the_native_write_returns() {
     let mut host = server_host();

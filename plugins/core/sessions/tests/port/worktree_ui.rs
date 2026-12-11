@@ -7,7 +7,7 @@ use ilium_plugin_sdk::types::NodeId;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::entering_worktree_moves_and_dims_both_lines_together
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::entering_worktree_moves_and_dims_both_lines_together
 #[test]
 fn port_wt_00_entering_worktree_moves_and_dims_both_lines_together() {
     let mut host = activated_server();
@@ -35,7 +35,7 @@ fn port_wt_00_entering_worktree_moves_and_dims_both_lines_together() {
     assert_eq!(freezes(&submitted).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::mixed_tree_rows_hit_both_worktree_lines_and_select_both
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::mixed_tree_rows_hit_both_worktree_lines_and_select_both
 #[test]
 fn port_wt_01_mixed_tree_rows_hit_both_worktree_lines_and_select_both() {
     let mut host = activated_server();
@@ -63,7 +63,7 @@ fn port_wt_01_mixed_tree_rows_hit_both_worktree_lines_and_select_both() {
     assert_eq!(freezes(&submitted).len(), 2);
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::separator_client_hits_exclude_unpainted_rows_and_keep_clipped_worktree_lines
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::separator_client_hits_exclude_unpainted_rows_and_keep_clipped_worktree_lines
 #[test]
 fn port_wt_02_separator_client_hits_exclude_unpainted_rows_and_keep_clipped_worktree_lines() {
     let mut host = activated_server();
@@ -91,7 +91,7 @@ fn port_wt_02_separator_client_hits_exclude_unpainted_rows_and_keep_clipped_work
     assert_eq!(freezes(&submitted).len(), 3);
 }
 
-/// REQ: PORT:ilium-client/src/value_worktree.rs::actual_mouse_and_keyboard_open_catalog_without_submitting
+/// REQ: PORT:src/ilium-client/src/value_worktree.rs::actual_mouse_and_keyboard_open_catalog_without_submitting
 #[test]
 fn port_wt_03_actual_mouse_and_keyboard_open_catalog_without_submitting() {
     let mut host = activated_server();
@@ -119,7 +119,7 @@ fn port_wt_03_actual_mouse_and_keyboard_open_catalog_without_submitting() {
     assert_eq!(freezes(&submitted).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/value_worktree.rs::catalogs_preserve_authored_fields_and_reject_reopened_drafts
+/// REQ: PORT:src/ilium-client/src/value_worktree.rs::catalogs_preserve_authored_fields_and_reject_reopened_drafts
 #[test]
 fn port_wt_04_catalogs_preserve_authored_fields_and_reject_reopened_drafts() {
     let mut host = activated_server();
@@ -147,7 +147,7 @@ fn port_wt_04_catalogs_preserve_authored_fields_and_reject_reopened_drafts() {
     assert_eq!(freezes(&submitted).len(), 2);
 }
 
-/// REQ: PORT:ilium-client/src/value_worktree.rs::choice_buttons_paint_and_hit_on_responsive_rows
+/// REQ: PORT:src/ilium-client/src/value_worktree.rs::choice_buttons_paint_and_hit_on_responsive_rows
 #[test]
 fn port_wt_05_choice_buttons_paint_and_hit_on_responsive_rows() {
     let mut host = activated_server();
@@ -175,7 +175,7 @@ fn port_wt_05_choice_buttons_paint_and_hit_on_responsive_rows() {
     assert_eq!(freezes(&submitted).len(), 3);
 }
 
-/// REQ: PORT:ilium-client/src/value_worktree.rs::loading_parent_retains_correlated_reply_and_allocations_under_catalog
+/// REQ: PORT:src/ilium-client/src/value_worktree.rs::loading_parent_retains_correlated_reply_and_allocations_under_catalog
 #[test]
 fn port_wt_06_loading_parent_retains_correlated_reply_and_allocations_under_catalog() {
     let mut host = activated_server();
@@ -203,7 +203,7 @@ fn port_wt_06_loading_parent_retains_correlated_reply_and_allocations_under_cata
     assert_eq!(freezes(&submitted).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/worktree_dialog.rs::geometry_is_shared_for_draw_and_mouse_on_small_terminal
+/// REQ: PORT:src/ilium-client/src/worktree_dialog.rs::geometry_is_shared_for_draw_and_mouse_on_small_terminal
 #[test]
 fn port_wt_07_geometry_is_shared_for_draw_and_mouse_on_small_terminal() {
     let mut host = activated_server();
@@ -231,7 +231,7 @@ fn port_wt_07_geometry_is_shared_for_draw_and_mouse_on_small_terminal() {
     assert_eq!(freezes(&submitted).len(), 2);
 }
 
-/// REQ: PORT:ilium-client/src/worktree_dialog.rs::new_worktree_preview_warns_about_submodules_and_uncopied_changes
+/// REQ: PORT:src/ilium-client/src/worktree_dialog.rs::new_worktree_preview_warns_about_submodules_and_uncopied_changes
 #[test]
 fn port_wt_08_new_worktree_preview_warns_about_submodules_and_uncopied_changes() {
     let mut host = activated_server();
@@ -259,7 +259,7 @@ fn port_wt_08_new_worktree_preview_warns_about_submodules_and_uncopied_changes()
     assert_eq!(freezes(&submitted).len(), 3);
 }
 
-/// REQ: PORT:ilium-client/src/worktree_manager.rs::action_hits_follow_the_rendered_ascii_labels
+/// REQ: PORT:src/ilium-client/src/worktree_manager.rs::action_hits_follow_the_rendered_ascii_labels
 #[test]
 fn port_wt_09_action_hits_follow_the_rendered_ascii_labels() {
     let mut host = activated_server();
@@ -287,7 +287,7 @@ fn port_wt_09_action_hits_follow_the_rendered_ascii_labels() {
     assert_eq!(freezes(&submitted).len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/worktree_manager.rs::branch_chrome_matches_actual_render_without_reducing_path_detail
+/// REQ: PORT:src/ilium-client/src/worktree_manager.rs::branch_chrome_matches_actual_render_without_reducing_path_detail
 #[test]
 fn port_wt_10_branch_chrome_matches_actual_render_without_reducing_path_detail() {
     let mut host = activated_server();
@@ -315,7 +315,7 @@ fn port_wt_10_branch_chrome_matches_actual_render_without_reducing_path_detail()
     assert_eq!(freezes(&submitted).len(), 2);
 }
 
-/// REQ: PORT:ilium-client/src/worktree_manager.rs::compact_layout_keeps_header_details_and_actions_inside_the_frame
+/// REQ: PORT:src/ilium-client/src/worktree_manager.rs::compact_layout_keeps_header_details_and_actions_inside_the_frame
 #[test]
 fn port_wt_11_compact_layout_keeps_header_details_and_actions_inside_the_frame() {
     let mut host = activated_server();
@@ -343,7 +343,7 @@ fn port_wt_11_compact_layout_keeps_header_details_and_actions_inside_the_frame()
     assert_eq!(freezes(&submitted).len(), 3);
 }
 
-/// REQ: PORT:ilium-client/src/worktree_manager.rs::inventory_overflow_track_is_visible_and_does_not_select_a_worktree
+/// REQ: PORT:src/ilium-client/src/worktree_manager.rs::inventory_overflow_track_is_visible_and_does_not_select_a_worktree
 #[test]
 fn port_wt_12_inventory_overflow_track_is_visible_and_does_not_select_a_worktree() {
     let mut host = activated_server();
@@ -371,7 +371,7 @@ fn port_wt_12_inventory_overflow_track_is_visible_and_does_not_select_a_worktree
     assert_eq!(freezes(&submitted).len(), 1);
 }
 
-/// REQ: PORT:ilium-server/tests/workspace_ipc.rs::measure_live_git_status_with_49_workspace_panes
+/// REQ: PORT:src/ilium-server/tests/workspace_ipc.rs::measure_live_git_status_with_49_workspace_panes
 #[test]
 fn port_wt_13_measure_live_git_status_with_49_workspace_panes() {
     let mut host = activated_server();
@@ -399,7 +399,7 @@ fn port_wt_13_measure_live_git_status_with_49_workspace_panes() {
     assert_eq!(freezes(&submitted).len(), 2);
 }
 
-/// REQ: PORT:ilium-server/tests/worktree_cwd_detection.rs::focused_subdirectory_agent_resolves_session_and_persists_its_cwd
+/// REQ: PORT:src/ilium-server/tests/worktree_cwd_detection.rs::focused_subdirectory_agent_resolves_session_and_persists_its_cwd
 #[test]
 fn port_wt_14_focused_subdirectory_agent_resolves_session_and_persists_its_cwd() {
     let mut host = activated_server();
@@ -427,7 +427,7 @@ fn port_wt_14_focused_subdirectory_agent_resolves_session_and_persists_its_cwd()
     assert_eq!(freezes(&submitted).len(), 3);
 }
 
-/// REQ: PORT:ilium/tests/pty_tui_smoke.rs::worktree_launcher_dialog_menu_and_footer_popover_render_and_accept_input
+/// REQ: PORT:src/ilium/tests/pty_tui_smoke.rs::worktree_launcher_dialog_menu_and_footer_popover_render_and_accept_input
 #[test]
 fn port_wt_15_worktree_launcher_dialog_menu_and_footer_popover_render_and_accept_input() {
     let mut host = activated_server();

@@ -54,7 +54,7 @@ pub fn page_text() -> String {
 
 /// A user document of the repository by file name, for example `session-recovery.md`.
 pub fn user_doc(name: &str) -> String {
-    let path = workspace_root().join("src/docs").join(name);
+    let path = workspace_root().join("docs/user").join(name);
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("user doc {path:?}: {error}"))
 }
 
@@ -269,7 +269,7 @@ pub fn terminations(submissions: &[Submission]) -> Vec<(TerminatePaneProcessSpec
 }
 
 /// Resume templates of the user documentation table "Resuming agent sessions"
-/// (src/docs/session-recovery.md): Claude Code, Codex, Antigravity.
+/// (docs/user/session-recovery.md): Claude Code, Codex, Antigravity.
 pub fn claude_template() -> Vec<String> {
     vec!["claude".into(), "--resume".into(), "{session}".into()]
 }

@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/session_stats_ui.rs: the statistics popover layout, tabs, formatting helpers and
+//! Twins of src/ilium-client/src/session_stats_ui.rs: the statistics popover layout, tabs, formatting helpers and
 //! scale buttons. Scenario ops `stats-ui.<name-with-dashes>` render the popover for the case described by the
 //! request and answer `{text, ...}` with the rendered text and the geometry facts the original asserted
 //! (see ../API_GAPS_ports.md).
@@ -11,7 +11,7 @@ fn scenario(name: &str, request: Value) -> Value {
     client(&format!("stats-ui.{name}"), request)
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::activity_and_prompts_tabs_list_their_content
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::activity_and_prompts_tabs_list_their_content
 #[test]
 fn port_session_stats_ui_activity_and_prompts_tabs_list_their_content() {
     let reply = scenario(
@@ -43,7 +43,7 @@ fn port_session_stats_ui_activity_and_prompts_tabs_list_their_content() {
     assert_eq!(reply["newest_before_oldest"], json!(true), "newest first");
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::dump_tabs
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::dump_tabs
 #[test]
 fn port_session_stats_ui_dump_tabs() {
     let reply = scenario(
@@ -59,7 +59,7 @@ fn port_session_stats_ui_dump_tabs() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::every_tab_renders_without_panicking_on_small_and_large_terminals
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::every_tab_renders_without_panicking_on_small_and_large_terminals
 #[test]
 fn port_session_stats_ui_every_tab_renders_without_panicking_on_small_and_large_terminals() {
     let reply = scenario(
@@ -70,7 +70,7 @@ fn port_session_stats_ui_every_tab_renders_without_panicking_on_small_and_large_
     assert_eq!(reply["every_tab_has_title"], json!("Costs & stats"));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::failed_refresh_keeps_retained_metrics_and_explains_incomplete_statistics
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::failed_refresh_keeps_retained_metrics_and_explains_incomplete_statistics
 #[test]
 fn port_session_stats_ui_failed_refresh_keeps_retained_metrics_and_explains_incomplete_statistics()
 {
@@ -123,7 +123,7 @@ fn port_session_stats_ui_failed_refresh_keeps_retained_metrics_and_explains_inco
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::formatting_helpers
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::formatting_helpers
 #[test]
 fn port_session_stats_ui_formatting_helpers() {
     let reply = scenario(
@@ -140,7 +140,7 @@ fn port_session_stats_ui_formatting_helpers() {
     assert_eq!(reply["tab_step"], json!(["overview", "prompts"]));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::geometry_is_stable_and_clickable_regions_do_not_overlap
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::geometry_is_stable_and_clickable_regions_do_not_overlap
 #[test]
 fn port_session_stats_ui_geometry_is_stable_and_clickable_regions_do_not_overlap() {
     let reply = scenario(
@@ -154,7 +154,7 @@ fn port_session_stats_ui_geometry_is_stable_and_clickable_regions_do_not_overlap
     assert_eq!(reply["hit_below_area"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::geometry_refuses_terminals_that_are_too_small
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::geometry_refuses_terminals_that_are_too_small
 #[test]
 fn port_session_stats_ui_geometry_refuses_terminals_that_are_too_small() {
     let reply = scenario(
@@ -164,7 +164,7 @@ fn port_session_stats_ui_geometry_refuses_terminals_that_are_too_small() {
     assert_eq!(reply["layouts"], json!([null, null]));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::geometry_stays_on_screen_when_the_anchor_is_far_right
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::geometry_stays_on_screen_when_the_anchor_is_far_right
 #[test]
 fn port_session_stats_ui_geometry_stays_on_screen_when_the_anchor_is_far_right() {
     let reply = scenario(
@@ -174,7 +174,7 @@ fn port_session_stats_ui_geometry_stays_on_screen_when_the_anchor_is_far_right()
     assert_eq!(reply["area_within_screen"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::hover_popover_has_no_close_control_and_says_how_to_pin
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::hover_popover_has_no_close_control_and_says_how_to_pin
 #[test]
 fn port_session_stats_ui_hover_popover_has_no_close_control_and_says_how_to_pin() {
     let reply = scenario(
@@ -194,7 +194,7 @@ fn port_session_stats_ui_hover_popover_has_no_close_control_and_says_how_to_pin(
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::nothing_is_drawn_outside_the_popover_on_the_narrowest_terminal
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::nothing_is_drawn_outside_the_popover_on_the_narrowest_terminal
 #[test]
 fn port_session_stats_ui_nothing_is_drawn_outside_the_popover_on_the_narrowest_terminal() {
     let reply = scenario(
@@ -205,7 +205,7 @@ fn port_session_stats_ui_nothing_is_drawn_outside_the_popover_on_the_narrowest_t
     assert_eq!(reply["close_inside_area"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::output_chart_has_work_ribbon_outcome_icons_legend_and_scale_buttons
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::output_chart_has_work_ribbon_outcome_icons_legend_and_scale_buttons
 #[test]
 fn port_session_stats_ui_output_chart_has_work_ribbon_outcome_icons_legend_and_scale_buttons() {
     let reply = scenario(
@@ -237,7 +237,7 @@ fn port_session_stats_ui_output_chart_has_work_ribbon_outcome_icons_legend_and_s
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::overview_capture_shows_section_rules_at_a_wide_terminal_size
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::overview_capture_shows_section_rules_at_a_wide_terminal_size
 #[test]
 fn port_session_stats_ui_overview_capture_shows_section_rules_at_a_wide_terminal_size() {
     let reply = scenario(
@@ -247,7 +247,7 @@ fn port_session_stats_ui_overview_capture_shows_section_rules_at_a_wide_terminal
     assert_eq!(reply["output_over_time_row_has_rule"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::overview_renders_the_headline_facts
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::overview_renders_the_headline_facts
 #[test]
 fn port_session_stats_ui_overview_renders_the_headline_facts() {
     let reply = scenario(
@@ -287,7 +287,7 @@ fn port_session_stats_ui_overview_renders_the_headline_facts() {
     assert!(reply["content_rows"].as_u64().unwrap_or(0) > 0);
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::placeholders_explain_missing_data
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::placeholders_explain_missing_data
 #[test]
 fn port_session_stats_ui_placeholders_explain_missing_data() {
     let reply = scenario(
@@ -301,7 +301,7 @@ fn port_session_stats_ui_placeholders_explain_missing_data() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::scale_buttons_hit_test_and_narrow_the_window
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::scale_buttons_hit_test_and_narrow_the_window
 #[test]
 fn port_session_stats_ui_scale_buttons_hit_test_and_narrow_the_window() {
     let reply = scenario(
@@ -314,7 +314,7 @@ fn port_session_stats_ui_scale_buttons_hit_test_and_narrow_the_window() {
     assert_eq!(reply["selected_scale_narrows_chart"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::scrolling_clamps_to_the_content
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::scrolling_clamps_to_the_content
 #[test]
 fn port_session_stats_ui_scrolling_clamps_to_the_content() {
     let reply = scenario(
@@ -330,7 +330,7 @@ fn port_session_stats_ui_scrolling_clamps_to_the_content() {
     assert_eq!(reply["scrolled_differs_from_top"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::segmented_bar_always_fills_the_requested_width
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::segmented_bar_always_fills_the_requested_width
 #[test]
 fn port_session_stats_ui_segmented_bar_always_fills_the_requested_width() {
     let reply = scenario(
@@ -340,7 +340,7 @@ fn port_session_stats_ui_segmented_bar_always_fills_the_requested_width() {
     assert_eq!(reply["widths_match"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::the_popover_fills_the_right_panel_and_never_leaves_it
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::the_popover_fills_the_right_panel_and_never_leaves_it
 #[test]
 fn port_session_stats_ui_the_popover_fills_the_right_panel_and_never_leaves_it() {
     let reply = scenario(
@@ -359,7 +359,7 @@ fn port_session_stats_ui_the_popover_fills_the_right_panel_and_never_leaves_it()
     assert_eq!(reply["wide_area_taller_than_36"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::tokens_tab_shows_breakdown_models_and_a_context_chart
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::tokens_tab_shows_breakdown_models_and_a_context_chart
 #[test]
 fn port_session_stats_ui_tokens_tab_shows_breakdown_models_and_a_context_chart() {
     let reply = scenario(
@@ -396,7 +396,7 @@ fn port_session_stats_ui_tokens_tab_shows_breakdown_models_and_a_context_chart()
     assert!(reply["content_rows"].as_u64().unwrap_or(0) > 20);
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_ui.rs::unsupported_agents_are_told_why_there_are_no_statistics
+/// REQ: PORT:src/ilium-client/src/session_stats_ui.rs::unsupported_agents_are_told_why_there_are_no_statistics
 #[test]
 fn port_session_stats_ui_unsupported_agents_are_told_why_there_are_no_statistics() {
     let reply = scenario(

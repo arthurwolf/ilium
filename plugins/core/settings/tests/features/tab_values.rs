@@ -1,5 +1,5 @@
 //! Values of the kernel tabs this plugin writes (User Interface, Debug): defaults, accepted
-//! spellings and ranges from src/docs/settings.md ("User Interface", "Debug", `config.toml`
+//! spellings and ranges from docs/user/settings.md ("User Interface", "Debug", `config.toml`
 //! structure). An invalid value "makes that table fail validation with a message naming the key".
 
 use ilium_plugin_sdk::testing::FakeHost;

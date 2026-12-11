@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::antigravity_missing_history_file_returns_empty_instead_of_erroring
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::antigravity_missing_history_file_returns_empty_instead_of_erroring
 #[test]
 fn port_transcript_context_antigravity_missing_history_file_returns_empty_instead_of_erroring() {
     check(
@@ -28,7 +28,7 @@ fn port_transcript_context_antigravity_missing_history_file_returns_empty_instea
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::antigravity_reads_matching_user_history
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::antigravity_reads_matching_user_history
 #[test]
 fn port_transcript_context_antigravity_reads_matching_user_history() {
     check(
@@ -39,7 +39,7 @@ fn port_transcript_context_antigravity_reads_matching_user_history() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::claude_extracts_user_assistant_and_tool_entries_in_order
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::claude_extracts_user_assistant_and_tool_entries_in_order
 #[test]
 fn port_transcript_context_claude_extracts_user_assistant_and_tool_entries_in_order() {
     check(
@@ -50,7 +50,7 @@ fn port_transcript_context_claude_extracts_user_assistant_and_tool_entries_in_or
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::codex_event_notifications_do_not_establish_a_user_task
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::codex_event_notifications_do_not_establish_a_user_task
 #[test]
 fn port_transcript_context_codex_event_notifications_do_not_establish_a_user_task() {
     check(
@@ -61,7 +61,7 @@ fn port_transcript_context_codex_event_notifications_do_not_establish_a_user_tas
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::codex_extracts_clean_messages_and_textual_tool_outputs
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::codex_extracts_clean_messages_and_textual_tool_outputs
 #[test]
 fn port_transcript_context_codex_extracts_clean_messages_and_textual_tool_outputs() {
     check(
@@ -72,7 +72,7 @@ fn port_transcript_context_codex_extracts_clean_messages_and_textual_tool_output
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::codex_response_item_user_turns_supersede_sparse_goal_events
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::codex_response_item_user_turns_supersede_sparse_goal_events
 #[test]
 fn port_transcript_context_codex_response_item_user_turns_supersede_sparse_goal_events() {
     check(
@@ -83,7 +83,7 @@ fn port_transcript_context_codex_response_item_user_turns_supersede_sparse_goal_
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::each_entry_kind_keeps_its_own_recent_window
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::each_entry_kind_keeps_its_own_recent_window
 #[test]
 fn port_transcript_context_each_entry_kind_keeps_its_own_recent_window() {
     check(
@@ -94,7 +94,7 @@ fn port_transcript_context_each_entry_kind_keeps_its_own_recent_window() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::earliest_entries_survive_being_evicted_from_the_recent_window
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::earliest_entries_survive_being_evicted_from_the_recent_window
 #[test]
 fn port_transcript_context_earliest_entries_survive_being_evicted_from_the_recent_window() {
     check(
@@ -105,7 +105,7 @@ fn port_transcript_context_earliest_entries_survive_being_evicted_from_the_recen
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::malformed_lines_are_skipped_without_hiding_later_entries
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::malformed_lines_are_skipped_without_hiding_later_entries
 #[test]
 fn port_transcript_context_malformed_lines_are_skipped_without_hiding_later_entries() {
     check(
@@ -116,7 +116,7 @@ fn port_transcript_context_malformed_lines_are_skipped_without_hiding_later_entr
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::no_gap_marker_appears_when_nothing_was_evicted
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::no_gap_marker_appears_when_nothing_was_evicted
 #[test]
 fn port_transcript_context_no_gap_marker_appears_when_nothing_was_evicted() {
     check(
@@ -127,7 +127,7 @@ fn port_transcript_context_no_gap_marker_appears_when_nothing_was_evicted() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::other_agent_class_never_touches_the_filesystem
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::other_agent_class_never_touches_the_filesystem
 #[test]
 fn port_transcript_context_other_agent_class_never_touches_the_filesystem() {
     check(
@@ -138,7 +138,7 @@ fn port_transcript_context_other_agent_class_never_touches_the_filesystem() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::textual_value_falls_back_to_content_when_text_is_blank
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::textual_value_falls_back_to_content_when_text_is_blank
 #[test]
 fn port_transcript_context_textual_value_falls_back_to_content_when_text_is_blank() {
     check(
@@ -149,7 +149,7 @@ fn port_transcript_context_textual_value_falls_back_to_content_when_text_is_blan
     );
 }
 
-/// REQ: PORT:ilium-client/src/transcript_context.rs::textual_value_keeps_bare_scalar_items_inside_an_array
+/// REQ: PORT:src/ilium-client/src/transcript_context.rs::textual_value_keeps_bare_scalar_items_inside_an_array
 #[test]
 fn port_transcript_context_textual_value_keeps_bare_scalar_items_inside_an_array() {
     check(

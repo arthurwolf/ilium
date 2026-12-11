@@ -1,9 +1,9 @@
-//! Twins of ilium-client/src/recap/fence.rs: a record is dropped when the pane changed during the run.
+//! Twins of src/ilium-client/src/recap/fence.rs: a record is dropped when the pane changed during the run.
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/recap/fence.rs::fence_rejects_reattached_session_and_vanished_pane
+/// REQ: PORT:src/ilium-client/src/recap/fence.rs::fence_rejects_reattached_session_and_vanished_pane
 #[test]
 fn port_fence_rejects_a_reattached_session_and_a_vanished_pane() {
     let (mut host, pane, invocation) = start_agent_run(&["user: fix the parser"]);
@@ -22,7 +22,7 @@ fn port_fence_rejects_a_reattached_session_and_a_vanished_pane() {
     assert_eq!(first_recap(&vanished)["state"], "stale");
 }
 
-/// REQ: PORT:ilium-client/src/recap/fence.rs::fingerprint_changes_with_evidence
+/// REQ: PORT:src/ilium-client/src/recap/fence.rs::fingerprint_changes_with_evidence
 #[test]
 fn port_fence_fingerprint_changes_with_evidence() {
     let (mut host, pane, invocation) = start_shell_run(&["a"]);

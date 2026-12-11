@@ -452,127 +452,127 @@
 <td>scheduler-B01</td>
 <td>Menu entry for scheduled input</td>
 <td>"Hit key(s) X time from now", on terminal panes only (shell or agent); editors and boards do not have it</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B02</td>
 <td>Dialog fields</td>
 <td>Hours: any whole number, blank is 0. Minutes: 0 to 59, blank is 0. Seconds: 0 to 59, initial 30. Payload: single line, any Unicode. Send Enter: on by default</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B03</td>
 <td>Dialog keys</td>
 <td>Tab and Shift+Tab move between fields, Space toggles Send Enter, Ctrl+Enter schedules, Esc cancels</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B04</td>
 <td>Zero delay</td>
 <td>Refused: "Choose a delay of at least one second"</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B05</td>
 <td>Empty payload with Send Enter off</td>
 <td>Refused: "Enter text, enable Send Enter, or use both"</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B06</td>
 <td>Minutes or seconds above 59</td>
 <td>Refused with a message naming the field. A non-digit typed in a number field is ignored</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B07</td>
 <td>Pending schedules per pane</td>
 <td>One. A new schedule replaces the old one</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B08</td>
 <td>Text and Enter</td>
 <td>The text is written, then Enter as a separate step, while the pane input gate is held so typed input cannot interleave. Text only writes no Enter. Enter only sends a single Enter</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B09</td>
 <td>Deadline passes</td>
 <td>The scheduler waits for the input gate and, when the working directory of the pane is missing, retries after workspace recovery. It does not check whether the agent is idle</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B10</td>
 <td>Restart</td>
 <td>The deadline survives a restart. The pane closing discards the schedule</td>
-<td><code>src/docs/automation.md#scheduled-input</code></td>
+<td><code>docs/user/automation.md#scheduled-input</code></td>
 </tr>
 <tr>
 <td>scheduler-B11</td>
 <td>Queue entry</td>
 <td>Menu entry "Queue prompt..."; dialog "Queue prompt after agent finishes". Enter inserts a new line; Ctrl+Enter enqueues</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B12</td>
 <td>Delivery modes</td>
 <td>Once; Run X times (count field default 2, a positive whole number); Enqueue forever, marked DANGER</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B13</td>
 <td>Warning text of Enqueue forever</td>
 <td>"DANGER: this will re-send forever whenever the agent finishes. Do not run it unmonitored."</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B14</td>
 <td>Empty prompt</td>
 <td>Refused: "Write a prompt before enqueueing it"</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B15</td>
 <td>Clear</td>
 <td>Menu entry "Clear prompt queue", shown only while the queue is not empty</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B16</td>
 <td>Delivery trigger</td>
 <td>One prompt per finished turn (Working to Idle or Done), not a timer</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B17</td>
 <td>Order</td>
 <td>First in, first out. A repeating entry goes back to the tail with its count decreased</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B18</td>
 <td>Capacity</td>
 <td>At most 100 entries per pane</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B19</td>
 <td>Fenced delivery</td>
 <td>Before writing, the server records that it is about to deliver the head and saves the session. A prompt that may have reached the PTY is not replayed after a crash</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B20</td>
 <td>Record</td>
 <td>Each delivery is recorded in the agent debug log as a queued prompt</td>
-<td><code>src/docs/automation.md#prompt-queue</code></td>
+<td><code>docs/user/automation.md#prompt-queue</code></td>
 </tr>
 <tr>
 <td>scheduler-B21</td>
 <td>Storage</td>
 <td>Snapshot section <code>ilium.core.scheduler</code>, holding <code>scheduled_input</code> and <code>prompt_queue</code> per pane (see <a href="/pages/reference-config-and-data-migration/">config and data migration</a>)</td>
-<td><code>ilium-core/src/lib.rs</code></td>
+<td><code>src/ilium-core/src/lib.rs</code></td>
 </tr>
 </tbody>
 </table>

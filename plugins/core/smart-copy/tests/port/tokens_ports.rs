@@ -12,7 +12,7 @@ fn assert_offers(row: &str, tokens: &[&str]) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::urls_nest_inside_lines_and_drop_trailing_punctuation
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::urls_nest_inside_lines_and_drop_trailing_punctuation
 #[test]
 fn port_tokens_urls_drop_trailing_punctuation() {
     assert_offers(
@@ -21,13 +21,13 @@ fn port_tokens_urls_drop_trailing_punctuation() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::urls_do_not_produce_path_tokens
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::urls_do_not_produce_path_tokens
 #[test]
 fn port_tokens_urls_do_not_produce_path_tokens() {
     assert!(!offers("https://example.com/a/b.html", "/a/b.html"));
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::paths_absolute_relative_home_and_bare
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::paths_absolute_relative_home_and_bare
 #[test]
 fn port_tokens_paths_absolute_relative_home_and_bare() {
     assert_offers(
@@ -37,7 +37,7 @@ fn port_tokens_paths_absolute_relative_home_and_bare() {
     assert!(!offers("and/or", "and/or"));
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::path_context_resolves_across_ancestors_and_source_directories
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::path_context_resolves_across_ancestors_and_source_directories
 #[test]
 fn port_tokens_paths_are_offered_as_shown_without_a_filesystem() {
     assert_offers(
@@ -46,7 +46,7 @@ fn port_tokens_paths_are_offered_as_shown_without_a_filesystem() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::file_locations_nest_path_and_file_name
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::file_locations_nest_path_and_file_name
 #[test]
 fn port_tokens_file_locations_nest_path_and_file_name() {
     assert_offers(
@@ -55,7 +55,7 @@ fn port_tokens_file_locations_nest_path_and_file_name() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::hashes_uuids_colors_and_assignments
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::hashes_uuids_colors_and_assignments
 #[test]
 fn port_tokens_hashes_uuids_colors_and_assignments() {
     assert_offers(
@@ -70,7 +70,7 @@ fn port_tokens_hashes_uuids_colors_and_assignments() {
     assert!(!offers("1234567", "1234567"));
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::endpoints_addresses_and_emails
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::endpoints_addresses_and_emails
 #[test]
 fn port_tokens_endpoints_addresses_and_emails() {
     assert_offers(
@@ -79,14 +79,14 @@ fn port_tokens_endpoints_addresses_and_emails() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::version_is_not_found_inside_an_ip_address
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::version_is_not_found_inside_an_ip_address
 #[test]
 fn port_tokens_version_is_not_found_inside_an_ip_address() {
     assert_offers("tokio@1.40.2", &["tokio@1.40.2"]);
     assert!(!offers("host 192.168.1.10", "1.10"));
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::dates_times_measurements_amounts_and_phones
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::dates_times_measurements_amounts_and_phones
 #[test]
 fn port_tokens_dates_times_measurements_amounts_and_phones() {
     assert_offers(
@@ -95,7 +95,7 @@ fn port_tokens_dates_times_measurements_amounts_and_phones() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::postal_addresses_single_multi_line_and_foreign
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::postal_addresses_single_multi_line_and_foreign
 #[test]
 fn port_tokens_postal_addresses_single_line() {
     assert_offers(
@@ -104,7 +104,7 @@ fn port_tokens_postal_addresses_single_line() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::qualified_names_split_into_nested_segments
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::qualified_names_split_into_nested_segments
 #[test]
 fn port_tokens_qualified_names_split_into_nested_segments() {
     assert_offers(
@@ -113,7 +113,7 @@ fn port_tokens_qualified_names_split_into_nested_segments() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::quotes_key_values_and_sentences_nest
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::quotes_key_values_and_sentences_nest
 #[test]
 fn port_tokens_quotes_key_values_and_sentences_nest() {
     assert_offers(
@@ -122,7 +122,7 @@ fn port_tokens_quotes_key_values_and_sentences_nest() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::code_identifiers_and_functions
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::code_identifiers_and_functions
 #[test]
 fn port_tokens_code_identifiers_and_functions() {
     assert_offers(
@@ -131,7 +131,7 @@ fn port_tokens_code_identifiers_and_functions() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::styled_runs_group_colour_bold_and_background
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::styled_runs_group_colour_bold_and_background
 #[test]
 fn port_tokens_styled_runs_group_colour_bold_and_background() {
     assert_offers(
@@ -140,7 +140,7 @@ fn port_tokens_styled_runs_group_colour_bold_and_background() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/smart_copy_tokens.rs::grey_and_default_colours_are_not_styled_runs
+/// REQ: PORT:src/ilium-client/src/smart_copy_tokens.rs::grey_and_default_colours_are_not_styled_runs
 #[test]
 fn port_tokens_grey_and_default_colours_are_not_styled_runs() {
     assert!(!offers("\u{1b}[90mgrey words\u{1b}[0m plain", "grey words"));

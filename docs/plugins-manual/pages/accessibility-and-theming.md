@@ -317,7 +317,7 @@ Meaning carried by sound, a desktop notice or a toast MUST also be carried by te
 
 | ID | Rule | Exact value | Source |
 |---|---|---|---|
-| CAP-884 | Channels are independent | Turning off sound, desktop notices or toasts, or a channel failing, MUST leave the text signal of the same event unchanged. Colour or sound alone never carries a state: every state has a text label | `src/docs/notifications.md` |
+| CAP-884 | Channels are independent | Turning off sound, desktop notices or toasts, or a channel failing, MUST leave the text signal of the same event unchanged. Colour or sound alone never carries a state: every state has a text label | `docs/user/notifications.md` |
 
 ## Edge cases and errors
 

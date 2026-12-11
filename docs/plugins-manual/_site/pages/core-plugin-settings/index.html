@@ -687,7 +687,7 @@
 </tr>
 </tbody>
 </table>
-<p>The table order is the rail order, equal to <code>src/docs/settings.md</code>. Plugin tabs follow after About and Setup. The labels are the baseline labels; the high-risk marking of the API tab is a notice row inside the tab, not part of the label.</p>
+<p>The table order is the rail order, equal to <code>docs/user/settings.md</code>. Plugin tabs follow after About and Setup. The labels are the baseline labels; the high-risk marking of the API tab is a notice row inside the tab, not part of the label.</p>
 <h3 id="guided-setup-and-per-option-help">Guided setup and per-option help</h3>
 <p>The Settings plugin owns the guided setup (<code>ilium --onboarding</code>) as one flow. Each step is a section owned by the plugin that the step configures: the Voice step shows the voice demo of the <a href="/pages/core-plugin-voice/">voice</a> plugin, and the AI step calls the <a href="/pages/core-plugin-inference/">inference</a> plugin. The setup keeps its own state until the user finishes, and automatic AI stays off until then. The per-option help (the topics of <code>settings_help/catalog/topics.json</code>, about 110 topics) belongs to <a href="/pages/core-plugin-keys-and-help/">keys and help</a>. Each owner plugin contributes the topics of its own rows through the <code>help</code> contribution, and the Settings screen shows them next to the row. [COR-011]</p>
 <h3 id="manifest">Manifest</h3>

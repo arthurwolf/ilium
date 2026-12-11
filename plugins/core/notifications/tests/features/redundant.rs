@@ -1,6 +1,6 @@
 //! F-049 rule 1, skip redundant outcomes: task alerts are skipped while the agent in that pane is
 //! idle, finished-unread or parked; panes with no agent are never skipped
-//! (src/docs/notifications.md "How task alerts are merged or skipped").
+//! (docs/user/notifications.md "How task alerts are merged or skipped").
 
 use ilium_plugin_sdk::types::AgentActivity;
 use serde_json::json;

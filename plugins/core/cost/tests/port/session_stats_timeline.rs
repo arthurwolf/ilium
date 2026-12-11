@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/session_stats_timeline.rs: the work ribbon and the time-scale windows.
+//! Twins of src/ilium-client/src/session_stats_timeline.rs: the work ribbon and the time-scale windows.
 //!
 //! Ops `timeline.work-ribbon` (`{stats:{kinds:[[ms,kind]], spans:[{start_ms,end_ms,outcome}], last_ms}, from,
 //! to, columns}` -> `{cells:[{kind,progress_running}|null], outcomes:[outcome|null], has_data,
@@ -19,7 +19,7 @@ fn stats(kinds: Value, spans: Value, last_ms: i64) -> Value {
     json!({ "kinds": kinds, "spans": spans, "last_ms": last_ms })
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_timeline.rs::failure_outranks_success_in_one_column_and_cleared_runs_show_no_icon
+/// REQ: PORT:src/ilium-client/src/session_stats_timeline.rs::failure_outranks_success_in_one_column_and_cleared_runs_show_no_icon
 #[test]
 fn port_session_stats_timeline_failure_outranks_success_in_one_column_and_cleared_runs_show_no_icon(
 ) {
@@ -33,7 +33,7 @@ fn port_session_stats_timeline_failure_outranks_success_in_one_column_and_cleare
     assert!(reply["outcomes"][3].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_timeline.rs::open_progress_runs_to_the_end_and_empty_input_is_safe
+/// REQ: PORT:src/ilium-client/src/session_stats_timeline.rs::open_progress_runs_to_the_end_and_empty_input_is_safe
 #[test]
 fn port_session_stats_timeline_open_progress_runs_to_the_end_and_empty_input_is_safe() {
     let spans = json!([{ "start_ms": 50, "end_ms": null, "outcome": "running" }]);
@@ -49,7 +49,7 @@ fn port_session_stats_timeline_open_progress_runs_to_the_end_and_empty_input_is_
     assert_eq!(ribbon(open, 0, 100, 0)["cells"], json!([]));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_timeline.rs::ribbon_columns_take_the_dominant_state_and_flag_running_progress
+/// REQ: PORT:src/ilium-client/src/session_stats_timeline.rs::ribbon_columns_take_the_dominant_state_and_flag_running_progress
 #[test]
 fn port_session_stats_timeline_ribbon_columns_take_the_dominant_state_and_flag_running_progress() {
     let spans = json!([{ "start_ms": 40, "end_ms": 79, "outcome": "success" }]);
@@ -88,7 +88,7 @@ fn port_session_stats_timeline_ribbon_columns_take_the_dominant_state_and_flag_r
     assert_eq!(reply["kinds_present"], json!(["idle", "model", "shell"]));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_timeline.rs::scale_windows_end_at_the_last_event_and_never_precede_the_first
+/// REQ: PORT:src/ilium-client/src/session_stats_timeline.rs::scale_windows_end_at_the_last_event_and_never_precede_the_first
 #[test]
 fn port_session_stats_timeline_scale_windows_end_at_the_last_event_and_never_precede_the_first() {
     let window = |stats: Value, scale: &str| {

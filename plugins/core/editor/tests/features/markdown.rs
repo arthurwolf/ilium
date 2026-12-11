@@ -1,4 +1,4 @@
-//! Markdown source and rendered views (F-021, src/docs/editors-and-boards.md "Markdown: Source and
+//! Markdown source and rendered views (F-021, docs/user/editors-and-boards.md "Markdown: Source and
 //! Rendered views", core-plugin-editor.md "Markdown rendered view").
 
 use crate::fixtures::{nodes_where, NOTES_MD};

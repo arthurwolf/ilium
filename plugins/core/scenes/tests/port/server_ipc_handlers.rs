@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-server/src/ipc/handlers.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-server/src/ipc/handlers.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-server/src/ipc/handlers.rs::durability_barrier_writes_even_after_background_writer_claims_dirty_flag
+/// REQ: PORT:src/ilium-server/src/ipc/handlers.rs::durability_barrier_writes_even_after_background_writer_claims_dirty_flag
 #[test]
 fn port_durability_barrier_writes_even_after_background_writer_claims_dirty_flag() {
     let mut scene = fake_scene("waves", 24, 12);

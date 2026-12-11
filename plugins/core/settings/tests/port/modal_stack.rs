@@ -1,4 +1,4 @@
-//! Twins of the modal and paste tests of `ilium-client/src/keys.rs` that concern settings dialogs: the
+//! Twins of the modal and paste tests of `src/ilium-client/src/keys.rs` that concern settings dialogs: the
 //! stack of dialogs over a settings tab, atomic paste into a text row, and late completions of dismissed
 //! dialogs. A paste reaches a row as one `changed` text action; a dialog is a `ViewTarget::Popup`.
 
@@ -15,7 +15,7 @@ fn open_row(host: &mut ilium_plugin_sdk::testing::FakeHost, tab_id: &str, key: &
     host.settle();
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::atomic_paste_reuses_existing_character_input_for_text_prompt_modes
+/// REQ: PORT:src/ilium-client/src/keys.rs::atomic_paste_reuses_existing_character_input_for_text_prompt_modes
 #[test]
 fn port_001_atomic_paste_reuses_existing_character_input_for_text_prompt_modes() {
     let mut host = client_host();
@@ -38,7 +38,7 @@ fn port_001_atomic_paste_reuses_existing_character_input_for_text_prompt_modes()
     );
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::modal_stack_restores_arbitrary_depth_in_last_opened_first_closed_order
+/// REQ: PORT:src/ilium-client/src/keys.rs::modal_stack_restores_arbitrary_depth_in_last_opened_first_closed_order
 #[test]
 fn port_002_modal_stack_restores_arbitrary_depth_in_last_opened_first_closed_order() {
     let mut host = client_host();
@@ -71,7 +71,7 @@ fn port_002_modal_stack_restores_arbitrary_depth_in_last_opened_first_closed_ord
     assert_eq!(host.popups().len(), 0);
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::escaped_reopened_and_covered_dialogs_reject_old_dismissal
+/// REQ: PORT:src/ilium-client/src/keys.rs::escaped_reopened_and_covered_dialogs_reject_old_dismissal
 #[test]
 fn port_003_escaped_reopened_and_covered_dialogs_reject_old_dismissal() {
     let mut host = client_host();
@@ -110,7 +110,7 @@ fn port_003_escaped_reopened_and_covered_dialogs_reject_old_dismissal() {
     assert_eq!(host.popups().len(), 2);
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::stale_success_preserves_newer_error_after_edit_away_and_back
+/// REQ: PORT:src/ilium-client/src/keys.rs::stale_success_preserves_newer_error_after_edit_away_and_back
 #[test]
 fn port_004_stale_success_preserves_newer_error_after_edit_away_and_back() {
     let mut host = client_host();

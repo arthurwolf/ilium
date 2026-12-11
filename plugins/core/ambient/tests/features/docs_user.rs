@@ -1,5 +1,5 @@
 //! The shared look, shared dithering and display controls, playback and semantic animation as the
-//! user documentation (src/docs/animations.md) states them. The plugin must reproduce them (F-093,
+//! user documentation (docs/user/animations.md) states them. The plugin must reproduce them (F-093,
 //! F-094, F-103); these tests pin the numbers the controls must offer.
 
 use crate::common::*;

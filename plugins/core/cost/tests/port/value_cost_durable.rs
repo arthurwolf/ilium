@@ -1,4 +1,4 @@
-//! Twin of the cost Budget `*` dialog test of ilium-client/src/keys.rs: a failed durable save keeps the exact
+//! Twin of the cost Budget `*` dialog test of src/ilium-client/src/keys.rs: a failed durable save keeps the exact
 //! number, and a retry after the repair writes it. The dialog becomes the `budget` row of the Cost settings
 //! page (assumed action key `budget`, Changed with a number) and the failure an injected `kernel-settings.write`.
 
@@ -9,7 +9,7 @@ use ilium_plugin_sdk::testing::FakeHost;
 use ilium_plugin_sdk::types::{ActionKind, ActionValue, ErrorCode, PluginError, ViewTarget};
 use serde_json::json;
 
-/// REQ: F-040, PORT:ilium-client/src/keys.rs::cost_star_retains_exact_number_after_disk_failure_then_retries_durably
+/// REQ: F-040, PORT:src/ilium-client/src/keys.rs::cost_star_retains_exact_number_after_disk_failure_then_retries_durably
 #[test]
 fn port_value_cost_star_retains_the_exact_number_after_a_disk_failure_then_retries_durably() {
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("manifest.json");

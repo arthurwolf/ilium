@@ -1,5 +1,5 @@
-//! Twins of `ilium/src/broadcast.rs`, driven through `ilium broadcast`
-//! (src/docs/cli-reference.md, "ilium broadcast").
+//! Twins of `src/ilium/src/broadcast.rs`, driven through `ilium broadcast`
+//! (docs/user/cli-reference.md, "ilium broadcast").
 
 use ilium_plugin_sdk::testing::FakeHost;
 use ilium_plugin_sdk::types::AgentActivity;
@@ -36,7 +36,7 @@ fn outcomes(all: &[Value]) -> Vec<(u64, String)> {
     found
 }
 
-/// REQ: PORT:ilium/src/broadcast.rs::message_words_join_and_stdin_and_line_endings_normalise
+/// REQ: PORT:src/ilium/src/broadcast.rs::message_words_join_and_stdin_and_line_endings_normalise
 #[test]
 fn broadcast_message_words_join_and_stdin_and_line_endings_normalise() {
     let (mut host, _, _) = fleet();
@@ -62,7 +62,7 @@ fn broadcast_message_words_join_and_stdin_and_line_endings_normalise() {
     );
 }
 
-/// REQ: PORT:ilium/src/broadcast.rs::a_message_or_file_is_required_and_selection_flags_parse
+/// REQ: PORT:src/ilium/src/broadcast.rs::a_message_or_file_is_required_and_selection_flags_parse
 #[test]
 fn broadcast_a_message_or_file_is_required_and_selection_flags_parse() {
     let (mut host, _, _) = fleet();
@@ -93,7 +93,7 @@ fn broadcast_a_message_or_file_is_required_and_selection_flags_parse() {
     assert_ne!(exit, Some(2), "the documented selection flags must parse");
 }
 
-/// REQ: PORT:ilium/src/broadcast.rs::when_idle_queues_only_for_busy_agents
+/// REQ: PORT:src/ilium/src/broadcast.rs::when_idle_queues_only_for_busy_agents
 #[test]
 fn broadcast_when_idle_queues_only_for_busy_agents() {
     let (mut host, working, idle) = fleet();
@@ -106,7 +106,7 @@ fn broadcast_when_idle_queues_only_for_busy_agents() {
     assert_eq!(outcomes(&records(&stdout)), expected);
 }
 
-/// REQ: PORT:ilium/src/broadcast.rs::tally_counts_skips_apart_from_recipients
+/// REQ: PORT:src/ilium/src/broadcast.rs::tally_counts_skips_apart_from_recipients
 #[test]
 fn broadcast_tally_counts_skips_apart_from_recipients() {
     let (mut host, working, _) = fleet();

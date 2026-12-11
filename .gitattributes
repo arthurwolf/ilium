@@ -1,8 +1,8 @@
 # Byte-exact inputs: template and fixture hashes, and the POSIX installer, must
 # not gain CRLF on Windows checkouts (core.autocrlf), or their SHA-256 pins fail.
 *.hbs text eol=lf
-ilium-prompts/tests/fixtures/** text eol=lf
-ilium-session-convert/tests/fixtures/** text eol=lf
+src/ilium-prompts/tests/fixtures/** text eol=lf
+src/ilium-session-convert/tests/fixtures/** text eol=lf
 *.sh text eol=lf
 # Release registers and retained licence notices are hashed byte for byte.
 release/** text eol=lf

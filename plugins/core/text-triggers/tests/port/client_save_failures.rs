@@ -1,4 +1,4 @@
-//! Twins of the text trigger save tests of ilium-client/src/keys.rs: a failed durable save keeps the edit
+//! Twins of the text trigger save tests of src/ilium-client/src/keys.rs: a failed durable save keeps the edit
 //! and the stored table, a retry keeps the rule id, and a save never overwrites unrelated rules changed on disk.
 //! Assumed row key `reply-N` (Changed, text) beside the documented `delay-N`; see API_GAPS.md.
 
@@ -19,7 +19,7 @@ fn refuse_next_settings_write(host: &mut ilium_plugin_sdk::testing::FakeHost) {
     );
 }
 
-/// REQ: F-007, PORT:ilium-client/src/keys.rs::text_trigger_disk_save_failure_keeps_draft_and_durable_bytes
+/// REQ: F-007, PORT:src/ilium-client/src/keys.rs::text_trigger_disk_save_failure_keeps_draft_and_durable_bytes
 #[test]
 fn port_010_disk_save_failure_keeps_the_stored_table_and_sends_no_request() {
     let mut host = client_host();
@@ -43,7 +43,7 @@ fn port_010_disk_save_failure_keeps_the_stored_table_and_sends_no_request() {
     assert!(notice.contains("save"), "{notice}");
 }
 
-/// REQ: F-007, PORT:ilium-client/src/keys.rs::text_trigger_failed_save_is_painted_and_retry_keeps_the_draft_identity
+/// REQ: F-007, PORT:src/ilium-client/src/keys.rs::text_trigger_failed_save_is_painted_and_retry_keeps_the_draft_identity
 #[test]
 fn port_011_failed_save_is_painted_and_the_retry_keeps_the_rule_identity() {
     let mut host = client_host();
@@ -76,7 +76,7 @@ fn port_011_failed_save_is_painted_and_the_retry_keeps_the_rule_identity() {
     assert_eq!(table["patterns"], json!(["a"]));
 }
 
-/// REQ: F-007, PORT:ilium-client/src/keys.rs::editing_one_rule_preserves_unrelated_concurrent_changes_and_additions
+/// REQ: F-007, PORT:src/ilium-client/src/keys.rs::editing_one_rule_preserves_unrelated_concurrent_changes_and_additions
 #[test]
 fn port_012_editing_one_rule_preserves_unrelated_concurrent_changes_and_additions() {
     let mut host = client_host();

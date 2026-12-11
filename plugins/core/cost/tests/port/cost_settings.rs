@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/cost_settings.rs: the cost settings model, its rows, ladders and TOML form.
+//! Twins of src/ilium-client/src/cost_settings.rs: the cost settings model, its rows, ladders and TOML form.
 //!
 //! `settings.apply` takes `{settings:{...overrides}, actions:[...]}` where an action is
 //! `{adjust:{row,direction}}`, `{set_number:{row,text}}`, `{sanitize:true}` or `{set:{field:value}}`; the reply
@@ -28,7 +28,7 @@ fn is_err(result: &Value) -> bool {
     result.get("err").is_some()
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::always_visible_options_show_without_hover
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::always_visible_options_show_without_hover
 #[test]
 fn port_cost_settings_always_visible_options_show_without_hover() {
     let reply = apply(
@@ -43,7 +43,7 @@ fn port_cost_settings_always_visible_options_show_without_hover() {
     assert_eq!(reply["probes"][0], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::bad_quota_values_are_repaired
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::bad_quota_values_are_repaired
 #[test]
 fn port_cost_settings_bad_quota_values_are_repaired() {
     let reply = apply(
@@ -62,7 +62,7 @@ fn port_cost_settings_bad_quota_values_are_repaired() {
     assert_eq!(reply["settings"]["quota_budget_percent"], json!(10.0));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::defaults_show_only_the_meter_and_only_on_hover
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::defaults_show_only_the_meter_and_only_on_hover
 #[test]
 fn port_cost_settings_defaults_show_only_the_meter_and_only_on_hover() {
     let reply = apply(json!({}), json!([]));
@@ -80,7 +80,7 @@ fn port_cost_settings_defaults_show_only_the_meter_and_only_on_hover() {
     assert_eq!(reply["shown"]["level_glyph"]["hovered"], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::direct_numbers_accept_valid_intermediates_without_ladder_quantization
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::direct_numbers_accept_valid_intermediates_without_ladder_quantization
 #[test]
 fn port_cost_settings_direct_numbers_accept_valid_intermediates_without_ladder_quantization() {
     let reply = apply(
@@ -102,7 +102,7 @@ fn port_cost_settings_direct_numbers_accept_valid_intermediates_without_ladder_q
     assert_eq!(settings["budget_usd"], json!(17.125));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::direct_sparkline_window_preserves_native_duration_entry_and_rejects_invalid_drafts
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::direct_sparkline_window_preserves_native_duration_entry_and_rejects_invalid_drafts
 #[test]
 fn port_cost_settings_direct_sparkline_window_preserves_native_duration_entry_and_rejects_invalid_drafts(
 ) {
@@ -151,14 +151,14 @@ fn all_row_help_ids() -> Vec<String> {
     ids.into_iter().collect()
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::every_row_has_a_distinct_catalogued_help_id
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::every_row_has_a_distinct_catalogued_help_id
 #[test]
 fn port_cost_settings_every_row_has_a_distinct_catalogued_help_id() {
     // COST-01 through COST-23.
     assert_eq!(all_row_help_ids().len(), 23);
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::every_row_has_a_distinct_or_shared_help_id_in_range
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::every_row_has_a_distinct_or_shared_help_id_in_range
 #[test]
 fn port_cost_settings_every_row_has_a_distinct_or_shared_help_id_in_range() {
     for id in all_row_help_ids() {
@@ -170,7 +170,7 @@ fn port_cost_settings_every_row_has_a_distinct_or_shared_help_id_in_range() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::invalid_direct_number_never_changes_settings
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::invalid_direct_number_never_changes_settings
 #[test]
 fn port_cost_settings_invalid_direct_number_never_changes_settings() {
     for (row, text) in [
@@ -191,7 +191,7 @@ fn port_cost_settings_invalid_direct_number_never_changes_settings() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::numeric_ladders_preserve_endpoints_and_values_outside_presets
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::numeric_ladders_preserve_endpoints_and_values_outside_presets
 #[test]
 fn port_cost_settings_numeric_ladders_preserve_endpoints_and_values_outside_presets() {
     let step = |ladder: &str, current: Value, direction: i64| {
@@ -219,7 +219,7 @@ fn port_cost_settings_numeric_ladders_preserve_endpoints_and_values_outside_pres
     assert_eq!(step("empty", json!(7), 1), json!(7));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::presets_wrap_and_custom_cuts_snap
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::presets_wrap_and_custom_cuts_snap
 #[test]
 fn port_cost_settings_presets_wrap_and_custom_cuts_snap() {
     let run = |settings: Value, direction: i64| {
@@ -254,7 +254,7 @@ fn port_cost_settings_presets_wrap_and_custom_cuts_snap() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::quota_metric_adds_its_window_row_and_keeps_dollar_values_apart
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::quota_metric_adds_its_window_row_and_keeps_dollar_values_apart
 #[test]
 fn port_cost_settings_quota_metric_adds_its_window_row_and_keeps_dollar_values_apart() {
     let dollars = client("settings.rows", json!({ "settings": {} }));
@@ -328,7 +328,7 @@ fn port_cost_settings_quota_metric_adds_its_window_row_and_keeps_dollar_values_a
         .contains(&json!("quota_window")));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::rows_follow_the_selected_calibration
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::rows_follow_the_selected_calibration
 #[test]
 fn port_cost_settings_rows_follow_the_selected_calibration() {
     let rows_with = |calibration: &str| -> Vec<Value> {
@@ -350,7 +350,7 @@ fn port_cost_settings_rows_follow_the_selected_calibration() {
     assert_eq!(rows_with("peer_relative").len(), 1 + 1 + 16 + 3);
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::sanitizing_repairs_hand_edited_nonsense
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::sanitizing_repairs_hand_edited_nonsense
 #[test]
 fn port_cost_settings_sanitizing_repairs_hand_edited_nonsense() {
     let reply = apply(
@@ -373,7 +373,7 @@ fn port_cost_settings_sanitizing_repairs_hand_edited_nonsense() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::sparkline_cells_are_clamped
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::sparkline_cells_are_clamped
 #[test]
 fn port_cost_settings_sparkline_cells_are_clamped() {
     let range = apply(json!({}), json!([]))["sparkline_cell_range"].clone();
@@ -389,7 +389,7 @@ fn port_cost_settings_sparkline_cells_are_clamped() {
     assert_eq!(low["results"][0], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::sparkline_window_steps_through_the_ladder_and_snaps_custom_values
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::sparkline_window_steps_through_the_ladder_and_snaps_custom_values
 #[test]
 fn port_cost_settings_sparkline_window_steps_through_the_ladder_and_snaps_custom_values() {
     let up = apply(json!({}), json!([adjust("sparkline_window", 1)]));
@@ -418,7 +418,7 @@ fn port_cost_settings_sparkline_window_steps_through_the_ladder_and_snaps_custom
     assert_eq!(top["settings"]["sparkline_window_minutes"], json!(43_200));
 }
 
-/// REQ: PORT:ilium-client/src/cost_settings.rs::toml_round_trip_keeps_nested_options_and_accepts_partial_files
+/// REQ: PORT:src/ilium-client/src/cost_settings.rs::toml_round_trip_keeps_nested_options_and_accepts_partial_files
 #[test]
 fn port_cost_settings_toml_round_trip_keeps_nested_options_and_accepts_partial_files() {
     let reply = apply(

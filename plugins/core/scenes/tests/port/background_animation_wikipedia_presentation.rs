@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/wikipedia/presentation.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/wikipedia/presentation.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/presentation.rs::layout_admission_refusal_keeps_the_last_good_article_frame_visible
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/presentation.rs::layout_admission_refusal_keeps_the_last_good_article_frame_visible
 #[test]
 fn port_layout_admission_refusal_keeps_the_last_good_article_frame_visible() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -30,7 +30,7 @@ fn port_layout_admission_refusal_keeps_the_last_good_article_frame_visible() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/presentation.rs::layout_result_keeps_its_storage_charge_after_worker_publication
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/presentation.rs::layout_result_keeps_its_storage_charge_after_worker_publication
 #[test]
 fn port_layout_result_keeps_its_storage_charge_after_worker_publication() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -59,7 +59,7 @@ fn port_layout_result_keeps_its_storage_charge_after_worker_publication() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/presentation.rs::layout_worker_refusal_does_not_spawn_or_claim_the_active_slot
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/presentation.rs::layout_worker_refusal_does_not_spawn_or_claim_the_active_slot
 #[test]
 fn port_layout_worker_refusal_does_not_spawn_or_claim_the_active_slot() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -88,7 +88,7 @@ fn port_layout_worker_refusal_does_not_spawn_or_claim_the_active_slot() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/presentation.rs::preparation_and_failures_precede_long_source_provenance
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/presentation.rs::preparation_and_failures_precede_long_source_provenance
 #[test]
 fn port_preparation_and_failures_precede_long_source_provenance() {
     for id in MANIFEST_SCENES {

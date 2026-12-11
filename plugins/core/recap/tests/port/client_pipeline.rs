@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/recap/pipeline_tests.rs: the whole recap run, pane by pane.
+//! Twins of src/ilium-client/src/recap/pipeline_tests.rs: the whole recap run, pane by pane.
 
 use serde_json::json;
 
@@ -7,7 +7,7 @@ use ilium_plugin_sdk::types::{ErrorCode, PluginError};
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::goal_is_extracted_from_evidence_and_text_is_validated
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::goal_is_extracted_from_evidence_and_text_is_validated
 #[test]
 fn port_pipeline_goal_is_extracted_from_evidence_and_text_is_validated() {
     let goals = [("ship recap".to_string(), "done")];
@@ -25,7 +25,7 @@ fn port_pipeline_goal_is_extracted_from_evidence_and_text_is_validated() {
     assert_eq!(record["short"]["rejected_pointers"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::secrets_never_reach_the_prompt
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::secrets_never_reach_the_prompt
 #[test]
 fn port_pipeline_secrets_never_reach_the_prompt() {
     let (mut host, _, _) = start_shell_run(&[
@@ -38,7 +38,7 @@ fn port_pipeline_secrets_never_reach_the_prompt() {
     assert!(!text.contains("hunter2hunter2"));
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::malformed_answer_is_a_labelled_per_pane_failure
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::malformed_answer_is_a_labelled_per_pane_failure
 #[test]
 fn port_pipeline_malformed_answer_is_a_labelled_per_pane_failure() {
     let (mut host, _, invocation) = start_shell_run(&["$ ls"]);
@@ -54,7 +54,7 @@ fn port_pipeline_malformed_answer_is_a_labelled_per_pane_failure() {
     assert_eq!(summary(&records)["failed"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::provider_failure_on_one_pane_keeps_the_other_pane_text
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::provider_failure_on_one_pane_keeps_the_other_pane_text
 #[test]
 fn port_pipeline_provider_failure_on_one_pane_keeps_the_other_pane_text() {
     let mut host = activated_server();
@@ -91,7 +91,7 @@ fn port_pipeline_provider_failure_on_one_pane_keeps_the_other_pane_text() {
     assert_eq!(summary(&records)["failed"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::cancellation_before_start_returns_labelled_partial_results
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::cancellation_before_start_returns_labelled_partial_results
 #[test]
 fn port_pipeline_cancellation_before_start_returns_labelled_partial_results() {
     let mut host = activated_server();
@@ -108,7 +108,7 @@ fn port_pipeline_cancellation_before_start_returns_labelled_partial_results() {
     assert!(record["failure"].as_str().unwrap().contains("cancelled"));
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::session_change_during_inference_drops_text_as_stale
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::session_change_during_inference_drops_text_as_stale
 #[test]
 fn port_pipeline_session_change_during_inference_drops_text_as_stale() {
     let (mut host, pane, invocation) = start_agent_run(&["user: work"]);
@@ -119,7 +119,7 @@ fn port_pipeline_session_change_during_inference_drops_text_as_stale() {
     assert!(record["short"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::final_fence_drops_text_when_session_changed_after_inference
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::final_fence_drops_text_when_session_changed_after_inference
 #[test]
 fn port_pipeline_final_fence_drops_text_when_the_pane_changed_after_inference() {
     let (mut host, pane, invocation) = start_shell_run(&["$ ls"]);
@@ -135,7 +135,7 @@ fn port_pipeline_final_fence_drops_text_when_the_pane_changed_after_inference() 
     );
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::vanished_pane_is_stale_not_summarized
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::vanished_pane_is_stale_not_summarized
 #[test]
 fn port_pipeline_vanished_pane_is_stale_not_summarized() {
     let (mut host, pane, invocation) = start_shell_run(&["$ ls"]);
@@ -145,7 +145,7 @@ fn port_pipeline_vanished_pane_is_stale_not_summarized() {
     assert_eq!(summary(&records)["stale"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::cache_reuses_summarized_text_for_unchanged_evidence_only
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::cache_reuses_summarized_text_for_unchanged_evidence_only
 #[test]
 fn port_pipeline_cache_reuses_summarized_text_for_unchanged_evidence_only() {
     let (mut host, pane, invocation) = start_shell_run(&["a"]);
@@ -164,7 +164,7 @@ fn port_pipeline_cache_reuses_summarized_text_for_unchanged_evidence_only() {
     assert_eq!(host.jobs().list().len(), 1, "changed evidence starts a job");
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::agent_without_verified_transcript_is_unavailable_and_never_calls_the_model
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::agent_without_verified_transcript_is_unavailable_and_never_calls_the_model
 #[test]
 fn port_pipeline_agent_without_verified_transcript_is_unavailable_and_never_calls_the_model() {
     let mut host = activated_server();
@@ -180,7 +180,7 @@ fn port_pipeline_agent_without_verified_transcript_is_unavailable_and_never_call
         .contains("screen text is not used"));
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::empty_shell_screen_is_idle_and_skips_the_model
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::empty_shell_screen_is_idle_and_skips_the_model
 #[test]
 fn port_pipeline_empty_shell_screen_is_idle_and_skips_the_model() {
     let (mut host, _, invocation) = start_shell_run(&["", "   "]);
@@ -190,7 +190,7 @@ fn port_pipeline_empty_shell_screen_is_idle_and_skips_the_model() {
     assert_eq!(summary(&records)["idle"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::unavailable_shell_screen_is_unavailable_and_skips_the_model
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::unavailable_shell_screen_is_unavailable_and_skips_the_model
 #[test]
 fn port_pipeline_unavailable_shell_screen_is_unavailable_and_skips_the_model() {
     let mut host = activated_server();
@@ -203,7 +203,7 @@ fn port_pipeline_unavailable_shell_screen_is_unavailable_and_skips_the_model() {
     assert_eq!(first_recap(&records)["state"], "unavailable");
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::permission_denied_gives_one_denied_record_per_pane_without_inference
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::permission_denied_gives_one_denied_record_per_pane_without_inference
 #[test]
 fn port_pipeline_permission_denied_gives_one_denied_record_per_pane_without_inference() {
     let mut host = activated_server();
@@ -227,7 +227,7 @@ fn port_pipeline_permission_denied_gives_one_denied_record_per_pane_without_infe
     );
 }
 
-/// REQ: PORT:ilium-client/src/recap/pipeline_tests.rs::protected_project_directory_is_denied_without_reading
+/// REQ: PORT:src/ilium-client/src/recap/pipeline_tests.rs::protected_project_directory_is_denied_without_reading
 #[test]
 fn port_pipeline_protected_project_directory_is_denied_without_reading() {
     let mut host = activated_server();

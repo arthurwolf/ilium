@@ -1,4 +1,4 @@
-//! Twins of `ilium-client/src/voice_preparation.rs`. The monolith prepared the realtime session context on a
+//! Twins of `src/ilium-client/src/voice_preparation.rs`. The monolith prepared the realtime session context on a
 //! native worker with an explicit byte bank; the plugin observes the same behaviour as: the system prompt the
 //! realtime session is built with, the transcription/relay jobs it starts and the captures it opens.
 //! See API_GAPS_svc01.md (items 12 to 16).
@@ -25,7 +25,7 @@ fn press_and_release(host: &mut FakeHost) {
     host.settle();
 }
 
-/// REQ: PORT:ilium-client/src/voice_preparation.rs::actual_cpu_prepares_original_context_and_source_survives_controller_drop
+/// REQ: PORT:src/ilium-client/src/voice_preparation.rs::actual_cpu_prepares_original_context_and_source_survives_controller_drop
 #[test]
 fn port_024_the_prepared_context_carries_the_original_prompt() {
     let mut host = enabled_client("push_to_talk");
@@ -48,7 +48,7 @@ fn port_024_the_prepared_context_carries_the_original_prompt() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/voice_preparation.rs::busy_bank_retries_exact_capture_without_recloning_settings_or_recharging_source
+/// REQ: PORT:src/ilium-client/src/voice_preparation.rs::busy_bank_retries_exact_capture_without_recloning_settings_or_recharging_source
 #[test]
 fn port_025_a_busy_start_is_retried_with_the_same_capture_request() {
     let mut host = enabled_client("push_to_talk");
@@ -61,7 +61,7 @@ fn port_025_a_busy_start_is_retried_with_the_same_capture_request() {
     assert_eq!(host.audio().captures().len(), 1);
 }
 
-/// REQ: PORT:ilium-client/src/voice_preparation.rs::cancel_disposes_stale_preparation_without_publishing_or_actor_start
+/// REQ: PORT:src/ilium-client/src/voice_preparation.rs::cancel_disposes_stale_preparation_without_publishing_or_actor_start
 #[test]
 fn port_026_cancelling_before_the_result_publishes_nothing() {
     let mut host = enabled_client("push_to_talk");
@@ -76,7 +76,7 @@ fn port_026_cancelling_before_the_result_publishes_nothing() {
     assert_eq!(host.submitted().len(), 0);
 }
 
-/// REQ: PORT:ilium-client/src/voice_preparation.rs::deferred_actual_cpu_result_retries_same_original_then_stop_releases_source
+/// REQ: PORT:src/ilium-client/src/voice_preparation.rs::deferred_actual_cpu_result_retries_same_original_then_stop_releases_source
 #[test]
 fn port_027_a_deferred_result_is_retried_and_stopping_releases_the_capture() {
     let mut host = enabled_client("push_to_talk");
@@ -93,7 +93,7 @@ fn port_027_a_deferred_result_is_retried_and_stopping_releases_the_capture() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/voice_preparation.rs::newer_capture_fences_deferred_actual_cpu_original
+/// REQ: PORT:src/ilium-client/src/voice_preparation.rs::newer_capture_fences_deferred_actual_cpu_original
 #[test]
 fn port_028_a_newer_capture_fences_the_result_of_an_older_one() {
     let mut host = enabled_client("push_to_talk");
@@ -110,7 +110,7 @@ fn port_028_a_newer_capture_fences_the_result_of_an_older_one() {
     assert_eq!(host.realtime().typed_text(), ["newer words"]);
 }
 
-/// REQ: PORT:ilium-client/src/voice_preparation.rs::newer_startup_wins_and_audited_payload_is_ready_without_starting_provider
+/// REQ: PORT:src/ilium-client/src/voice_preparation.rs::newer_startup_wins_and_audited_payload_is_ready_without_starting_provider
 #[test]
 fn port_029_a_newer_start_wins_and_nothing_starts_before_the_audio_arrives() {
     let mut host = enabled_client("push_to_talk");

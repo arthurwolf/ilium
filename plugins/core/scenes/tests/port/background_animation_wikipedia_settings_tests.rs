@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-client/src/background_animation/wikipedia/settings_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/wikipedia/settings_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/settings_tests.rs::wiki_color_mode_and_greyscale_apply_to_images_and_text
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/settings_tests.rs::wiki_color_mode_and_greyscale_apply_to_images_and_text
 #[test]
 fn port_wiki_color_mode_and_greyscale_apply_to_images_and_text() {
     let mut scene = fake_scene("waves", 40, 10);
@@ -29,7 +29,7 @@ fn port_wiki_color_mode_and_greyscale_apply_to_images_and_text() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/settings_tests.rs::wikipedia_controls_round_trip_and_presets_keep_custom_sliders
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/settings_tests.rs::wikipedia_controls_round_trip_and_presets_keep_custom_sliders
 #[test]
 fn port_wikipedia_controls_round_trip_and_presets_keep_custom_sliders() {
     let mut scene = fake_scene("waves", 40, 10);
@@ -56,7 +56,7 @@ fn port_wikipedia_controls_round_trip_and_presets_keep_custom_sliders() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/wikipedia/settings_tests.rs::wikipedia_defaults_and_ranges_are_explicit
+/// REQ: PORT:src/ilium-client/src/background_animation/wikipedia/settings_tests.rs::wikipedia_defaults_and_ranges_are_explicit
 #[test]
 fn port_wikipedia_defaults_and_ranges_are_explicit() {
     for id in MANIFEST_SCENES {

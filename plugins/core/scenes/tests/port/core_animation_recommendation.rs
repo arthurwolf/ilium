@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-core/src/animation_recommendation.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-core/src/animation_recommendation.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-core/src/animation_recommendation.rs::accepted_plan_preserves_authored_names_splits_and_newer_activity
+/// REQ: PORT:src/ilium-core/src/animation_recommendation.rs::accepted_plan_preserves_authored_names_splits_and_newer_activity
 #[test]
 fn port_accepted_plan_preserves_authored_names_splits_and_newer_activity() {
     for id in MANIFEST_SCENES {
@@ -31,7 +31,7 @@ fn port_accepted_plan_preserves_authored_names_splits_and_newer_activity() {
     }
 }
 
-/// REQ: PORT:ilium-core/src/animation_recommendation.rs::changed_protected_order_is_rejected_atomically
+/// REQ: PORT:src/ilium-core/src/animation_recommendation.rs::changed_protected_order_is_rejected_atomically
 #[test]
 fn port_changed_protected_order_is_rejected_atomically() {
     for id in MANIFEST_SCENES {
@@ -60,7 +60,7 @@ fn port_changed_protected_order_is_rejected_atomically() {
     }
 }
 
-/// REQ: PORT:ilium-core/src/animation_recommendation.rs::exact_path_coverage_and_envelope_errors_are_atomic
+/// REQ: PORT:src/ilium-core/src/animation_recommendation.rs::exact_path_coverage_and_envelope_errors_are_atomic
 #[test]
 fn port_exact_path_coverage_and_envelope_errors_are_atomic() {
     for id in MANIFEST_SCENES {
@@ -89,7 +89,7 @@ fn port_exact_path_coverage_and_envelope_errors_are_atomic() {
     }
 }
 
-/// REQ: PORT:ilium-core/src/animation_recommendation.rs::generation_exhaustion_preserves_the_tree
+/// REQ: PORT:src/ilium-core/src/animation_recommendation.rs::generation_exhaustion_preserves_the_tree
 #[test]
 fn port_generation_exhaustion_preserves_the_tree() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -114,7 +114,7 @@ fn port_generation_exhaustion_preserves_the_tree() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-core/src/animation_recommendation.rs::saved_choice_identity_is_bounded_and_single_line
+/// REQ: PORT:src/ilium-core/src/animation_recommendation.rs::saved_choice_identity_is_bounded_and_single_line
 #[test]
 fn port_saved_choice_identity_is_bounded_and_single_line() {
     for id in MANIFEST_SCENES {
@@ -143,7 +143,7 @@ fn port_saved_choice_identity_is_bounded_and_single_line() {
     }
 }
 
-/// REQ: PORT:ilium-core/src/animation_recommendation.rs::stale_generation_and_undo_are_fenced
+/// REQ: PORT:src/ilium-core/src/animation_recommendation.rs::stale_generation_and_undo_are_fenced
 #[test]
 fn port_stale_generation_and_undo_are_fenced() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -168,7 +168,7 @@ fn port_stale_generation_and_undo_are_fenced() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-core/src/animation_recommendation.rs::untrusted_envelope_rejects_versions_recursive_kinds_and_duplicate_parameters
+/// REQ: PORT:src/ilium-core/src/animation_recommendation.rs::untrusted_envelope_rejects_versions_recursive_kinds_and_duplicate_parameters
 #[test]
 fn port_untrusted_envelope_rejects_versions_recursive_kinds_and_duplicate_parameters() {
     for id in MANIFEST_SCENES {

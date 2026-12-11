@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::conversation_ids_cannot_escape_the_observation_directory
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::conversation_ids_cannot_escape_the_observation_directory
 #[test]
 fn port_antigravity_model_statusline_conversation_ids_cannot_escape_the_observation_directory() {
     check(
@@ -28,7 +28,7 @@ fn port_antigravity_model_statusline_conversation_ids_cannot_escape_the_observat
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::disable_restores_dropped_fields_when_statusline_off_keeps_extra_metadata
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::disable_restores_dropped_fields_when_statusline_off_keeps_extra_metadata
 #[test]
 fn port_antigravity_model_statusline_disable_restores_dropped_fields_when_statusline_off_keeps_extra_metadata(
 ) {
@@ -40,7 +40,7 @@ fn port_antigravity_model_statusline_disable_restores_dropped_fields_when_status
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::disable_restores_enabled_saved_statusline_after_cli_normalizes_it
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::disable_restores_enabled_saved_statusline_after_cli_normalizes_it
 #[test]
 fn port_antigravity_model_statusline_disable_restores_enabled_saved_statusline_after_cli_normalizes_it(
 ) {
@@ -52,7 +52,7 @@ fn port_antigravity_model_statusline_disable_restores_enabled_saved_statusline_a
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::disable_restores_saved_fields_after_statusline_off_drops_them
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::disable_restores_saved_fields_after_statusline_off_drops_them
 #[test]
 fn port_antigravity_model_statusline_disable_restores_saved_fields_after_statusline_off_drops_them()
 {
@@ -64,7 +64,7 @@ fn port_antigravity_model_statusline_disable_restores_saved_fields_after_statusl
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::disable_restores_saved_statusline_json_after_live_command_switch
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::disable_restores_saved_statusline_json_after_live_command_switch
 #[test]
 fn port_antigravity_model_statusline_disable_restores_saved_statusline_json_after_live_command_switch(
 ) {
@@ -76,7 +76,7 @@ fn port_antigravity_model_statusline_disable_restores_saved_statusline_json_afte
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::disabling_capture_preserves_statusline_changes_made_by_the_user
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::disabling_capture_preserves_statusline_changes_made_by_the_user
 #[test]
 fn port_antigravity_model_statusline_disabling_capture_preserves_statusline_changes_made_by_the_user(
 ) {
@@ -88,7 +88,7 @@ fn port_antigravity_model_statusline_disabling_capture_preserves_statusline_chan
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::live_statusline_actions_preserve_enabled_prior_commands_without_reactivating_disabled_ones
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::live_statusline_actions_preserve_enabled_prior_commands_without_reactivating_disabled_ones
 #[test]
 fn port_antigravity_model_statusline_live_statusline_actions_preserve_enabled_prior_commands_without_reactivating_disabled_ones(
 ) {
@@ -100,7 +100,7 @@ fn port_antigravity_model_statusline_live_statusline_actions_preserve_enabled_pr
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::observations_are_scoped_to_conversation_and_project
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::observations_are_scoped_to_conversation_and_project
 #[test]
 fn port_antigravity_model_statusline_observations_are_scoped_to_conversation_and_project() {
     check(
@@ -111,7 +111,7 @@ fn port_antigravity_model_statusline_observations_are_scoped_to_conversation_and
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::old_observation_is_rejected_after_model_icons_are_disabled_and_reenabled
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::old_observation_is_rejected_after_model_icons_are_disabled_and_reenabled
 #[test]
 fn port_antigravity_model_statusline_old_observation_is_rejected_after_model_icons_are_disabled_and_reenabled(
 ) {
@@ -123,7 +123,7 @@ fn port_antigravity_model_statusline_old_observation_is_rejected_after_model_ico
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::statusline_configuration_chains_and_restores_an_existing_command
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::statusline_configuration_chains_and_restores_an_existing_command
 #[test]
 fn port_antigravity_model_statusline_statusline_configuration_chains_and_restores_an_existing_command(
 ) {
@@ -135,7 +135,7 @@ fn port_antigravity_model_statusline_statusline_configuration_chains_and_restore
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::statusline_configuration_restores_previously_disabled_command_byte_for_byte
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::statusline_configuration_restores_previously_disabled_command_byte_for_byte
 #[test]
 fn port_antigravity_model_statusline_statusline_configuration_restores_previously_disabled_command_byte_for_byte(
 ) {
@@ -147,7 +147,7 @@ fn port_antigravity_model_statusline_statusline_configuration_restores_previousl
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::statusline_configuration_stacks_with_default_and_removes_its_own_key
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::statusline_configuration_stacks_with_default_and_removes_its_own_key
 #[test]
 fn port_antigravity_model_statusline_statusline_configuration_stacks_with_default_and_removes_its_own_key(
 ) {
@@ -159,7 +159,7 @@ fn port_antigravity_model_statusline_statusline_configuration_stacks_with_defaul
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::statusline_helper_does_not_capture_a_model_while_setting_is_disabled
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::statusline_helper_does_not_capture_a_model_while_setting_is_disabled
 #[test]
 fn port_antigravity_model_statusline_statusline_helper_does_not_capture_a_model_while_setting_is_disabled(
 ) {
@@ -171,7 +171,7 @@ fn port_antigravity_model_statusline_statusline_helper_does_not_capture_a_model_
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::statusline_payload_rejects_conflicting_session_aliases
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::statusline_payload_rejects_conflicting_session_aliases
 #[test]
 fn port_antigravity_model_statusline_statusline_payload_rejects_conflicting_session_aliases() {
     check(
@@ -182,7 +182,7 @@ fn port_antigravity_model_statusline_statusline_payload_rejects_conflicting_sess
     );
 }
 
-/// REQ: PORT:ilium-client/src/antigravity_model_statusline.rs::statusline_payload_retains_only_project_conversation_and_model
+/// REQ: PORT:src/ilium-client/src/antigravity_model_statusline.rs::statusline_payload_retains_only_project_conversation_and_model
 #[test]
 fn port_antigravity_model_statusline_statusline_payload_retains_only_project_conversation_and_model(
 ) {

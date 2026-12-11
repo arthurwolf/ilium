@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/cache.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/cache.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/cache.rs::hillside_and_kelp_wrap_with_an_ordinary_forward_frame_step
+/// REQ: PORT:src/ilium-client/src/background_animation/cache.rs::hillside_and_kelp_wrap_with_an_ordinary_forward_frame_step
 #[test]
 fn port_hillside_and_kelp_wrap_with_an_ordinary_forward_frame_step() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -30,7 +30,7 @@ fn port_hillside_and_kelp_wrap_with_an_ordinary_forward_frame_step() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/cache.rs::loop_cache_reports_worker_quota_that_can_never_fit
+/// REQ: PORT:src/ilium-client/src/background_animation/cache.rs::loop_cache_reports_worker_quota_that_can_never_fit
 #[test]
 fn port_loop_cache_reports_worker_quota_that_can_never_fit() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -59,7 +59,7 @@ fn port_loop_cache_reports_worker_quota_that_can_never_fit() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/cache.rs::loop_cache_waits_for_shared_admission_and_retains_frame_storage_credit
+/// REQ: PORT:src/ilium-client/src/background_animation/cache.rs::loop_cache_waits_for_shared_admission_and_retains_frame_storage_credit
 #[test]
 fn port_loop_cache_waits_for_shared_admission_and_retains_frame_storage_credit() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -88,7 +88,7 @@ fn port_loop_cache_waits_for_shared_admission_and_retains_frame_storage_credit()
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/cache.rs::oversized_cache_is_rejected_without_allocating_or_starting_a_worker
+/// REQ: PORT:src/ilium-client/src/background_animation/cache.rs::oversized_cache_is_rejected_without_allocating_or_starting_a_worker
 #[test]
 fn port_oversized_cache_is_rejected_without_allocating_or_starting_a_worker() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -117,7 +117,7 @@ fn port_oversized_cache_is_rejected_without_allocating_or_starting_a_worker() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/cache.rs::ready_playback_copies_without_rendering_and_accounts_allocations
+/// REQ: PORT:src/ilium-client/src/background_animation/cache.rs::ready_playback_copies_without_rendering_and_accounts_allocations
 #[test]
 fn port_ready_playback_copies_without_rendering_and_accounts_allocations() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -146,7 +146,7 @@ fn port_ready_playback_copies_without_rendering_and_accounts_allocations() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/cache.rs::replacement_generation_never_uses_stale_dimensions_or_settings
+/// REQ: PORT:src/ilium-client/src/background_animation/cache.rs::replacement_generation_never_uses_stale_dimensions_or_settings
 #[test]
 fn port_replacement_generation_never_uses_stale_dimensions_or_settings() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -175,7 +175,7 @@ fn port_replacement_generation_never_uses_stale_dimensions_or_settings() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/cache.rs::returning_to_native_scene_reuses_cache_after_plugin_selection
+/// REQ: PORT:src/ilium-client/src/background_animation/cache.rs::returning_to_native_scene_reuses_cache_after_plugin_selection
 #[test]
 fn port_returning_to_native_scene_reuses_cache_after_plugin_selection() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -204,7 +204,7 @@ fn port_returning_to_native_scene_reuses_cache_after_plugin_selection() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/cache.rs::starting_and_cancelling_long_caches_does_not_render_or_join_on_the_caller
+/// REQ: PORT:src/ilium-client/src/background_animation/cache.rs::starting_and_cancelling_long_caches_does_not_render_or_join_on_the_caller
 #[test]
 fn port_starting_and_cancelling_long_caches_does_not_render_or_join_on_the_caller() {
     let mut scene = fake_scene("waves", 24, 12);

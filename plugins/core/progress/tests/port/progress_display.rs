@@ -1,4 +1,4 @@
-//! Footer visibility rules (original ilium-client/src/progress_display.rs).
+//! Footer visibility rules (original src/ilium-client/src/progress_display.rs).
 
 use serde_json::{json, Value};
 
@@ -17,7 +17,7 @@ fn retained(status: &str, message: &str) -> Value {
     )
 }
 
-/// REQ: PORT:ilium-client/src/progress_display.rs::absent_report_is_hidden_and_future_timestamp_does_not_underflow
+/// REQ: PORT:src/ilium-client/src/progress_display.rs::absent_report_is_hidden_and_future_timestamp_does_not_underflow
 #[test]
 fn port_061_an_absent_report_draws_no_row_and_a_future_timestamp_keeps_the_row() {
     let mut host = activated_client();
@@ -31,7 +31,7 @@ fn port_061_an_absent_report_draws_no_row_and_a_future_timestamp_keeps_the_row()
     assert!(footer(&mut host, 80, 12).contains("retained result"));
 }
 
-/// REQ: PORT:ilium-client/src/progress_display.rs::completed_footer_expires_at_configured_deadline_without_mutation
+/// REQ: PORT:src/ilium-client/src/progress_display.rs::completed_footer_expires_at_configured_deadline_without_mutation
 #[test]
 fn port_061_a_done_footer_expires_at_the_configured_deadline_and_the_server_keeps_the_record() {
     let mut host = activated_client();
@@ -50,7 +50,7 @@ fn port_061_a_done_footer_expires_at_the_configured_deadline_and_the_server_keep
     assert_eq!(status(&mut server, pane)["monitor_count"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/progress_display.rs::running_at_one_hundred_percent_is_not_completion
+/// REQ: PORT:src/ilium-client/src/progress_display.rs::running_at_one_hundred_percent_is_not_completion
 #[test]
 fn port_061_a_running_monitor_at_100_percent_is_never_hidden_even_when_its_probe_failed() {
     let mut host = activated_client();
@@ -62,7 +62,7 @@ fn port_061_a_running_monitor_at_100_percent_is_never_hidden_even_when_its_probe
     assert!(footer(&mut host, 80, 12).contains("still going"));
 }
 
-/// REQ: PORT:ilium-client/src/progress_display.rs::task_errors_expire_without_removing_the_error_record
+/// REQ: PORT:src/ilium-client/src/progress_display.rs::task_errors_expire_without_removing_the_error_record
 #[test]
 fn port_061_a_task_error_expires_from_the_footer_but_the_error_stays_in_the_status() {
     let mut host = activated_client();
@@ -105,7 +105,7 @@ fn port_061_a_task_error_expires_from_the_footer_but_the_error_stays_in_the_stat
     assert_eq!(record["monitors"][0]["report"]["error"], "task failed");
 }
 
-/// REQ: PORT:ilium-client/src/progress_display.rs::zero_duration_keeps_completed_results_visible
+/// REQ: PORT:src/ilium-client/src/progress_display.rs::zero_duration_keeps_completed_results_visible
 #[test]
 fn port_061_a_hide_delay_of_zero_keeps_a_done_and_an_error_row_visible() {
     let mut host = activated_client();

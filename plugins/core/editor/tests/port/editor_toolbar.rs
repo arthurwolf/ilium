@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/editor_toolbar.rs through the rendered toolbar row (F-019, F-021).
+//! Twins of src/ilium-client/src/editor_toolbar.rs through the rendered toolbar row (F-019, F-021).
 
 use crate::helpers::plain_host;
 use crate::support::render_pane;
@@ -20,7 +20,7 @@ fn toolbar(file: &str, language: &str, columns: u16, dirty: bool) -> (FakeHost, 
     (host, screen)
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::markdown_pane_shows_view_mode_buttons
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::markdown_pane_shows_view_mode_buttons
 #[test]
 fn port_toolbar_markdown_pane_shows_view_mode_buttons() {
     let (_, screen) = toolbar("n.md", "markdown", 80, false);
@@ -31,7 +31,7 @@ fn port_toolbar_markdown_pane_shows_view_mode_buttons() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::plain_text_pane_has_no_view_mode_buttons
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::plain_text_pane_has_no_view_mode_buttons
 #[test]
 fn port_toolbar_plain_text_pane_has_no_view_mode_buttons() {
     let (_, screen) = toolbar("a.txt", "plaintext", 80, false);
@@ -43,7 +43,7 @@ fn port_toolbar_plain_text_pane_has_no_view_mode_buttons() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::every_editor_exposes_the_line_display_switch
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::every_editor_exposes_the_line_display_switch
 #[test]
 fn port_toolbar_every_editor_exposes_the_line_display_switch() {
     for (file, language) in [
@@ -60,7 +60,7 @@ fn port_toolbar_every_editor_exposes_the_line_display_switch() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::line_display_choice_has_arrows_and_catalog_in_plain_and_markdown_toolbars
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::line_display_choice_has_arrows_and_catalog_in_plain_and_markdown_toolbars
 #[test]
 fn port_toolbar_line_display_choice_shows_arrows_in_plain_and_markdown_toolbars() {
     for (file, language, columns) in [("a.txt", "plaintext", 24), ("n.md", "markdown", 40)] {
@@ -70,7 +70,7 @@ fn port_toolbar_line_display_choice_shows_arrows_in_plain_and_markdown_toolbars(
     }
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::rendered_markdown_exposes_the_same_clip_wrap_switch
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::rendered_markdown_exposes_the_same_clip_wrap_switch
 #[test]
 fn port_toolbar_rendered_markdown_exposes_the_same_clip_wrap_switch() {
     let mut host = plain_host(
@@ -87,7 +87,7 @@ fn port_toolbar_rendered_markdown_exposes_the_same_clip_wrap_switch() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::rendered_markdown_shows_a_pixel_header_checkbox
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::rendered_markdown_shows_a_pixel_header_checkbox
 #[test]
 fn port_toolbar_rendered_markdown_shows_a_pixel_header_checkbox() {
     let mut host = plain_host(
@@ -100,7 +100,7 @@ fn port_toolbar_rendered_markdown_shows_a_pixel_header_checkbox() {
     assert!(screen.find("Pixel headers").is_some(), "{}", screen.row(0));
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::eighty_columns_keep_every_markdown_source_action_and_full_selector_chrome
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::eighty_columns_keep_every_markdown_source_action_and_full_selector_chrome
 #[test]
 fn port_toolbar_eighty_columns_keep_every_markdown_source_action() {
     let (_, screen) = toolbar("n.md", "markdown", 80, false);
@@ -111,7 +111,7 @@ fn port_toolbar_eighty_columns_keep_every_markdown_source_action() {
     assert!(row.contains('←') && row.contains('→'), "{row}");
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::save_and_save_as_are_anchored_to_the_right_edge
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::save_and_save_as_are_anchored_to_the_right_edge
 #[test]
 fn port_toolbar_save_and_save_as_are_anchored_to_the_right_edge() {
     let (_, screen) = toolbar("a.txt", "plaintext", 60, false);
@@ -125,7 +125,7 @@ fn port_toolbar_save_and_save_as_are_anchored_to_the_right_edge() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::dirty_pane_highlights_the_save_button
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::dirty_pane_highlights_the_save_button
 #[test]
 fn port_toolbar_dirty_pane_highlights_the_save_button() {
     let (_, clean) = toolbar("a.txt", "plaintext", 60, false);
@@ -137,14 +137,14 @@ fn port_toolbar_dirty_pane_highlights_the_save_button() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::narrow_toolbar_drops_right_buttons_before_overlapping_the_left_group
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::narrow_toolbar_drops_right_buttons_before_overlapping_the_left_group
 #[test]
 fn port_toolbar_narrow_toolbar_drops_right_buttons_before_overlapping() {
     let (_, screen) = toolbar("a.txt", "plaintext", 10, false);
     assert!(!screen.row(0).contains("Save As"), "{}", screen.row(0));
 }
 
-/// REQ: PORT:ilium-client/src/editor_toolbar.rs::click_outside_toolbar_row_misses
+/// REQ: PORT:src/ilium-client/src/editor_toolbar.rs::click_outside_toolbar_row_misses
 #[test]
 fn port_toolbar_click_outside_toolbar_row_misses() {
     let (mut host, _) = toolbar("a.txt", "plaintext", 60, false);

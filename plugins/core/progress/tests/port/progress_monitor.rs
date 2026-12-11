@@ -1,4 +1,4 @@
-//! The probe contract as the monitor enforces it (original ilium-server/src/progress_monitor.rs).
+//! The probe contract as the monitor enforces it (original src/ilium-server/src/progress_monitor.rs).
 
 use ilium_plugin_sdk::types::{ErrorCode, PluginError};
 use serde_json::{json, Value};
@@ -22,7 +22,7 @@ fn raw(
     json!({"job_id": job, "status": status, "percent": percent, "message": message, "details": details, "error": error}).to_string()
 }
 
-/// REQ: PORT:ilium-server/src/progress_monitor.rs::cancelling_probe_future_terminates_descendant_processes
+/// REQ: PORT:src/ilium-server/src/progress_monitor.rs::cancelling_probe_future_terminates_descendant_processes
 #[test]
 fn port_059_clearing_a_monitor_while_its_probe_is_due_stops_all_further_probe_runs() {
     let (mut host, pane) = host_with_pane();
@@ -34,7 +34,7 @@ fn port_059_clearing_a_monitor_while_its_probe_is_due_stops_all_further_probe_ru
     assert_eq!(probe_runs(&mut host), runs);
 }
 
-/// REQ: PORT:ilium-server/src/progress_monitor.rs::identity_and_status_regressions_are_observation_failures
+/// REQ: PORT:src/ilium-server/src/progress_monitor.rs::identity_and_status_regressions_are_observation_failures
 #[test]
 fn port_059_a_changed_job_id_and_a_status_regression_are_observation_failures() {
     let (mut host, pane) = host_with_pane();
@@ -53,7 +53,7 @@ fn port_059_a_changed_job_id_and_a_status_regression_are_observation_failures() 
     assert_eq!(record["monitors"][0]["report"]["status"], "running");
 }
 
-/// REQ: PORT:ilium-server/src/progress_monitor.rs::monitor_fences_are_independent_per_monitor
+/// REQ: PORT:src/ilium-server/src/progress_monitor.rs::monitor_fences_are_independent_per_monitor
 #[test]
 fn port_059_clearing_one_monitor_leaves_the_other_polling_with_its_own_nonzero_id() {
     let (mut host, pane) = host_with_pane();
@@ -73,7 +73,7 @@ fn port_059_clearing_one_monitor_leaves_the_other_polling_with_its_own_nonzero_i
     assert_eq!(record["monitors"][0]["report"]["percent"], 50.0);
 }
 
-/// REQ: PORT:ilium-server/src/progress_monitor.rs::preflight_accepts_all_exact_wire_statuses_and_normalizes_done
+/// REQ: PORT:src/ilium-server/src/progress_monitor.rs::preflight_accepts_all_exact_wire_statuses_and_normalizes_done
 #[test]
 fn port_059_check_accepts_every_wire_status_and_normalizes_done_to_100_percent() {
     let (mut host, pane) = host_with_pane();
@@ -103,7 +103,7 @@ fn port_059_check_accepts_every_wire_status_and_normalizes_done_to_100_percent()
     );
 }
 
-/// REQ: PORT:ilium-server/src/progress_monitor.rs::preflight_timestamps_successful_observation_after_probe_execution
+/// REQ: PORT:src/ilium-server/src/progress_monitor.rs::preflight_timestamps_successful_observation_after_probe_execution
 #[test]
 fn port_059_check_timestamps_the_observation_when_the_probe_has_run() {
     let (mut host, pane) = host_with_pane();
@@ -119,7 +119,7 @@ fn port_059_check_timestamps_the_observation_when_the_probe_has_run() {
     assert!(second_at >= first_at + 5_000, "{first_at} then {second_at}");
 }
 
-/// REQ: PORT:ilium-server/src/progress_monitor.rs::probe_bounds_stdout_and_execution_time
+/// REQ: PORT:src/ilium-server/src/progress_monitor.rs::probe_bounds_stdout_and_execution_time
 #[test]
 fn port_059_probe_output_over_64_kib_is_rejected_probe_output_too_large() {
     let (mut host, pane) = host_with_pane();
@@ -137,7 +137,7 @@ fn port_059_probe_output_over_64_kib_is_rejected_probe_output_too_large() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/progress_monitor.rs::probe_timeout_terminates_descendant_processes
+/// REQ: PORT:src/ilium-server/src/progress_monitor.rs::probe_timeout_terminates_descendant_processes
 #[test]
 fn port_059_a_probe_that_exceeds_its_time_is_rejected_probe_timed_out() {
     let (mut host, pane) = host_with_pane();
@@ -148,7 +148,7 @@ fn port_059_a_probe_that_exceeds_its_time_is_rejected_probe_timed_out() {
     assert_eq!(code(&run), "probe-timed-out");
 }
 
-/// REQ: PORT:ilium-server/src/progress_monitor.rs::probe_carries_multi_line_details_alongside_the_compact_message
+/// REQ: PORT:src/ilium-server/src/progress_monitor.rs::probe_carries_multi_line_details_alongside_the_compact_message
 #[test]
 fn port_059_multi_line_details_travel_next_to_a_single_line_message() {
     let (mut host, pane) = host_with_pane();
@@ -163,7 +163,7 @@ fn port_059_multi_line_details_travel_next_to_a_single_line_message() {
     assert_eq!(record["report"]["details"], details);
 }
 
-/// REQ: PORT:ilium-server/src/progress_monitor.rs::probe_rejects_trailing_json_unknown_fields_and_invalid_contracts
+/// REQ: PORT:src/ilium-server/src/progress_monitor.rs::probe_rejects_trailing_json_unknown_fields_and_invalid_contracts
 #[test]
 fn port_059_trailing_json_unknown_fields_and_invalid_values_are_rejected_invalid_probe_report() {
     let (mut host, pane) = host_with_pane();

@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/r05_cloudlet_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/r05_cloudlet_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/r05_cloudlet_tests.rs::r05_full_resolution_oracle_all_source_counts_and_nonmonotone_times
+/// REQ: PORT:src/ilium-client/src/background_animation/r05_cloudlet_tests.rs::r05_full_resolution_oracle_all_source_counts_and_nonmonotone_times
 #[test]
 fn port_r05_full_resolution_oracle_all_source_counts_and_nonmonotone_times() {
     for id in MANIFEST_SCENES {
@@ -22,7 +22,7 @@ fn port_r05_full_resolution_oracle_all_source_counts_and_nonmonotone_times() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r05_cloudlet_tests.rs::r05_keys_repack_resize_ready_load_and_scene_switch
+/// REQ: PORT:src/ilium-client/src/background_animation/r05_cloudlet_tests.rs::r05_keys_repack_resize_ready_load_and_scene_switch
 #[test]
 fn port_r05_keys_repack_resize_ready_load_and_scene_switch() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -51,7 +51,7 @@ fn port_r05_keys_repack_resize_ready_load_and_scene_switch() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r05_cloudlet_tests.rs::r05_odd_dot_geometry_and_poisoned_scratch_preserve_r04
+/// REQ: PORT:src/ilium-client/src/background_animation/r05_cloudlet_tests.rs::r05_odd_dot_geometry_and_poisoned_scratch_preserve_r04
 #[test]
 fn port_r05_odd_dot_geometry_and_poisoned_scratch_preserve_r04() {
     for id in MANIFEST_SCENES {
@@ -72,7 +72,7 @@ fn port_r05_odd_dot_geometry_and_poisoned_scratch_preserve_r04() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r05_cloudlet_tests.rs::r05_scratch_is_reused_but_every_live_frame_rewrites_it
+/// REQ: PORT:src/ilium-client/src/background_animation/r05_cloudlet_tests.rs::r05_scratch_is_reused_but_every_live_frame_rewrites_it
 #[test]
 fn port_r05_scratch_is_reused_but_every_live_frame_rewrites_it() {
     let mut scene = fake_scene("waves", 40, 10);

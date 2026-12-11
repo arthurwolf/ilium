@@ -1,4 +1,4 @@
-//! Twins of the tests of ilium-client/src/help.rs: the Help overlay is the `keys` panel.
+//! Twins of the tests of src/ilium-client/src/help.rs: the Help overlay is the `keys` panel.
 
 use crate::common::*;
 
@@ -24,7 +24,7 @@ fn full_host() -> ilium_plugin_sdk::testing::FakeHost {
     column_host(Column::Tmux)
 }
 
-/// REQ: PORT:ilium-client/src/help.rs::help_summary_truncation_respects_terminal_cells_and_marks_omissions
+/// REQ: PORT:src/ilium-client/src/help.rs::help_summary_truncation_respects_terminal_cells_and_marks_omissions
 #[test]
 fn help_port_summary_truncation_respects_cells_and_marks_omissions() {
     let mut host = tmux_host();
@@ -49,7 +49,7 @@ fn help_port_summary_truncation_respects_cells_and_marks_omissions() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/help.rs::help_retains_an_escape_hint_when_the_fixed_footer_cannot_fit
+/// REQ: PORT:src/ilium-client/src/help.rs::help_retains_an_escape_hint_when_the_fixed_footer_cannot_fit
 #[test]
 fn help_port_retains_an_escape_hint_when_the_footer_cannot_fit() {
     for (columns, rows) in [(80u16, 4u16), (80, 5), (80, 6), (80, 8), (40, 6), (12, 6)] {
@@ -62,7 +62,7 @@ fn help_port_retains_an_escape_hint_when_the_footer_cannot_fit() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/help.rs::help_renders_the_current_shortcut_base_in_rows_and_close_hint
+/// REQ: PORT:src/ilium-client/src/help.rs::help_renders_the_current_shortcut_base_in_rows_and_close_hint
 #[test]
 fn help_port_renders_the_current_shortcut_base_in_rows_and_close_hint() {
     let mut host = help_host();
@@ -84,7 +84,7 @@ fn help_port_renders_the_current_shortcut_base_in_rows_and_close_hint() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/help.rs::help_always_shows_the_close_hint_at_the_baseline_terminal_size
+/// REQ: PORT:src/ilium-client/src/help.rs::help_always_shows_the_close_hint_at_the_baseline_terminal_size
 #[test]
 fn help_port_always_shows_the_close_hint_at_the_baseline_terminal_size() {
     let mut host = full_host();
@@ -94,7 +94,7 @@ fn help_port_always_shows_the_close_hint_at_the_baseline_terminal_size() {
     assert!(text.contains("more actions — see Settings"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/help.rs::help_keeps_the_close_hint_even_on_a_tiny_terminal
+/// REQ: PORT:src/ilium-client/src/help.rs::help_keeps_the_close_hint_even_on_a_tiny_terminal
 #[test]
 fn help_port_keeps_the_close_hint_even_on_a_tiny_terminal() {
     for rows in 9..=14u16 {
@@ -107,7 +107,7 @@ fn help_port_keeps_the_close_hint_even_on_a_tiny_terminal() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/help.rs::help_renders_a_live_remapped_action_table
+/// REQ: PORT:src/ilium-client/src/help.rs::help_renders_a_live_remapped_action_table
 #[test]
 fn help_port_renders_a_live_remapped_action_table() {
     let mut host = tmux_host();

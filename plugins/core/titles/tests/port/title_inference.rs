@@ -4,7 +4,7 @@ use serde_json::json;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/title_inference.rs::a_pane_already_successfully_titled_is_never_retried_for_the_same_session, PORT:ilium-client/src/title_inference.rs::a_user_renamed_pane_is_never_eligible, PORT:ilium-client/src/title_inference.rs::already_loading_is_not_eligible_again, PORT:ilium-client/src/title_inference.rs::an_other_agent_class_is_not_eligible, PORT:ilium-client/src/title_inference.rs::no_session_id_yet_is_not_eligible
+/// REQ: PORT:src/ilium-client/src/title_inference.rs::a_pane_already_successfully_titled_is_never_retried_for_the_same_session, PORT:src/ilium-client/src/title_inference.rs::a_user_renamed_pane_is_never_eligible, PORT:src/ilium-client/src/title_inference.rs::already_loading_is_not_eligible_again, PORT:src/ilium-client/src/title_inference.rs::an_other_agent_class_is_not_eligible, PORT:src/ilium-client/src/title_inference.rs::no_session_id_yet_is_not_eligible
 #[test]
 fn port_044_cleared_trigger_starts_no_inference() {
     let mut host = activated_server();
@@ -18,7 +18,7 @@ fn port_044_cleared_trigger_starts_no_inference() {
     assert!(renames(&host.submitted()).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/title_inference.rs::pane_became_done_retries_up_to_the_attempt_cap_then_stops
+/// REQ: PORT:src/ilium-client/src/title_inference.rs::pane_became_done_retries_up_to_the_attempt_cap_then_stops
 #[test]
 fn port_043_failed_restructures_back_off() {
     let mut host = host_with_two_panes();
@@ -40,7 +40,7 @@ fn port_043_failed_restructures_back_off() {
     assert!(restructure_requests(&host).len() > attempts);
 }
 
-/// REQ: PORT:ilium-client/src/title_inference.rs::other_events_never_trigger_inference
+/// REQ: PORT:src/ilium-client/src/title_inference.rs::other_events_never_trigger_inference
 #[test]
 fn port_044_other_events_start_nothing() {
     let mut host = host_with_two_panes();
@@ -49,7 +49,7 @@ fn port_044_other_events_start_nothing() {
     assert!(restructure_requests(&host).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/title_inference.rs::nearby_context_includes_ancestors_and_visible_short_titles, PORT:ilium-client/src/title_inference.rs::nearby_context_keeps_the_target_end_of_a_large_group
+/// REQ: PORT:src/ilium-client/src/title_inference.rs::nearby_context_includes_ancestors_and_visible_short_titles, PORT:src/ilium-client/src/title_inference.rs::nearby_context_keeps_the_target_end_of_a_large_group
 #[test]
 fn port_041_prompt_carries_the_user_text() {
     let mut host = activated_server();
@@ -65,7 +65,7 @@ fn port_041_prompt_carries_the_user_text() {
     assert!(renames(&host.submitted()).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/title_inference.rs::a_changed_session_id_is_eligible_after_the_previous_session_was_titled, PORT:ilium-client/src/title_inference.rs::session_id_resolved_triggers_inference_for_an_eligible_pane
+/// REQ: PORT:src/ilium-client/src/title_inference.rs::a_changed_session_id_is_eligible_after_the_previous_session_was_titled, PORT:src/ilium-client/src/title_inference.rs::session_id_resolved_triggers_inference_for_an_eligible_pane
 #[test]
 fn port_044_prompt_starts_titling() {
     let mut host = activated_server();

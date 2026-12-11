@@ -13,6 +13,6 @@
 
 - The server sends the preview to the client as a `Message` event on channel `titles.preview` with the JSON payload `{"old_outline": [..], "new_outline": [..], "moves": n, "groups": n}`; the page says only "The server sends the two outlines to the client" (page sample 4).
 - Inference purposes: `pane-title` for titles (page sample 1); a purpose containing `restructure` for tree organisation (not named on the page).
-- The model's restructure reply uses the JSON plan of the existing implementation (`ilium-client/src/restructure.rs`: `children` with `kind` pane/folder/group/existing_group/split_view, plus `animations`); three attempts in all, then the automatic retry delay of 60 s doubling to at most 30 min (`automatic_restructure_retry_delay`).
+- The model's restructure reply uses the JSON plan of the existing implementation (`src/ilium-client/src/restructure.rs`: `children` with `kind` pane/folder/group/existing_group/split_view, plus `animations`); three attempts in all, then the automatic retry delay of 60 s doubling to at most 30 min (`automatic_restructure_retry_delay`).
 - The undo command id is `ilium.core.titles/undo-organise` (page sample 3, whose manifest sample contributes `undo-organise`). The complete manifest has no `contributes`, so no command row is asserted on the manifest.
 - The settings figure of the page shows labels (`Short phrase`, `Name panes from prompts`) that differ from the user documentation (Labeling/Summarization). It is marked illustrative, so only its text is pinned as a golden file, not rendered output.

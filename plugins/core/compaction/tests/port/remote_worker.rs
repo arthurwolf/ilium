@@ -1,4 +1,4 @@
-//! Twins of the inline tests in ilium-client/src/remote_compaction_worker.rs (worker error
+//! Twins of the inline tests in src/ilium-client/src/remote_compaction_worker.rs (worker error
 //! classification, pause waiting and cancellation). Gaps: `worker_annotate_progress_overflow`,
 //! `worker_classify_inference_error`, `worker_await_pause`, `worker_pause_probe_cost`,
 //! `worker_start_pause_job`, `worker_fill_event_queue`, `worker_cancel`, `worker_cancel_observed`
@@ -10,7 +10,7 @@ use serde_json::json;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/remote_compaction_worker.rs::progress_overflow_never_rewrites_a_committed_success_into_failure
+/// REQ: PORT:src/ilium-client/src/remote_compaction_worker.rs::progress_overflow_never_rewrites_a_committed_success_into_failure
 #[test]
 fn rwrk_progress_overflow_never_rewrites_a_committed_success_into_failure() {
     let host = client_host();
@@ -30,7 +30,7 @@ fn rwrk_progress_overflow_never_rewrites_a_committed_success_into_failure() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_worker.rs::payload_too_large_asks_for_a_smaller_chunk
+/// REQ: PORT:src/ilium-client/src/remote_compaction_worker.rs::payload_too_large_asks_for_a_smaller_chunk
 #[test]
 fn rwrk_payload_too_large_asks_for_a_smaller_chunk() {
     let host = client_host();
@@ -42,7 +42,7 @@ fn rwrk_payload_too_large_asks_for_a_smaller_chunk() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_worker.rs::bad_request_about_context_length_asks_for_a_smaller_chunk
+/// REQ: PORT:src/ilium-client/src/remote_compaction_worker.rs::bad_request_about_context_length_asks_for_a_smaller_chunk
 #[test]
 fn rwrk_bad_request_about_context_length_asks_for_a_smaller_chunk() {
     let host = client_host();
@@ -53,7 +53,7 @@ fn rwrk_bad_request_about_context_length_asks_for_a_smaller_chunk() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_worker.rs::other_failures_stay_plain_failures
+/// REQ: PORT:src/ilium-client/src/remote_compaction_worker.rs::other_failures_stay_plain_failures
 #[test]
 fn rwrk_other_failures_stay_plain_failures() {
     let host = client_host();
@@ -66,7 +66,7 @@ fn rwrk_other_failures_stay_plain_failures() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_worker.rs::pause_wait_returns_when_cancelled
+/// REQ: PORT:src/ilium-client/src/remote_compaction_worker.rs::pause_wait_returns_when_cancelled
 #[test]
 fn rwrk_pause_wait_returns_when_cancelled() {
     let host = client_host();
@@ -80,7 +80,7 @@ fn rwrk_pause_wait_returns_when_cancelled() {
     assert_eq!(outcome.result, Err("cancelled".to_string()));
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_worker.rs::pause_wait_requests_one_interrupt_then_gives_up
+/// REQ: PORT:src/ilium-client/src/remote_compaction_worker.rs::pause_wait_requests_one_interrupt_then_gives_up
 #[test]
 fn rwrk_pause_wait_requests_one_interrupt_then_gives_up() {
     let host = client_host();
@@ -98,7 +98,7 @@ fn rwrk_pause_wait_requests_one_interrupt_then_gives_up() {
     assert_ne!(message, "cancelled");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_worker.rs::pause_probe_admission_covers_tail_parsing_peak
+/// REQ: PORT:src/ilium-client/src/remote_compaction_worker.rs::pause_probe_admission_covers_tail_parsing_peak
 #[test]
 fn rwrk_pause_probe_admission_covers_tail_parsing_peak() {
     let host = client_host();
@@ -106,7 +106,7 @@ fn rwrk_pause_probe_admission_covers_tail_parsing_peak() {
         "pause detection parses up to a 4 MiB JSONL tail, so its admitted peak must cover parsing overhead");
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_worker.rs::cancellation_completes_even_when_the_ui_event_queue_is_full
+/// REQ: PORT:src/ilium-client/src/remote_compaction_worker.rs::cancellation_completes_even_when_the_ui_event_queue_is_full
 #[test]
 fn rwrk_cancellation_completes_even_when_the_ui_event_queue_is_full() {
     let mut host = client_host();

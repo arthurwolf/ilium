@@ -1,11 +1,11 @@
-//! Twin of ilium/tests/pty_tui_smoke.rs (the scheduled-input path through the context menu).
+//! Twin of src/ilium/tests/pty_tui_smoke.rs (the scheduled-input path through the context menu).
 
 use ilium_plugin_sdk::types::Delivery;
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium/tests/pty_tui_smoke.rs::terminal_context_menu_schedules_countdown_and_delivers_input, F-055, scheduler-B01, scheduler-B08
+/// REQ: PORT:src/ilium/tests/pty_tui_smoke.rs::terminal_context_menu_schedules_countdown_and_delivers_input, F-055, scheduler-B01, scheduler-B08
 #[test]
 fn port_pty_terminal_context_menu_schedules_countdown_and_delivers_input() {
     let (mut session, pane) = schedule_dialog("idle");

@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/r06_pond_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/r06_pond_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/r06_pond_tests.rs::r06_frame_oracle_keys_and_transitions
+/// REQ: PORT:src/ilium-client/src/background_animation/r06_pond_tests.rs::r06_frame_oracle_keys_and_transitions
 #[test]
 fn port_r06_frame_oracle_keys_and_transitions() {
     for id in MANIFEST_SCENES {
@@ -18,7 +18,7 @@ fn port_r06_frame_oracle_keys_and_transitions() {
     assert!(!lit.is_empty(), "waves draws something at 1500 ms");
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r06_pond_tests.rs::r06_prepared_base_matches_r04_with_overlap_and_both_layouts
+/// REQ: PORT:src/ilium-client/src/background_animation/r06_pond_tests.rs::r06_prepared_base_matches_r04_with_overlap_and_both_layouts
 #[test]
 fn port_r06_prepared_base_matches_r04_with_overlap_and_both_layouts() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -43,7 +43,7 @@ fn port_r06_prepared_base_matches_r04_with_overlap_and_both_layouts() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r06_pond_tests.rs::r06_row_filter_removes_work_without_reordering_remaining_leaves
+/// REQ: PORT:src/ilium-client/src/background_animation/r06_pond_tests.rs::r06_row_filter_removes_work_without_reordering_remaining_leaves
 #[test]
 fn port_r06_row_filter_removes_work_without_reordering_remaining_leaves() {
     for id in MANIFEST_SCENES {
@@ -60,7 +60,7 @@ fn port_r06_row_filter_removes_work_without_reordering_remaining_leaves() {
     assert!(!lit.is_empty(), "waves draws something at 1500 ms");
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r06_pond_tests.rs::r06_support_boundaries_notches_and_opaque_overlap_are_unchanged
+/// REQ: PORT:src/ilium-client/src/background_animation/r06_pond_tests.rs::r06_support_boundaries_notches_and_opaque_overlap_are_unchanged
 #[test]
 fn port_r06_support_boundaries_notches_and_opaque_overlap_are_unchanged() {
     for id in MANIFEST_SCENES {

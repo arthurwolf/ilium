@@ -1,5 +1,5 @@
 //! Which monitor `ilium progress wait` picks and what a settled wait names (original
-//! ilium/src/progress_wait.rs).
+//! src/ilium/src/progress_wait.rs).
 
 use serde_json::json;
 
@@ -16,7 +16,7 @@ fn wait_next(run: &Run) -> String {
         .to_string()
 }
 
-/// REQ: PORT:ilium/src/progress_wait.rs::a_settled_wait_names_the_exact_clear_command_for_its_own_monitor
+/// REQ: PORT:src/ilium/src/progress_wait.rs::a_settled_wait_names_the_exact_clear_command_for_its_own_monitor
 #[test]
 fn port_060_a_settled_wait_names_the_clear_command_of_its_own_monitor_only() {
     let (mut host, pane) = host_with_pane();
@@ -43,7 +43,7 @@ fn port_060_a_settled_wait_names_the_clear_command_of_its_own_monitor_only() {
     );
 }
 
-/// REQ: PORT:ilium/src/progress_wait.rs::a_wait_without_an_id_picks_the_only_unsettled_monitor_or_refuses_to_guess
+/// REQ: PORT:src/ilium/src/progress_wait.rs::a_wait_without_an_id_picks_the_only_unsettled_monitor_or_refuses_to_guess
 #[test]
 fn port_060_a_wait_without_an_id_picks_the_only_unsettled_monitor_or_refuses_to_guess() {
     let (mut host, pane) = host_with_pane();
@@ -76,7 +76,7 @@ fn port_060_a_wait_without_an_id_picks_the_only_unsettled_monitor_or_refuses_to_
     );
 }
 
-/// REQ: PORT:ilium/src/progress_wait.rs::a_wait_without_an_id_picks_the_only_unsettled_monitor_or_refuses_to_guess
+/// REQ: PORT:src/ilium/src/progress_wait.rs::a_wait_without_an_id_picks_the_only_unsettled_monitor_or_refuses_to_guess
 #[test]
 fn port_060_a_wait_without_an_id_is_refused_when_a_done_and_an_error_monitor_remain() {
     let (mut host, pane) = host_with_pane();

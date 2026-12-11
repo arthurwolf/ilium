@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/recap/evidence.rs: goals, prompts, screen digest and transcript windows.
+//! Twins of src/ilium-client/src/recap/evidence.rs: goals, prompts, screen digest and transcript windows.
 //! The host parses the session file into turns (one string per turn here); the plugin keeps the
 //! goal lines, bounds and redacts the evidence it sends.
 
@@ -15,7 +15,7 @@ fn objective_of(line: &str, state_word: &str) -> String {
         .to_string()
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::parses_goal_command_arguments_only_from_goal_records
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::parses_goal_command_arguments_only_from_goal_records
 #[test]
 fn port_evidence_parses_goal_command_arguments_only_from_goal_records() {
     let lines = goal_lines(
@@ -30,7 +30,7 @@ fn port_evidence_parses_goal_command_arguments_only_from_goal_records() {
     assert!(lines[0].ends_with(": ship the recap"), "{lines:?}");
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::claude_goal_state_comes_from_met_flag_and_newer_goal_supersedes_active
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::claude_goal_state_comes_from_met_flag_and_newer_goal_supersedes_active
 #[test]
 fn port_evidence_claude_goal_state_comes_from_the_met_flag_and_a_newer_goal_supersedes() {
     let lines = goal_lines(
@@ -49,7 +49,7 @@ fn port_evidence_claude_goal_state_comes_from_the_met_flag_and_a_newer_goal_supe
     );
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::codex_goal_status_maps_recorded_phases
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::codex_goal_status_maps_recorded_phases
 #[test]
 fn port_evidence_codex_goal_status_maps_recorded_phases() {
     let lines = goal_lines(
@@ -65,7 +65,7 @@ fn port_evidence_codex_goal_status_maps_recorded_phases() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::oversize_goal_list_keeps_first_and_newest_and_counts_omitted
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::oversize_goal_list_keeps_first_and_newest_and_counts_omitted
 #[test]
 fn port_evidence_oversize_goal_list_keeps_first_and_newest() {
     let goals: Vec<(String, &str)> = (0..40)
@@ -81,7 +81,7 @@ fn port_evidence_oversize_goal_list_keeps_first_and_newest() {
             <= GOAL_OBJECTIVE_CLIP_CHARACTERS + 64));
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::oversized_individual_goal_is_clipped_even_below_aggregate_budget
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::oversized_individual_goal_is_clipped_even_below_aggregate_budget
 #[test]
 fn port_evidence_oversized_individual_goal_is_clipped_below_the_aggregate_budget() {
     let objective = format!(
@@ -96,7 +96,7 @@ fn port_evidence_oversized_individual_goal_is_clipped_below_the_aggregate_budget
     assert!(kept.chars().count() <= GOAL_OBJECTIVE_CLIP_CHARACTERS + 64);
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::two_oversized_goals_keep_first_and_newest
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::two_oversized_goals_keep_first_and_newest
 #[test]
 fn port_evidence_two_oversized_goals_keep_first_and_newest() {
     let first = format!("first {} first-tail", "x".repeat(GOAL_BUDGET_CHARACTERS));
@@ -108,7 +108,7 @@ fn port_evidence_two_oversized_goals_keep_first_and_newest() {
     assert!(lines.iter().all(|line| line.contains("characters omitted")));
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::clipping_markers_count_towards_the_aggregate_goal_budget
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::clipping_markers_count_towards_the_aggregate_goal_budget
 #[test]
 fn port_evidence_clipping_markers_count_towards_the_aggregate_goal_budget() {
     let size = GOAL_OBJECTIVE_CLIP_CHARACTERS + 1;
@@ -136,7 +136,7 @@ fn port_evidence_clipping_markers_count_towards_the_aggregate_goal_budget() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::injected_notifications_are_not_prompts
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::injected_notifications_are_not_prompts
 #[test]
 fn port_evidence_injected_notifications_are_not_prompts() {
     let (mut host, _, _) = start_agent_run(&[
@@ -148,7 +148,7 @@ fn port_evidence_injected_notifications_are_not_prompts() {
     assert!(!evidence.contains("internal note"));
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::prompts_are_bounded_and_secrets_are_redacted_before_leaving
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::prompts_are_bounded_and_secrets_are_redacted_before_leaving
 #[test]
 fn port_evidence_prompts_are_bounded_and_secrets_are_redacted_before_leaving() {
     let long = format!(
@@ -170,7 +170,7 @@ fn port_evidence_prompts_are_bounded_and_secrets_are_redacted_before_leaving() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::screen_tail_keeps_newest_lines_within_budget
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::screen_tail_keeps_newest_lines_within_budget
 #[test]
 fn port_evidence_screen_tail_keeps_newest_lines_within_budget() {
     let screen: Vec<String> = (0..100).map(|index| format!("line {index:03}")).collect();
@@ -186,7 +186,7 @@ fn port_evidence_screen_tail_keeps_newest_lines_within_budget() {
     assert!(!evidence.contains("line 000"));
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::screen_digest_redacts_and_reports_empty_screen_as_absent
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::screen_digest_redacts_and_reports_empty_screen_as_absent
 #[test]
 fn port_evidence_screen_digest_redacts_and_reports_an_empty_screen_as_idle() {
     let (mut host, _, _) = start_shell_run(&["export GITHUB_TOKEN=supersecretvalue123", "$ ls"]);
@@ -199,7 +199,7 @@ fn port_evidence_screen_digest_redacts_and_reports_an_empty_screen_as_idle() {
     assert_eq!(first_recap(&records)["state"], "idle");
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::window_reader_reads_whole_small_file_and_skips_oversize_lines
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::window_reader_reads_whole_small_file_and_skips_oversize_lines
 #[test]
 fn port_evidence_small_transcript_is_read_whole_and_in_order() {
     let (mut host, _, _) = start_agent_run(&["user: first", "user: third"]);
@@ -211,7 +211,7 @@ fn port_evidence_small_transcript_is_read_whole_and_in_order() {
     assert!(first < third, "turns keep their order");
 }
 
-/// REQ: PORT:ilium-client/src/recap/evidence.rs::window_reader_drops_partial_edge_lines_when_middle_is_skipped
+/// REQ: PORT:src/ilium-client/src/recap/evidence.rs::window_reader_drops_partial_edge_lines_when_middle_is_skipped
 #[test]
 fn port_evidence_long_transcript_never_contains_a_partial_turn() {
     let turns: Vec<String> = (0..200)

@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/ascii_chart.rs: terminal line-chart plotting and resampling.
+//! Twins of src/ilium-client/src/ascii_chart.rs: terminal line-chart plotting and resampling.
 //!
 //! NaN samples travel as JSON null. The chart reply carries `lines` (right-trimmed), `raw_lines`, `rows`
 //! (row count), `gutter` and `kinds` (the distinct cell kinds drawn: "line:<series>", "axis", "label").
@@ -22,7 +22,7 @@ fn lines(items: &[&str]) -> Value {
     json!(items)
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::a_custom_height_rescales_the_rows
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::a_custom_height_rescales_the_rows
 #[test]
 fn port_ascii_chart_a_custom_height_rescales_the_rows() {
     let reply = plot(
@@ -41,7 +41,7 @@ fn port_ascii_chart_a_custom_height_rescales_the_rows() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::a_target_width_interpolates_like_the_reference
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::a_target_width_interpolates_like_the_reference
 #[test]
 fn port_ascii_chart_a_target_width_interpolates_like_the_reference() {
     let reply = plot(
@@ -71,21 +71,21 @@ fn port_ascii_chart_a_target_width_interpolates_like_the_reference() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::flat_series_draw_a_single_row
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::flat_series_draw_a_single_row
 #[test]
 fn port_ascii_chart_flat_series_draw_a_single_row() {
     let reply = plot(json!([[1.0, 1.0, 1.0, 1.0, 1.0]]), json!({}));
     assert_eq!(reply["lines"], lines(&[" 1.00 ┼────",]));
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::flat_series_draw_a_single_row
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::flat_series_draw_a_single_row
 #[test]
 fn port_ascii_chart_flat_series_draw_a_single_row_zero() {
     let reply = plot(json!([[0.0, 0.0, 0.0, 0.0, 0.0]]), json!({}));
     assert_eq!(reply["lines"], lines(&[" 0.00 ┼────",]));
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::fractional_ranges_use_more_decimals
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::fractional_ranges_use_more_decimals
 #[test]
 fn port_ascii_chart_fractional_ranges_use_more_decimals() {
     let reply = plot(
@@ -98,7 +98,7 @@ fn port_ascii_chart_fractional_ranges_use_more_decimals() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::fractional_ranges_use_more_decimals
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::fractional_ranges_use_more_decimals
 #[test]
 fn port_ascii_chart_fractional_ranges_use_more_decimals_small() {
     let reply = plot(
@@ -120,7 +120,7 @@ fn port_ascii_chart_fractional_ranges_use_more_decimals_small() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::large_values_drop_the_decimals
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::large_values_drop_the_decimals
 #[test]
 fn port_ascii_chart_large_values_drop_the_decimals() {
     let reply = plot(
@@ -145,7 +145,7 @@ fn port_ascii_chart_large_values_drop_the_decimals() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::matches_the_reference_for_a_mixed_series
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::matches_the_reference_for_a_mixed_series
 #[test]
 fn port_ascii_chart_matches_the_reference_for_a_mixed_series() {
     let reply = plot(
@@ -173,7 +173,7 @@ fn port_ascii_chart_matches_the_reference_for_a_mixed_series() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::nan_values_leave_gaps
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::nan_values_leave_gaps
 #[test]
 fn port_ascii_chart_nan_values_leave_gaps() {
     let reply = plot(
@@ -197,7 +197,7 @@ fn port_ascii_chart_nan_values_leave_gaps() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::negative_only_series_keep_their_sign
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::negative_only_series_keep_their_sign
 #[test]
 fn port_ascii_chart_negative_only_series_keep_their_sign() {
     let reply = plot(
@@ -223,7 +223,7 @@ fn port_ascii_chart_negative_only_series_keep_their_sign() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::several_series_share_one_grid_and_report_their_index
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::several_series_share_one_grid_and_report_their_index
 #[test]
 fn port_ascii_chart_several_series_share_one_grid_and_report_their_index() {
     let reply = plot(
@@ -251,7 +251,7 @@ fn port_ascii_chart_several_series_share_one_grid_and_report_their_index() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::short_series_are_padded_with_gaps_when_a_width_is_given
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::short_series_are_padded_with_gaps_when_a_width_is_given
 #[test]
 fn port_ascii_chart_short_series_are_padded_with_gaps_when_a_width_is_given() {
     let reply = plot(
@@ -268,7 +268,7 @@ fn port_ascii_chart_short_series_are_padded_with_gaps_when_a_width_is_given() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::a_label_formatter_replaces_the_number_format
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::a_label_formatter_replaces_the_number_format
 #[test]
 fn port_ascii_chart_a_label_formatter_replaces_the_number_format() {
     let reply = plot(
@@ -280,7 +280,7 @@ fn port_ascii_chart_a_label_formatter_replaces_the_number_format() {
     assert!(lines[2].as_str().unwrap_or("").contains("1k"), "{lines:?}");
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::empty_or_all_nan_input_draws_nothing
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::empty_or_all_nan_input_draws_nothing
 #[test]
 fn port_ascii_chart_empty_or_all_nan_input_draws_nothing() {
     for series in [json!([]), json!([[]]), json!([[null, null, null, null]])] {
@@ -289,7 +289,7 @@ fn port_ascii_chart_empty_or_all_nan_input_draws_nothing() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::gutter_counts_the_label_and_axis_columns
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::gutter_counts_the_label_and_axis_columns
 #[test]
 fn port_ascii_chart_gutter_counts_the_label_and_axis_columns() {
     let reply = plot(json!([[1., 2., 3.]]), json!({}));
@@ -298,7 +298,7 @@ fn port_ascii_chart_gutter_counts_the_label_and_axis_columns() {
     assert_eq!(reply["axis_char"], json!("┤"));
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::include_zero_extends_the_axis_to_zero
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::include_zero_extends_the_axis_to_zero
 #[test]
 fn port_ascii_chart_include_zero_extends_the_axis_to_zero() {
     let reply = plot(
@@ -317,7 +317,7 @@ fn port_ascii_chart_include_zero_extends_the_axis_to_zero() {
     assert_eq!(lines.len(), 5);
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::max_downsampling_keeps_a_spike_that_interpolation_can_miss
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::max_downsampling_keeps_a_spike_that_interpolation_can_miss
 #[test]
 fn port_ascii_chart_max_downsampling_keeps_a_spike_that_interpolation_can_miss() {
     let mut values = vec![0.0; 100];
@@ -342,7 +342,7 @@ fn port_ascii_chart_max_downsampling_keeps_a_spike_that_interpolation_can_miss()
     );
 }
 
-/// REQ: PORT:ilium-client/src/ascii_chart.rs::stretching_keeps_the_endpoints
+/// REQ: PORT:src/ilium-client/src/ascii_chart.rs::stretching_keeps_the_endpoints
 #[test]
 fn port_ascii_chart_stretching_keeps_the_endpoints() {
     assert_eq!(

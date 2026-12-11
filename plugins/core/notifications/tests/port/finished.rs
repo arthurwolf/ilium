@@ -1,4 +1,4 @@
-//! Ports of the finished-transition tests of ilium-server/src/notifications.rs: which activity
+//! Ports of the finished-transition tests of src/ilium-server/src/notifications.rs: which activity
 //! transitions of an agent raise the "agent finished" alert (one desktop notice plus the `finished`
 //! sound) and which never do. Observed on the submissions of the plugin, not on a private predicate.
 //!
@@ -40,7 +40,7 @@ fn assert_alert_channels_agree(submissions: &[Submission]) -> bool {
     notified
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::working_to_idle_is_a_parked_agent_and_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::working_to_idle_is_a_parked_agent_and_does_not_notify
 #[test]
 fn finished_port_working_to_idle_is_a_parked_agent_and_does_not_notify() {
     assert!(!finished_alert(
@@ -51,7 +51,7 @@ fn finished_port_working_to_idle_is_a_parked_agent_and_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::working_to_done_notifies
+/// REQ: PORT:src/ilium-server/src/notifications.rs::working_to_done_notifies
 #[test]
 fn finished_port_working_to_done_notifies() {
     assert!(finished_alert(
@@ -62,7 +62,7 @@ fn finished_port_working_to_done_notifies() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::idle_to_working_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::idle_to_working_does_not_notify
 #[test]
 fn finished_port_idle_to_working_does_not_notify() {
     assert!(!finished_alert(
@@ -73,7 +73,7 @@ fn finished_port_idle_to_working_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::done_to_working_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::done_to_working_does_not_notify
 #[test]
 fn finished_port_done_to_working_does_not_notify() {
     assert!(!finished_alert(
@@ -84,7 +84,7 @@ fn finished_port_done_to_working_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::working_to_waiting_approval_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::working_to_waiting_approval_does_not_notify
 #[test]
 fn finished_port_working_to_waiting_approval_does_not_notify() {
     assert!(!finished_alert(
@@ -95,7 +95,7 @@ fn finished_port_working_to_waiting_approval_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::waiting_approval_to_idle_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::waiting_approval_to_idle_does_not_notify
 #[test]
 fn finished_port_waiting_approval_to_idle_does_not_notify() {
     assert!(!finished_alert(
@@ -106,7 +106,7 @@ fn finished_port_waiting_approval_to_idle_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::working_to_waiting_background_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::working_to_waiting_background_does_not_notify
 #[test]
 fn finished_port_working_to_waiting_background_does_not_notify() {
     assert!(!finished_alert(
@@ -117,7 +117,7 @@ fn finished_port_working_to_waiting_background_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::waiting_background_to_idle_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::waiting_background_to_idle_does_not_notify
 #[test]
 fn finished_port_waiting_background_to_idle_does_not_notify() {
     assert!(!finished_alert(
@@ -128,7 +128,7 @@ fn finished_port_waiting_background_to_idle_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::working_to_background_task_still_running_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::working_to_background_task_still_running_does_not_notify
 #[test]
 fn finished_port_working_to_background_task_still_running_does_not_notify() {
     assert!(!finished_alert(
@@ -139,7 +139,7 @@ fn finished_port_working_to_background_task_still_running_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::background_task_still_running_to_done_notifies
+/// REQ: PORT:src/ilium-server/src/notifications.rs::background_task_still_running_to_done_notifies
 #[test]
 fn finished_port_background_task_still_running_to_done_notifies() {
     assert!(finished_alert(
@@ -150,7 +150,7 @@ fn finished_port_background_task_still_running_to_done_notifies() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::waiting_background_to_done_notifies
+/// REQ: PORT:src/ilium-server/src/notifications.rs::waiting_background_to_done_notifies
 #[test]
 fn finished_port_waiting_background_to_done_notifies() {
     assert!(finished_alert(
@@ -161,7 +161,7 @@ fn finished_port_waiting_background_to_done_notifies() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::waiting_background_to_waiting_background_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::waiting_background_to_waiting_background_does_not_notify
 #[test]
 fn finished_port_waiting_background_to_waiting_background_does_not_notify() {
     assert!(!finished_alert(
@@ -172,7 +172,7 @@ fn finished_port_waiting_background_to_waiting_background_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::idle_to_done_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::idle_to_done_does_not_notify
 #[test]
 fn finished_port_idle_to_done_does_not_notify() {
     assert!(!finished_alert(
@@ -183,7 +183,7 @@ fn finished_port_idle_to_done_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::done_to_idle_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::done_to_idle_does_not_notify
 #[test]
 fn finished_port_done_to_idle_does_not_notify() {
     assert!(!finished_alert(
@@ -194,7 +194,7 @@ fn finished_port_done_to_idle_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::working_to_working_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::working_to_working_does_not_notify
 #[test]
 fn finished_port_working_to_working_does_not_notify() {
     assert!(!finished_alert(
@@ -205,7 +205,7 @@ fn finished_port_working_to_working_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::idle_to_idle_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::idle_to_idle_does_not_notify
 #[test]
 fn finished_port_idle_to_idle_does_not_notify() {
     assert!(!finished_alert(
@@ -216,7 +216,7 @@ fn finished_port_idle_to_idle_does_not_notify() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::first_ever_classification_never_notifies_even_if_it_looks_finished
+/// REQ: PORT:src/ilium-server/src/notifications.rs::first_ever_classification_never_notifies_even_if_it_looks_finished
 #[test]
 fn finished_port_first_ever_classification_never_notifies_even_if_it_looks_finished() {
     assert!(
@@ -233,7 +233,7 @@ fn finished_port_first_ever_classification_never_notifies_even_if_it_looks_finis
     );
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::working_to_done_notifies_regardless_of_which_agent_class
+/// REQ: PORT:src/ilium-server/src/notifications.rs::working_to_done_notifies_regardless_of_which_agent_class
 #[test]
 fn finished_port_working_to_done_notifies_regardless_of_which_agent_class() {
     for signature in ["claude", "codex"] {
@@ -250,7 +250,7 @@ fn finished_port_working_to_done_notifies_regardless_of_which_agent_class() {
     }
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::agent_with_goal_working_to_agent_with_goal_done_notifies
+/// REQ: PORT:src/ilium-server/src/notifications.rs::agent_with_goal_working_to_agent_with_goal_done_notifies
 #[test]
 fn finished_port_agent_with_goal_working_to_agent_with_goal_done_notifies() {
     assert!(finished_alert(
@@ -261,7 +261,7 @@ fn finished_port_agent_with_goal_working_to_agent_with_goal_done_notifies() {
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::agent_with_goal_working_to_plain_agent_done_notifies_when_goal_clears_on_completion
+/// REQ: PORT:src/ilium-server/src/notifications.rs::agent_with_goal_working_to_plain_agent_done_notifies_when_goal_clears_on_completion
 #[test]
 fn finished_port_agent_with_goal_working_to_plain_agent_done_notifies_when_goal_clears_on_completion(
 ) {
@@ -273,7 +273,7 @@ fn finished_port_agent_with_goal_working_to_plain_agent_done_notifies_when_goal_
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::agent_with_goal_waiting_background_to_agent_with_goal_done_notifies
+/// REQ: PORT:src/ilium-server/src/notifications.rs::agent_with_goal_waiting_background_to_agent_with_goal_done_notifies
 #[test]
 fn finished_port_agent_with_goal_waiting_background_to_agent_with_goal_done_notifies() {
     assert!(finished_alert(
@@ -284,7 +284,7 @@ fn finished_port_agent_with_goal_waiting_background_to_agent_with_goal_done_noti
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::agent_with_goal_working_to_agent_with_goal_waiting_approval_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::agent_with_goal_working_to_agent_with_goal_waiting_approval_does_not_notify
 #[test]
 fn finished_port_agent_with_goal_working_to_agent_with_goal_waiting_approval_does_not_notify() {
     assert!(!finished_alert(
@@ -295,7 +295,7 @@ fn finished_port_agent_with_goal_working_to_agent_with_goal_waiting_approval_doe
     ));
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::working_to_plain_shell_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::working_to_plain_shell_does_not_notify
 #[test]
 fn finished_port_working_to_plain_shell_does_not_notify() {
     let mut host = server_host();
@@ -311,7 +311,7 @@ fn finished_port_working_to_plain_shell_does_not_notify() {
     assert!(notices(&submissions).is_empty() && sounds(&submissions).is_empty());
 }
 
-/// REQ: PORT:ilium-server/src/notifications.rs::plain_shell_to_working_does_not_notify
+/// REQ: PORT:src/ilium-server/src/notifications.rs::plain_shell_to_working_does_not_notify
 #[test]
 fn finished_port_plain_shell_to_working_does_not_notify() {
     let mut host = server_host();

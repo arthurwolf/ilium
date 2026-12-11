@@ -10,6 +10,7 @@ target/
 !/docs/
 /docs/*
 !/docs/plugins-manual/
+!/docs/user/
 !/docs/tasks/
 /docs/tasks/*
 !/docs/tasks/01-overworld-texture-pack-shipping.md

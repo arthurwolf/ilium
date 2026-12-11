@@ -22,7 +22,7 @@ WIX_NAMESPACE = '{http://wixtoolset.org/schemas/v4/wxs}'
 def make_archive(directory, version='0.1.0', members=None):
     members = members or {'ilium.exe': b'client', 'ilium-server.exe': b'server',
                           'ilium-animation-helper.exe': b'helper', 'onnxruntime.dll': b'ort',
-                          **{name: (ROOT / 'ilium-animation-js/assets/packages' / name).read_bytes()
+                          **{name: (ROOT / 'src/ilium-animation-js/assets/packages' / name).read_bytes()
                              for name in release_tool.APPROVED_PACKAGES},
                           'VERSION': (version + '\n').encode(), 'THIRD-PARTY.txt': b'notices'}
     archive = Path(directory) / 'ilium-windows-x86_64.zip'

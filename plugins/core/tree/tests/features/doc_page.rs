@@ -3,7 +3,7 @@
 use crate::common::{page_text, workspace_root};
 
 fn user_doc(name: &str) -> String {
-    let path = workspace_root().join("src/docs").join(name);
+    let path = workspace_root().join("docs/user").join(name);
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{path:?}: {error}"))
 }
 

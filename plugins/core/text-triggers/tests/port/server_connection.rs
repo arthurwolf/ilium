@@ -5,7 +5,7 @@ use serde_json::json;
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-server/src/ipc/connection.rs::text_trigger_attach_and_live_broadcast_use_current_authority
+/// REQ: PORT:src/ilium-server/src/ipc/connection.rs::text_trigger_attach_and_live_broadcast_use_current_authority
 #[test]
 fn port_001_text_trigger_attach_and_live_broadcast_use_current_authority() {
     let mut host = server_host();
@@ -23,7 +23,7 @@ fn port_001_text_trigger_attach_and_live_broadcast_use_current_authority() {
     assert_eq!(client.settings().get("patterns"), Some(json!(["a", "b"])));
 }
 
-/// REQ: PORT:ilium-server/src/ipc/connection.rs::text_trigger_lag_repair_then_old_event_cannot_regress_settings
+/// REQ: PORT:src/ilium-server/src/ipc/connection.rs::text_trigger_lag_repair_then_old_event_cannot_regress_settings
 #[test]
 fn port_002_text_trigger_lag_repair_then_old_event_cannot_regress_settings() {
     let (mut host, pane) = armed("go", "yes");
@@ -34,7 +34,7 @@ fn port_002_text_trigger_lag_repair_then_old_event_cannot_regress_settings() {
     assert_eq!(host.settings().get("patterns"), Some(json!(["go"])));
 }
 
-/// REQ: PORT:ilium-server/src/ipc/connection.rs::text_trigger_reader_exit_drain_cannot_restore_a_stale_payload
+/// REQ: PORT:src/ilium-server/src/ipc/connection.rs::text_trigger_reader_exit_drain_cannot_restore_a_stale_payload
 #[test]
 fn port_003_text_trigger_reader_exit_drain_cannot_restore_a_stale_payload() {
     let (mut host, pane) = armed("go", "yes");
@@ -45,7 +45,7 @@ fn port_003_text_trigger_reader_exit_drain_cannot_restore_a_stale_payload() {
     assert_eq!(host.settings().get("patterns"), Some(json!([])));
 }
 
-/// REQ: PORT:ilium-server/src/ipc/connection.rs::text_trigger_stalled_socket_releases_settings_and_orders_later_frames
+/// REQ: PORT:src/ilium-server/src/ipc/connection.rs::text_trigger_stalled_socket_releases_settings_and_orders_later_frames
 #[test]
 fn port_004_text_trigger_stalled_socket_releases_settings_and_orders_later_frames() {
     let (mut host, pane) = armed("go", "yes");
@@ -60,7 +60,7 @@ fn port_004_text_trigger_stalled_socket_releases_settings_and_orders_later_frame
     assert_eq!(texts(&submissions), ["second"]);
 }
 
-/// REQ: PORT:ilium-server/src/ipc/connection.rs::text_trigger_writer_refuses_snapshots_without_authority
+/// REQ: PORT:src/ilium-server/src/ipc/connection.rs::text_trigger_writer_refuses_snapshots_without_authority
 #[test]
 fn port_005_text_trigger_writer_refuses_snapshots_without_authority() {
     let mut host = server_host();
@@ -71,7 +71,7 @@ fn port_005_text_trigger_writer_refuses_snapshots_without_authority() {
     assert_eq!(host.settings().get("patterns"), Some(json!(["a"])));
 }
 
-/// REQ: PORT:ilium-server/src/ipc/encoded_storage_tests.rs::authoritative_text_trigger_snapshot_replaces_an_undersized_queue_lease
+/// REQ: PORT:src/ilium-server/src/ipc/encoded_storage_tests.rs::authoritative_text_trigger_snapshot_replaces_an_undersized_queue_lease
 #[test]
 fn port_006_authoritative_text_trigger_snapshot_replaces_an_undersized_queue_lease() {
     let mut host = server_host();

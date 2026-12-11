@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/surface.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/surface.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/surface.rs::blocked_render_returns_to_ui_and_completion_wakes_one_fps_surface
+/// REQ: PORT:src/ilium-client/src/background_animation/surface.rs::blocked_render_returns_to_ui_and_completion_wakes_one_fps_surface
 #[test]
 fn port_blocked_render_returns_to_ui_and_completion_wakes_one_fps_surface() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -26,7 +26,7 @@ fn port_blocked_render_returns_to_ui_and_completion_wakes_one_fps_surface() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/surface.rs::render_admission_reserves_capacity_for_the_ordered_pause_transition
+/// REQ: PORT:src/ilium-client/src/background_animation/surface.rs::render_admission_reserves_capacity_for_the_ordered_pause_transition
 #[test]
 fn port_render_admission_reserves_capacity_for_the_ordered_pause_transition() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -51,7 +51,7 @@ fn port_render_admission_reserves_capacity_for_the_ordered_pause_transition() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/surface.rs::scene_credit_waits_for_real_terminal_owner_flush_acknowledgement
+/// REQ: PORT:src/ilium-client/src/background_animation/surface.rs::scene_credit_waits_for_real_terminal_owner_flush_acknowledgement
 #[test]
 fn port_scene_credit_waits_for_real_terminal_owner_flush_acknowledgement() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -76,7 +76,7 @@ fn port_scene_credit_waits_for_real_terminal_owner_flush_acknowledgement() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/surface.rs::settings_transitions_remain_ordered_while_first_render_is_blocked
+/// REQ: PORT:src/ilium-client/src/background_animation/surface.rs::settings_transitions_remain_ordered_while_first_render_is_blocked
 #[test]
 fn port_settings_transitions_remain_ordered_while_first_render_is_blocked() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -101,7 +101,7 @@ fn port_settings_transitions_remain_ordered_while_first_render_is_blocked() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/surface.rs::uncertain_live_output_retains_lease_and_blocks_next_composition
+/// REQ: PORT:src/ilium-client/src/background_animation/surface.rs::uncertain_live_output_retains_lease_and_blocks_next_composition
 #[test]
 fn port_uncertain_live_output_retains_lease_and_blocks_next_composition() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -126,7 +126,7 @@ fn port_uncertain_live_output_retains_lease_and_blocks_next_composition() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/surface.rs::unconfigured_surface_refuses_before_spawning_and_preserves_error
+/// REQ: PORT:src/ilium-client/src/background_animation/surface.rs::unconfigured_surface_refuses_before_spawning_and_preserves_error
 #[test]
 fn port_unconfigured_surface_refuses_before_spawning_and_preserves_error() {
     let mut scene = fake_scene("waves", 24, 12);

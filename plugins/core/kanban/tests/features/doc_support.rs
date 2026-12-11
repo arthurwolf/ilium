@@ -17,9 +17,9 @@ pub fn page_text() -> String {
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("page {path:?}: {error}"))
 }
 
-/// A user documentation page under src/docs.
+/// A user documentation page under docs/user.
 pub fn user_doc(name: &str) -> String {
-    let path = workspace_root().join("src/docs").join(name);
+    let path = workspace_root().join("docs/user").join(name);
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{path:?}: {error}"))
 }
 

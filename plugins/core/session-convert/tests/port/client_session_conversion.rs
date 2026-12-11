@@ -1,4 +1,4 @@
-//! Twins of the unit tests of `ilium-client/src/session_conversion.rs` (dialog model, app flow, worker).
+//! Twins of the unit tests of `src/ilium-client/src/session_conversion.rs` (dialog model, app flow, worker).
 //! The dialog model lives in the client side of the plugin, the app flow is split between both sides.
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -76,7 +76,7 @@ fn failed_codex_to_claude() -> (FakeHost, u64) {
     (host, pane)
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::conversion_worker_completes_through_the_bounded_io_receipt
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::conversion_worker_completes_through_the_bounded_io_receipt
 #[test]
 fn port_session_conversion_worker_with_a_missing_transcript_ends_as_a_refusal_with_a_toast() {
     // Original: the worker ends with a failure naming the missing Claude Code transcript.
@@ -88,7 +88,7 @@ fn port_session_conversion_worker_with_a_missing_transcript_ends_as_a_refusal_wi
     assert_eq!(toasts(&submissions), 1, "{submissions:?}");
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::conversion_worker_completes_through_the_bounded_io_receipt
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::conversion_worker_completes_through_the_bounded_io_receipt
 #[test]
 fn port_session_conversion_worker_completion_is_reported_with_one_finished_or_failed_message() {
     let (_host, pane, submissions) = converted_codex_to_claude();
@@ -100,7 +100,7 @@ fn port_session_conversion_worker_completion_is_reported_with_one_finished_or_fa
     assert_eq!(finished, [json!({"pane": pane, "ok": true})]);
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::step_events_populate_the_step_list_and_log
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::step_events_populate_the_step_list_and_log
 #[test]
 fn port_session_conversion_step_events_populate_the_step_list_and_log() {
     let mut host = claude_dialog();
@@ -117,7 +117,7 @@ fn port_session_conversion_step_events_populate_the_step_list_and_log() {
     assert!(rows[9].contains("read 12 lines"), "{}", rows[9]);
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::progress_never_moves_backwards_or_past_one
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::progress_never_moves_backwards_or_past_one
 #[test]
 fn port_session_conversion_progress_never_moves_backwards_or_past_one() {
     let mut host = claude_dialog();
@@ -140,7 +140,7 @@ fn port_session_conversion_progress_never_moves_backwards_or_past_one() {
     assert_eq!(percent_shown(&mut host), 100);
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::failure_is_terminal_and_logged
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::failure_is_terminal_and_logged
 #[test]
 fn port_session_conversion_failure_is_terminal_and_shown_with_its_message() {
     let mut host = claude_dialog();
@@ -159,7 +159,7 @@ fn port_session_conversion_failure_is_terminal_and_shown_with_its_message() {
         .contains("✕ Conversion failed"));
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::log_is_bounded
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::log_is_bounded
 #[test]
 fn port_session_conversion_log_stays_bounded_and_shows_the_last_line() {
     let mut host = claude_dialog();
@@ -176,7 +176,7 @@ fn port_session_conversion_log_stays_bounded_and_shows_the_last_line() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::resume_command_uses_the_provider_grammar
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::resume_command_uses_the_provider_grammar
 #[test]
 fn port_session_conversion_resume_command_of_a_codex_pane_is_codex_resume() {
     let (mut host, pane) = failed_codex_to_claude();
@@ -195,7 +195,7 @@ fn port_session_conversion_resume_command_of_a_codex_pane_is_codex_resume() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::resume_command_uses_the_provider_grammar
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::resume_command_uses_the_provider_grammar
 #[test]
 fn port_session_conversion_resume_command_of_a_claude_pane_is_claude_dash_dash_resume() {
     let (mut host, pane) = failed_claude_to_codex();
@@ -214,7 +214,7 @@ fn port_session_conversion_resume_command_of_a_claude_pane_is_claude_dash_dash_r
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::only_the_opposite_builtin_provider_is_offered
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::only_the_opposite_builtin_provider_is_offered
 #[test]
 fn port_session_conversion_only_the_opposite_builtin_provider_is_offered() {
     let mut host = client_host();
@@ -238,7 +238,7 @@ fn port_session_conversion_only_the_opposite_builtin_provider_is_offered() {
     assert!(menu(&mut host, Some(antigravity)).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::a_pane_without_a_resolved_session_is_not_convertible
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::a_pane_without_a_resolved_session_is_not_convertible
 #[test]
 fn port_session_conversion_a_pane_without_a_resolved_session_is_not_convertible() {
     let mut host = client_host();
@@ -252,7 +252,7 @@ fn port_session_conversion_a_pane_without_a_resolved_session_is_not_convertible(
     assert!(host.deliver_one(convert_click("to-codex", pane)).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::no_second_conversion_is_offered_while_one_is_active
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::no_second_conversion_is_offered_while_one_is_active
 #[test]
 fn port_session_conversion_no_second_conversion_is_offered_while_one_is_active() {
     let mut host = client_host();
@@ -266,7 +266,7 @@ fn port_session_conversion_no_second_conversion_is_offered_while_one_is_active()
     assert!(host.deliver_one(convert_click("to-codex", pane)).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::a_stopped_agent_starts_the_worker_and_a_failed_stop_does_not
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::a_stopped_agent_starts_the_worker_and_a_failed_stop_does_not
 #[test]
 fn port_session_conversion_a_stopped_agent_starts_the_worker() {
     let (mut host, pane) = server_with_pane("codex", true);
@@ -281,7 +281,7 @@ fn port_session_conversion_a_stopped_agent_starts_the_worker() {
     assert_eq!(jobs[0].kind, "codex-to-claude");
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::a_stopped_agent_starts_the_worker_and_a_failed_stop_does_not
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::a_stopped_agent_starts_the_worker_and_a_failed_stop_does_not
 #[test]
 fn port_session_conversion_a_failed_stop_starts_no_worker_and_offers_no_resume() {
     let (mut host, pane) = server_with_pane("codex", true);
@@ -299,7 +299,7 @@ fn port_session_conversion_a_failed_stop_starts_no_worker_and_offers_no_resume()
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::success_replaces_the_pane_with_the_converted_session_and_closes_the_dialog
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::success_replaces_the_pane_with_the_converted_session_and_closes_the_dialog
 #[test]
 fn port_session_conversion_success_replaces_the_pane_with_the_converted_session() {
     let (_host, pane, submissions) = converted_codex_to_claude();
@@ -309,7 +309,7 @@ fn port_session_conversion_success_replaces_the_pane_with_the_converted_session(
     assert_eq!(closed(&submissions), [pane]);
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::success_replaces_the_pane_with_the_converted_session_and_closes_the_dialog
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::success_replaces_the_pane_with_the_converted_session_and_closes_the_dialog
 #[test]
 fn port_session_conversion_success_closes_the_dialog() {
     let mut host = claude_dialog();
@@ -319,7 +319,7 @@ fn port_session_conversion_success_closes_the_dialog() {
     assert!(intents(&submissions).contains(&Intent::CloseView(panel())));
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::failure_after_the_stop_offers_resuming_the_original_session
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::failure_after_the_stop_offers_resuming_the_original_session
 #[test]
 fn port_session_conversion_failure_after_the_stop_offers_resuming_the_original_session() {
     let (host, pane) = failed_codex_to_claude();
@@ -347,7 +347,7 @@ fn port_session_conversion_failure_after_the_stop_offers_resuming_the_original_s
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::escape_closes_a_failed_dialog_and_unfreezes_the_pane
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::escape_closes_a_failed_dialog_and_unfreezes_the_pane
 #[test]
 fn port_session_conversion_escape_closes_a_failed_dialog_and_unfreezes_the_pane() {
     let mut client = claude_dialog();
@@ -378,7 +378,7 @@ fn port_session_conversion_escape_closes_a_failed_dialog_and_unfreezes_the_pane(
     assert_eq!(unfrozen(&reply), [pane]);
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::escape_while_converting_requests_cancellation
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::escape_while_converting_requests_cancellation
 #[test]
 fn port_session_conversion_escape_while_converting_requests_cancellation() {
     let mut client = claude_dialog();
@@ -400,7 +400,7 @@ fn port_session_conversion_escape_while_converting_requests_cancellation() {
     assert_eq!(server.jobs().cancelled(), [request]);
 }
 
-/// REQ: PORT:ilium-client/src/session_conversion.rs::the_replacement_takes_focus_when_the_old_pane_had_it
+/// REQ: PORT:src/ilium-client/src/session_conversion.rs::the_replacement_takes_focus_when_the_old_pane_had_it
 #[test]
 fn port_session_conversion_the_replacement_is_created_before_the_old_pane_is_closed() {
     // The focus hand-off is the host's: it needs the replacement to exist when the old pane goes away.

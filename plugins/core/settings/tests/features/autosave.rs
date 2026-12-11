@@ -1,5 +1,5 @@
 //! Auto-save (F-090): toggles and choices save at once; text and number inputs save 600 ms after
-//! the last edit, or at once on Enter (src/docs/settings.md "Auto-save behaviour").
+//! the last edit, or at once on Enter (docs/user/settings.md "Auto-save behaviour").
 
 use ilium_plugin_sdk::types::{ActionKind, ActionValue, ViewTarget};
 use serde_json::json;

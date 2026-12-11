@@ -116,7 +116,7 @@ available; it cannot qualify the current source. A fresh immutable remote build
 remains required.
 Performance acceptance is separate: the client emits successful-frame trace
 fields for animation request-to-emission, completed-frame age, prepared-frame
-age and output duration (`ilium-client/src/lib.rs`). `PERFORMANCE.md` records
+age and output duration (`src/ilium-client/src/lib.rs`). `PERFORMANCE.md` records
 that these events still need a source-hash-bound real-PTY harness to associate
 marked input with successful presentation, report p50/p95 distributions, and
 collect paired client/server CPU and peak RSS for cached animation, live

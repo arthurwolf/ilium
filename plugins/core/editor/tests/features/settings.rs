@@ -1,5 +1,5 @@
 //! The Editor settings tab: keys under `[editor]`, defaults, labels and clamping
-//! (src/docs/editors-and-boards.md "Editor settings", core-plugin-editor.md "Kernel tabs this plugin owns").
+//! (docs/user/editors-and-boards.md "Editor settings", core-plugin-editor.md "Kernel tabs this plugin owns").
 
 use crate::support::active_host;
 use ilium_plugin_sdk::generated::types::ViewTarget;

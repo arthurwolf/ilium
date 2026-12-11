@@ -254,7 +254,7 @@ fn view_b08_a_blank_draft_sends_nothing() {
         .all(|submission| !matches!(submission.intent, Intent::Message(_))));
 }
 
-/// REQ: chatroom-B08, PORT:ilium-client/src/chatroom_ui.rs::composer_keeps_the_tail_of_a_long_draft_visible
+/// REQ: chatroom-B08, PORT:src/ilium-client/src/chatroom_ui.rs::composer_keeps_the_tail_of_a_long_draft_visible
 #[test]
 fn view_b08_a_long_draft_keeps_its_tail_visible_and_drops_its_head() {
     let mut host = client_host();
@@ -322,7 +322,7 @@ fn view_b07_199_messages_are_all_shown() {
     assert!(draw(&mut host, 120, 400).contains("record 198"));
 }
 
-/// REQ: chatroom-B07, PORT:ilium-client/src/chatroom_ui.rs::overflowing_room_draws_a_scrollbar_and_starts_at_the_live_tail
+/// REQ: chatroom-B07, PORT:src/ilium-client/src/chatroom_ui.rs::overflowing_room_draws_a_scrollbar_and_starts_at_the_live_tail
 #[test]
 fn view_b07_an_overflowing_room_starts_at_the_live_tail_and_shows_a_scrollbar() {
     let mut host = client_host();
@@ -338,7 +338,7 @@ fn view_b07_an_overflowing_room_starts_at_the_live_tail_and_shows_a_scrollbar() 
     assert!(text.contains('\u{2588}'), "a scrollbar thumb is drawn");
 }
 
-/// REQ: chatroom-B07, PORT:ilium-client/src/chatroom_ui.rs::tail_relative_offset_resolves_to_oldest_and_newest_viewports
+/// REQ: chatroom-B07, PORT:src/ilium-client/src/chatroom_ui.rs::tail_relative_offset_resolves_to_oldest_and_newest_viewports
 #[test]
 fn view_b07_the_scroll_offset_zero_shows_the_oldest_and_a_large_offset_shows_the_newest() {
     let mut host = client_host();
@@ -370,7 +370,7 @@ fn view_b07_the_scroll_offset_zero_shows_the_oldest_and_a_large_offset_shows_the
     assert!(newest.contains("unique chatroom message 19"));
 }
 
-/// REQ: chatroom-B07, PORT:ilium-client/src/mouse.rs::wheel_and_scrollbar_drag_route_through_the_virtual_chatroom_view
+/// REQ: chatroom-B07, PORT:src/ilium-client/src/mouse.rs::wheel_and_scrollbar_drag_route_through_the_virtual_chatroom_view
 #[test]
 fn view_b07_a_wheel_step_up_then_down_returns_to_the_live_tail() {
     let mut host = client_host();
@@ -399,7 +399,7 @@ fn view_b07_a_wheel_step_up_then_down_returns_to_the_live_tail() {
     assert!(draw(&mut host, 100, 18).contains("mouse history message 29"));
 }
 
-/// REQ: chatroom-B07, PORT:ilium-client/src/app.rs::chatroom_refresh_follows_only_while_the_view_is_at_the_live_tail
+/// REQ: chatroom-B07, PORT:src/ilium-client/src/app.rs::chatroom_refresh_follows_only_while_the_view_is_at_the_live_tail
 #[test]
 fn view_b07_a_new_message_follows_only_while_the_view_is_at_the_live_tail() {
     let mut host = client_host();
@@ -436,7 +436,7 @@ fn view_b07_a_new_message_follows_only_while_the_view_is_at_the_live_tail() {
     assert!(draw(&mut host, 90, 16).contains("new message while following the live tail"));
 }
 
-/// REQ: chatroom-B07, PORT:ilium-client/src/chatroom_ui.rs::scrollbar_track_rows_map_to_bounded_history_positions
+/// REQ: chatroom-B07, PORT:src/ilium-client/src/chatroom_ui.rs::scrollbar_track_rows_map_to_bounded_history_positions
 #[test]
 fn view_b07_scroll_offsets_beyond_the_ends_are_clamped_not_rejected() {
     let mut host = client_host();

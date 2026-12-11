@@ -748,7 +748,7 @@
 </tbody>
 </table>
 <p>The <code>ResourceLimiter</code> MUST trap on growth failure (<code>trap_on_grow_failure(true)</code>), so a guest never observes a failed growth as <code>-1</code>. The same rule applies to table growth past the table limit. The Store data record has this layout:</p>
-<pre><code class="language-rust">// ilium-plugin-host/src/store_data.rs (illustration of the contract)
+<pre><code class="language-rust">// src/ilium-plugin-host/src/store_data.rs (illustration of the contract)
 pub struct StoreData {
     pub plugin: PluginId,
     pub side: Side,                  // Server, Client or Scene
@@ -857,7 +857,7 @@ pub struct StoreData {
 </ul>
 <h2 id="cargo-and-build-notes-for-host-implementers">Cargo and build notes for host implementers</h2>
 <p>The host crate compiles through ni-build on ni-vm like every crate of the workspace (see the project instructions). The release build step that produces <code>.cwasm</code> files is a build-script-free tool, <code>ilium-plugin-precompile</code>, that links the same <code>Config</code> function as the host (<code>runtime_config()</code> in <code>ilium-plugin-host</code>) so the two cannot drift. The step writes <code>&lt;artifact&gt;.cwasm</code> and a header with the config fingerprint (HST-057).</p>
-<pre><code class="language-rust">// ilium-plugin-host/src/runtime_config.rs (illustration of the contract)
+<pre><code class="language-rust">// src/ilium-plugin-host/src/runtime_config.rs (illustration of the contract)
 pub fn runtime_config() -&gt; wasmtime::Config {
     let mut config = wasmtime::Config::new();
     config

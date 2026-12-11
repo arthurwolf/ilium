@@ -20,8 +20,8 @@ fn terminal_context(pane: u64) -> MenuContext {
     }
 }
 
-/// REQ: PORT:ilium-client/src/context_menu_layout.rs::padding_and_group_boundaries_never_activate_an_action
-/// REQ: PORT:ilium-client/src/context_menu_layout.rs::every_action_remains_visible_and_clickable_on_a_short_menu
+/// REQ: PORT:src/ilium-client/src/context_menu_layout.rs::padding_and_group_boundaries_never_activate_an_action
+/// REQ: PORT:src/ilium-client/src/context_menu_layout.rs::every_action_remains_visible_and_clickable_on_a_short_menu
 #[test]
 fn port_layout_every_terminal_menu_action_is_offered_once_in_order() {
     let mut host = client_host();
@@ -32,7 +32,7 @@ fn port_layout_every_terminal_menu_action_is_offered_once_in_order() {
     assert!(entries.iter().all(|entry| !entry.label.is_empty()));
 }
 
-/// REQ: PORT:ilium-client/src/context_menu_layout.rs::hovering_a_visible_action_does_not_move_the_viewport
+/// REQ: PORT:src/ilium-client/src/context_menu_layout.rs::hovering_a_visible_action_does_not_move_the_viewport
 #[test]
 fn port_layout_asking_twice_returns_the_same_entries() {
     let mut host = client_host();
@@ -50,7 +50,7 @@ fn port_layout_asking_twice_returns_the_same_entries() {
     assert_eq!(first, second);
 }
 
-/// REQ: PORT:ilium-client/src/ui.rs::smart_copy_preview_withholds_scene_attribution_and_recovers_after_close
+/// REQ: PORT:src/ilium-client/src/ui.rs::smart_copy_preview_withholds_scene_attribution_and_recovers_after_close
 #[test]
 fn port_ui_picker_view_shows_candidates_without_scene_attribution() {
     let mut host = open_picker(&["alpha", "beta"]);

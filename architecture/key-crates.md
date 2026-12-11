@@ -15,7 +15,7 @@
 | [`directories`](https://docs.rs/directories) | XDG-correct config/data/socket paths |
 | [`clap`](https://docs.rs/clap) | CLI argument parsing |
 | `ureq` | HTTP client for `ilium-inference`'s provider calls (background session/project title inference) |
-| [`notify-rust`](https://docs.rs/notify-rust) | desktop notifications for agent-finished, approval-needed and monitored-task outcomes (`ilium-server/src/notifications.rs`), switched per event via `config.toml`'s `[notifications]` table (`ilium_sound::NotificationSettings`) — see M5 |
+| [`notify-rust`](https://docs.rs/notify-rust) | desktop notifications for agent-finished, approval-needed and monitored-task outcomes (`src/ilium-server/src/notifications.rs`), switched per event via `config.toml`'s `[notifications]` table (`ilium_sound::NotificationSettings`) — see M5 |
 
 ### A note on the vendored `vt100`
 

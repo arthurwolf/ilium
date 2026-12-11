@@ -256,7 +256,7 @@ The desktop may hide a notice (focus or do-not-disturb rules) and `ok` only mean
 
 | ID | Rule | Exact value | Source |
 |---|---|---|---|
-| CAP-882 | In-app twin of a desktop notice | Every `notify` intent MUST be accompanied by an in-app text signal of the same event that stays until the user dismisses it or the event ends. Dismissal is the user closing or clearing the row, and the event ends when the condition the notice reports stops being true (for example the agent leaves the waiting state), after which the row is removed within 1 second. The desktop notice alone is not a valid signal | `src/docs/notifications.md` |
+| CAP-882 | In-app twin of a desktop notice | Every `notify` intent MUST be accompanied by an in-app text signal of the same event that stays until the user dismisses it or the event ends. Dismissal is the user closing or clearing the row, and the event ends when the condition the notice reports stops being true (for example the agent leaves the waiting state), after which the row is removed within 1 second. The desktop notice alone is not a valid signal | `docs/user/notifications.md` |
 
 ### Risk and tier rules
 

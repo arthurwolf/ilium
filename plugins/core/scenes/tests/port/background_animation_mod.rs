@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/mod.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/mod.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/mod.rs::same_cached_render_can_acknowledge_two_distinct_terminal_draws
+/// REQ: PORT:src/ilium-client/src/background_animation/mod.rs::same_cached_render_can_acknowledge_two_distinct_terminal_draws
 #[test]
 fn port_same_cached_render_can_acknowledge_two_distinct_terminal_draws() {
     let mut scene = fake_scene("waves", 24, 12);

@@ -6,7 +6,7 @@ use ilium_plugin_sdk::types::{
 
 use crate::common::{decorations, identify_argv, plain, server_host};
 
-/// REQ: PORT:ilium-server/tests/live_agent_detection.rs::a_real_process_named_codex_preserves_its_pursuing_goal_status_through_the_whole_pipeline
+/// REQ: PORT:src/ilium-server/tests/live_agent_detection.rs::a_real_process_named_codex_preserves_its_pursuing_goal_status_through_the_whole_pipeline
 #[test]
 fn port_026_a_process_named_codex_flows_from_identity_to_activity_decoration() {
     let mut host = server_host();

@@ -1,11 +1,11 @@
-//! Twin of ilium-client/src/mouse.rs.
+//! Twin of src/ilium-client/src/mouse.rs.
 
 use ilium_plugin_sdk::types::Delivery;
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/mouse.rs::scheduled_input_checkbox_and_button_have_real_mouse_targets, scheduler-B02, scheduler-B03
+/// REQ: PORT:src/ilium-client/src/mouse.rs::scheduled_input_checkbox_and_button_have_real_mouse_targets, scheduler-B02, scheduler-B03
 #[test]
 fn port_mouse_scheduled_input_checkbox_and_button_have_real_mouse_targets() {
     let (mut session, pane) = schedule_dialog("shell");

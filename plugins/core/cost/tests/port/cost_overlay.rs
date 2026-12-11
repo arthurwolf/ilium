@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/cost_overlay.rs: the per-row cost segments, the detail card and the title suffix.
+//! Twins of src/ilium-client/src/cost_overlay.rs: the per-row cost segments, the detail card and the title suffix.
 //!
 //! `overlay.segments` takes `{row:{level,amount,...}, settings:{...overrides}, adjust:[{row,direction}],
 //! hovered, is_group}` and answers `{text, texts}`. `overlay.draw-segments` draws segments into a one-row
@@ -27,7 +27,7 @@ fn visibility_adjust(display: &str) -> Value {
     json!({ "row": format!("visibility:{display}"), "direction": 0 })
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::default_settings_show_the_meter_only_while_hovered
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::default_settings_show_the_meter_only_while_hovered
 #[test]
 fn port_cost_overlay_default_settings_show_the_meter_only_while_hovered() {
     let idle = segments(
@@ -39,7 +39,7 @@ fn port_cost_overlay_default_settings_show_the_meter_only_while_hovered() {
     assert_eq!(hovered["text"], json!("▰▰▰▱▱"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::detail_card_for_quota_shows_percent_and_explains_missing_data
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::detail_card_for_quota_shows_percent_and_explains_missing_data
 #[test]
 fn port_cost_overlay_detail_card_for_quota_shows_percent_and_explains_missing_data() {
     let settings = json!({ "metric": "quota", "calibration": "fixed_bands" });
@@ -87,7 +87,7 @@ fn draw(
     )
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::drawing_keeps_the_row_background_and_drops_leading_segments_to_fit
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::drawing_keeps_the_row_background_and_drops_leading_segments_to_fit
 #[test]
 fn port_cost_overlay_drawing_keeps_the_row_background_and_drops_leading_segments_to_fit() {
     // Room for 12 - 2 = 10 cells: sparkline + meter + dollars need 17 and meter + dollars need 11,
@@ -111,7 +111,7 @@ fn port_cost_overlay_drawing_keeps_the_row_background_and_drops_leading_segments
     assert_eq!(reply["bg"]["7"], json!("magenta"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::drawing_right_aligns_before_the_edge_and_overwrites_title_text
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::drawing_right_aligns_before_the_edge_and_overwrites_title_text
 #[test]
 fn port_cost_overlay_drawing_right_aligns_before_the_edge_and_overwrites_title_text() {
     let reply = draw(
@@ -131,7 +131,7 @@ fn port_cost_overlay_drawing_right_aligns_before_the_edge_and_overwrites_title_t
     assert_eq!(reply["symbol"]["26"], json!("n"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::group_rows_show_only_their_total_and_only_when_enabled
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::group_rows_show_only_their_total_and_only_when_enabled
 #[test]
 fn port_cost_overlay_group_rows_show_only_their_total_and_only_when_enabled() {
     let off =
@@ -143,7 +143,7 @@ fn port_cost_overlay_group_rows_show_only_their_total_and_only_when_enabled() {
     assert_eq!(on["text"], json!("▄ $6.00"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::loading_rows_show_an_empty_track_and_an_ellipsis
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::loading_rows_show_an_empty_track_and_an_ellipsis
 #[test]
 fn port_cost_overlay_loading_rows_show_an_empty_track_and_an_ellipsis() {
     let mut loading = row(0, 0.0);
@@ -155,7 +155,7 @@ fn port_cost_overlay_loading_rows_show_an_empty_track_and_an_ellipsis() {
     assert_eq!(reply["text"], json!("▱▱▱▱▱ · …"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::lower_bounds_and_budget_overruns_are_marked
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::lower_bounds_and_budget_overruns_are_marked
 #[test]
 fn port_cost_overlay_lower_bounds_and_budget_overruns_are_marked() {
     let mut over = row(4, 25.0);
@@ -167,7 +167,7 @@ fn port_cost_overlay_lower_bounds_and_budget_overruns_are_marked() {
     assert_eq!(reply["text"], json!("▰▰▰▰▰ █ ~$25.0 !"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::nothing_is_drawn_when_not_even_one_segment_fits
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::nothing_is_drawn_when_not_even_one_segment_fits
 #[test]
 fn port_cost_overlay_nothing_is_drawn_when_not_even_one_segment_fits() {
     let reply = draw(6, None, None, 3, 6, &[("▰▰▱▱▱", "red")]);
@@ -175,7 +175,7 @@ fn port_cost_overlay_nothing_is_drawn_when_not_even_one_segment_fits() {
     assert_eq!(reply["row_text"].as_str().unwrap_or("x").trim(), "");
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::options_compose_in_a_fixed_order_and_dollars_supersede_the_bare_glyph
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::options_compose_in_a_fixed_order_and_dollars_supersede_the_bare_glyph
 #[test]
 fn port_cost_overlay_options_compose_in_a_fixed_order_and_dollars_supersede_the_bare_glyph() {
     let mut spiking = row(3, 12.0);
@@ -196,7 +196,7 @@ fn port_cost_overlay_options_compose_in_a_fixed_order_and_dollars_supersede_the_
     assert_eq!(reply["text"], json!("▁▃█ ▰▰▰▰▱ ▆ ↑"));
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::quota_rows_draw_percent_and_unavailable_rows_draw_nothing
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::quota_rows_draw_percent_and_unavailable_rows_draw_nothing
 #[test]
 fn port_cost_overlay_quota_rows_draw_percent_and_unavailable_rows_draw_nothing() {
     let settings = json!({ "metric": "quota" });
@@ -221,7 +221,7 @@ fn port_cost_overlay_quota_rows_draw_percent_and_unavailable_rows_draw_nothing()
     assert_eq!(reply["texts"], json!([]));
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::title_suffix_follows_its_visibility_and_needs_agents
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::title_suffix_follows_its_visibility_and_needs_agents
 #[test]
 fn port_cost_overlay_title_suffix_follows_its_visibility_and_needs_agents() {
     let suffix = |overlay: Value, hovered: bool| {
@@ -247,7 +247,7 @@ fn port_cost_overlay_title_suffix_follows_its_visibility_and_needs_agents() {
     assert_eq!(suffix(none, false), Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/cost_overlay.rs::visibility_is_decided_per_option
+/// REQ: PORT:src/ilium-client/src/cost_overlay.rs::visibility_is_decided_per_option
 #[test]
 fn port_cost_overlay_visibility_is_decided_per_option() {
     let adjust = json!([

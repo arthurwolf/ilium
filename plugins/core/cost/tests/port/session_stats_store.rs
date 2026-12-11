@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/session_stats_store.rs: the per-pane statistics cache, its throttled refresh and the
+//! Twins of src/ilium-client/src/session_stats_store.rs: the per-pane statistics cache, its throttled refresh and the
 //! bounded IO worker. Scenario ops `store.<name-with-dashes>` carry the case parameters and answer the key
 //! observable values the original asserted (see ../API_GAPS_ports.md).
 
@@ -10,7 +10,7 @@ fn scenario(name: &str, request: Value) -> Value {
     client(&format!("store.{name}"), request)
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::a_missing_transcript_reports_unavailable
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::a_missing_transcript_reports_unavailable
 #[test]
 fn port_session_stats_store_a_missing_transcript_reports_unavailable() {
     let reply = scenario(
@@ -20,7 +20,7 @@ fn port_session_stats_store_a_missing_transcript_reports_unavailable() {
     assert_eq!(reply["state"], json!("unavailable"));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::a_pass_reads_the_transcript_and_a_second_pass_is_throttled
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::a_pass_reads_the_transcript_and_a_second_pass_is_throttled
 #[test]
 fn port_session_stats_store_a_pass_reads_the_transcript_and_a_second_pass_is_throttled() {
     let reply = scenario(
@@ -45,7 +45,7 @@ fn port_session_stats_store_a_pass_reads_the_transcript_and_a_second_pass_is_thr
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::claude_subagent_files_count_toward_the_session_and_are_read_incrementally
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::claude_subagent_files_count_toward_the_session_and_are_read_incrementally
 #[test]
 fn port_session_stats_store_claude_subagent_files_count_toward_the_session_and_are_read_incrementally(
 ) {
@@ -67,7 +67,7 @@ fn port_session_stats_store_claude_subagent_files_count_toward_the_session_and_a
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::claude_subagent_inventory_streams_more_than_4096_transcripts
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::claude_subagent_inventory_streams_more_than_4096_transcripts
 #[test]
 fn port_session_stats_store_claude_subagent_inventory_streams_more_than_4096_transcripts() {
     let reply = scenario(
@@ -78,7 +78,7 @@ fn port_session_stats_store_claude_subagent_inventory_streams_more_than_4096_tra
     assert_eq!(reply["errors"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::claude_subagent_offsets_use_the_memory_budget_not_a_4096_file_cutoff
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::claude_subagent_offsets_use_the_memory_budget_not_a_4096_file_cutoff
 #[test]
 fn port_session_stats_store_claude_subagent_offsets_use_the_memory_budget_not_a_4096_file_cutoff() {
     let reply = scenario(
@@ -90,7 +90,7 @@ fn port_session_stats_store_claude_subagent_offsets_use_the_memory_budget_not_a_
         .is_some_and(|bytes| bytes < 8 * 1024 * 1024));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::codex_session_lookup_succeeds_after_more_than_4096_unrelated_files
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::codex_session_lookup_succeeds_after_more_than_4096_unrelated_files
 #[test]
 fn port_session_stats_store_codex_session_lookup_succeeds_after_more_than_4096_unrelated_files() {
     let reply = scenario(
@@ -106,7 +106,7 @@ fn port_session_stats_store_codex_session_lookup_succeeds_after_more_than_4096_u
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::queued_cancelled_pass_keeps_its_slot_until_real_worker_receipt
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::queued_cancelled_pass_keeps_its_slot_until_real_worker_receipt
 #[test]
 fn port_session_stats_store_queued_cancelled_pass_keeps_its_slot_until_real_worker_receipt() {
     let reply = scenario(
@@ -130,7 +130,7 @@ fn port_session_stats_store_queued_cancelled_pass_keeps_its_slot_until_real_work
     assert_eq!(reply["remaining_workers"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::returning_to_same_identity_rejects_worker_from_earlier_generation
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::returning_to_same_identity_rejects_worker_from_earlier_generation
 #[test]
 fn port_session_stats_store_returning_to_same_identity_rejects_worker_from_earlier_generation() {
     let reply = scenario(
@@ -141,7 +141,7 @@ fn port_session_stats_store_returning_to_same_identity_rejects_worker_from_earli
     assert_eq!(reply["entry_source_unchanged"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::same_historical_transcript_keeps_exact_cached_snapshot
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::same_historical_transcript_keeps_exact_cached_snapshot
 #[test]
 fn port_session_stats_store_same_historical_transcript_keeps_exact_cached_snapshot() {
     let reply = scenario(
@@ -152,7 +152,7 @@ fn port_session_stats_store_same_historical_transcript_keeps_exact_cached_snapsh
     assert_eq!(reply["snapshot_same_arc"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::same_session_string_in_another_owner_must_not_reuse_prior_stats
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::same_session_string_in_another_owner_must_not_reuse_prior_stats
 #[test]
 fn port_session_stats_store_same_session_string_in_another_owner_must_not_reuse_prior_stats() {
     let reply = scenario(
@@ -169,7 +169,7 @@ fn port_session_stats_store_same_session_string_in_another_owner_must_not_reuse_
     assert_eq!(reply["transcript_path"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::twelve_installed_statistics_release_the_single_finite_job_slot
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::twelve_installed_statistics_release_the_single_finite_job_slot
 #[test]
 fn port_session_stats_store_twelve_installed_statistics_release_the_single_finite_job_slot() {
     let reply = scenario(
@@ -193,7 +193,7 @@ fn port_session_stats_store_twelve_installed_statistics_release_the_single_finit
     assert_eq!(reply["worker_bytes_after_shutdown"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_store.rs::unresolved_replacement_drops_inflight_cache_and_all_late_result_kinds
+/// REQ: PORT:src/ilium-client/src/session_stats_store.rs::unresolved_replacement_drops_inflight_cache_and_all_late_result_kinds
 #[test]
 fn port_session_stats_store_unresolved_replacement_drops_inflight_cache_and_all_late_result_kinds()
 {

@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/r08_ridge_cache_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/r08_ridge_cache_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/r08_ridge_cache_tests.rs::r08_ridge_loop_control_replacement_and_pause
+/// REQ: PORT:src/ilium-client/src/background_animation/r08_ridge_cache_tests.rs::r08_ridge_loop_control_replacement_and_pause
 #[test]
 fn port_r08_ridge_loop_control_replacement_and_pause() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -30,7 +30,7 @@ fn port_r08_ridge_loop_control_replacement_and_pause() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/r08_ridge_cache_tests.rs::r08_ridge_loop_raw_bits_and_ready_ownership
+/// REQ: PORT:src/ilium-client/src/background_animation/r08_ridge_cache_tests.rs::r08_ridge_loop_raw_bits_and_ready_ownership
 #[test]
 fn port_r08_ridge_loop_raw_bits_and_ready_ownership() {
     let mut scene = fake_scene("waves", 24, 12);

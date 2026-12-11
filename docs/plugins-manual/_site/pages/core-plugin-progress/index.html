@@ -432,11 +432,12 @@
 <figcaption>Rendered at 80 columns or fewer. Illustrative. Each record is one line on a real terminal; it is wrapped here, and the text of <code>next</code> and the nested <code>progress</code> object are cut. The registration record comes first. The final <code>progress_wait</code> record ends the wait and the exit status is 0 for done.</figcaption>
 </figure>
 
+<p>Logical waits have no elapsed-time deadline. The removed <code>--timeout-seconds</code> wait flag is unsupported. A terminal or outer-tool yield is not a task outcome; keeping the model suspended across those boundaries requires agent runtime integration.</p>
 <h3 id="behaviour-contract">Behaviour contract</h3>
 <p>Field order and names equal the baseline; extra fields are not allowed. The records are:</p>
 <ul>
 <li><code>progress_set</code>: <code>{"type":"progress_set","request_id":&lt;n&gt;,"pane_id":&lt;n&gt;,"monitor_id":&lt;n&gt;,"progress":{"monitor_id":&lt;n&gt;,"report":{...},"monitor_health":{"state":"..."},"last_observed_unix_millis":&lt;n&gt;}}</code></li>
-<li><code>progress_wait</code>: <code>{"type":"progress_wait","pane_id":&lt;n&gt;,"monitor_id":&lt;n&gt;,"outcome":"done|error|monitor-failed|cleared|no-monitor|still-running","exit_code":&lt;n&gt;,"waited_seconds":&lt;n&gt;,"composer_notice":"suppressed|may-also-arrive|none","next":"...","progress":{...}}</code></li>
+<li><code>progress_wait</code>: <code>{"type":"progress_wait","pane_id":&lt;n&gt;,"monitor_id":&lt;n&gt;,"outcome":"done|error|monitor-failed|cleared|no-monitor","exit_code":&lt;n&gt;,"waited_seconds":&lt;n&gt;,"composer_notice":"suppressed|may-also-arrive|none","next":"...","progress":{...}}</code></li>
 </ul>
 <table>
 <thead>
@@ -451,92 +452,92 @@
 <tr>
 <td>progress-B01</td>
 <td>Exit status of <code>progress set --wait</code> and <code>progress wait</code></td>
-<td>0 done, 2 usage or rejected (for example <code>monitor-ambiguous</code>), 3 task error, 4 monitor failed (outcome unknown), 5 monitor replaced or cleared, 6 <code>--timeout-seconds</code> elapsed while the task is still running (<code>outcome</code> <code>still-running</code>)</td>
-<td><code>src/docs/cli-reference.md#progress-wait</code></td>
+<td>0 done, 2 usage or rejected (for example <code>monitor-ambiguous</code>), 3 task error, 4 monitor failed (outcome unknown), 5 monitor replaced or cleared</td>
+<td><code>docs/user/cli-reference.md#progress-wait</code></td>
 </tr>
 <tr>
 <td>progress-B02</td>
 <td><code>outcome</code> for each exit</td>
-<td>0 <code>done</code>, 3 <code>error</code>, 4 <code>monitor-failed</code>, 5 <code>cleared</code> or <code>no-monitor</code>, 6 <code>still-running</code></td>
-<td><code>src/docs/cli-reference.md#progress-wait</code></td>
+<td>0 <code>done</code>, 3 <code>error</code>, 4 <code>monitor-failed</code>, 5 <code>cleared</code> or <code>no-monitor</code></td>
+<td><code>docs/user/cli-reference.md#progress-wait</code></td>
 </tr>
 <tr>
 <td>progress-B03</td>
 <td>Text of <code>next</code></td>
-<td><code>done</code>: "The task finished. Verify its output, then continue." <code>error</code>: "The task reported failure. Inspect its log or error, fix, and retry." <code>monitor-failed</code>: "The probe stopped working, so the task outcome is unknown. Check the task directly; do not assume success." <code>cleared</code>: "The monitor was cleared, or is not registered on this pane. Check <code>ilium progress status</code>." <code>no-monitor</code>: "This pane has no progress monitor. Register one with <code>ilium progress set</code>." <code>still-running</code>: "The task is still running. Run the same wait command again to keep waiting." A settled outcome adds " When you have handled it, remove this monitor with <code>ilium progress clear --monitor-id &lt;id&gt;</code>."</td>
-<td><code>ilium/src/progress_wait.rs</code></td>
+<td><code>done</code>: "The task finished. Verify its output, then continue." <code>error</code>: "The task reported failure. Inspect its log or error, fix, and retry." <code>monitor-failed</code>: "The probe stopped working, so the task outcome is unknown. Check the task directly; do not assume success." <code>cleared</code>: "The monitor was cleared, or is not registered on this pane. Check <code>ilium progress status</code>." <code>no-monitor</code>: "This pane has no progress monitor. Register one with <code>ilium progress set</code>." A settled outcome adds " When you have handled it, remove this monitor with <code>ilium progress clear --monitor-id &lt;id&gt;</code>."</td>
+<td><code>src/ilium/src/progress_wait.rs</code></td>
 </tr>
 <tr>
 <td>progress-B04</td>
 <td><code>composer_notice</code></td>
 <td><code>suppressed</code> while a wait takes the outcome, <code>may-also-arrive</code> for a settled outcome without a wait, <code>none</code> otherwise</td>
-<td><code>src/docs/cli-reference.md#progress-wait</code></td>
+<td><code>docs/user/cli-reference.md#progress-wait</code></td>
 </tr>
 <tr>
 <td>progress-B05</td>
 <td>Monitors per pane</td>
 <td>At most 8. The 9th live monitor is rejected with code <code>too-many-monitors</code>. A settled monitor whose outcome was delivered makes room</td>
-<td><code>src/docs/cli-reference.md#progress-set</code></td>
+<td><code>docs/user/cli-reference.md#progress-set</code></td>
 </tr>
 <tr>
 <td>progress-B06</td>
 <td><code>--interval-seconds</code></td>
 <td>Default 1, range 1 to 86400</td>
-<td><code>src/docs/cli-reference.md#progress-set</code></td>
+<td><code>docs/user/cli-reference.md#progress-set</code></td>
 </tr>
 <tr>
 <td>progress-B07</td>
 <td>Probe size limits</td>
 <td>Command line 16 KiB, stdout 64 KiB, stderr 16 KiB, <code>job_id</code> 256 bytes, <code>message</code> 2048 bytes, <code>details</code> 8192 bytes, <code>error</code> 4096 bytes</td>
-<td><code>src/docs/cli-reference.md#the-probe-contract</code></td>
+<td><code>docs/user/cli-reference.md#the-probe-contract</code></td>
 </tr>
 <tr>
 <td>progress-B08</td>
 <td>Probe run</td>
 <td>One shell command line, run by the server with the session project root as working directory, at most 30 s (<code>timeout_millis: 30_000</code>)</td>
-<td><code>src/docs/cli-reference.md#the-probe-contract</code></td>
+<td><code>docs/user/cli-reference.md#the-probe-contract</code></td>
 </tr>
 <tr>
 <td>progress-B09</td>
 <td>Probe failure counting</td>
 <td>After 3 consecutive probe failures the monitor becomes <code>failed</code> (monitor health), not the task</td>
-<td><code>src/docs/cli-reference.md#the-probe-contract</code></td>
+<td><code>docs/user/cli-reference.md#the-probe-contract</code></td>
 </tr>
 <tr>
 <td>progress-B10</td>
 <td>CLI reply wait</td>
 <td>The CLI waits up to 45 s for the server reply</td>
-<td><code>src/docs/cli-reference.md#progress-status</code></td>
+<td><code>docs/user/cli-reference.md#progress-status</code></td>
 </tr>
 <tr>
 <td>progress-B11</td>
 <td>Same probe twice</td>
 <td>Registering the same probe command again in the same pane while its monitor runs returns the existing monitor id</td>
-<td><code>src/docs/automation.md#progress-monitor</code></td>
+<td><code>docs/user/automation.md#progress-monitor</code></td>
 </tr>
 <tr>
 <td>progress-B12</td>
 <td>Restore after restart</td>
 <td>A monitor is re-established only after one preflight probe returns the same <code>job_id</code>, and it gets a fresh monitor id</td>
-<td><code>ilium-server/src/persistence.rs</code></td>
+<td><code>src/ilium-server/src/persistence.rs</code></td>
 </tr>
 <tr>
 <td>progress-B13</td>
 <td>Delivery states</td>
 <td><code>not-queued</code>, <code>queued</code>, <code>attempted</code>, <code>delivered-to-pty</code>, <code>uncertain</code>, <code>not-deliverable</code>, <code>collected-by-waiter</code>. Only <code>queued</code> is retried after a restart. A settled outcome whose delivery is <code>not-deliverable</code>, or <code>uncertain</code> after a server restart, is re-sent by the 20 s reconciler, at most 5 times per monitor generation; it then stops. A re-sent notice carries a possible-duplicate prefix instead of a dedup key, so the agent may see it twice and ignores it if already handled</td>
-<td><code>ilium-server/src/agent_delivery.rs</code></td>
+<td><code>src/ilium-server/src/agent_delivery.rs</code></td>
 </tr>
 <tr>
 <td>progress-B14</td>
 <td>Terminal result</td>
 <td>Typed into the agent composer once (<code>composer_notice</code>); not typed when a running wait collected it</td>
-<td><code>src/docs/automation.md#progress-monitor</code></td>
+<td><code>docs/user/automation.md#progress-monitor</code></td>
 </tr>
 <tr>
 <td>progress-B15</td>
 <td>Rejection codes</td>
 <td><code>disabled</code>, <code>invalid-request</code>, <code>invalid-probe-report</code>, <code>probe-spawn-failed</code>, <code>probe-timed-out</code>, <code>probe-exited-non-zero</code>, <code>probe-output-too-large</code>, <code>probe-io-failed</code>, <code>pane-not-found</code>, <code>stale-monitor</code>, <code>too-many-monitors</code>, <code>monitor-ambiguous</code></td>
-<td><code>src/docs/cli-reference.md#progress-status</code></td>
+<td><code>docs/user/cli-reference.md#progress-status</code></td>
 </tr>
 </tbody>
 </table>
@@ -556,25 +557,25 @@
 <td><code>[ui] progress_monitor_enabled</code></td>
 <td>true</td>
 <td>true or false. Off stops observation and rejects new registrations with <code>disabled</code></td>
-<td><code>src/docs/automation.md#progress-monitor</code></td>
+<td><code>docs/user/automation.md#progress-monitor</code></td>
 </tr>
 <tr>
 <td><code>[ui] progress_max_lines</code></td>
 <td>4</td>
 <td>Footer lines, 1 to 20</td>
-<td><code>src/docs/automation.md#progress-monitor</code></td>
+<td><code>docs/user/automation.md#progress-monitor</code></td>
 </tr>
 <tr>
 <td><code>[ui] completed_progress_hide_after_seconds</code></td>
 <td>60</td>
 <td>Steps of 30; 0 means never hide</td>
-<td><code>src/docs/automation.md#progress-monitor</code></td>
+<td><code>docs/user/automation.md#progress-monitor</code></td>
 </tr>
 <tr>
 <td><code>[ui] task_progress_frames</code></td>
 <td>the built-in preset 0 of the Agent Monitoring tab frame picker (the client default; the other presets are bars, moon phases and quarter circles)</td>
 <td>2 to 13 printable frames, all one cell wide or all two cells wide</td>
-<td><code>src/docs/automation.md#progress-monitor</code></td>
+<td><code>docs/user/automation.md#progress-monitor</code></td>
 </tr>
 </tbody>
 </table>

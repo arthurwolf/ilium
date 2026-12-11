@@ -1,4 +1,4 @@
-//! Twins of `ilium-server/src/voice_relay.rs` and `ilium-server/tests/voice_text_relay.rs`: the server side
+//! Twins of `src/ilium-server/src/voice_relay.rs` and `src/ilium-server/tests/voice_text_relay.rs`: the server side
 //! offers a typed request to the attached clients and returns the first accepting answer.
 
 use ilium_plugin_sdk::testing::FakeHost;
@@ -31,7 +31,7 @@ fn last_record(run: &ilium_plugin_sdk::testing::fakes::cli::Invocation) -> Value
     jsonl(&run.stdout()).last().cloned().expect("a record")
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::without_a_voice_client_the_request_is_rejected
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::without_a_voice_client_the_request_is_rejected
 #[test]
 fn relay_052_without_a_voice_client_the_request_is_rejected_with_no_voice_client() {
     let mut host = host_with_clients(&[]);
@@ -40,8 +40,8 @@ fn relay_052_without_a_voice_client_the_request_is_rejected_with_no_voice_client
     assert_eq!(last_record(&run)["code"], "no-voice-client");
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::a_running_session_receives_the_normalized_sentences
-/// REQ: PORT:ilium-server/tests/voice_text_relay.rs::typed_sentences_are_offered_to_the_registered_voice_client_and_the_answer_returns
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::a_running_session_receives_the_normalized_sentences
+/// REQ: PORT:src/ilium-server/tests/voice_text_relay.rs::typed_sentences_are_offered_to_the_registered_voice_client_and_the_answer_returns
 #[test]
 fn relay_052_a_running_session_receives_the_trimmed_sentences_with_start_false() {
     let mut host = host_with_clients(&[1]);
@@ -64,7 +64,7 @@ fn relay_052_a_running_session_receives_the_trimmed_sentences_with_start_false()
     assert_eq!(run.exit_code(), Some(0));
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::a_client_with_voice_running_wins_over_a_newer_one_that_is_off
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::a_client_with_voice_running_wins_over_a_newer_one_that_is_off
 #[test]
 fn relay_052_a_client_with_voice_running_wins_over_a_newer_one_that_is_off() {
     let mut host = host_with_clients(&[1, 2]);
@@ -89,7 +89,7 @@ fn relay_052_a_client_with_voice_running_wins_over_a_newer_one_that_is_off() {
     assert_eq!(run.exit_code(), Some(0));
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::start_is_offered_only_when_asked_for_and_only_to_one_client
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::start_is_offered_only_when_asked_for_and_only_to_one_client
 #[test]
 fn relay_052_start_is_offered_only_after_the_plain_offers_were_declined() {
     let mut host = host_with_clients(&[1, 2]);
@@ -118,8 +118,8 @@ fn relay_052_start_is_offered_only_after_the_plain_offers_were_declined() {
     assert_eq!(start_offers[0].0, 2, "the newest client is tried first");
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::a_failed_voice_session_is_reported_over_a_switched_off_one
-/// REQ: PORT:ilium-server/tests/voice_text_relay.rs::typed_sentences_are_offered_to_the_registered_voice_client_and_the_answer_returns
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::a_failed_voice_session_is_reported_over_a_switched_off_one
+/// REQ: PORT:src/ilium-server/tests/voice_text_relay.rs::typed_sentences_are_offered_to_the_registered_voice_client_and_the_answer_returns
 #[test]
 fn relay_052_voice_unavailable_outranks_voice_off_and_keeps_its_message() {
     let mut host = host_with_clients(&[1]);
@@ -145,7 +145,7 @@ fn relay_052_voice_unavailable_outranks_voice_off_and_keeps_its_message() {
     assert_eq!(run.exit_code(), Some(1));
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::a_silent_client_times_out_instead_of_hanging_the_request
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::a_silent_client_times_out_instead_of_hanging_the_request
 #[test]
 fn relay_052_a_silent_client_ends_in_client_unresponsive_and_a_late_answer_is_ignored() {
     let mut host = host_with_clients(&[1]);
@@ -161,7 +161,7 @@ fn relay_052_a_silent_client_ends_in_client_unresponsive_and_a_late_answer_is_ig
     assert_eq!(last_record(&run)["code"], "client-unresponsive");
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::disconnected_clients_are_forgotten
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::disconnected_clients_are_forgotten
 #[test]
 fn relay_052_a_detached_client_is_forgotten_and_the_error_is_no_voice_client() {
     let mut host = host_with_clients(&[1]);
@@ -171,7 +171,7 @@ fn relay_052_a_detached_client_is_forgotten_and_the_error_is_no_voice_client() {
     assert_eq!(last_record(&run)["code"], "no-voice-client");
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::registering_the_same_connection_twice_keeps_one_entry
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::registering_the_same_connection_twice_keeps_one_entry
 #[test]
 fn relay_052_attaching_the_same_client_twice_sends_one_offer() {
     let mut host = host_with_clients(&[1, 1]);
@@ -180,8 +180,8 @@ fn relay_052_attaching_the_same_client_twice_sends_one_offer() {
     assert_eq!(host.client_requests().sent().len(), 1);
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::malformed_requests_are_rejected_before_any_client_is_asked
-/// REQ: PORT:ilium-server/tests/voice_text_relay.rs::a_malformed_request_is_refused_with_the_invalid_request_code
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::malformed_requests_are_rejected_before_any_client_is_asked
+/// REQ: PORT:src/ilium-server/tests/voice_text_relay.rs::a_malformed_request_is_refused_with_the_invalid_request_code
 #[test]
 fn relay_052_a_malformed_request_is_invalid_request_before_any_client_is_asked() {
     let mut host = host_with_clients(&[1]);
@@ -191,7 +191,7 @@ fn relay_052_a_malformed_request_is_invalid_request_before_any_client_is_asked()
     assert!(host.client_requests().sent().is_empty());
 }
 
-/// REQ: PORT:ilium-server/src/voice_relay.rs::a_request_id_cannot_be_reused_while_it_is_in_flight
+/// REQ: PORT:src/ilium-server/src/voice_relay.rs::a_request_id_cannot_be_reused_while_it_is_in_flight
 #[test]
 fn relay_052_two_concurrent_runs_get_distinct_request_ids() {
     let mut host = host_with_clients(&[1]);

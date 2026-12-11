@@ -89,7 +89,7 @@ The right panel renders a normal pane alone, or every child of a selected split 
 
 ### Pane states shown in the tree
 
-Every pane row has three icon slots before its title. `ilium_core::project_pane_signals` is the one pure projection from server-owned facts (detected status, progress monitor, scheduled input, terminal output activity) to the last two slots, so the server (sounds, notifications) and every client (rendering, hover text) derive the same answer. Its A/B rule IDs identify the selected precedence rule. `ilium-client/src/status_icons.rs` owns only how a signal looks and what its tooltip says. The grey WHY line at the bottom of each hover popover gives the applicable rule and the observed evidence; the server sends detector provenance with the tree in one attach snapshot and with status in one live update so an icon cannot pair with stale evidence. Glyphs below are the compiled-in defaults from `IconTarget::default_glyph`; every one is configurable under `[ui]` and in Settings → Icons, and agent identifiers render as icons unless `[ui]` selects full names, letters, or none.
+Every pane row has three icon slots before its title. `ilium_core::project_pane_signals` is the one pure projection from server-owned facts (detected status, progress monitor, scheduled input, terminal output activity) to the last two slots, so the server (sounds, notifications) and every client (rendering, hover text) derive the same answer. Its A/B rule IDs identify the selected precedence rule. `src/ilium-client/src/status_icons.rs` owns only how a signal looks and what its tooltip says. The grey WHY line at the bottom of each hover popover gives the applicable rule and the observed evidence; the server sends detector provenance with the tree in one attach snapshot and with status in one live update so an icon cannot pair with stale evidence. Glyphs below are the compiled-in defaults from `IconTarget::default_glyph`; every one is configurable under `[ui]` and in Settings → Icons, and agent identifiers render as icons unless `[ui]` selects full names, letters, or none.
 
 | Slot | Default glyph | Meaning |
 |---|---|---|
@@ -175,7 +175,7 @@ Custom agents are profiles, not additional detection signatures. A stable profil
 
 [Detailed design](architecture/detection-design.md).
 
-Custom tree status icons use ordered client-side rules over shared pane facts and revision-fenced screen-match observations from the server; the detection design describes the boundary. The condition registry in `ilium-core/src/status_rule_expression/registry.rs` is the single source for labels, categories and explanations; `src/docs/custom-status-icons.md` carries a table of it and the shipped defaults, and `ilium-core/tests/status_rule_docs_drift.rs` fails when the registry and that page disagree. Custom is a client-owned display mode: the agent-detect plugin manifest declares only the Attention mode, and Custom is selected through `ui.agent_monitoring_mode`.
+Custom tree status icons use ordered client-side rules over shared pane facts and revision-fenced screen-match observations from the server; the detection design describes the boundary. The condition registry in `src/ilium-core/src/status_rule_expression/registry.rs` is the single source for labels, categories and explanations; `docs/user/custom-status-icons.md` carries a table of it and the shipped defaults, and `src/ilium-core/tests/status_rule_docs_drift.rs` fails when the registry and that page disagree. Custom is a client-owned display mode: the agent-detect plugin manifest declares only the Attention mode, and Custom is selected through `ui.agent_monitoring_mode`.
 
 ## Scaling to hundreds of agents
 
@@ -199,7 +199,7 @@ Custom tree status icons use ordered client-side rules over shared pane facts an
 
 ## Agent monitoring and local control
 
-[Design boundaries](architecture/monitoring-cli.md); [user commands](src/docs/monitoring-cli.md).
+[Design boundaries](architecture/monitoring-cli.md); [user commands](docs/user/monitoring-cli.md).
 
 Advisory polling detection has separate [evidence, leadership and accounting boundaries](architecture/polling-detection.md). One elected user-wide leader (an exclusive lease in the data directory) discovers live session servers, authenticates each as the serving peer, subscribes to its private evidence feed, folds batches into bounded per-agent windows, applies a local candidate filter, queues candidates in a fair scheduler (two in flight, 128 pending), reserves budget in the durable ledger, and asks the Decisions provider through an injected transport. Findings are projected to every client and never sent to an agent. The default is off.
 
@@ -233,7 +233,7 @@ The service retains one process-local durability-read proof, not a cached catalo
 
 Named external participants use a reserved durable identity namespace and a distinct resource actor; their cooperative names are supplied on every operation. They share the FIFO and ownership transitions but do not pretend to have an agent process or pane. Their claims remain until explicit release or cancellation, with the same reboot clearance policy.
 
-`ilium-ipc::resource` carries typed operations and snapshots. The CLI exposes `resource` and `ressource`; the client renders virtual resource rows, queue details, waiting badges and segmented wait progress. Optional grouping changes presentation only, preserving actual pane ancestry and input routing. `ilium-instructions` is the shared atomic writer for resource instructions and existing agent feature blocks. Resource targets must resolve inside their project, so a provider instruction symlink cannot redirect a projection into a global file. See [the resource guide](src/docs/resource-queues.md) for commands and hardware safety boundaries.
+`ilium-ipc::resource` carries typed operations and snapshots. The CLI exposes `resource` and `ressource`; the client renders virtual resource rows, queue details, waiting badges and segmented wait progress. Optional grouping changes presentation only, preserving actual pane ancestry and input routing. `ilium-instructions` is the shared atomic writer for resource instructions and existing agent feature blocks. Resource targets must resolve inside their project, so a provider instruction symlink cannot redirect a projection into a global file. See [the resource guide](docs/user/resource-queues.md) for commands and hardware safety boundaries.
 
 ## Resource workload custody
 

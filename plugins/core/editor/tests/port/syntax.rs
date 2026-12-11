@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/syntax.rs: language recognition and token coverage (F-020).
+//! Twins of src/ilium-client/src/syntax.rs: language recognition and token coverage (F-020).
 //! The language comes from the path (API_GAPS: path-derived language) or from the buffer.
 
 use crate::helpers::plain_host;
@@ -26,7 +26,7 @@ fn colours_in_first_text_row(file: &str, text: &str, rows: u16) -> usize {
     seen.len()
 }
 
-/// REQ: PORT:ilium-client/src/syntax.rs::recognizes_rust_js_ts_python_and_markdown_by_extension
+/// REQ: PORT:src/ilium-client/src/syntax.rs::recognizes_rust_js_ts_python_and_markdown_by_extension
 #[test]
 fn port_syntax_known_extensions_are_highlighted() {
     let samples = [
@@ -45,14 +45,14 @@ fn port_syntax_known_extensions_are_highlighted() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/syntax.rs::recognizes_extensionless_well_known_file_names
+/// REQ: PORT:src/ilium-client/src/syntax.rs::recognizes_extensionless_well_known_file_names
 #[test]
 fn port_syntax_extensionless_well_known_names_are_highlighted() {
     assert!(colours_in_first_text_row("Makefile", "build:\n\tcargo build --release", 4) > 1);
     assert!(colours_in_first_text_row("Dockerfile", "FROM rust:1\nRUN cargo build # step", 4) > 1);
 }
 
-/// REQ: PORT:ilium-client/src/syntax.rs::returns_none_for_unrecognized_extension, PORT:ilium-client/src/syntax.rs::unrecognized_extension_yields_no_highlighting
+/// REQ: PORT:src/ilium-client/src/syntax.rs::returns_none_for_unrecognized_extension, PORT:src/ilium-client/src/syntax.rs::unrecognized_extension_yields_no_highlighting
 #[test]
 fn port_syntax_unrecognized_extension_draws_one_colour() {
     assert_eq!(
@@ -61,7 +61,7 @@ fn port_syntax_unrecognized_extension_draws_one_colour() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/editor_highlight.rs::unrecognized_language_leaves_highlighted_lines_empty
+/// REQ: PORT:src/ilium-client/src/editor_highlight.rs::unrecognized_language_leaves_highlighted_lines_empty
 #[test]
 fn port_syntax_unrecognized_language_yields_no_tokens() {
     let mut editor = direct("{}");
@@ -76,7 +76,7 @@ fn port_syntax_unrecognized_language_yields_no_tokens() {
     assert!(tokens.is_empty(), "{tokens:?}");
 }
 
-/// REQ: PORT:ilium-client/src/syntax.rs::highlight_covers_every_byte_of_every_line_contiguously
+/// REQ: PORT:src/ilium-client/src/syntax.rs::highlight_covers_every_byte_of_every_line_contiguously
 #[test]
 fn port_syntax_tokens_are_ordered_non_overlapping_and_inside_their_line() {
     let lines = vec![
@@ -109,7 +109,7 @@ fn port_syntax_tokens_are_ordered_non_overlapping_and_inside_their_line() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/syntax.rs::highlight_produces_multiple_colors_for_every_requested_language
+/// REQ: PORT:src/ilium-client/src/syntax.rs::highlight_produces_multiple_colors_for_every_requested_language
 #[test]
 fn port_syntax_every_requested_language_gets_more_than_one_colour() {
     let fixtures = [

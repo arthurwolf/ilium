@@ -1,7 +1,7 @@
-//! Twins of the original tests of ilium-client/src/background_animation/replacement_lifecycle_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/replacement_lifecycle_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/background_animation/replacement_lifecycle_tests.rs::cancelling_a_build_retires_its_owned_worker_before_release_is_reported
+/// REQ: PORT:src/ilium-client/src/background_animation/replacement_lifecycle_tests.rs::cancelling_a_build_retires_its_owned_worker_before_release_is_reported
 #[test]
 fn port_cancelling_a_build_retires_its_owned_worker_before_release_is_reported() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -26,7 +26,7 @@ fn port_cancelling_a_build_retires_its_owned_worker_before_release_is_reported()
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/replacement_lifecycle_tests.rs::replacements_discard_a_completed_but_unpolled_old_generation
+/// REQ: PORT:src/ilium-client/src/background_animation/replacement_lifecycle_tests.rs::replacements_discard_a_completed_but_unpolled_old_generation
 #[test]
 fn port_replacements_discard_a_completed_but_unpolled_old_generation() {
     let mut scene = fake_scene("waves", 24, 12);
@@ -51,7 +51,7 @@ fn port_replacements_discard_a_completed_but_unpolled_old_generation() {
     assert!(!fake_scene("clock", 40, 10).wants_occupancy());
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/replacement_lifecycle_tests.rs::replacements_pause_then_build_exact_new_generation_and_ready_copies
+/// REQ: PORT:src/ilium-client/src/background_animation/replacement_lifecycle_tests.rs::replacements_pause_then_build_exact_new_generation_and_ready_copies
 #[test]
 fn port_replacements_pause_then_build_exact_new_generation_and_ready_copies() {
     let mut scene = fake_scene("waves", 24, 12);

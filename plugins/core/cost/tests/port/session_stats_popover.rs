@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/session_stats_popover.rs: the statistics icon, hover preview, pin and tab handling.
+//! Twins of src/ilium-client/src/session_stats_popover.rs: the statistics icon, hover preview, pin and tab handling.
 //! Scenario ops `popover.<name-with-dashes>` replay the mouse sequence of the original and answer the key
 //! observable values it asserted (see ../API_GAPS_ports.md).
 
@@ -10,7 +10,7 @@ fn scenario(name: &str, request: Value) -> Value {
     client(&format!("popover.{name}"), request)
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::a_preview_survives_the_pointer_moving_onto_the_popover
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::a_preview_survives_the_pointer_moving_onto_the_popover
 #[test]
 fn port_session_stats_popover_a_preview_survives_the_pointer_moving_onto_the_popover() {
     let reply = scenario(
@@ -21,7 +21,7 @@ fn port_session_stats_popover_a_preview_survives_the_pointer_moving_onto_the_pop
     assert_eq!(reply["popover_open"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::agents_without_a_readable_transcript_are_unsupported
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::agents_without_a_readable_transcript_are_unsupported
 #[test]
 fn port_session_stats_popover_agents_without_a_readable_transcript_are_unsupported() {
     let reply = scenario(
@@ -32,7 +32,7 @@ fn port_session_stats_popover_agents_without_a_readable_transcript_are_unsupport
     assert_eq!(reply["refresh_request_for_unsupported"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::clicking_a_preview_pins_it_and_tabs_switch
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::clicking_a_preview_pins_it_and_tabs_switch
 #[test]
 fn port_session_stats_popover_clicking_a_preview_pins_it_and_tabs_switch() {
     let reply = scenario(
@@ -43,7 +43,7 @@ fn port_session_stats_popover_clicking_a_preview_pins_it_and_tabs_switch() {
     assert_eq!(reply["tab"], json!("tokens"));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::clicking_the_icon_pins_and_clicking_again_or_close_unpins
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::clicking_the_icon_pins_and_clicking_again_or_close_unpins
 #[test]
 fn port_session_stats_popover_clicking_the_icon_pins_and_clicking_again_or_close_unpins() {
     let reply = scenario(
@@ -65,7 +65,7 @@ fn port_session_stats_popover_clicking_the_icon_pins_and_clicking_again_or_close
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::crash_keeps_original_stats_after_live_session_map_is_cleared
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::crash_keeps_original_stats_after_live_session_map_is_cleared
 #[test]
 fn port_session_stats_popover_crash_keeps_original_stats_after_live_session_map_is_cleared() {
     let reply = scenario(
@@ -77,7 +77,7 @@ fn port_session_stats_popover_crash_keeps_original_stats_after_live_session_map_
     assert_eq!(reply["tick_changed"], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::different_verified_session_hides_old_snapshot_immediately
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::different_verified_session_hides_old_snapshot_immediately
 #[test]
 fn port_session_stats_popover_different_verified_session_hides_old_snapshot_immediately() {
     let reply = scenario(
@@ -88,7 +88,7 @@ fn port_session_stats_popover_different_verified_session_hides_old_snapshot_imme
     assert_eq!(reply["store_entry"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::events_over_the_popover_never_reach_the_pane
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::events_over_the_popover_never_reach_the_pane
 #[test]
 fn port_session_stats_popover_events_over_the_popover_never_reach_the_pane() {
     let reply = scenario(
@@ -103,7 +103,7 @@ fn port_session_stats_popover_events_over_the_popover_never_reach_the_pane() {
     assert_eq!(reply["outside_claimed"], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::full_click_sequence_through_the_top_level_dispatcher_pins
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::full_click_sequence_through_the_top_level_dispatcher_pins
 #[test]
 fn port_session_stats_popover_full_click_sequence_through_the_top_level_dispatcher_pins() {
     let reply = scenario(
@@ -117,7 +117,7 @@ fn port_session_stats_popover_full_click_sequence_through_the_top_level_dispatch
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::hovering_the_second_icon_previews_and_leaving_it_closes
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::hovering_the_second_icon_previews_and_leaving_it_closes
 #[test]
 fn port_session_stats_popover_hovering_the_second_icon_previews_and_leaving_it_closes() {
     let reply = scenario(
@@ -133,7 +133,7 @@ fn port_session_stats_popover_hovering_the_second_icon_previews_and_leaving_it_c
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::modal_dialogs_suspend_the_popover_interaction
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::modal_dialogs_suspend_the_popover_interaction
 #[test]
 fn port_session_stats_popover_modal_dialogs_suspend_the_popover_interaction() {
     let reply = scenario(
@@ -148,7 +148,7 @@ fn port_session_stats_popover_modal_dialogs_suspend_the_popover_interaction() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::plain_shells_have_no_stats_icon
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::plain_shells_have_no_stats_icon
 #[test]
 fn port_session_stats_popover_plain_shells_have_no_stats_icon() {
     let reply = scenario(
@@ -159,7 +159,7 @@ fn port_session_stats_popover_plain_shells_have_no_stats_icon() {
     assert_eq!(reply["event_claimed"], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::stopped_agent_stats_dot_opens_pinned_retained_metrics_in_actual_renderer
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::stopped_agent_stats_dot_opens_pinned_retained_metrics_in_actual_renderer
 #[test]
 fn port_session_stats_popover_stopped_agent_stats_dot_opens_pinned_retained_metrics_in_actual_renderer(
 ) {
@@ -187,7 +187,7 @@ fn port_session_stats_popover_stopped_agent_stats_dot_opens_pinned_retained_metr
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::the_tick_closes_a_popover_whose_pane_stopped_being_an_agent
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::the_tick_closes_a_popover_whose_pane_stopped_being_an_agent
 #[test]
 fn port_session_stats_popover_the_tick_closes_a_popover_whose_pane_stopped_being_an_agent() {
     let reply = scenario(
@@ -198,7 +198,7 @@ fn port_session_stats_popover_the_tick_closes_a_popover_whose_pane_stopped_being
     assert_eq!(reply["popover_open"], json!(false));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats_popover.rs::unresolved_replacement_hides_old_stats_before_tick_and_drops_cache_without_popover
+/// REQ: PORT:src/ilium-client/src/session_stats_popover.rs::unresolved_replacement_hides_old_stats_before_tick_and_drops_cache_without_popover
 #[test]
 fn port_session_stats_popover_unresolved_replacement_hides_old_stats_before_tick_and_drops_cache_without_popover(
 ) {

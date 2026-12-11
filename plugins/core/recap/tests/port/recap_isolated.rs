@@ -1,9 +1,9 @@
-//! Twin of ilium/tests/recap_isolated.rs: a selected shell screen reaches the model, redacted.
+//! Twin of src/ilium/tests/recap_isolated.rs: a selected shell screen reaches the model, redacted.
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium/tests/recap_isolated.rs::recap_selected_shell_screen_reaches_fake_inference_with_matching_binaries
+/// REQ: PORT:src/ilium/tests/recap_isolated.rs::recap_selected_shell_screen_reaches_fake_inference_with_matching_binaries
 #[test]
 fn port_isolated_selected_shell_screen_reaches_the_fake_model() {
     let mut host = activated_server();
@@ -37,7 +37,7 @@ fn port_isolated_selected_shell_screen_reaches_the_fake_model() {
         .contains("fakecredential12345"));
 }
 
-/// REQ: PORT:ilium/tests/recap_isolated.rs::recap_selected_shell_screen_reaches_fake_inference_with_matching_binaries
+/// REQ: PORT:src/ilium/tests/recap_isolated.rs::recap_selected_shell_screen_reaches_fake_inference_with_matching_binaries
 #[test]
 fn port_isolated_closed_gate_denies_without_inference() {
     let (mut host, _, _) = start_shell_run(&["SELECTED_RECAP_MARKER"]);

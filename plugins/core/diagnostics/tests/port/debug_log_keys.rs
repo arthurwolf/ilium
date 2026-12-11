@@ -1,4 +1,4 @@
-//! Twins of the debug log key tests of ilium-client/src/keys.rs. The keys `r` (toggle the panel resize
+//! Twins of the debug log key tests of src/ilium-client/src/keys.rs. The keys `r` (toggle the panel resize
 //! filter) and `s` (save) become the `view`, `save_prompt` and `save_log` methods of the service
 //! `ilium.core.diagnostics/agent-debug`.
 
@@ -15,7 +15,7 @@ fn resize_history() -> Vec<Value> {
     ]
 }
 
-/// REQ: F-010, PORT:ilium-client/src/keys.rs::debug_log_r_key_reveals_panel_animation_resize_events
+/// REQ: F-010, PORT:src/ilium-client/src/keys.rs::debug_log_r_key_reveals_panel_animation_resize_events
 #[test]
 fn port_004_r_key_reveals_panel_animation_resize_events() {
     let mut session = session();
@@ -56,7 +56,7 @@ fn port_004_r_key_reveals_panel_animation_resize_events() {
     );
 }
 
-/// REQ: F-010, PORT:ilium-client/src/keys.rs::debug_log_s_key_opens_path_prompt_and_enter_saves_complete_report
+/// REQ: F-010, PORT:src/ilium-client/src/keys.rs::debug_log_s_key_opens_path_prompt_and_enter_saves_complete_report
 #[test]
 fn port_005_s_key_opens_a_log_path_prompt_and_enter_saves_the_complete_report() {
     let mut session = session();

@@ -1,4 +1,4 @@
-//! Twins of the goal classification tests of ilium-detect/src/lib.rs. The plugin reports `Classification.goal` as an
+//! Twins of the goal classification tests of src/ilium-detect/src/lib.rs. The plugin reports `Classification.goal` as an
 //! optional text; the phase word is not specified, so the twins assert presence or absence and that the phases
 //! that differ in the original yield text for the same fixtures.
 
@@ -12,7 +12,7 @@ fn codex_footer(segment: &str) -> String {
     format!("{CODEX_FOOTER_PREFIX}{segment}{CODEX_FOOTER_SUFFIX}")
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::captured_codex_goal_footers_map_to_their_goal_phase
+/// REQ: PORT:src/ilium-detect/src/lib.rs::captured_codex_goal_footers_map_to_their_goal_phase
 #[test]
 fn port_028_captured_codex_footers_report_a_goal_or_none() {
     for name in [
@@ -37,7 +37,7 @@ fn port_028_captured_codex_footers_report_a_goal_or_none() {
     }
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::every_codex_footer_goal_phase_is_recognized_between_other_segments
+/// REQ: PORT:src/ilium-detect/src/lib.rs::every_codex_footer_goal_phase_is_recognized_between_other_segments
 #[test]
 fn port_028_every_codex_footer_phase_is_recognized() {
     for segment in [
@@ -53,7 +53,7 @@ fn port_028_every_codex_footer_phase_is_recognized() {
     }
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::codex_goal_wording_outside_the_footer_is_ignored
+/// REQ: PORT:src/ilium-detect/src/lib.rs::codex_goal_wording_outside_the_footer_is_ignored
 #[test]
 fn port_028_codex_goal_wording_outside_the_footer_is_ignored() {
     let text =
@@ -61,7 +61,7 @@ fn port_028_codex_goal_wording_outside_the_footer_is_ignored() {
     assert_eq!(goal("codex", text), None);
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::codex_overlays_that_replace_the_footer_are_inconclusive
+/// REQ: PORT:src/ilium-detect/src/lib.rs::codex_overlays_that_replace_the_footer_are_inconclusive
 #[test]
 fn port_028_overlays_replacing_the_footer_report_no_goal() {
     for overlay in ["/goal", "? for shortcuts"] {
@@ -73,7 +73,7 @@ fn port_028_overlays_replacing_the_footer_report_no_goal() {
     }
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::captured_claude_code_goal_screens_map_to_their_goal_phase
+/// REQ: PORT:src/ilium-detect/src/lib.rs::captured_claude_code_goal_screens_map_to_their_goal_phase
 #[test]
 fn port_028_captured_claude_goal_screens_report_a_goal_or_none() {
     for name in [
@@ -90,7 +90,7 @@ fn port_028_captured_claude_goal_screens_report_a_goal_or_none() {
     }
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::claude_code_goal_notices_only_count_inside_the_current_turn
+/// REQ: PORT:src/ilium-detect/src/lib.rs::claude_code_goal_notices_only_count_inside_the_current_turn
 #[test]
 fn port_028_claude_goal_notices_count_only_in_the_current_turn() {
     let composer = "────────────────────────────────────────\n❯\n────────────────────────────────────────\n  ⏵⏵ auto mode on (shift+tab to cycle)";
@@ -103,7 +103,7 @@ fn port_028_claude_goal_notices_count_only_in_the_current_turn() {
     assert_eq!(goal("claude", "◎ /goal active (4m)"), None);
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::claude_code_goal_wording_outside_the_indicator_row_is_ignored
+/// REQ: PORT:src/ilium-detect/src/lib.rs::claude_code_goal_wording_outside_the_indicator_row_is_ignored
 #[test]
 fn port_028_claude_goal_wording_outside_the_indicator_row_is_ignored() {
     let composer = "────────────────────────────────────────\n❯\n────────────────────────────────────────\n  ⏵⏵ auto mode on (shift+tab to cycle)";
@@ -116,7 +116,7 @@ fn port_028_claude_goal_wording_outside_the_indicator_row_is_ignored() {
     );
 }
 
-/// REQ: PORT:ilium-detect/src/lib.rs::claude_code_without_a_visible_composer_is_inconclusive
+/// REQ: PORT:src/ilium-detect/src/lib.rs::claude_code_without_a_visible_composer_is_inconclusive
 #[test]
 fn port_028_no_visible_composer_reports_no_goal() {
     assert_eq!(goal("claude", "◎ /goal active (4m)\nsome output"), None);

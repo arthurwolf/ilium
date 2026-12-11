@@ -1,9 +1,9 @@
-//! Twins of ilium-client/src/ui.rs tests on the two dialogs.
+//! Twins of src/ilium-client/src/ui.rs tests on the two dialogs.
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/ui.rs::scheduled_input_dialog_renders_all_aerated_controls, scheduler-B02
+/// REQ: PORT:src/ilium-client/src/ui.rs::scheduled_input_dialog_renders_all_aerated_controls, scheduler-B02
 #[test]
 fn port_ui_scheduled_input_dialog_renders_all_aerated_controls() {
     let (mut session, _pane) = schedule_dialog("release shell");
@@ -15,7 +15,7 @@ fn port_ui_scheduled_input_dialog_renders_all_aerated_controls() {
     assert!(text.contains("Ctrl+Enter schedule"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/ui.rs::queue_prompt_long_draft_keeps_edited_tail_visible, scheduler-B11
+/// REQ: PORT:src/ilium-client/src/ui.rs::queue_prompt_long_draft_keeps_edited_tail_visible, scheduler-B11
 #[test]
 fn port_ui_queue_prompt_long_draft_keeps_edited_tail_visible() {
     for (columns, rows) in [(120u16, 40u16), (80, 24), (60, 20), (40, 12)] {
@@ -33,7 +33,7 @@ fn port_ui_queue_prompt_long_draft_keeps_edited_tail_visible() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/ui.rs::scheduled_reset_uses_a_right_aligned_orange_and_light_blue_status_segment, F-055
+/// REQ: PORT:src/ilium-client/src/ui.rs::scheduled_reset_uses_a_right_aligned_orange_and_light_blue_status_segment, F-055
 #[test]
 fn port_ui_scheduled_reset_status_segment_is_not_a_scheduler_surface() {
     // The original exercises the Codex reset-planning status segment, which is owned by the

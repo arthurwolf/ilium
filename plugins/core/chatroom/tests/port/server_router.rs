@@ -1,4 +1,4 @@
-//! Twins of the tests of `ilium-server/src/chatroom_router.rs` and `ilium-server/tests/smoke.rs`: the tail of
+//! Twins of the tests of `src/ilium-server/src/chatroom_router.rs` and `src/ilium-server/tests/smoke.rs`: the tail of
 //! CHATROOM.md on `fs-changed` through `fs::tail`, the topic `chatroom`, and the forwarding of `@name` references.
 
 use ilium_plugin_sdk::testing::{FakeHost, TreeNode};
@@ -43,7 +43,7 @@ fn sent_inputs(host: &FakeHost, pane: u64) -> Vec<String> {
         .collect()
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::parses_escaped_chat_record_and_multiple_references
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::parses_escaped_chat_record_and_multiple_references
 #[test]
 fn port_parses_escaped_chat_record_and_multiple_references() {
     let mut host = host_with_room();
@@ -64,7 +64,7 @@ fn port_parses_escaped_chat_record_and_multiple_references() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::notification_lines_preserve_each_enter_boundary
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::notification_lines_preserve_each_enter_boundary
 #[test]
 fn port_notification_lines_preserve_each_enter_boundary() {
     let mut host = host_with_room();
@@ -85,7 +85,7 @@ fn port_notification_lines_preserve_each_enter_boundary() {
     );
 }
 
-/// REQ: PORT:ilium-server/tests/smoke.rs::named_chatroom_reference_submits_each_forwarded_line_to_the_named_pane
+/// REQ: PORT:src/ilium-server/tests/smoke.rs::named_chatroom_reference_submits_each_forwarded_line_to_the_named_pane
 #[test]
 fn port_named_chatroom_reference_submits_each_forwarded_line_to_the_named_pane() {
     let mut host = host_with_room();
@@ -111,7 +111,7 @@ fn port_named_chatroom_reference_submits_each_forwarded_line_to_the_named_pane()
     );
 }
 
-/// REQ: PORT:ilium-server/tests/smoke.rs::named_chatroom_reference_submits_each_forwarded_line_to_the_named_pane
+/// REQ: PORT:src/ilium-server/tests/smoke.rs::named_chatroom_reference_submits_each_forwarded_line_to_the_named_pane
 #[test]
 fn port_a_record_that_names_no_pane_forwards_nothing() {
     let mut host = host_with_room();
@@ -120,7 +120,7 @@ fn port_a_record_that_names_no_pane_forwards_nothing() {
     assert!(sent_inputs(&host, pane).is_empty());
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_returns_only_one_ordered_record_batch
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_returns_only_one_ordered_record_batch
 #[test]
 fn port_append_reader_returns_only_one_ordered_record_batch() {
     let mut host = host_with_room();
@@ -147,7 +147,7 @@ fn port_append_reader_returns_only_one_ordered_record_batch() {
     assert_eq!(all[69], "t | sender | record-69");
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_can_resume_after_the_last_successfully_delivered_record
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_can_resume_after_the_last_successfully_delivered_record
 #[test]
 fn port_append_reader_can_resume_after_the_last_successfully_delivered_record() {
     let mut host = host_with_room();
@@ -178,7 +178,7 @@ fn port_append_reader_can_resume_after_the_last_successfully_delivered_record() 
     );
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_can_resume_after_the_last_successfully_delivered_record
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_can_resume_after_the_last_successfully_delivered_record
 #[test]
 fn port_append_reader_after_a_full_delivery_does_not_publish_again() {
     let mut host = host_with_room();
@@ -191,7 +191,7 @@ fn port_append_reader_after_a_full_delivery_does_not_publish_again() {
     assert_eq!(published_texts(&host).len(), 2);
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_restarts_when_equal_length_log_is_atomically_replaced
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_restarts_when_equal_length_log_is_atomically_replaced
 #[test]
 fn port_append_reader_restarts_when_equal_length_log_is_atomically_replaced() {
     let mut host = server_host();
@@ -211,7 +211,7 @@ fn port_append_reader_restarts_when_equal_length_log_is_atomically_replaced() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_restarts_when_equal_length_log_is_atomically_replaced
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_restarts_when_equal_length_log_is_atomically_replaced
 #[test]
 fn port_append_reader_restarts_when_a_longer_log_is_atomically_replaced() {
     let mut host = server_host();
@@ -229,7 +229,7 @@ fn port_append_reader_restarts_when_a_longer_log_is_atomically_replaced() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_bounds_bytes_even_when_record_count_is_below_its_cap
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_bounds_bytes_even_when_record_count_is_below_its_cap
 #[test]
 fn port_append_reader_bounds_bytes_even_when_record_count_is_below_its_cap() {
     let mut host = host_with_room();
@@ -250,7 +250,7 @@ fn port_append_reader_bounds_bytes_even_when_record_count_is_below_its_cap() {
     assert_eq!(published_texts(&host).len(), 20);
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_accepts_the_writer_limit_of_four_byte_unicode_messages
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_accepts_the_writer_limit_of_four_byte_unicode_messages
 #[test]
 fn port_append_reader_accepts_the_writer_limit_of_four_byte_unicode_messages() {
     let mut host = host_with_room();
@@ -261,7 +261,7 @@ fn port_append_reader_accepts_the_writer_limit_of_four_byte_unicode_messages() {
     assert_eq!(published_texts(&host), [format!("t | sender | {content}")]);
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_accepts_the_writer_limit_of_four_byte_unicode_messages
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_accepts_the_writer_limit_of_four_byte_unicode_messages
 #[test]
 fn port_writer_limit_message_of_four_thousand_four_byte_characters_is_written_and_published() {
     let mut host = host_with_room();
@@ -274,7 +274,7 @@ fn port_writer_limit_message_of_four_thousand_four_byte_characters_is_written_an
     assert!(texts[0].ends_with(&format!("| agent | {content}")));
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_keeps_an_unterminated_record_for_the_next_batch
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_keeps_an_unterminated_record_for_the_next_batch
 #[test]
 fn port_append_reader_keeps_an_unterminated_record_for_the_next_batch() {
     let mut host = host_with_room();
@@ -287,7 +287,7 @@ fn port_append_reader_keeps_an_unterminated_record_for_the_next_batch() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_refuses_a_record_beyond_its_byte_limit_without_advancing
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_refuses_a_record_beyond_its_byte_limit_without_advancing
 #[test]
 fn port_append_reader_refuses_a_record_beyond_its_byte_limit_without_advancing() {
     let mut host = host_with_room();
@@ -307,7 +307,7 @@ fn port_append_reader_refuses_a_record_beyond_its_byte_limit_without_advancing()
     );
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_refuses_a_record_beyond_its_byte_limit_without_advancing
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_refuses_a_record_beyond_its_byte_limit_without_advancing
 #[test]
 fn port_append_reader_accepts_a_record_of_exactly_the_byte_limit() {
     let mut host = host_with_room();
@@ -317,7 +317,7 @@ fn port_append_reader_accepts_a_record_of_exactly_the_byte_limit() {
     assert_eq!(published_texts(&host).len(), 1);
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::append_reader_rejects_a_non_regular_path_without_reading_it
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::append_reader_rejects_a_non_regular_path_without_reading_it
 #[test]
 fn port_append_reader_rejects_a_non_regular_path_without_reading_it() {
     let mut host = server_host();
@@ -335,7 +335,7 @@ fn port_append_reader_rejects_a_non_regular_path_without_reading_it() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/chatroom_router.rs::chatroom_read_job_uses_the_finite_io_bank_and_returns_a_retained_batch
+/// REQ: PORT:src/ilium-server/src/chatroom_router.rs::chatroom_read_job_uses_the_finite_io_bank_and_returns_a_retained_batch
 #[test]
 fn port_chatroom_read_job_returns_a_bounded_batch_with_the_record_and_its_cursor() {
     let mut host = host_with_room();

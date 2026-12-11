@@ -12,7 +12,7 @@ pub const BOARD_KIND: &str = "ilium.core.kanban.board";
 /// The board file of the page samples, in the harness shorthand `scope:path`.
 pub const BOARD_PATH: &str = "project:docs/plan.md";
 
-/// A board in the format of src/docs/editors-and-boards.md "How boards are stored".
+/// A board in the format of docs/user/editors-and-boards.md "How boards are stored".
 pub const SAMPLE_BOARD: &str =
     "# Board\n\n## To do\n- Write docs\n- Add tests\n\n## Doing\n- Port parser\n\n## Done\n- Fix typos\n";
 

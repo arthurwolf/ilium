@@ -1,11 +1,11 @@
-//! Twins of ilium-client/src/app.rs tests on scheduled input and the prompt queue.
+//! Twins of src/ilium-client/src/app.rs tests on scheduled input and the prompt queue.
 
 use ilium_plugin_sdk::types::{ActionKind, ActionValue, Delivery};
 
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-client/src/app.rs::scheduled_input_action_is_available_only_for_terminal_panes, scheduler-B01
+/// REQ: PORT:src/ilium-client/src/app.rs::scheduled_input_action_is_available_only_for_terminal_panes, scheduler-B01
 #[test]
 fn port_app_scheduled_input_action_is_available_only_for_terminal_panes() {
     let mut session = session();
@@ -20,7 +20,7 @@ fn port_app_scheduled_input_action_is_available_only_for_terminal_panes() {
     let _ = editor;
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::scheduled_input_dialog_commit_queues_the_complete_request, scheduler-B02, scheduler-B03
+/// REQ: PORT:src/ilium-client/src/app.rs::scheduled_input_dialog_commit_queues_the_complete_request, scheduler-B02, scheduler-B03
 #[test]
 fn port_app_scheduled_input_dialog_commit_queues_the_complete_request() {
     let (mut session, pane) = schedule_dialog("shell");
@@ -42,7 +42,7 @@ fn port_app_scheduled_input_dialog_commit_queues_the_complete_request() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::queue_prompt_dialog_commits_multiline_repeating_request_and_exposes_clear, scheduler-B11, scheduler-B12, scheduler-B15
+/// REQ: PORT:src/ilium-client/src/app.rs::queue_prompt_dialog_commits_multiline_repeating_request_and_exposes_clear, scheduler-B11, scheduler-B12, scheduler-B15
 #[test]
 fn port_app_queue_prompt_dialog_commits_multiline_repeating_request_and_exposes_clear() {
     let (mut session, pane) = queue_dialog("agent");
@@ -70,7 +70,7 @@ fn port_app_queue_prompt_dialog_commits_multiline_repeating_request_and_exposes_
     assert!(text.contains("Clear prompt queue"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::full_outbound_credit_keeps_original_scheduled_and_prompt_forms_for_retry, scheduler-B02, scheduler-B14
+/// REQ: PORT:src/ilium-client/src/app.rs::full_outbound_credit_keeps_original_scheduled_and_prompt_forms_for_retry, scheduler-B02, scheduler-B14
 #[test]
 fn port_app_full_outbound_credit_keeps_original_scheduled_and_prompt_forms_for_retry() {
     // When the request cannot be sent, the form stays open with its text; after the retry the
@@ -122,7 +122,7 @@ fn port_app_full_outbound_credit_keeps_original_scheduled_and_prompt_forms_for_r
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::pending_scheduled_input_keeps_countdown_redraws_active, F-055, scheduler-B07
+/// REQ: PORT:src/ilium-client/src/app.rs::pending_scheduled_input_keeps_countdown_redraws_active, F-055, scheduler-B07
 #[test]
 fn port_app_pending_scheduled_input_keeps_countdown_redraws_active() {
     let (mut session, pane) = schedule_dialog("shell");
@@ -142,7 +142,7 @@ fn port_app_pending_scheduled_input_keeps_countdown_redraws_active() {
     assert!(remaining > 0 && remaining <= 30_000, "{remaining}");
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::scheduled_input_redraw_uses_the_exact_reverse_clock_boundary, F-055
+/// REQ: PORT:src/ilium-client/src/app.rs::scheduled_input_redraw_uses_the_exact_reverse_clock_boundary, F-055
 #[test]
 fn port_app_scheduled_input_redraw_uses_the_exact_reverse_clock_boundary() {
     let mut session = session();

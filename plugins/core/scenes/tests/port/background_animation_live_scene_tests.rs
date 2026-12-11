@@ -1,8 +1,8 @@
-//! Twins of the original tests of ilium-client/src/background_animation/live_scene_tests.rs (ported through FakeScene / FakeSession).
+//! Twins of the original tests of src/ilium-client/src/background_animation/live_scene_tests.rs (ported through FakeScene / FakeSession).
 use crate::common::*;
 use serde_json::json;
 
-/// REQ: PORT:ilium-client/src/background_animation/live_scene_tests.rs::boat_source_choices_survive_project_save_reload_without_serializing_notices
+/// REQ: PORT:src/ilium-client/src/background_animation/live_scene_tests.rs::boat_source_choices_survive_project_save_reload_without_serializing_notices
 #[test]
 fn port_boat_source_choices_survive_project_save_reload_without_serializing_notices() {
     for id in MANIFEST_SCENES {
@@ -23,7 +23,7 @@ fn port_boat_source_choices_survive_project_save_reload_without_serializing_noti
     );
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/live_scene_tests.rs::live_scene_controls_survive_real_project_write_and_reload
+/// REQ: PORT:src/ilium-client/src/background_animation/live_scene_tests.rs::live_scene_controls_survive_real_project_write_and_reload
 #[test]
 fn port_live_scene_controls_survive_real_project_write_and_reload() {
     for id in MANIFEST_SCENES {
@@ -52,7 +52,7 @@ fn port_live_scene_controls_survive_real_project_write_and_reload() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/background_animation/live_scene_tests.rs::pi_native_digits_reach_client_glyphs_and_clear_on_scene_change
+/// REQ: PORT:src/ilium-client/src/background_animation/live_scene_tests.rs::pi_native_digits_reach_client_glyphs_and_clear_on_scene_change
 #[test]
 fn port_pi_native_digits_reach_client_glyphs_and_clear_on_scene_change() {
     for id in MANIFEST_SCENES {

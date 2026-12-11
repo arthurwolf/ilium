@@ -1,4 +1,4 @@
-//! Twins of `ilium-server/src/initial_prompt.rs`. The bracketed-paste framing, the line-ending
+//! Twins of `src/ilium-server/src/initial_prompt.rs`. The bracketed-paste framing, the line-ending
 //! normalisation and the stripping of embedded paste markers belong to the kernel (terminal-write
 //! and send-input pages). The plugin-visible contract is that `POST /create_agent` hands the prompt
 //! to `create-pane` as `initial_input`, byte for byte, and lets the kernel frame it.
@@ -23,7 +23,7 @@ fn initial_input_for(prompt: &str) -> Option<String> {
     specs[0].initial_input.clone()
 }
 
-/// REQ: PORT:ilium-server/src/initial_prompt.rs::single_line_initial_prompt_is_written_verbatim
+/// REQ: PORT:src/ilium-server/src/initial_prompt.rs::single_line_initial_prompt_is_written_verbatim
 #[test]
 fn initial_prompt_single_line_initial_prompt_is_written_verbatim() {
     assert_eq!(
@@ -32,7 +32,7 @@ fn initial_prompt_single_line_initial_prompt_is_written_verbatim() {
     );
 }
 
-/// REQ: PORT:ilium-server/src/initial_prompt.rs::multiline_initial_prompt_is_one_bracketed_paste_body
+/// REQ: PORT:src/ilium-server/src/initial_prompt.rs::multiline_initial_prompt_is_one_bracketed_paste_body
 #[test]
 fn initial_prompt_multiline_initial_prompt_is_one_bracketed_paste_body() {
     assert_eq!(

@@ -1,4 +1,4 @@
-//! Twin of the board dialog key test of ilium-client/src/keys.rs. The Create Board dialog is the plugin's
+//! Twin of the board dialog key test of src/ilium-client/src/keys.rs. The Create Board dialog is the plugin's
 //! popup `open-board`: plain `p` is typed into the Markdown file field and `ctrl+p` starts the file picker
 //! (the Browse button's `fs.pick`); cancelling the picker returns to the popup with the typed text kept.
 
@@ -6,7 +6,7 @@ use ilium_plugin_sdk::types::{Outcome, ViewTarget};
 
 use crate::common::{client_host_with, rows_of};
 
-/// REQ: F-007, PORT:ilium-client/src/keys.rs::board_dialog_types_plain_p_and_reserves_control_p_for_browse
+/// REQ: F-007, PORT:src/ilium-client/src/keys.rs::board_dialog_types_plain_p_and_reserves_control_p_for_browse
 #[test]
 fn port_keys_board_dialog_types_plain_p_and_reserves_control_p_for_browse() {
     let popup = ViewTarget::Popup("open-board".to_string());

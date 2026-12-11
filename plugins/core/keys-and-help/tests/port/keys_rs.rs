@@ -1,11 +1,11 @@
-//! Twins of the ilium-client/src/keys.rs tests whose behaviour is the prefix configuration.
+//! Twins of the src/ilium-client/src/keys.rs tests whose behaviour is the prefix configuration.
 
 use serde_json::json;
 
 use crate::common::*;
 use ilium_plugin_sdk::prelude::*;
 
-/// REQ: PORT:ilium-client/src/keys.rs::changing_the_shortcut_base_updates_dispatch_immediately
+/// REQ: PORT:src/ilium-client/src/keys.rs::changing_the_shortcut_base_updates_dispatch_immediately
 #[test]
 fn keys_port_changing_the_shortcut_base_updates_dispatch_immediately() {
     let mut host = column_host(Column::Tmux);
@@ -43,7 +43,7 @@ fn keys_port_changing_the_shortcut_base_updates_dispatch_immediately() {
         .any(|(_, k, v)| k == "navigation_shortcut_base" && v == "\"ctrl+a\""));
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::ctrl_b_tmux_defaults_dispatch_group_navigation_actions
+/// REQ: PORT:src/ilium-client/src/keys.rs::ctrl_b_tmux_defaults_dispatch_group_navigation_actions
 #[test]
 fn keys_port_ctrl_b_tmux_defaults_show_group_navigation_actions() {
     let mut host = column_host(Column::Tmux);
@@ -54,7 +54,7 @@ fn keys_port_ctrl_b_tmux_defaults_show_group_navigation_actions() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::doubled_prefix_sends_one_literal_prefix_to_the_focused_terminal
+/// REQ: PORT:src/ilium-client/src/keys.rs::doubled_prefix_sends_one_literal_prefix_to_the_focused_terminal
 #[test]
 fn keys_port_doubled_prefix_is_documented_in_the_key_reference() {
     let mut host = column_host(Column::Tmux);

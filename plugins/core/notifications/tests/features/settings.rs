@@ -1,5 +1,5 @@
 //! The Sound tab: defaults, ranges, accepted values and the config keys that persist
-//! (src/docs/notifications.md "Configuration reference"; page "Kernel tabs this plugin owns").
+//! (docs/user/notifications.md "Configuration reference"; page "Kernel tabs this plugin owns").
 
 use ilium_plugin_sdk::types::ErrorCode;
 use serde_json::{json, Value};

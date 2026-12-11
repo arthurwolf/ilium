@@ -4,7 +4,7 @@ use serde_json::json;
 
 use crate::common::*;
 
-/// REQ: PORT:ilium-client/src/restructure_semantic_tests.rs::semantic_contract_rejects_invented_animation_instead_of_ignoring_it, PORT:ilium-client/src/restructure_semantic_tests.rs::semantic_contract_rejects_missing_invalid_duplicate_and_unused_definitions, PORT:ilium-client/src/restructure_semantic_tests.rs::semantic_contract_rejects_title_only_restructure_even_when_feature_is_disabled
+/// REQ: PORT:src/ilium-client/src/restructure_semantic_tests.rs::semantic_contract_rejects_invented_animation_instead_of_ignoring_it, PORT:src/ilium-client/src/restructure_semantic_tests.rs::semantic_contract_rejects_missing_invalid_duplicate_and_unused_definitions, PORT:src/ilium-client/src/restructure_semantic_tests.rs::semantic_contract_rejects_title_only_restructure_even_when_feature_is_disabled
 #[test]
 fn port_043_animation_contract_is_enforced() {
     for animations in [
@@ -27,7 +27,7 @@ fn port_043_animation_contract_is_enforced() {
     assert!(restructures(&rejected_host(&title_only).submitted()).is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/restructure_semantic_tests.rs::semantic_contract_prompt_includes_every_concrete_animation
+/// REQ: PORT:src/ilium-client/src/restructure_semantic_tests.rs::semantic_contract_prompt_includes_every_concrete_animation
 #[test]
 fn port_043_prompt_lists_every_pane() {
     let mut host = host_with_two_panes();
@@ -45,7 +45,7 @@ fn port_043_prompt_lists_every_pane() {
     assert!(text.contains("shell-2"));
 }
 
-/// REQ: PORT:ilium-client/src/restructure_semantic_tests.rs::semantic_contract_resolves_project_group_and_leaf, PORT:ilium-client/src/restructure_semantic_tests.rs::semantic_contract_retries_with_catalog_and_original_prompt_limit
+/// REQ: PORT:src/ilium-client/src/restructure_semantic_tests.rs::semantic_contract_resolves_project_group_and_leaf, PORT:src/ilium-client/src/restructure_semantic_tests.rs::semantic_contract_retries_with_catalog_and_original_prompt_limit
 #[test]
 fn port_043_valid_plan_is_applied() {
     let host = organised_host(&plan_reply());

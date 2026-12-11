@@ -1,4 +1,4 @@
-//! Restart recovery (original ilium-server/tests/progress_restart_recovery.rs).
+//! Restart recovery (original src/ilium-server/tests/progress_restart_recovery.rs).
 
 use ilium_plugin_sdk::testing::FakeHost;
 use ilium_plugin_sdk::types::DeactivationReason;
@@ -6,7 +6,7 @@ use ilium_plugin_sdk::types::DeactivationReason;
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-server/tests/progress_restart_recovery.rs::monitor_survives_server_restart_and_keeps_observing
+/// REQ: PORT:src/ilium-server/tests/progress_restart_recovery.rs::monitor_survives_server_restart_and_keeps_observing
 #[test]
 fn port_059_a_monitor_survives_a_restart_and_keeps_observing() {
     let (mut host, pane) = host_with_pane();

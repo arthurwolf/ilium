@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/minimap.rs through the rendered minimap column (F-019).
+//! Twins of src/ilium-client/src/minimap.rs through the rendered minimap column (F-019).
 //! The minimap is the last 8 columns of a 40x20 pane; glyph ramp is " ·-=≡≣█" by density.
 
 use crate::support::{active_host, open_file, render_pane};
@@ -33,7 +33,7 @@ fn glyph_count(text: &str, row: u16) -> usize {
         .count()
 }
 
-/// REQ: PORT:ilium-client/src/minimap.rs::classifies_common_line_shapes
+/// REQ: PORT:src/ilium-client/src/minimap.rs::classifies_common_line_shapes
 #[test]
 fn port_minimap_every_line_shape_draws_a_distinct_marker_class() {
     let blank = minimap_row("\n", 1);
@@ -72,7 +72,7 @@ fn port_minimap_every_line_shape_draws_a_distinct_marker_class() {
     assert_ne!(minimap_row("> quoted\n", 1), text);
 }
 
-/// REQ: PORT:ilium-client/src/minimap.rs::heading_dominates_bucket_classification
+/// REQ: PORT:src/ilium-client/src/minimap.rs::heading_dominates_bucket_classification
 #[test]
 fn port_minimap_heading_dominates_a_shared_bucket() {
     let many: String = std::iter::once("# Title\n".to_string())
@@ -82,7 +82,7 @@ fn port_minimap_heading_dominates_a_shared_bucket() {
     assert_eq!(minimap_row(&many, 1), heading_only);
 }
 
-/// REQ: PORT:ilium-client/src/minimap.rs::density_index_scales_with_content_width
+/// REQ: PORT:src/ilium-client/src/minimap.rs::density_index_scales_with_content_width
 #[test]
 fn port_minimap_bar_length_scales_with_line_width() {
     let empty = glyph_count(" \n", 1);
@@ -92,7 +92,7 @@ fn port_minimap_bar_length_scales_with_line_width() {
     assert!(half > 0 && half < full, "half {half} full {full}");
 }
 
-/// REQ: PORT:ilium-client/src/minimap.rs::render_shapes_bars_by_length_indent_and_kind
+/// REQ: PORT:src/ilium-client/src/minimap.rs::render_shapes_bars_by_length_indent_and_kind
 #[test]
 fn port_minimap_bars_follow_length_indent_and_kind() {
     let long = glyph_count(&format!("{}\n", "word ".repeat(16)), 1);
@@ -108,7 +108,7 @@ fn port_minimap_bars_follow_length_indent_and_kind() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/minimap.rs::whitespace_only_line_draws_no_glyph
+/// REQ: PORT:src/ilium-client/src/minimap.rs::whitespace_only_line_draws_no_glyph
 #[test]
 fn port_minimap_whitespace_only_line_draws_no_glyph() {
     assert_eq!(glyph_count("        \n", 1), 0);
@@ -126,20 +126,20 @@ fn click_minimap(lines: usize, row: u16) -> bool {
     host.click(ViewTarget::Pane(NodeId(7)), 36, row)
 }
 
-/// REQ: PORT:ilium-client/src/minimap.rs::line_for_click_inverts_render_bucketing
+/// REQ: PORT:src/ilium-client/src/minimap.rs::line_for_click_inverts_render_bucketing
 #[test]
 fn port_minimap_click_on_a_bar_row_is_handled() {
     assert!(click_minimap(100, 1));
     assert!(click_minimap(100, 10));
 }
 
-/// REQ: PORT:ilium-client/src/minimap.rs::line_for_click_clamps_to_last_line
+/// REQ: PORT:src/ilium-client/src/minimap.rs::line_for_click_clamps_to_last_line
 #[test]
 fn port_minimap_click_below_the_last_line_is_handled() {
     assert!(click_minimap(3, 10));
 }
 
-/// REQ: PORT:ilium-client/src/minimap.rs::line_for_click_on_empty_buffer_is_zero
+/// REQ: PORT:src/ilium-client/src/minimap.rs::line_for_click_on_empty_buffer_is_zero
 #[test]
 fn port_minimap_click_on_an_empty_buffer_is_handled() {
     assert!(click_minimap(0, 5));

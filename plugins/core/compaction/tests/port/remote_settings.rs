@@ -1,4 +1,4 @@
-//! Twins of the inline tests in ilium-client/src/remote_compaction_settings.rs (the settings
+//! Twins of the inline tests in src/ilium-client/src/remote_compaction_settings.rs (the settings
 //! model: defaults, clamping, adjust semantics, technique routing, options mapping).
 //! Gaps: `remote_settings_defaults`, `remote_settings_sanitize`, `remote_settings_adjust`,
 //! `remote_settings_technique_for`, `remote_settings_options_for`, `remote_settings_row_ids`,
@@ -20,7 +20,7 @@ fn sanitize(host: &FakeHost, patch: Value) -> Value {
     host.remote_settings_sanitize(patch)
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::defaults_match_the_specification
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::defaults_match_the_specification
 #[test]
 fn rset_defaults_match_the_specification() {
     let d = host().remote_settings_defaults();
@@ -41,7 +41,7 @@ fn rset_defaults_match_the_specification() {
     assert_eq!(d["privacy_banner_dismissed"], false);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::sanitize_clamps_every_range_and_bounds_the_prompt
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::sanitize_clamps_every_range_and_bounds_the_prompt
 #[test]
 fn rset_sanitize_clamps_every_range_and_bounds_the_prompt() {
     let host = host();
@@ -82,7 +82,7 @@ fn rset_sanitize_clamps_every_range_and_bounds_the_prompt() {
     assert_eq!(low["keep_backups"], 1);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::a_multibyte_prompt_is_cut_on_a_character_boundary_inside_the_transport_bound
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::a_multibyte_prompt_is_cut_on_a_character_boundary_inside_the_transport_bound
 #[test]
 fn rset_a_multibyte_prompt_is_cut_on_a_character_boundary_inside_the_transport_bound() {
     let host = host();
@@ -96,7 +96,7 @@ fn rset_a_multibyte_prompt_is_cut_on_a_character_boundary_inside_the_transport_b
     assert!(!prompt.is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::an_escape_heavy_prompt_still_fits_the_configuration_transport
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::an_escape_heavy_prompt_still_fits_the_configuration_transport
 #[test]
 fn rset_an_escape_heavy_prompt_still_fits_the_configuration_transport() {
     let host = host();
@@ -106,7 +106,7 @@ fn rset_an_escape_heavy_prompt_still_fits_the_configuration_transport() {
     assert!(cleaned["custom_prompt"].as_str().unwrap().len() < max);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::toggles_flip_and_report_the_change
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::toggles_flip_and_report_the_change
 #[test]
 fn rset_toggles_flip_and_report_the_change() {
     let mut host = host();
@@ -126,7 +126,7 @@ fn rset_toggles_flip_and_report_the_change() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::threshold_steps_by_one_and_stops_at_its_limits
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::threshold_steps_by_one_and_stops_at_its_limits
 #[test]
 fn rset_threshold_steps_by_one_and_stops_at_its_limits() {
     let mut host = host();
@@ -152,7 +152,7 @@ fn rset_threshold_steps_by_one_and_stops_at_its_limits() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::numeric_rows_walk_their_ladders_and_stop_at_the_ends
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::numeric_rows_walk_their_ladders_and_stop_at_the_ends
 #[test]
 fn rset_numeric_rows_walk_their_ladders_and_stop_at_the_ends() {
     let mut host = host();
@@ -212,7 +212,7 @@ fn rset_numeric_rows_walk_their_ladders_and_stop_at_the_ends() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::an_off_ladder_value_snaps_in_the_requested_direction
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::an_off_ladder_value_snaps_in_the_requested_direction
 #[test]
 fn rset_an_off_ladder_value_snaps_in_the_requested_direction() {
     let mut host = host();
@@ -224,7 +224,7 @@ fn rset_an_off_ladder_value_snaps_in_the_requested_direction() {
     assert_eq!(host.remote_settings_current()["tail_tokens"], 20_000);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::technique_rows_cycle_through_every_technique_independently
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::technique_rows_cycle_through_every_technique_independently
 #[test]
 fn rset_technique_rows_cycle_through_every_technique_independently() {
     let mut host = host();
@@ -278,7 +278,7 @@ fn rset_technique_rows_cycle_through_every_technique_independently() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::technique_for_routes_each_agent_class_to_its_row
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::technique_for_routes_each_agent_class_to_its_row
 #[test]
 fn rset_technique_for_routes_each_agent_class_to_its_row() {
     let host = host();
@@ -301,7 +301,7 @@ fn rset_technique_for_routes_each_agent_class_to_its_row() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::the_banner_row_dismisses_once_and_never_returns
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::the_banner_row_dismisses_once_and_never_returns
 #[test]
 fn rset_the_banner_row_dismisses_once_and_never_returns() {
     let mut host = host();
@@ -331,7 +331,7 @@ fn rset_the_banner_row_dismisses_once_and_never_returns() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::rows_cover_every_help_topic_exactly_once
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::rows_cover_every_help_topic_exactly_once
 #[test]
 fn rset_rows_cover_every_help_topic_exactly_once() {
     let mut host = host();
@@ -344,7 +344,7 @@ fn rset_rows_cover_every_help_topic_exactly_once() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::display_only_rows_and_the_prompt_row_do_not_change_settings
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::display_only_rows_and_the_prompt_row_do_not_change_settings
 #[test]
 fn rset_display_only_rows_and_the_prompt_row_do_not_change_settings() {
     let mut host = host();
@@ -358,7 +358,7 @@ fn rset_display_only_rows_and_the_prompt_row_do_not_change_settings() {
     assert_eq!(host.remote_settings_current(), before);
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::options_for_maps_every_field_per_agent
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::options_for_maps_every_field_per_agent
 #[test]
 fn rset_options_for_maps_every_field_per_agent() {
     let host = host();
@@ -388,7 +388,7 @@ fn rset_options_for_maps_every_field_per_agent() {
     assert!(defaults["custom_prompt"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/remote_compaction_settings.rs::every_technique_has_a_description_and_provenance
+/// REQ: PORT:src/ilium-client/src/remote_compaction_settings.rs::every_technique_has_a_description_and_provenance
 #[test]
 fn rset_every_technique_has_a_description_and_provenance() {
     let host = host();

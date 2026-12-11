@@ -5,7 +5,7 @@ param([string]$Installer, [switch]$TransactionRegressionsOnly)
 $ErrorActionPreference = 'Stop'
 # Windows PowerShell 5.1 leaves $PSScriptRoot empty inside a param() default.
 if (-not $Installer) { $Installer = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '../install.ps1' }
-$animationPackages = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '../../ilium-animation-js/assets/packages'
+$animationPackages = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '../../src/ilium-animation-js/assets/packages'
 $tokens = $null; $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile($Installer, [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { @{type='error';stage='parse';errors=@($parseErrors | ForEach-Object {$_.Message})} | ConvertTo-Json -Compress; exit 1 }

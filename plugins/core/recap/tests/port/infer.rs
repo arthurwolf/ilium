@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/recap/infer.rs: the bounded, cancellable model call.
+//! Twins of src/ilium-client/src/recap/infer.rs: the bounded, cancellable model call.
 
 use ilium_plugin_sdk::types::{ErrorCode, PluginError};
 
@@ -12,7 +12,7 @@ fn failure_of(records: &[serde_json::Value]) -> String {
         .to_string()
 }
 
-/// REQ: PORT:ilium-client/src/recap/infer.rs::returns_provider_text_on_success
+/// REQ: PORT:src/ilium-client/src/recap/infer.rs::returns_provider_text_on_success
 #[test]
 fn port_infer_returns_provider_text_on_success() {
     let (mut host, _, invocation) = start_shell_run(&["$ cargo test"]);
@@ -23,7 +23,7 @@ fn port_infer_returns_provider_text_on_success() {
     assert_eq!(record["long"]["text"], words(6));
 }
 
-/// REQ: PORT:ilium-client/src/recap/infer.rs::reports_provider_failure_without_panicking
+/// REQ: PORT:src/ilium-client/src/recap/infer.rs::reports_provider_failure_without_panicking
 #[test]
 fn port_infer_reports_provider_failure_without_panicking() {
     let (mut host, _, invocation) = start_shell_run(&["$ cargo test"]);
@@ -48,7 +48,7 @@ fn port_infer_reports_provider_failure_without_panicking() {
     assert_eq!(output.exit_code(), Some(0));
 }
 
-/// REQ: PORT:ilium-client/src/recap/infer.rs::times_out_slow_calls
+/// REQ: PORT:src/ilium-client/src/recap/infer.rs::times_out_slow_calls
 #[test]
 fn port_infer_times_out_slow_calls() {
     let mut host = activated_server();
@@ -64,7 +64,7 @@ fn port_infer_times_out_slow_calls() {
     assert!(failure_of(&records).contains("timed out"), "{records:?}");
 }
 
-/// REQ: PORT:ilium-client/src/recap/infer.rs::cancellation_abandons_waiting_call
+/// REQ: PORT:src/ilium-client/src/recap/infer.rs::cancellation_abandons_waiting_call
 #[test]
 fn port_infer_cancellation_abandons_a_waiting_call() {
     let (mut host, _, invocation) = start_shell_run(&["$ sleep 100"]);
@@ -84,7 +84,7 @@ fn many_shell_panes(host: &mut ilium_plugin_sdk::testing::FakeHost, count: usize
     }
 }
 
-/// REQ: PORT:ilium-client/src/recap/infer.rs::concurrency_gate_bounds_parallel_calls
+/// REQ: PORT:src/ilium-client/src/recap/infer.rs::concurrency_gate_bounds_parallel_calls
 #[test]
 fn port_infer_concurrency_gate_bounds_parallel_calls() {
     let mut host = activated_server();
@@ -98,7 +98,7 @@ fn port_infer_concurrency_gate_bounds_parallel_calls() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/recap/infer.rs::outstanding_provider_calls_never_exceed_gate_after_timeouts_and_cancels
+/// REQ: PORT:src/ilium-client/src/recap/infer.rs::outstanding_provider_calls_never_exceed_gate_after_timeouts_and_cancels
 #[test]
 fn port_infer_outstanding_calls_never_exceed_the_gate_after_timeouts_and_cancels() {
     let mut host = activated_server();

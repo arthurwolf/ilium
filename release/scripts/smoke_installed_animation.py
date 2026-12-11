@@ -16,16 +16,16 @@ import release_tool
 
 SOURCE_FILES = (
     'release/scripts/smoke_installed_animation.py',
-    'ilium/src/main.rs',
-    'ilium-client/src/lib.rs',
-    'ilium-client/src/animation_plugins.rs',
-    'ilium-client/src/release_animation.rs',
-    'ilium-client/src/execution.rs',
-    'ilium-animation-js/src/bin/ilium-animation-helper.rs',
-    'ilium-animation-js/src/helper.rs',
-    'ilium-animation-js/src/runtime.rs',
-    'ilium-platform/src/animation_sandbox.rs',
-    'ilium-animation-js/src/release.rs',
+    'src/ilium/src/main.rs',
+    'src/ilium-client/src/lib.rs',
+    'src/ilium-client/src/animation_plugins.rs',
+    'src/ilium-client/src/release_animation.rs',
+    'src/ilium-client/src/execution.rs',
+    'src/ilium-animation-js/src/bin/ilium-animation-helper.rs',
+    'src/ilium-animation-js/src/helper.rs',
+    'src/ilium-animation-js/src/runtime.rs',
+    'src/ilium-platform/src/animation_sandbox.rs',
+    'src/ilium-animation-js/src/release.rs',
     'Cargo.lock',
 )
 FORMATS = {

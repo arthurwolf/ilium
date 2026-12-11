@@ -135,7 +135,7 @@ fn add_shell_in(host: &mut FakeHost, name: &str, parent: u64) -> u64 {
     )
 }
 
-/// REQ: PORT:ilium-client/src/agent_message_dialog.rs::scope_is_recursive_and_filesystem_membership_is_component_safe_and_project_local
+/// REQ: PORT:src/ilium-client/src/agent_message_dialog.rs::scope_is_recursive_and_filesystem_membership_is_component_safe_and_project_local
 #[test]
 fn port_911_scope_is_recursive_and_folder_membership_is_component_safe_and_project_local() {
     let expected = |scope: fn(&World) -> u64, members: fn(&World) -> Vec<u64>| {
@@ -151,7 +151,7 @@ fn port_911_scope_is_recursive_and_folder_membership_is_component_safe_and_proje
     expected(|w| w.folder, |w| vec![w.descendant, w.exact]);
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::agent_message_filesystem_folder_status_update_reaches_agents_within_folder_path
+/// REQ: PORT:src/ilium-client/src/app.rs::agent_message_filesystem_folder_status_update_reaches_agents_within_folder_path
 #[test]
 fn port_912_a_folder_status_update_reaches_only_agents_within_the_folder_path() {
     let mut host = server_host();
@@ -176,7 +176,7 @@ fn port_912_a_folder_status_update_reaches_only_agents_within_the_folder_path() 
     assert_eq!(inputs[0].delivery, Delivery::Submitted);
 }
 
-/// REQ: PORT:ilium-client/src/agent_message_dialog.rs::enter_toggles_focused_recipient_and_submit_option
+/// REQ: PORT:src/ilium-client/src/agent_message_dialog.rs::enter_toggles_focused_recipient_and_submit_option
 #[test]
 fn port_913_the_ask_presses_enter_for_every_recipient() {
     let mut world = world();
@@ -193,7 +193,7 @@ fn port_913_the_ask_presses_enter_for_every_recipient() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::agent_message_dialog_marks_moved_snapshot_recipient_unavailable
+/// REQ: PORT:src/ilium-client/src/app.rs::agent_message_dialog_marks_moved_snapshot_recipient_unavailable
 #[test]
 fn port_914_an_agent_moved_out_of_the_scope_before_the_send_is_not_messaged() {
     let mut host = server_host();
@@ -243,7 +243,7 @@ fn send_activation() -> Event {
     )
 }
 
-/// REQ: PORT:ilium-client/src/app.rs::folder_agent_message_menu_offers_status_and_send_to_all
+/// REQ: PORT:src/ilium-client/src/app.rs::folder_agent_message_menu_offers_status_and_send_to_all
 #[test]
 fn port_915_a_row_action_on_a_folder_opens_the_dialog_for_that_node() {
     let mut host = open_on_row(7);
@@ -264,7 +264,7 @@ fn port_915_a_row_action_on_a_folder_opens_the_dialog_for_that_node() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_message_dialog.rs::queued_and_unavailable_rows_cannot_be_reselected
+/// REQ: PORT:src/ilium-client/src/agent_message_dialog.rs::queued_and_unavailable_rows_cannot_be_reselected
 #[test]
 fn port_916_a_second_send_after_the_message_was_queued_sends_nothing_more() {
     let mut host = open_on_row(7);
@@ -283,7 +283,7 @@ fn port_916_a_second_send_after_the_message_was_queued_sends_nothing_more() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::ask_for_update_row_action_is_offered_only_for_project_rows
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::ask_for_update_row_action_is_offered_only_for_project_rows
 #[test]
 fn port_917_the_ask_for_update_row_action_applies_to_project_rows_only() {
     let manifest: Value =

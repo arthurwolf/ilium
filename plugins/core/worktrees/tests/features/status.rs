@@ -170,7 +170,7 @@ fn feature_069_a_malformed_topic_payload_makes_no_row_and_no_failure() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: F-069, PORT:ilium-client/src/tree_ui.rs::worktree_branch_line_is_dim_aligned_and_elides_the_middle
+/// REQ: F-069, PORT:src/ilium-client/src/tree_ui.rs::worktree_branch_line_is_dim_aligned_and_elides_the_middle
 #[test]
 fn port_069_a_long_branch_is_elided_in_the_middle_keeping_prefix_and_suffix_within_the_width() {
     let mut host = client_host();
@@ -194,7 +194,7 @@ fn port_069_a_long_branch_is_elided_in_the_middle_keeping_prefix_and_suffix_with
     assert!(row.chars().count() <= 40, "{row}");
 }
 
-/// REQ: F-069, PORT:ilium-client/src/tree_ui.rs::worktree_branch_line_uses_the_live_checkout_branch
+/// REQ: F-069, PORT:src/ilium-client/src/tree_ui.rs::worktree_branch_line_uses_the_live_checkout_branch
 #[test]
 fn port_069_the_live_checkout_branch_wins_over_the_recorded_one_and_detached_head_is_named() {
     let mut host = client_host();

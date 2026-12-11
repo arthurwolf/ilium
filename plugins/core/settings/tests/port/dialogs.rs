@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/popover.rs, startup_dialog.rs and modal.rs. The pop-ups are views
+//! Twins of src/ilium-client/src/popover.rs, startup_dialog.rs and modal.rs. The pop-ups are views
 //! the plugin renders (`ViewTarget::Popup(<id>)`); hover and key actions arrive through the
 //! harness and the fake clock (200 ms hover delay, 250 ms leave grace).
 
@@ -18,7 +18,7 @@ fn visible(host: &mut ilium_plugin_sdk::testing::FakeHost) -> bool {
     !host.render(launcher(), 80, 24).text().trim().is_empty()
 }
 
-/// REQ: PORT:ilium-client/src/popover.rs::crossing_directly_between_button_and_popover_preserves_preview, F-090
+/// REQ: PORT:src/ilium-client/src/popover.rs::crossing_directly_between_button_and_popover_preserves_preview, F-090
 #[test]
 fn port_090_moving_from_the_button_onto_the_popover_keeps_the_preview() {
     let mut host = client_host();
@@ -37,7 +37,7 @@ fn port_090_moving_from_the_button_onto_the_popover_keeps_the_preview() {
     assert!(visible(&mut host));
 }
 
-/// REQ: PORT:ilium-client/src/popover.rs::hover_delay_and_leave_grace_are_independent, F-090
+/// REQ: PORT:src/ilium-client/src/popover.rs::hover_delay_and_leave_grace_are_independent, F-090
 #[test]
 fn port_090_the_preview_shows_at_200_ms_and_not_at_199_ms() {
     let mut host = client_host();
@@ -50,7 +50,7 @@ fn port_090_the_preview_shows_at_200_ms_and_not_at_199_ms() {
     assert!(visible(&mut host));
 }
 
-/// REQ: PORT:ilium-client/src/popover.rs::hover_delay_and_leave_grace_are_independent, F-090
+/// REQ: PORT:src/ilium-client/src/popover.rs::hover_delay_and_leave_grace_are_independent, F-090
 #[test]
 fn port_090_the_preview_closes_250_ms_after_the_pointer_left_and_not_at_249_ms() {
     let mut host = client_host();
@@ -66,7 +66,7 @@ fn port_090_the_preview_closes_250_ms_after_the_pointer_left_and_not_at_249_ms()
     assert!(!visible(&mut host));
 }
 
-/// REQ: PORT:ilium-client/src/popover.rs::leaving_before_hover_delay_never_opens_preview, F-090
+/// REQ: PORT:src/ilium-client/src/popover.rs::leaving_before_hover_delay_never_opens_preview, F-090
 #[test]
 fn port_090_leaving_after_50_ms_never_opens_the_preview() {
     let mut host = client_host();
@@ -81,7 +81,7 @@ fn port_090_leaving_after_50_ms_never_opens_the_preview() {
     assert!(!visible(&mut host));
 }
 
-/// REQ: PORT:ilium-client/src/popover.rs::narrow_sidebar_has_one_row_with_clickable_choices, F-090
+/// REQ: PORT:src/ilium-client/src/popover.rs::narrow_sidebar_has_one_row_with_clickable_choices, F-090
 #[test]
 fn port_090_a_24_column_sidebar_shows_the_choices_on_one_row() {
     let mut host = client_host();
@@ -96,7 +96,7 @@ fn port_090_a_24_column_sidebar_shows_the_choices_on_one_row() {
     assert_eq!(lines.len(), 1, "{lines:?}");
 }
 
-/// REQ: PORT:ilium-client/src/popover.rs::narrow_sidebar_has_one_row_with_clickable_choices, F-090
+/// REQ: PORT:src/ilium-client/src/popover.rs::narrow_sidebar_has_one_row_with_clickable_choices, F-090
 #[test]
 fn port_090_clicking_a_choice_on_the_narrow_row_is_handled() {
     let mut host = client_host();
@@ -115,7 +115,7 @@ fn port_090_clicking_a_choice_on_the_narrow_row_is_handled() {
     assert!(host.click(launcher(), column, row));
 }
 
-/// REQ: PORT:ilium-client/src/popover.rs::pinning_opens_immediately_and_does_not_expire, F-090
+/// REQ: PORT:src/ilium-client/src/popover.rs::pinning_opens_immediately_and_does_not_expire, F-090
 #[test]
 fn port_090_pinning_shows_the_menu_at_once_and_it_does_not_expire() {
     let mut host = client_host();
@@ -133,7 +133,7 @@ fn port_090_pinning_shows_the_menu_at_once_and_it_does_not_expire() {
     assert!(visible(&mut host));
 }
 
-/// REQ: PORT:ilium-client/src/popover.rs::returning_after_an_aborted_hover_starts_a_fresh_delay, F-090
+/// REQ: PORT:src/ilium-client/src/popover.rs::returning_after_an_aborted_hover_starts_a_fresh_delay, F-090
 #[test]
 fn port_090_returning_after_an_aborted_hover_waits_a_fresh_200_ms() {
     let mut host = client_host();
@@ -154,7 +154,7 @@ fn startup() -> ViewTarget {
     ViewTarget::Popup("startup-progress".to_string())
 }
 
-/// REQ: PORT:ilium-client/src/startup_dialog.rs::composed_startup_progress_overlay_is_visible_at_terminal_sizes, F-089
+/// REQ: PORT:src/ilium-client/src/startup_dialog.rs::composed_startup_progress_overlay_is_visible_at_terminal_sizes, F-089
 #[test]
 fn port_089_the_startup_overlay_shows_title_category_detail_and_bar_at_four_sizes() {
     for (width, height) in [(24u16, 10u16), (40, 12), (80, 24), (120, 40)] {
@@ -167,7 +167,7 @@ fn port_089_the_startup_overlay_shows_title_category_detail_and_bar_at_four_size
     }
 }
 
-/// REQ: PORT:ilium-client/src/startup_dialog.rs::every_row_is_exactly_the_dialog_width, F-089
+/// REQ: PORT:src/ilium-client/src/startup_dialog.rs::every_row_is_exactly_the_dialog_width, F-089
 #[test]
 fn port_089_every_dialog_row_has_the_same_width() {
     for width in [24u16, 40, 64] {
@@ -184,7 +184,7 @@ fn port_089_every_dialog_row_has_the_same_width() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/startup_dialog.rs::known_progress_fills_proportionally_and_labels_percent, F-089
+/// REQ: PORT:src/ilium-client/src/startup_dialog.rs::known_progress_fills_proportionally_and_labels_percent, F-089
 #[test]
 fn port_089_half_progress_labels_fifty_percent_and_fills_half_the_bar() {
     let mut host = client_host();
@@ -209,7 +209,7 @@ fn port_089_half_progress_labels_fifty_percent_and_fills_half_the_bar() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/startup_dialog.rs::small_terminals_get_no_dialog_and_large_ones_get_it_centred, F-089
+/// REQ: PORT:src/ilium-client/src/startup_dialog.rs::small_terminals_get_no_dialog_and_large_ones_get_it_centred, F-089
 #[test]
 fn port_089_a_terminal_below_24_columns_or_7_rows_gets_no_dialog() {
     let mut host = client_host();
@@ -217,7 +217,7 @@ fn port_089_a_terminal_below_24_columns_or_7_rows_gets_no_dialog() {
     assert!(host.render(startup(), 100, 5).text().trim().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/startup_dialog.rs::small_terminals_get_no_dialog_and_large_ones_get_it_centred, F-089
+/// REQ: PORT:src/ilium-client/src/startup_dialog.rs::small_terminals_get_no_dialog_and_large_ones_get_it_centred, F-089
 #[test]
 fn port_089_a_100_column_terminal_centres_a_64_column_dialog() {
     let mut host = client_host();
@@ -230,7 +230,7 @@ fn port_089_a_100_column_terminal_centres_a_64_column_dialog() {
     assert_eq!(line.trim().chars().count(), 64);
 }
 
-/// REQ: PORT:ilium-client/src/startup_dialog.rs::top_border_uses_shared_ilium_chrome_title, F-089
+/// REQ: PORT:src/ilium-client/src/startup_dialog.rs::top_border_uses_shared_ilium_chrome_title, F-089
 #[test]
 fn port_089_the_top_border_carries_the_shared_chrome_title() {
     for width in [24u16, 40, 64] {
@@ -250,7 +250,7 @@ fn port_089_the_top_border_carries_the_shared_chrome_title() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/startup_dialog.rs::unknown_progress_moves_between_ticks, F-089
+/// REQ: PORT:src/ilium-client/src/startup_dialog.rs::unknown_progress_moves_between_ticks, F-089
 #[test]
 fn port_089_an_unknown_progress_bar_moves_between_ticks() {
     let mut host = client_host();
@@ -265,7 +265,7 @@ fn confirm() -> ViewTarget {
     ViewTarget::Popup("confirm".to_string())
 }
 
-/// REQ: PORT:ilium-client/src/modal.rs::compact_buttons_keep_complete_labels_before_shortcut_hints, F-090
+/// REQ: PORT:src/ilium-client/src/modal.rs::compact_buttons_keep_complete_labels_before_shortcut_hints, F-090
 #[test]
 fn port_090_the_create_button_keeps_its_label_and_shows_enter_only_from_18_columns() {
     for width in [16u16, 24] {
@@ -278,7 +278,7 @@ fn port_090_the_create_button_keeps_its_label_and_shows_enter_only_from_18_colum
     }
 }
 
-/// REQ: PORT:ilium-client/src/modal.rs::compact_text_prompt_uses_a_complete_hint_that_fits, F-090
+/// REQ: PORT:src/ilium-client/src/modal.rs::compact_text_prompt_uses_a_complete_hint_that_fits, F-090
 #[test]
 fn port_090_the_compact_prompt_hint_is_complete_and_fits_the_row() {
     let mut host = client_host();
@@ -291,7 +291,7 @@ fn port_090_the_compact_prompt_hint_is_complete_and_fits_the_row() {
     assert!(hint.trim().chars().count() <= 40);
 }
 
-/// REQ: PORT:ilium-client/src/modal.rs::confirmation_keyboard_hint_adapts_to_available_width, F-090
+/// REQ: PORT:src/ilium-client/src/modal.rs::confirmation_keyboard_hint_adapts_to_available_width, F-090
 #[test]
 fn port_090_the_confirmation_hint_adapts_to_the_width() {
     for width in [24u16, 30, 40, 60, 80] {
@@ -313,7 +313,7 @@ fn port_090_the_confirmation_hint_adapts_to_the_width() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/modal.rs::confirmation_layout_exposes_two_distinct_mouse_targets_on_small_screens, F-090
+/// REQ: PORT:src/ilium-client/src/modal.rs::confirmation_layout_exposes_two_distinct_mouse_targets_on_small_screens, F-090
 #[test]
 fn port_090_a_32_by_8_confirmation_has_two_separate_clickable_buttons() {
     let mut host = client_host();
@@ -332,7 +332,7 @@ fn port_090_a_32_by_8_confirmation_has_two_separate_clickable_buttons() {
     assert!(host.click(confirm(), ok, row));
 }
 
-/// REQ: PORT:ilium-client/src/modal.rs::destructive_confirmation_renders_aerated_named_buttons_with_dark_safe_tones, F-090
+/// REQ: PORT:src/ilium-client/src/modal.rs::destructive_confirmation_renders_aerated_named_buttons_with_dark_safe_tones, F-090
 #[test]
 fn port_090_the_destructive_confirmation_names_both_buttons() {
     let mut host = client_host();
@@ -341,7 +341,7 @@ fn port_090_the_destructive_confirmation_names_both_buttons() {
     assert!(text.contains("Close"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/modal.rs::destructive_confirmation_renders_aerated_named_buttons_with_dark_safe_tones, F-090
+/// REQ: PORT:src/ilium-client/src/modal.rs::destructive_confirmation_renders_aerated_named_buttons_with_dark_safe_tones, F-090
 #[test]
 fn port_090_the_destructive_button_tone_differs_from_the_neutral_cancel_tone() {
     let mut host = client_host();
@@ -356,7 +356,7 @@ fn port_090_the_destructive_button_tone_differs_from_the_neutral_cancel_tone() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/modal.rs::text_prompt_renders_clickable_cancel_and_primary_actions, F-090
+/// REQ: PORT:src/ilium-client/src/modal.rs::text_prompt_renders_clickable_cancel_and_primary_actions, F-090
 #[test]
 fn port_090_the_text_prompt_shows_cancel_and_a_distinct_primary_action() {
     let mut host = client_host();

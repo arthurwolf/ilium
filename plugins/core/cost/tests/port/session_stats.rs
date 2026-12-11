@@ -1,4 +1,4 @@
-//! Twins of ilium-client/src/session_stats.rs: the transcript accumulator (Claude Code and Codex records), token
+//! Twins of src/ilium-client/src/session_stats.rs: the transcript accumulator (Claude Code and Codex records), token
 //! totals, prompts, tools, quota buckets and timeline folding. Scenario ops `stats.<name-with-dashes>` take the case
 //! description (the originals read JSONL files, so the twins carry the key values and fixture description) and
 //! answer the snapshot fields the original asserted (see ../API_GAPS_ports.md).
@@ -11,7 +11,7 @@ fn scenario(name: &str, request: Value) -> Value {
     client(&format!("stats.{name}"), request)
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::a_truncated_file_restarts_the_accumulator
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::a_truncated_file_restarts_the_accumulator
 #[test]
 fn port_session_stats_a_truncated_file_restarts_the_accumulator() {
     let reply = scenario(
@@ -21,7 +21,7 @@ fn port_session_stats_a_truncated_file_restarts_the_accumulator() {
     assert_eq!(reply["tokens"]["output"], json!(7));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::cache_hit_ratio_is_none_without_prompt_tokens
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::cache_hit_ratio_is_none_without_prompt_tokens
 #[test]
 fn port_session_stats_cache_hit_ratio_is_none_without_prompt_tokens() {
     let reply = scenario(
@@ -32,7 +32,7 @@ fn port_session_stats_cache_hit_ratio_is_none_without_prompt_tokens() {
     assert_eq!(reply["ratios"][1], json!(0.9));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::cancellation_preserves_the_last_complete_record_offset
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::cancellation_preserves_the_last_complete_record_offset
 #[test]
 fn port_session_stats_cancellation_preserves_the_last_complete_record_offset() {
     let reply = scenario(
@@ -47,7 +47,7 @@ fn port_session_stats_cancellation_preserves_the_last_complete_record_offset() {
     assert_eq!(reply["offset_after_resume"], json!(3));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::claude_counts_only_human_prompts_and_skips_harness_records
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::claude_counts_only_human_prompts_and_skips_harness_records
 #[test]
 fn port_session_stats_claude_counts_only_human_prompts_and_skips_harness_records() {
     let reply = scenario(
@@ -63,7 +63,7 @@ fn port_session_stats_claude_counts_only_human_prompts_and_skips_harness_records
     assert_eq!(reply["tool_errors"], json!(1));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::claude_merges_repeated_blocks_of_one_response_instead_of_summing
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::claude_merges_repeated_blocks_of_one_response_instead_of_summing
 #[test]
 fn port_session_stats_claude_merges_repeated_blocks_of_one_response_instead_of_summing() {
     let reply = scenario(
@@ -89,7 +89,7 @@ fn port_session_stats_claude_merges_repeated_blocks_of_one_response_instead_of_s
     assert_eq!(reply["span_ms"], json!(30_000));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::claude_records_turn_durations_and_cost_snapshot
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::claude_records_turn_durations_and_cost_snapshot
 #[test]
 fn port_session_stats_claude_records_turn_durations_and_cost_snapshot() {
     let reply = scenario(
@@ -109,7 +109,7 @@ fn port_session_stats_claude_records_turn_durations_and_cost_snapshot() {
     assert_eq!(reply["cost"]["lines_added"], json!(10));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::claude_slash_commands_read_as_typed
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::claude_slash_commands_read_as_typed
 #[test]
 fn port_session_stats_claude_slash_commands_read_as_typed() {
     let reply = scenario(
@@ -120,7 +120,7 @@ fn port_session_stats_claude_slash_commands_read_as_typed() {
     assert_eq!(reply["recent_prompts"][1]["text"], json!("/compact"));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::claude_subagent_tokens_count_toward_spend_but_not_context
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::claude_subagent_tokens_count_toward_spend_but_not_context
 #[test]
 fn port_session_stats_claude_subagent_tokens_count_toward_spend_but_not_context() {
     let reply = scenario(
@@ -132,7 +132,7 @@ fn port_session_stats_claude_subagent_tokens_count_toward_spend_but_not_context(
     assert_eq!(reply["samples"].as_array().map(Vec::len), Some(1));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::claude_synthetic_model_counts_an_api_error_without_tokens
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::claude_synthetic_model_counts_an_api_error_without_tokens
 #[test]
 fn port_session_stats_claude_synthetic_model_counts_an_api_error_without_tokens() {
     let reply = scenario(
@@ -143,7 +143,7 @@ fn port_session_stats_claude_synthetic_model_counts_an_api_error_without_tokens(
     assert_eq!(reply["tokens_total"], json!(0));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::claude_transcript_yields_work_marks_and_progress_runs
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::claude_transcript_yields_work_marks_and_progress_runs
 #[test]
 fn port_session_stats_claude_transcript_yields_work_marks_and_progress_runs() {
     let reply = scenario(
@@ -156,7 +156,7 @@ fn port_session_stats_claude_transcript_yields_work_marks_and_progress_runs() {
     assert_eq!(reply["progress_span_ends_after_start"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::codex_falls_back_to_event_prompts_when_no_response_prompts_exist
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::codex_falls_back_to_event_prompts_when_no_response_prompts_exist
 #[test]
 fn port_session_stats_codex_falls_back_to_event_prompts_when_no_response_prompts_exist() {
     let reply = scenario(
@@ -166,7 +166,7 @@ fn port_session_stats_codex_falls_back_to_event_prompts_when_no_response_prompts
     assert_eq!(reply["recent_prompts"][0]["text"], json!("only event"));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::codex_quota_rises_become_per_minute_consumption_and_resets_only_rebaseline
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::codex_quota_rises_become_per_minute_consumption_and_resets_only_rebaseline
 #[test]
 fn port_session_stats_codex_quota_rises_become_per_minute_consumption_and_resets_only_rebaseline() {
     let reply = scenario(
@@ -181,7 +181,7 @@ fn port_session_stats_codex_quota_rises_become_per_minute_consumption_and_resets
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::codex_tracks_tools_turns_and_prefers_response_item_prompts
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::codex_tracks_tools_turns_and_prefers_response_item_prompts
 #[test]
 fn port_session_stats_codex_tracks_tools_turns_and_prefers_response_item_prompts() {
     let reply = scenario(
@@ -198,7 +198,7 @@ fn port_session_stats_codex_tracks_tools_turns_and_prefers_response_item_prompts
     assert_eq!(reply["tool_errors"], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::codex_uses_cumulative_totals_and_ignores_repeated_events
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::codex_uses_cumulative_totals_and_ignores_repeated_events
 #[test]
 fn port_session_stats_codex_uses_cumulative_totals_and_ignores_repeated_events() {
     let reply = scenario(
@@ -227,7 +227,7 @@ fn port_session_stats_codex_uses_cumulative_totals_and_ignores_repeated_events()
     assert_eq!(reply["models"][0]["calls"], json!(2));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::decimation_preserves_totals_and_peaks
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::decimation_preserves_totals_and_peaks
 #[test]
 fn port_session_stats_decimation_preserves_totals_and_peaks() {
     let reply = scenario(
@@ -239,7 +239,7 @@ fn port_session_stats_decimation_preserves_totals_and_peaks() {
     assert_eq!(reply["merged_peak_context"], reply["expected_peak_context"]);
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::identical_consecutive_prompts_collapse_into_one_record_with_a_repeat_count
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::identical_consecutive_prompts_collapse_into_one_record_with_a_repeat_count
 #[test]
 fn port_session_stats_identical_consecutive_prompts_collapse_into_one_record_with_a_repeat_count() {
     let reply = scenario(
@@ -256,7 +256,7 @@ fn port_session_stats_identical_consecutive_prompts_collapse_into_one_record_wit
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::ingest_file_resumes_from_its_offset_and_skips_a_partial_last_line
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::ingest_file_resumes_from_its_offset_and_skips_a_partial_last_line
 #[test]
 fn port_session_stats_ingest_file_resumes_from_its_offset_and_skips_a_partial_last_line() {
     let reply = scenario(
@@ -268,7 +268,7 @@ fn port_session_stats_ingest_file_resumes_from_its_offset_and_skips_a_partial_la
     assert_eq!(reply["model_calls"], json!(2));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::main_transcript_reads_are_bounded_per_pass_and_resume_without_losing_lines
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::main_transcript_reads_are_bounded_per_pass_and_resume_without_losing_lines
 #[test]
 fn port_session_stats_main_transcript_reads_are_bounded_per_pass_and_resume_without_losing_lines() {
     let reply = scenario(
@@ -282,7 +282,7 @@ fn port_session_stats_main_transcript_reads_are_bounded_per_pass_and_resume_with
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::malformed_and_irrelevant_lines_are_ignored
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::malformed_and_irrelevant_lines_are_ignored
 #[test]
 fn port_session_stats_malformed_and_irrelevant_lines_are_ignored() {
     let reply = scenario(
@@ -297,7 +297,7 @@ fn port_session_stats_malformed_and_irrelevant_lines_are_ignored() {
     assert_eq!(reply["buckets_event_total"], json!(3));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::oversized_complete_line_is_explicitly_incomplete_and_does_not_advance_offset
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::oversized_complete_line_is_explicitly_incomplete_and_does_not_advance_offset
 #[test]
 fn port_session_stats_oversized_complete_line_is_explicitly_incomplete_and_does_not_advance_offset()
 {
@@ -313,7 +313,7 @@ fn port_session_stats_oversized_complete_line_is_explicitly_incomplete_and_does_
     assert_eq!(reply["file_unchanged"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::progress_outcomes_are_read_from_delivered_monitor_text
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::progress_outcomes_are_read_from_delivered_monitor_text
 #[test]
 fn port_session_stats_progress_outcomes_are_read_from_delivered_monitor_text() {
     let reply = scenario(
@@ -326,7 +326,7 @@ fn port_session_stats_progress_outcomes_are_read_from_delivered_monitor_text() {
     assert_eq!(reply["outcomes"][3], Value::Null);
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::real_transcript_report
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::real_transcript_report
 #[test]
 #[ignore = "reads a real transcript named by ILIUM_STATS_SAMPLE"]
 fn port_session_stats_real_transcript_report() {
@@ -340,7 +340,7 @@ fn port_session_stats_real_transcript_report() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::sidecar_transcript_reads_are_bounded_per_pass_and_resume_without_losing_lines
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::sidecar_transcript_reads_are_bounded_per_pass_and_resume_without_losing_lines
 #[test]
 fn port_session_stats_sidecar_transcript_reads_are_bounded_per_pass_and_resume_without_losing_lines(
 ) {
@@ -355,7 +355,7 @@ fn port_session_stats_sidecar_transcript_reads_are_bounded_per_pass_and_resume_w
     );
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::timeline_buckets_fold_samples_and_activity
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::timeline_buckets_fold_samples_and_activity
 #[test]
 fn port_session_stats_timeline_buckets_fold_samples_and_activity() {
     let reply = scenario(
@@ -369,7 +369,7 @@ fn port_session_stats_timeline_buckets_fold_samples_and_activity() {
     assert_eq!(reply["buckets_event_total"], json!(3));
 }
 
-/// REQ: PORT:ilium-client/src/session_stats.rs::tool_result_lines_are_never_parsed_but_failures_are_counted
+/// REQ: PORT:src/ilium-client/src/session_stats.rs::tool_result_lines_are_never_parsed_but_failures_are_counted
 #[test]
 fn port_session_stats_tool_result_lines_are_never_parsed_but_failures_are_counted() {
     let reply = scenario(

@@ -12,12 +12,12 @@ Everything of tests/API_GAPS.md applies (the port suite reuses tests/features/co
 - Registered `WorkspaceSpec.owner: Option<NodeId>` and `branch: String` field types are assumed from the page sample (F-067).
 
 Not ported (no plugin surface or no layout in the manual):
-- ilium-client/src/tree_ui.rs entering_worktree_moves_and_dims_both_lines_together, mixed_tree_rows_hit_both_worktree_lines_and_select_both, separator_client_hits_exclude_unpainted_rows_and_keep_clipped_worktree_lines: kernel tree row layout and hit testing.
-- ilium-client/src/value_worktree.rs (4 tests): the dialog value controls and their hit testing; the manual defines no view ids.
-- ilium-client/src/worktree_dialog.rs geometry_is_shared_for_draw_and_mouse_on_small_terminal, new_worktree_preview_warns_about_submodules_and_uncopied_changes: dialog geometry and preview text, not on the page.
-- ilium-client/src/worktree_manager.rs action_hits_follow_the_rendered_ascii_labels, branch_chrome_matches_actual_render_without_reducing_path_detail, compact_layout_keeps_header_details_and_actions_inside_the_frame, inventory_overflow_track_is_visible_and_does_not_select_a_worktree: manager layout and hit testing.
-- ilium-client/src/app.rs new_agent_submenu twin covers only the `default_where` setting; the submenu rendering is kernel UI.
-- ilium-server/tests/worktree_cwd_detection.rs (session cwd detection, kernel), ilium/tests/pty_tui_smoke.rs (kernel TUI), measure_live_git_status_with_49_workspace_panes (a bench).
+- src/ilium-client/src/tree_ui.rs entering_worktree_moves_and_dims_both_lines_together, mixed_tree_rows_hit_both_worktree_lines_and_select_both, separator_client_hits_exclude_unpainted_rows_and_keep_clipped_worktree_lines: kernel tree row layout and hit testing.
+- src/ilium-client/src/value_worktree.rs (4 tests): the dialog value controls and their hit testing; the manual defines no view ids.
+- src/ilium-client/src/worktree_dialog.rs geometry_is_shared_for_draw_and_mouse_on_small_terminal, new_worktree_preview_warns_about_submodules_and_uncopied_changes: dialog geometry and preview text, not on the page.
+- src/ilium-client/src/worktree_manager.rs action_hits_follow_the_rendered_ascii_labels, branch_chrome_matches_actual_render_without_reducing_path_detail, compact_layout_keeps_header_details_and_actions_inside_the_frame, inventory_overflow_track_is_visible_and_does_not_select_a_worktree: manager layout and hit testing.
+- src/ilium-client/src/app.rs new_agent_submenu twin covers only the `default_where` setting; the submenu rendering is kernel UI.
+- src/ilium-server/tests/worktree_cwd_detection.rs (session cwd detection, kernel), src/ilium/tests/pty_tui_smoke.rs (kernel TUI), measure_live_git_status_with_49_workspace_panes (a bench).
 
 Gap-filler twins (tests/port/ui_twins.rs), all plugin-level; kernel layout/hit testing still has no manual surface:
 - Git tab row text `Worktree folder` and `Post-create command` at widths 40, 80, 120 (F-072, page figure 1).

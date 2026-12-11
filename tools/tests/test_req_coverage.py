@@ -257,8 +257,8 @@ world logger {
 """)
         write(self.root, "tools/test_port_map.tsv",
               "file\ttest\tclass\ttarget_crate\n"
-              "ilium-server/tests/a.rs\tworks\tadapt-to-plugin-api\tplugins/core/chatroom\n"
-              "ilium-server/tests/a.rs\tkept\tkeep\t\n")
+              "src/ilium-server/tests/a.rs\tworks\tadapt-to-plugin-api\tplugins/core/chatroom\n"
+              "src/ilium-server/tests/a.rs\tkept\tkeep\t\n")
         write(self.base, "lane_map.json", json.dumps({"lanes": {
             "core-automation": {"ranges": ["chatroom-B01..17"], "patterns": [], "port_plugins": ["chatroom"]},
             "imports-core": {"ranges": [], "patterns": ["WIT:ilium:host/log.*"]},
@@ -286,7 +286,7 @@ world logger {
         self.assertEqual(lanes["CLI-COLD"], "perf-budgets")
         self.assertEqual(lanes["F-102"], "port-compat")
         self.assertEqual(lanes["HST-002"], "host-runtime")
-        self.assertEqual(lanes["PORT:ilium-server/tests/a.rs::works"], "core-automation")
+        self.assertEqual(lanes["PORT:src/ilium-server/tests/a.rs::works"], "core-automation")
 
     def test_extra_gaps_fail_only_with_strict_extra(self) -> None:
         write(self.root, "crate/tests/all.rs", """
@@ -302,7 +302,7 @@ fn normative() {}
     def test_extra_ids_are_known_when_tagged(self) -> None:
         write(self.root, "crate/tests/extra.rs", """
 /// REQ: F-001, chatroom-B01, CONF-MAN-01, B1, HOST-START, WIT:ilium:host/log.write
-/// REQ: PORT:ilium-server/tests/a.rs::works
+/// REQ: PORT:src/ilium-server/tests/a.rs::works
 #[test]
 fn extras() {}
 """)

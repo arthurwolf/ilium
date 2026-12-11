@@ -1,5 +1,5 @@
 //! `POST /create_agent` (F-058, COR-010): validation, the `create-pane` submission and the reply
-//! once the new node is known (src/docs/automation.md "POST /create_agent" and the page sample).
+//! once the new node is known (docs/user/automation.md "POST /create_agent" and the page sample).
 //! The kernel owns the listener; the plugin owns the route only.
 
 use ilium_plugin_sdk::testing::FakeHost;

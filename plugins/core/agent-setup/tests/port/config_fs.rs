@@ -1,4 +1,4 @@
-//! Twins of the file-level tests of ilium-client/src/agent_config_writer.rs (F-037, F-063): read the current
+//! Twins of the file-level tests of src/ilium-client/src/agent_config_writer.rs (F-037, F-063): read the current
 //! value, plan, apply with compare-and-swap, revert with a persisted record. The facade is the set of
 //! `configure.*` methods of the install service (API_GAPS_port.md); files live on the fake file system in the
 //! scopes `agent-config:claude` and `agent-config:codex`.
@@ -51,7 +51,7 @@ fn leftover_temporaries(host: &mut FakeHost) -> usize {
         .count()
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::read_current_reports_value_absence_and_fingerprint
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::read_current_reports_value_absence_and_fingerprint
 #[test]
 fn port_cw_19_read_current_reports_value_absence_and_fingerprint() {
     let mut host = host_with(&[
@@ -73,7 +73,7 @@ fn port_cw_19_read_current_reports_value_absence_and_fingerprint() {
     assert!(codex["value"].is_null());
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::read_current_distinguishes_missing_not_regular_too_large_and_unparsable
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::read_current_distinguishes_missing_not_regular_too_large_and_unparsable
 #[test]
 fn port_cw_20_read_current_distinguishes_missing_not_regular_too_large_and_unparsable() {
     let mut host = server_host();
@@ -109,7 +109,7 @@ fn port_cw_20_read_current_distinguishes_missing_not_regular_too_large_and_unpar
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::plan_rejects_out_of_range_values
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::plan_rejects_out_of_range_values
 #[test]
 fn port_cw_21_plan_rejects_out_of_range_values_with_invalid_argument() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{}"), (CODEX_SETTING, "")]);
@@ -129,7 +129,7 @@ fn port_cw_21_plan_rejects_out_of_range_values_with_invalid_argument() {
     plan(&mut host, CODEX_SETTING, 1_000).expect("codex lower bound is accepted");
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::plan_diff_names_file_key_and_old_and_new_values
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::plan_diff_names_file_key_and_old_and_new_values
 #[test]
 fn port_cw_22_plan_diff_names_file_key_and_old_and_new_values() {
     let mut host = host_with(&[
@@ -152,7 +152,7 @@ fn port_cw_22_plan_diff_names_file_key_and_old_and_new_values() {
     assert_eq!(codex["warnings"], json!([]));
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::plan_warns_when_the_environment_shadows_the_claude_file_value
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::plan_warns_when_the_environment_shadows_the_claude_file_value
 #[test]
 fn port_cw_23_plan_warns_when_the_environment_shadows_the_claude_file_value() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{}"), (CODEX_SETTING, "")]);
@@ -183,7 +183,7 @@ fn port_cw_23_plan_warns_when_the_environment_shadows_the_claude_file_value() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::plan_warns_about_project_level_override_files
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::plan_warns_about_project_level_override_files
 #[test]
 fn port_cw_24_plan_warns_about_project_level_override_files() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{}"), (CODEX_SETTING, "")]);
@@ -220,7 +220,7 @@ fn port_cw_24_plan_warns_about_project_level_override_files() {
     assert_eq!(warnings[0]["value"], json!("90000"));
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::plan_warns_about_codex_profiles_that_set_the_key
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::plan_warns_about_codex_profiles_that_set_the_key
 #[test]
 fn port_cw_25_plan_warns_about_codex_profiles_that_set_the_key() {
     let mut host = host_with(&[(
@@ -236,7 +236,7 @@ fn port_cw_25_plan_warns_about_codex_profiles_that_set_the_key() {
     assert_eq!(warnings[0]["is_selected"], json!(true));
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::plan_flags_an_unchanged_value
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::plan_flags_an_unchanged_value
 #[test]
 fn port_cw_26_plan_flags_an_unchanged_value() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{\"autoCompactWindow\": 250000}")]);
@@ -250,7 +250,7 @@ fn port_cw_26_plan_flags_an_unchanged_value() {
     assert!(kinds.contains(&&json!("value-unchanged")), "{kinds:?}");
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_updates_an_existing_json_value_and_reverts_it
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_updates_an_existing_json_value_and_reverts_it
 #[test]
 fn port_cw_27_apply_updates_an_existing_json_value_and_reverts_it() {
     let original = "{\n  \"theme\": \"dark\",\n  \"autoCompactWindow\": 567000\n}\n";
@@ -272,7 +272,7 @@ fn port_cw_27_apply_updates_an_existing_json_value_and_reverts_it() {
     assert!(load_record(&mut host, CLAUDE_SETTING).is_none());
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_inserts_an_absent_key_and_revert_removes_it_byte_exactly
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_inserts_an_absent_key_and_revert_removes_it_byte_exactly
 #[test]
 fn port_cw_28_apply_inserts_an_absent_key_and_revert_removes_it_byte_exactly() {
     let claude = "{\r\n\t\"theme\": \"dark\"\r\n}";
@@ -289,7 +289,7 @@ fn port_cw_28_apply_inserts_an_absent_key_and_revert_removes_it_byte_exactly() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_changes_codex_values_inside_the_top_level_region_only
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_changes_codex_values_inside_the_top_level_region_only
 #[test]
 fn port_cw_29_apply_changes_codex_values_inside_the_top_level_region_only() {
     let mut host = host_with(&[(CODEX_SETTING, CODEX_SAMPLE)]);
@@ -303,7 +303,7 @@ fn port_cw_29_apply_changes_codex_values_inside_the_top_level_region_only() {
     assert_eq!(text.matches("model_auto_compact_token_limit").count(), 2);
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_with_an_unchanged_value_writes_nothing_and_keeps_no_record
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_with_an_unchanged_value_writes_nothing_and_keeps_no_record
 #[test]
 fn port_cw_30_apply_with_an_unchanged_value_writes_nothing_and_keeps_no_record() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{\"autoCompactWindow\": 250000}")]);
@@ -314,7 +314,7 @@ fn port_cw_30_apply_with_an_unchanged_value_writes_nothing_and_keeps_no_record()
     assert!(load_record(&mut host, CLAUDE_SETTING).is_none());
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_refuses_a_file_changed_between_plan_and_apply
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_refuses_a_file_changed_between_plan_and_apply
 #[test]
 fn port_cw_31_apply_refuses_a_file_changed_between_plan_and_apply_with_conflict() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{\"autoCompactWindow\": 567000}")]);
@@ -330,7 +330,7 @@ fn port_cw_31_apply_refuses_a_file_changed_between_plan_and_apply_with_conflict(
     assert_eq!(leftover_temporaries(&mut host), 0);
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_refuses_a_codex_file_changed_between_plan_and_apply
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_refuses_a_codex_file_changed_between_plan_and_apply
 #[test]
 fn port_cw_32_apply_refuses_a_codex_file_changed_between_plan_and_apply_with_conflict() {
     let mut host = host_with(&[(CODEX_SETTING, "a = 1\n")]);
@@ -343,7 +343,7 @@ fn port_cw_32_apply_refuses_a_codex_file_changed_between_plan_and_apply_with_con
     assert_eq!(read(&mut host, CODEX_SETTING), "a = 2\n");
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::a_concurrent_write_after_the_temporary_file_is_caught_by_the_final_check
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::a_concurrent_write_after_the_temporary_file_is_caught_by_the_final_check
 #[test]
 fn port_cw_33_a_concurrent_write_after_the_temporary_file_is_caught_by_the_final_check() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{\"autoCompactWindow\": 567000}")]);
@@ -363,7 +363,7 @@ fn port_cw_33_a_concurrent_write_after_the_temporary_file_is_caught_by_the_final
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::a_failing_record_store_aborts_before_the_file_is_touched
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::a_failing_record_store_aborts_before_the_file_is_touched
 #[test]
 fn port_cw_34_a_failing_record_store_aborts_before_the_file_is_touched() {
     let original = "{\"autoCompactWindow\": 567000}";
@@ -382,7 +382,7 @@ fn port_cw_34_a_failing_record_store_aborts_before_the_file_is_touched() {
     assert_eq!(leftover_temporaries(&mut host), 0);
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_validates_the_value_again_even_for_a_hand_built_plan
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_validates_the_value_again_even_for_a_hand_built_plan
 #[test]
 fn port_cw_35_apply_validates_the_value_again_even_for_a_hand_built_plan() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{}")]);
@@ -395,7 +395,7 @@ fn port_cw_35_apply_validates_the_value_again_even_for_a_hand_built_plan() {
     assert_eq!(read(&mut host, CLAUDE_SETTING), "{}");
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::revert_refuses_when_the_file_no_longer_holds_the_written_value
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::revert_refuses_when_the_file_no_longer_holds_the_written_value
 #[test]
 fn port_cw_36_revert_refuses_when_the_file_no_longer_holds_the_written_value() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{\"autoCompactWindow\": 567000}")]);
@@ -424,7 +424,7 @@ fn port_cw_36_revert_refuses_when_the_file_no_longer_holds_the_written_value() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::revert_twice_reports_stale_instead_of_changing_the_file_again
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::revert_twice_reports_stale_instead_of_changing_the_file_again
 #[test]
 fn port_cw_37_revert_twice_reports_conflict_instead_of_changing_the_file_again() {
     let mut host = host_with(&[(CODEX_SETTING, "a = 1\n")]);
@@ -437,7 +437,7 @@ fn port_cw_37_revert_twice_reports_conflict_instead_of_changing_the_file_again()
     assert_eq!(read(&mut host, CODEX_SETTING), "a = 1\n");
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::revert_rejects_a_record_that_names_an_unrelated_file
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::revert_rejects_a_record_that_names_an_unrelated_file
 #[test]
 fn port_cw_38_revert_rejects_a_record_that_names_an_unrelated_file_with_invalid_argument() {
     let mut host = server_host();
@@ -460,7 +460,7 @@ fn port_cw_38_revert_rejects_a_record_that_names_an_unrelated_file_with_invalid_
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::a_second_apply_records_the_value_it_replaced
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::a_second_apply_records_the_value_it_replaced
 #[test]
 fn port_cw_39_a_second_apply_records_the_value_it_replaced() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{\"autoCompactWindow\": 567000}")]);
@@ -473,7 +473,7 @@ fn port_cw_39_a_second_apply_records_the_value_it_replaced() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::a_failed_second_apply_keeps_the_first_applys_revert_record
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::a_failed_second_apply_keeps_the_first_applys_revert_record
 #[test]
 fn port_cw_40_a_failed_second_apply_keeps_the_first_applys_revert_record() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{\"autoCompactWindow\": 567000}")]);
@@ -493,7 +493,7 @@ fn port_cw_40_a_failed_second_apply_keeps_the_first_applys_revert_record() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::records_round_trip_through_json_and_belong_to_one_target
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::records_round_trip_through_json_and_belong_to_one_target
 #[test]
 fn port_cw_41_records_round_trip_through_json_and_belong_to_one_target() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{}")]);
@@ -531,7 +531,7 @@ fn port_cw_41_records_round_trip_through_json_and_belong_to_one_target() {
     assert!(load_record(&mut host, CLAUDE_SETTING).is_none());
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_writes_through_a_symlink_and_keeps_it_a_symlink
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_writes_through_a_symlink_and_keeps_it_a_symlink
 #[test]
 fn port_cw_42_apply_writes_through_a_symlink_and_keeps_it_a_symlink() {
     let mut host = server_host();
@@ -549,7 +549,7 @@ fn port_cw_42_apply_writes_through_a_symlink_and_keeps_it_a_symlink() {
     assert_eq!(leftover_temporaries(&mut host), 0);
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_refuses_when_the_symlink_is_retargeted_after_planning
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_refuses_when_the_symlink_is_retargeted_after_planning
 #[test]
 fn port_cw_43_apply_writes_only_the_planned_file_when_the_symlink_is_retargeted_after_planning() {
     let mut host = server_host();
@@ -573,7 +573,7 @@ fn port_cw_43_apply_writes_only_the_planned_file_when_the_symlink_is_retargeted_
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_and_revert_preserve_file_permissions
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_and_revert_preserve_file_permissions
 #[test]
 fn port_cw_44_apply_and_revert_preserve_file_permissions() {
     let mut host = host_with(&[(CODEX_SETTING, "a = 1\n"), (CLAUDE_SETTING, "{}")]);
@@ -586,7 +586,7 @@ fn port_cw_44_apply_and_revert_preserve_file_permissions() {
     }
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::lock_contention_is_reported_without_touching_the_file
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::lock_contention_is_reported_without_touching_the_file
 #[test]
 fn port_cw_45_lock_contention_is_reported_as_busy_without_touching_the_file() {
     let original = "{\"autoCompactWindow\": 567000}";
@@ -603,7 +603,7 @@ fn port_cw_45_lock_contention_is_reported_as_busy_without_touching_the_file() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::revert_also_waits_for_the_lock_and_then_gives_up
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::revert_also_waits_for_the_lock_and_then_gives_up
 #[test]
 fn port_cw_46_revert_also_waits_for_the_lock_and_then_gives_up_as_busy() {
     let mut host = host_with(&[(CLAUDE_SETTING, "{}")]);
@@ -618,7 +618,7 @@ fn port_cw_46_revert_also_waits_for_the_lock_and_then_gives_up_as_busy() {
     assert_eq!(read(&mut host, CLAUDE_SETTING), "{}");
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::apply_refuses_a_file_that_stopped_being_valid
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::apply_refuses_a_file_that_stopped_being_valid
 #[test]
 fn port_cw_47_apply_refuses_a_file_that_stopped_being_valid() {
     let mut host = host_with(&[(CODEX_SETTING, "a = 1\n")]);
@@ -636,7 +636,7 @@ fn port_cw_47_apply_refuses_a_file_that_stopped_being_valid() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::a_missing_file_is_never_created
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::a_missing_file_is_never_created
 #[test]
 fn port_cw_48_a_missing_file_is_never_created_and_planning_reports_not_found() {
     let mut host = server_host();
@@ -647,7 +647,7 @@ fn port_cw_48_a_missing_file_is_never_created_and_planning_reports_not_found() {
     assert!(get(&mut host, claude_settings_file()).is_none());
 }
 
-/// REQ: PORT:ilium-client/src/agent_config_writer.rs::the_nine_distinct_error_variants_have_distinct_messages
+/// REQ: PORT:src/ilium-client/src/agent_config_writer.rs::the_nine_distinct_error_variants_have_distinct_messages
 #[test]
 fn port_cw_49_the_distinct_refusals_have_distinct_messages() {
     let mut host = host_with(&[(CODEX_SETTING, "a = 1\n")]);

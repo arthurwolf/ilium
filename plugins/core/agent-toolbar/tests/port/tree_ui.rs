@@ -17,7 +17,7 @@ fn check(place: Place, op: &str, request: &str, expected: &str) {
     }
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::toolbar_and_row_controls_use_their_configured_icons
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::toolbar_and_row_controls_use_their_configured_icons
 #[test]
 fn port_tree_ui_toolbar_and_row_controls_use_their_configured_icons() {
     check(
@@ -28,7 +28,7 @@ fn port_tree_ui_toolbar_and_row_controls_use_their_configured_icons() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::toolbar_is_visible_for_tree_focus_or_footer_hover
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::toolbar_is_visible_for_tree_focus_or_footer_hover
 #[test]
 fn port_tree_ui_toolbar_is_visible_for_tree_focus_or_footer_hover() {
     check(
@@ -39,7 +39,7 @@ fn port_tree_ui_toolbar_is_visible_for_tree_focus_or_footer_hover() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::toolbar_keeps_settings_right_aligned_without_overlapping_left_actions
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::toolbar_keeps_settings_right_aligned_without_overlapping_left_actions
 #[test]
 fn port_tree_ui_toolbar_keeps_settings_right_aligned_without_overlapping_left_actions() {
     check(
@@ -50,7 +50,7 @@ fn port_tree_ui_toolbar_keeps_settings_right_aligned_without_overlapping_left_ac
     );
 }
 
-/// REQ: PORT:ilium-client/src/tree_ui.rs::stopped_agent_tree_row_keeps_recovery_indicator_in_normal_and_attention_modes
+/// REQ: PORT:src/ilium-client/src/tree_ui.rs::stopped_agent_tree_row_keeps_recovery_indicator_in_normal_and_attention_modes
 #[test]
 fn port_tree_ui_stopped_agent_row_keeps_its_recovery_indicator_in_normal_and_attention_modes() {
     for agent in ["codex", "claude"] {
@@ -75,7 +75,7 @@ fn port_tree_ui_stopped_agent_row_keeps_its_recovery_indicator_in_normal_and_att
     }
 }
 
-/// REQ: PORT:ilium-client/src/keys.rs::agent_context_menu_enter_enter_creates_here_without_worktree
+/// REQ: PORT:src/ilium-client/src/keys.rs::agent_context_menu_enter_enter_creates_here_without_worktree
 #[test]
 fn port_tree_ui_agent_context_menu_enter_enter_creates_here_without_worktree() {
     // Assumed op `tree-toolbar.context-menu-keys`: replays chords on the tree context menu of a group.

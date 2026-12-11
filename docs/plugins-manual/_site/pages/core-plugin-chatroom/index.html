@@ -446,91 +446,91 @@
 <td>chatroom-B01</td>
 <td>Record line</td>
 <td><code>- YYYY-MM-DD HH:mm:ss +HH:MM \| &lt;author&gt; \| &lt;content&gt;</code>, local time with its offset</td>
-<td><code>src/docs/automation.md#file-format-and-limits</code></td>
+<td><code>docs/user/automation.md#file-format-and-limits</code></td>
 </tr>
 <tr>
 <td>chatroom-B02</td>
 <td>Escaping</td>
 <td>Newline and tab in content are escaped as <code>\n</code> and <code>\t</code>, backslash as <code>\\</code>; other control characters are removed</td>
-<td><code>ilium-client/src/chatroom.rs</code></td>
+<td><code>src/ilium-client/src/chatroom.rs</code></td>
 </tr>
 <tr>
 <td>chatroom-B03</td>
 <td>Message limit</td>
 <td>At most 4000 characters; author and message must not be empty</td>
-<td><code>src/docs/cli-reference.md#ilium-chat</code></td>
+<td><code>docs/user/cli-reference.md#ilium-chat</code></td>
 </tr>
 <tr>
 <td>chatroom-B04</td>
 <td>Default author</td>
 <td><code>$ILIUM_CHATROOM_AUTHOR</code>, then <code>$AGENT_NAME</code>, then <code>agent</code></td>
-<td><code>src/docs/cli-reference.md#ilium-chat</code></td>
+<td><code>docs/user/cli-reference.md#ilium-chat</code></td>
 </tr>
 <tr>
 <td>chatroom-B05</td>
 <td>Initial file</td>
 <td>The title <code># ILIUM CHATROOM</code>, the marker <code>&lt;!-- ilium-chatroom: v1 --&gt;</code>, the guidance paragraph of the prompt template <code>agent/coordination-guidance</code> byte for byte, and the heading <code>## Messages</code>. An existing file is never overwritten; a symlinked or non-regular file is refused</td>
-<td><code>src/docs/automation.md#set-it-up</code></td>
+<td><code>docs/user/automation.md#set-it-up</code></td>
 </tr>
 <tr>
 <td>chatroom-B06</td>
 <td>Ignore lines</td>
 <td><code>.gitignore</code> gets the lines <code>/CHATROOM.md</code> and <code>/CHATROOM.archive.md</code>, created if needed. The baseline writes both (<code>CHATROOM_ARCHIVE_IGNORE</code>); the user guide names only the first and is corrected</td>
-<td><code>ilium-client/src/chatroom.rs</code></td>
+<td><code>src/ilium-client/src/chatroom.rs</code></td>
 </tr>
 <tr>
 <td>chatroom-B07</td>
 <td>View limits</td>
 <td>The view reads at most the last 8 MiB and shows the newest 200 messages; retention while reading is 4 MiB; the unread scan covers at most 2000 records</td>
-<td><code>ilium-client/src/chatroom.rs</code></td>
+<td><code>src/ilium-client/src/chatroom.rs</code></td>
 </tr>
 <tr>
 <td>chatroom-B08</td>
 <td>Composer</td>
 <td>Placeholder "Write message - Enter sends"; Enter sends; the author is <code>user</code>. Empty view: "No messages yet. Type below to post as user."</td>
-<td><code>src/docs/automation.md#use-it-in-the-tui</code></td>
+<td><code>docs/user/automation.md#use-it-in-the-tui</code></td>
 </tr>
 <tr>
 <td>chatroom-B09</td>
 <td>View rows</td>
 <td><code>&lt;YYYY-MM-DD HH:mm:ss&gt; &lt;author&gt; &lt;content&gt;</code>, newest at the bottom, under the list "Agents in this project"</td>
-<td><code>src/docs/automation.md#use-it-in-the-tui</code></td>
+<td><code>docs/user/automation.md#use-it-in-the-tui</code></td>
 </tr>
 <tr>
 <td>chatroom-B10</td>
 <td>Command output</td>
 <td><code>init</code> prints <code>chatroom ready at &lt;path&gt;</code>; <code>send</code> prints <code>chatroom message sent</code>; <code>tail</code> prints <code>timestamp \| author \| content</code>, default 100 records</td>
-<td><code>src/docs/cli-reference.md#ilium-chat</code></td>
+<td><code>docs/user/cli-reference.md#ilium-chat</code></td>
 </tr>
 <tr>
 <td>chatroom-B11</td>
 <td>Send errors</td>
 <td>Printed as <code>ilium: &lt;text&gt;</code> on stderr with exit 1: <code>this project does not have a chatroom</code>; <code>chatroom author and message must not be empty</code>; <code>chatroom messages are limited to 4000 characters</code></td>
-<td><code>ilium-client/src/chatroom.rs</code></td>
+<td><code>src/ilium-client/src/chatroom.rs</code></td>
 </tr>
 <tr>
 <td>chatroom-B12</td>
 <td>Hook command</td>
 <td><code>ilium chat context --limit 40 --since-last-read --max-bytes 2048</code>, timeout 10 s, status message "Checking ilium chatroom" (installed by Agent setup)</td>
-<td><code>ilium-client/src/chatroom.rs</code></td>
+<td><code>src/ilium-client/src/chatroom.rs</code></td>
 </tr>
 <tr>
 <td>chatroom-B13</td>
 <td>Context text</td>
 <td>Rendered from the prompt templates <code>agent/chatroom-context</code>, <code>agent/chatroom-empty-context</code>, <code>agent/chatroom-omitted</code> and <code>agent/chatroom-context-row</code>, byte-identical to the baseline. A first read starts with "Ilium chatroom is enabled"; a since-last-read output starts with "New ilium chatroom messages"</td>
-<td><code>ilium-client/src/chatroom.rs</code></td>
+<td><code>src/ilium-client/src/chatroom.rs</code></td>
 </tr>
 <tr>
 <td>chatroom-B14</td>
 <td>Output cap</td>
 <td>When the output exceeds <code>--max-bytes</code>, 160 bytes are reserved for the omitted note and a cut row ends with the marker <code>…</code> followed by a newline. A session-start hook gets 4 times the budget</td>
-<td><code>ilium-client/src/chatroom.rs</code></td>
+<td><code>src/ilium-client/src/chatroom.rs</code></td>
 </tr>
 <tr>
 <td>chatroom-B15</td>
 <td>Reader cursor</td>
 <td>The file <code>.ilium/chat-readers/&lt;first 32 hex chars of sha256(reader key)&gt;</code> holds the 64-hex sha256 of <code>timestamp\0author\0content\0</code> of the last message read. The reader key is <code>--reader</code>, else <code>ILIUM_PANE_ID</code></td>
-<td><code>ilium-client/src/chatroom.rs</code></td>
+<td><code>src/ilium-client/src/chatroom.rs</code></td>
 </tr>
 <tr>
 <td>chatroom-B16</td>
@@ -542,7 +542,7 @@
 <td>chatroom-B17</td>
 <td>Locked append</td>
 <td>Every append, from the CLI and from the composer, takes the exclusive advisory lock of the baseline (<code>ilium-platform</code> file lock on <code>CHATROOM.md</code>) and appends one line. A whole-file rewrite is allowed only for archive rotation, under the same lock</td>
-<td><code>src/docs/automation.md#file-format-and-limits</code></td>
+<td><code>docs/user/automation.md#file-format-and-limits</code></td>
 </tr>
 </tbody>
 </table>

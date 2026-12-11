@@ -1,6 +1,6 @@
-//! Twins of ilium-client/src/filesystem/configuration_app.rs and filesystem/tests.rs: a typed
+//! Twins of src/ilium-client/src/filesystem/configuration_app.rs and filesystem/tests.rs: a typed
 //! number saves 600 ms after the last edit or at once on Enter; a failed write keeps the draft
-//! and is retried (src/docs/settings.md "Auto-save behaviour", F-090, F-091).
+//! and is retried (docs/user/settings.md "Auto-save behaviour", F-090, F-091).
 
 use ilium_plugin_sdk::types::{ErrorCode, PluginError};
 use serde_json::json;
@@ -9,7 +9,7 @@ use crate::common::*;
 
 const KEY: &str = "inference.restructure_prompt_token_limit";
 
-/// REQ: PORT:ilium-client/src/filesystem/configuration_app.rs::typed_budget_debounces_draft_and_enter_upgrades_same_pending_write, F-090
+/// REQ: PORT:src/ilium-client/src/filesystem/configuration_app.rs::typed_budget_debounces_draft_and_enter_upgrades_same_pending_write, F-090
 #[test]
 fn port_090_a_typed_budget_is_not_saved_one_millisecond_before_the_deadline() {
     let mut host = client_host();
@@ -25,7 +25,7 @@ fn port_090_a_typed_budget_is_not_saved_one_millisecond_before_the_deadline() {
     assert_eq!(value_of(&mut host, KEY), before);
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/configuration_app.rs::typed_budget_debounces_draft_and_enter_upgrades_same_pending_write, F-090
+/// REQ: PORT:src/ilium-client/src/filesystem/configuration_app.rs::typed_budget_debounces_draft_and_enter_upgrades_same_pending_write, F-090
 #[test]
 fn port_090_a_typed_budget_is_saved_at_the_deadline() {
     let mut host = client_host();
@@ -33,7 +33,7 @@ fn port_090_a_typed_budget_is_saved_at_the_deadline() {
     assert_eq!(value_of(&mut host, KEY), Some(json!(123456)));
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/configuration_app.rs::typed_budget_debounces_draft_and_enter_upgrades_same_pending_write, F-090
+/// REQ: PORT:src/ilium-client/src/filesystem/configuration_app.rs::typed_budget_debounces_draft_and_enter_upgrades_same_pending_write, F-090
 #[test]
 fn port_090_enter_saves_a_typed_budget_without_waiting_and_without_a_second_write() {
     let mut host = client_host();
@@ -51,7 +51,7 @@ fn port_090_enter_saves_a_typed_budget_without_waiting_and_without_a_second_writ
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/configuration_app.rs::typed_budget_waits_for_one_own_write_retains_failure_and_retries, F-090
+/// REQ: PORT:src/ilium-client/src/filesystem/configuration_app.rs::typed_budget_waits_for_one_own_write_retains_failure_and_retries, F-090
 #[test]
 fn port_090_a_failed_budget_write_keeps_the_old_value_and_shows_an_error() {
     let mut host = client_host();
@@ -66,7 +66,7 @@ fn port_090_a_failed_budget_write_keeps_the_old_value_and_shows_an_error() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/configuration_app.rs::typed_budget_waits_for_one_own_write_retains_failure_and_retries, F-090
+/// REQ: PORT:src/ilium-client/src/filesystem/configuration_app.rs::typed_budget_waits_for_one_own_write_retains_failure_and_retries, F-090
 #[test]
 fn port_090_the_budget_is_saved_when_the_user_retries_after_the_failure() {
     let mut host = client_host();
@@ -76,7 +76,7 @@ fn port_090_the_budget_is_saved_when_the_user_retries_after_the_failure() {
     assert_eq!(value_of(&mut host, KEY), Some(json!(123456)));
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/configuration_app.rs::latest_typed_budget_lost_receipt_keeps_exact_draft_and_retry_notice, F-090
+/// REQ: PORT:src/ilium-client/src/filesystem/configuration_app.rs::latest_typed_budget_lost_receipt_keeps_exact_draft_and_retry_notice, F-090
 #[test]
 fn port_090_a_lost_write_receipt_keeps_the_exact_draft_visible() {
     let mut host = client_host();
@@ -89,7 +89,7 @@ fn port_090_a_lost_write_receipt_keeps_the_exact_draft_visible() {
     assert!(text.contains("123456"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/configuration_app.rs::latest_typed_budget_lost_receipt_keeps_exact_draft_and_retry_notice, F-090
+/// REQ: PORT:src/ilium-client/src/filesystem/configuration_app.rs::latest_typed_budget_lost_receipt_keeps_exact_draft_and_retry_notice, F-090
 #[test]
 fn port_090_a_lost_write_receipt_names_the_failure_in_the_page() {
     let mut host = client_host();
@@ -102,7 +102,7 @@ fn port_090_a_lost_write_receipt_names_the_failure_in_the_page() {
     assert!(text.contains("receipt lost"), "{text}");
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/configuration_app.rs::superseded_budget_operation_cannot_settle_its_still_visible_save_token, F-090
+/// REQ: PORT:src/ilium-client/src/filesystem/configuration_app.rs::superseded_budget_operation_cannot_settle_its_still_visible_save_token, F-090
 #[test]
 fn port_090_a_newer_edit_wins_over_an_older_pending_save() {
     let mut host = client_host();
@@ -119,7 +119,7 @@ fn port_090_a_newer_edit_wins_over_an_older_pending_save() {
     assert_eq!(value_of(&mut host, KEY), Some(json!(2000)));
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/configuration_app.rs::superseded_budget_operation_cannot_settle_its_still_visible_save_token, F-090
+/// REQ: PORT:src/ilium-client/src/filesystem/configuration_app.rs::superseded_budget_operation_cannot_settle_its_still_visible_save_token, F-090
 #[test]
 fn port_090_a_superseded_failure_does_not_replace_the_newer_status() {
     let mut host = client_host();
@@ -135,7 +135,7 @@ fn port_090_a_superseded_failure_does_not_replace_the_newer_status() {
     assert!(host.failures().is_empty());
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/tests.rs::configuration_command_normalizes_spare_capacity_before_retention, F-090, F-091
+/// REQ: PORT:src/ilium-client/src/filesystem/tests.rs::configuration_command_normalizes_spare_capacity_before_retention, F-090, F-091
 #[test]
 fn port_090_a_git_setup_command_is_stored_as_the_exact_text() {
     let mut host = client_host();
@@ -148,7 +148,7 @@ fn port_090_a_git_setup_command_is_stored_as_the_exact_text() {
     );
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/tests.rs::configuration_command_normalizes_spare_capacity_before_retention, F-090, F-091
+/// REQ: PORT:src/ilium-client/src/filesystem/tests.rs::configuration_command_normalizes_spare_capacity_before_retention, F-090, F-091
 #[test]
 fn port_090_a_git_setup_command_with_spare_capacity_keeps_only_its_text() {
     let mut host = client_host();
@@ -161,7 +161,7 @@ fn port_090_a_git_setup_command_with_spare_capacity_keeps_only_its_text() {
     assert_eq!(stored, json!("true"));
 }
 
-/// REQ: PORT:ilium-client/src/filesystem/terminal_pool_number_tests.rs::terminal_pool_number_dialog_queue_refusal_is_unsaved_and_does_not_apply_locally
+/// REQ: PORT:src/ilium-client/src/filesystem/terminal_pool_number_tests.rs::terminal_pool_number_dialog_queue_refusal_is_unsaved_and_does_not_apply_locally
 #[test]
 fn port_090_a_refused_engine_budget_write_is_not_applied_and_the_draft_stays_visible() {
     const BUDGET: &str = "terminal.engine_memory_budget_mib";

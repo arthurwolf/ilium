@@ -5,7 +5,7 @@ use ilium_plugin_sdk::types::{ErrorCode, Outcome};
 use crate::common::*;
 use crate::support::*;
 
-/// REQ: PORT:ilium-server/src/text_triggers/matching.rs::cancelled_queued_step_preserves_original_engine_and_bytes
+/// REQ: PORT:src/ilium-server/src/text_triggers/matching.rs::cancelled_queued_step_preserves_original_engine_and_bytes
 #[test]
 fn port_001_cancelled_queued_step_preserves_original_engine_and_bytes() {
     let (mut host, pane) = armed("go", "yes");
@@ -15,7 +15,7 @@ fn port_001_cancelled_queued_step_preserves_original_engine_and_bytes() {
     assert_eq!(send_inputs(&submissions), [expected_spec(pane, "no")]);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers/matching.rs::matching_runs_on_a_real_cpu_owner_without_retaining_finite_job_credit
+/// REQ: PORT:src/ilium-server/src/text_triggers/matching.rs::matching_runs_on_a_real_cpu_owner_without_retaining_finite_job_credit
 #[test]
 fn port_002_matching_runs_on_a_real_cpu_owner_without_retaining_finite_job_credit() {
     let (mut host, pane) = armed("go", "yes");
@@ -27,7 +27,7 @@ fn port_002_matching_runs_on_a_real_cpu_owner_without_retaining_finite_job_credi
     assert_eq!(texts(&submissions), ["yes"]);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers/matching.rs::ordered_cpu_steps_preserve_split_escape_sequences_and_resize_quiet_policy
+/// REQ: PORT:src/ilium-server/src/text_triggers/matching.rs::ordered_cpu_steps_preserve_split_escape_sequences_and_resize_quiet_policy
 #[test]
 fn port_003_ordered_cpu_steps_preserve_split_escape_sequences_and_resize_quiet_policy() {
     let (mut host, pane) = armed("go", "yes");
@@ -42,7 +42,7 @@ fn port_003_ordered_cpu_steps_preserve_split_escape_sequences_and_resize_quiet_p
     );
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers/matching.rs::refused_delivery_retains_decision_and_resumes_without_duplicate_matching
+/// REQ: PORT:src/ilium-server/src/text_triggers/matching.rs::refused_delivery_retains_decision_and_resumes_without_duplicate_matching
 #[test]
 fn port_004_refused_delivery_retains_decision_and_resumes_without_duplicate_matching() {
     let (mut host, pane) = armed("go", "yes");
@@ -59,7 +59,7 @@ fn port_004_refused_delivery_retains_decision_and_resumes_without_duplicate_matc
     assert_eq!(host.submitted().len(), sent_after_refusal);
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers/matching.rs::replay_resync_retains_rule_admissions_and_settle_clock
+/// REQ: PORT:src/ilium-server/src/text_triggers/matching.rs::replay_resync_retains_rule_admissions_and_settle_clock
 #[test]
 fn port_005_replay_resync_retains_rule_admissions_and_settle_clock() {
     let (mut host, pane) = armed("go", "yes");
@@ -70,7 +70,7 @@ fn port_005_replay_resync_retains_rule_admissions_and_settle_clock() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers/matching.rs::same_size_native_resize_rejects_a_prepared_screen_projection
+/// REQ: PORT:src/ilium-server/src/text_triggers/matching.rs::same_size_native_resize_rejects_a_prepared_screen_projection
 #[test]
 fn port_006_same_size_native_resize_rejects_a_prepared_screen_projection() {
     let (mut host, pane) = armed("go", "yes");
@@ -80,7 +80,7 @@ fn port_006_same_size_native_resize_rejects_a_prepared_screen_projection() {
     assert_eq!((applied(&mut host), duplicates(&mut host)), (1, 1));
 }
 
-/// REQ: PORT:ilium-server/src/text_triggers/matching.rs::split_osc_highwater_tracks_library_termination_and_retained_capacity
+/// REQ: PORT:src/ilium-server/src/text_triggers/matching.rs::split_osc_highwater_tracks_library_termination_and_retained_capacity
 #[test]
 fn port_007_split_osc_highwater_tracks_library_termination_and_retained_capacity() {
     let (mut host, pane) = armed("go", "yes");

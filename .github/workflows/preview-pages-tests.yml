@@ -5,10 +5,10 @@ on:
       - README.md
       - Cargo.lock
       - release/**
-      - ilium-animation-js/**
-      - ilium/src/**
-      - ilium-client/src/**
-      - ilium-platform/src/**
+      - src/ilium-animation-js/**
+      - src/ilium/src/**
+      - src/ilium-client/src/**
+      - src/ilium-platform/src/**
       - .github/workflows/preview-pages-tests.yml
       - release/scripts/preview_pages.py
       - release/scripts/preview_qualification.py
@@ -24,10 +24,10 @@ on:
       - README.md
       - Cargo.lock
       - release/**
-      - ilium-animation-js/**
-      - ilium/src/**
-      - ilium-client/src/**
-      - ilium-platform/src/**
+      - src/ilium-animation-js/**
+      - src/ilium/src/**
+      - src/ilium-client/src/**
+      - src/ilium-platform/src/**
       - .github/workflows/preview-pages-tests.yml
       - release/scripts/preview_pages.py
       - release/scripts/preview_qualification.py
