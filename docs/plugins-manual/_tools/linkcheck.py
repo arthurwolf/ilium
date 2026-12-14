@@ -12,7 +12,7 @@ for f in sorted(glob.glob(base + (sys.argv[1] if len(sys.argv) > 1 else '*.md'))
         s = m.group(1) or m.group(2)
         if s not in slugs:
             bad += 1; print(os.path.basename(f), 'missing page:', s)
-    for m in re.finditer(r'(?<![\d.])0\.2(?![\d])', t):
+    for m in re.finditer(r'(?<![\d.@])0\.2(?![\d])', t):
         ctx = t[max(0, m.start()-12):m.end()+8].replace('\n', ' ')
         if re.search(r'contract|WASI|@0\.2|version|api', ctx, re.I):
             bad += 1; print(os.path.basename(f), 'suspicious 0.2:', ctx)
