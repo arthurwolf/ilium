@@ -441,6 +441,7 @@ mod process_tests {
             .unwrap()
             .as_millis() as i64;
         MutationContext {
+            force: false,
             request_id: RequestId(format!("{now}:{label}")),
             clock: ResourceClock {
                 unix_millis: now,
@@ -697,9 +698,9 @@ mod process_tests {
             stage_id: "stage-1".into(),
             workload_invocation_id: "worker-1".into(),
             activation: None,
-            observed_boot_id: "test-boot".into(),
+            observed_boot_id: "rebooted".into(),
             observed_at_unix_millis: 0,
-            proof: WorkloadEndProof::NeverActivated,
+            proof: WorkloadEndProof::BootChanged,
         };
         let clear = ResourceCommand::ClearCustody {
             reservation_id: "a".into(),
@@ -916,6 +917,7 @@ mod process_tests {
         assert_eq!(reservation.state, ReservationState::Owned);
         let receipt = &catalog.receipts[&reservation.request_id];
         let context = MutationContext {
+            force: false,
             request_id: reservation.request_id.clone(),
             clock: reservation.requested_at.clone(),
             actor: receipt.actor.clone(),

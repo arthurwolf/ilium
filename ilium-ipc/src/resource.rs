@@ -33,6 +33,9 @@ pub enum ResourceOperation {
     PrepareRecovery {
         resource_id: ResourceId,
     },
+    /// The user overrides safety refusals for one mutation. Appended last so
+    /// every earlier variant keeps its wire encoding.
+    Force(ResourceCommand),
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResourceRequest {
@@ -77,4 +80,80 @@ pub struct ResourceReply {
 pub struct ResourceError {
     pub code: String,
     pub message: String,
+}
+
+/// Refusals that guard ownership, custody or stale state, which the user may
+/// waive with a forced action. Shared by the command line hint and the
+/// terminal dialog so both offer the override for exactly the same refusals.
+/// Identity, validation, quota and idempotency refusals are deliberately
+/// absent: forcing cannot make those requests meaningful.
+pub const FORCEABLE_REFUSALS: &[&str] = &[
+    "custody_unresolved",
+    "supervised_workload",
+    "owner_live",
+    "active_claim",
+    "not_owned",
+    "already_owned",
+    "clearance_required",
+    "nothing_to_recover",
+    "stale_generation",
+    "stale_confirmation",
+    "revision_conflict",
+    "revision_required",
+    "stale_invocation",
+    "busy",
+    "not_linked",
+    "project_path_conflict",
+    "project_moved",
+    "project_identity_conflict",
+    "workload_live",
+];
+
+/// Whether a refusal code (the text before the first `:`) can be forced.
+pub fn is_forceable_refusal(code: &str) -> bool {
+    FORCEABLE_REFUSALS.contains(&code.split(':').next().unwrap_or_default())
+}
+
+#[cfg(test)]
+mod forceable_tests {
+    use super::*;
+
+    #[test]
+    fn ownership_and_stale_refusals_are_forceable() {
+        for code in [
+            "custody_unresolved",
+            "supervised_workload",
+            "active_claim",
+            "not_owned",
+            "stale_generation",
+            "stale_confirmation",
+            "project_moved",
+        ] {
+            assert!(is_forceable_refusal(code), "{code}");
+            assert!(
+                is_forceable_refusal(&format!("{code}: some message")),
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn identity_validation_and_quota_refusals_are_never_forceable() {
+        for code in [
+            "user_required",
+            "agent_required",
+            "system_required",
+            "quota",
+            "invalid_duration",
+            "invalid_request_id",
+            "idempotency_conflict",
+            "unsupported_schema",
+            "corrupt_catalog",
+            "duplicate_physical_identity",
+            "not_found",
+            "",
+        ] {
+            assert!(!is_forceable_refusal(code), "{code}");
+        }
+    }
 }

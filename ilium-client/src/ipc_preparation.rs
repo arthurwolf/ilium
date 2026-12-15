@@ -306,7 +306,9 @@ pub(crate) fn request_retained_bytes(request: &ilium_ipc::ClientRequest) -> usiz
             count.optional_string(&request.recovery_token);
             count.add(match &request.operation {
                 ResourceOperation::Snapshot => 0,
-                ResourceOperation::Mutate(command) => command.heap_bytes(),
+                ResourceOperation::Mutate(command) | ResourceOperation::Force(command) => {
+                    command.heap_bytes()
+                }
                 ResourceOperation::ValidateInvocation { agent } => agent.heap_bytes(),
                 ResourceOperation::AdmitWorkload { reservation_id, .. }
                 | ResourceOperation::Status { reservation_id }

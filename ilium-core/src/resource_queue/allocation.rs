@@ -55,6 +55,7 @@ impl AllocationSize for InvocationEligibility {
     }
 }
 fields!(MutationContext {
+    force,
     request_id,
     clock,
     actor,

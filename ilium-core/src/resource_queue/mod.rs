@@ -89,6 +89,10 @@ pub struct MutationContext {
     pub actor: ResourceActor,
     pub expected_revision: Option<u64>,
     pub eligibility: BTreeMap<InvocationId, InvocationEligibility>,
+    /// The user overrides safety refusals (ownership, custody, busy, stale
+    /// confirmation). Never persisted; only a user actor may set it.
+    #[serde(default)]
+    pub force: bool,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ResourceGate {

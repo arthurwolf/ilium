@@ -9,6 +9,7 @@ fn apply(f: &Fixture, command: ResourceCommand, actor: ResourceActor) {
         .transact(
             command,
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor,
@@ -162,6 +163,7 @@ async fn crash_between_clearance_and_recovery_is_finished_later() {
             1,
             evidence,
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::System,

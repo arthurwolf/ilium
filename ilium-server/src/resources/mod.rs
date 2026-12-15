@@ -252,6 +252,23 @@ fn projection(mut catalog: ResourceCatalog) -> ResourceCatalog {
     }
     catalog
 }
+/// The resource a mutation acts on, if it names one directly or by claim.
+fn target_resource(catalog: &ResourceCatalog, command: &ResourceCommand) -> Option<ResourceId> {
+    match command {
+        ResourceCommand::ConfirmClear { resource_id, .. }
+        | ResourceCommand::RecoverStaleOwner { resource_id, .. }
+        | ResourceCommand::OperatorClearCustody { resource_id, .. }
+        | ResourceCommand::Unlink { resource_id, .. }
+        | ResourceCommand::Archive { resource_id } => Some(resource_id.clone()),
+        ResourceCommand::Release { reservation_id, .. }
+        | ResourceCommand::Cancel { reservation_id }
+        | ResourceCommand::CancelByUser { reservation_id, .. }
+        | ResourceCommand::Revoke { reservation_id, .. } => locate(catalog, reservation_id)
+            .ok()
+            .map(|q| q.resource_id.clone()),
+        _ => None,
+    }
+}
 fn locate<'a>(
     catalog: &'a ResourceCatalog,
     id: &ReservationId,
@@ -557,6 +574,7 @@ async fn reconcile_once(state: &ServerState) -> Result<(Catalog, ResourceClock),
                 state,
                 ResourceCommand::ReconcileBoot,
                 MutationContext {
+                    force: false,
                     request_id: key(&now),
                     clock: now.clone(),
                     actor: ResourceActor::System,
@@ -593,6 +611,7 @@ async fn reconcile_once(state: &ServerState) -> Result<(Catalog, ResourceClock),
                     evidence: InvocationEligibility::Dead,
                 },
                 MutationContext {
+                    force: false,
                     request_id: key(&now),
                     clock: now.clone(),
                     actor: ResourceActor::System,
@@ -623,6 +642,7 @@ async fn reconcile_once(state: &ServerState) -> Result<(Catalog, ResourceClock),
                 state,
                 ResourceCommand::ReconcileEligibility,
                 MutationContext {
+                    force: false,
                     request_id: key(&now),
                     clock: now.clone(),
                     actor: ResourceActor::System,
@@ -985,11 +1005,27 @@ async fn execute_from(
     let mut reservation = None;
     let mut token = None;
     let mut message = None;
+    let force = matches!(request.operation, ResourceOperation::Force(_));
+    if let ResourceOperation::Force(command) = request.operation {
+        if request.pane_id.is_some() || request.external_name.is_some() {
+            return Err(err(
+                "confirmation",
+                "Only the user can force a resource action",
+            ));
+        }
+        custody::require_user_process(state, origin).await?;
+        // The user's override is current by definition, whatever the revision.
+        request.expected_revision = None;
+        request.operation = ResourceOperation::Mutate(command);
+    }
     match request.operation {
         ResourceOperation::ValidateInvocation { .. } => {
             return Err(err("operation", "Invocation validation dispatch failed"))
         }
         ResourceOperation::Snapshot => {}
+        ResourceOperation::Force(_) => {
+            return Err(err("operation", "Forced operation dispatch failed"))
+        }
         ResourceOperation::AdmitWorkload {
             reservation_id,
             ownership_generation,
@@ -1051,6 +1087,7 @@ async fn execute_from(
                             ownership_generation: q.ownership_generation,
                         },
                         MutationContext {
+                            force: false,
                             request_id: key(&now),
                             clock: now.clone(),
                             actor: who,
@@ -1116,10 +1153,13 @@ async fn execute_from(
                 _ => {}
             }
             let current_project = resolve_project_identity(state, &path).await?;
-            if let ResourceCommand::RebindProject {
-                project_id,
-                project_path,
-            } = command
+            if let (
+                ResourceCommand::RebindProject {
+                    project_id,
+                    project_path,
+                },
+                false,
+            ) = (&*command, force)
             {
                 if *project_id != current_project || std::path::Path::new(project_path) != path {
                     return Err(err("project","Rebind must name this project's stable identity and canonical current path"));
@@ -1135,10 +1175,12 @@ async fn execute_from(
                     .collect();
                 let new_path = path.clone();
                 io(state,move||{for previous in previous_paths{match previous.canonicalize(){Ok(existing)if existing!=new_path=>return Err(err("project_identity_conflict","The previous bound project still exists at a different path; refusing to rebind a copied project identity")),Ok(_)=>{},Err(error)if error.kind()==std::io::ErrorKind::NotFound=>{},Err(error)=>return Err(err("project",error))}}Ok(())}).await?;
-            } else if catalog.links.iter().any(|link| {
-                link.project_id == current_project
-                    && std::path::Path::new(&link.project_path) != path
-            }) {
+            } else if !force
+                && catalog.links.iter().any(|link| {
+                    link.project_id == current_project
+                        && std::path::Path::new(&link.project_path) != path
+                })
+            {
                 return Err(err("project_moved","Project moved; use resource rebind before mutating its resource links or claims"));
             }
             let who = request_actor(
@@ -1167,6 +1209,7 @@ async fn execute_from(
                 .await?;
             }
             if !replay
+                && !force
                 && matches!(
                     command,
                     ResourceCommand::Revoke { .. }
@@ -1232,25 +1275,29 @@ async fn execute_from(
                         "Stale-owner recovery needs an agent or the user",
                     ));
                 }
-                if !catalog.links.iter().any(|link| {
-                    link.project_id == current_project && link.resource_id == *resource_id
-                }) {
+                if !force
+                    && !catalog.links.iter().any(|link| {
+                        link.project_id == current_project && link.resource_id == *resource_id
+                    })
+                {
                     return Err(err(
                         "not_linked",
                         "This project is not linked to that resource",
                     ));
                 }
             }
-            if matches!(
-                command,
-                ResourceCommand::Reserve { .. }
-                    | ResourceCommand::RegisterCustody { .. }
-                    | ResourceCommand::PrepareSupervision { .. }
-                    | ResourceCommand::Release { .. }
-                    | ResourceCommand::Cancel { .. }
-                    | ResourceCommand::Estimate { .. }
-                    | ResourceCommand::Acknowledge { .. }
-            ) && !matches!(who, ResourceActor::Agent(_) | ResourceActor::External(_))
+            if !force
+                && matches!(
+                    command,
+                    ResourceCommand::Reserve { .. }
+                        | ResourceCommand::RegisterCustody { .. }
+                        | ResourceCommand::PrepareSupervision { .. }
+                        | ResourceCommand::Release { .. }
+                        | ResourceCommand::Cancel { .. }
+                        | ResourceCommand::Estimate { .. }
+                        | ResourceCommand::Acknowledge { .. }
+                )
+                && !matches!(who, ResourceActor::Agent(_) | ResourceActor::External(_))
             {
                 return Err(err(
                     "actor",
@@ -1290,10 +1337,18 @@ async fn execute_from(
                     }
                 }
             }
+            // Captured before the commit: a forced clearance forgets which
+            // units were still running.
+            let target = target_resource(&catalog, command);
+            let running = match &target {
+                Some(resource) => custody::running_workloads(state, &catalog, resource).await,
+                None => None,
+            };
             let committed = commit(
                 state,
                 command.clone(),
                 MutationContext {
+                    force,
                     request_id: request.request_key.map(RequestId).ok_or_else(|| {
                         err("request_key", "Mutations require a timestamped retry key")
                     })?,
@@ -1304,7 +1359,15 @@ async fn execute_from(
                 },
                 Some(Arc::clone(&eligibility)),
             )
-            .await?;
+            .await
+            .map_err(|mut error| {
+                if error.code == "custody_unresolved" || error.code == "supervised_workload" {
+                    if let Some(running) = &running {
+                        error.message = format!("{}. Still running: {running}", error.message);
+                    }
+                }
+                error
+            })?;
             let (next, command_result) = committed_catalog(committed);
             catalog = next;
             result = Some(command_result);
@@ -1329,6 +1392,11 @@ async fn execute_from(
                     ))
                     }
                 }
+            }
+            if let (true, Some(running)) = (force, &running) {
+                message = Some(format!(
+                    "Forced. These processes may still be using the hardware: {running}"
+                ));
             }
             service(state)?.changed.send_replace(catalog.revision);
             if let Some(id) = result.as_ref().and_then(|r| r.reservation_id.as_ref()) {
@@ -1508,6 +1576,7 @@ async fn repair_local_projections(
                             reason: reason.clone(),
                         },
                         MutationContext {
+                            force: false,
                             request_id: key(&now),
                             clock: now,
                             actor: ResourceActor::System,

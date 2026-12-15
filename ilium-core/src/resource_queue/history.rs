@@ -77,11 +77,16 @@ pub(super) fn record_lifecycle(
             unix_millis: context.clock.unix_millis,
             actor: context.actor.clone(),
             kind,
-            message: message
-                .chars()
-                .filter(|c| !c.is_control())
-                .take(256)
-                .collect(),
+            message: if context.force {
+                "Forced by user: "
+            } else {
+                ""
+            }
+            .chars()
+            .chain(message.chars())
+            .filter(|c| !c.is_control())
+            .take(256)
+            .collect(),
         })
     };
     for (id, record) in &after.resources {

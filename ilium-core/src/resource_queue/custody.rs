@@ -78,16 +78,28 @@ impl TerminalEvidence {
         reservation: &Reservation,
         intent: &CustodyIntent,
     ) -> bool {
-        let Some(supervision) = intent.supervision.as_ref() else {
-            return false;
-        };
-        let proof_fits = match (&supervision.activation, self.proof) {
-            (None, WorkloadEndProof::NeverActivated) => true,
-            (Some(a), WorkloadEndProof::BootChanged) => a.boot_id != self.observed_boot_id,
-            (Some(a), WorkloadEndProof::UnitEmpty | WorkloadEndProof::UnitRemoved) => {
-                a.boot_id == self.observed_boot_id
+        let activation = intent
+            .supervision
+            .as_ref()
+            .and_then(|s| s.activation.clone());
+        let proof_fits = match intent.supervision.as_ref() {
+            // A legacy record names no unit, so the only possible proof is that
+            // the machine booted again since the grant it ran under.
+            None => {
+                self.proof == WorkloadEndProof::BootChanged
+                    && reservation
+                        .acquired_at
+                        .as_ref()
+                        .is_some_and(|at| at.boot_id != self.observed_boot_id)
             }
-            _ => false,
+            Some(supervision) => match (&supervision.activation, self.proof) {
+                (None, WorkloadEndProof::NeverActivated) => true,
+                (Some(a), WorkloadEndProof::BootChanged) => a.boot_id != self.observed_boot_id,
+                (Some(a), WorkloadEndProof::UnitEmpty | WorkloadEndProof::UnitRemoved) => {
+                    a.boot_id == self.observed_boot_id
+                }
+                _ => false,
+            },
         };
         proof_fits
             && &self.resource_id == resource
@@ -96,7 +108,7 @@ impl TerminalEvidence {
             && self.job_id == intent.job_id
             && self.stage_id == intent.stage_id
             && self.workload_invocation_id == intent.workload_invocation_id
-            && self.activation == supervision.activation
+            && self.activation == activation
     }
 }
 /// How the fence on a grant was lifted. The two are never interchangeable.
@@ -143,7 +155,7 @@ pub fn describe_custody(record: &ResourceRecord, reservation: &Reservation) -> C
             None => (
                 "unverified",
                 Some(
-                    "legacy custody record without a supervised workload: no stop proof can exist",
+                    "legacy custody record without a supervised workload: only a reboot or the user can clear it",
                 ),
             ),
             Some(s) if s.activation.is_none() => (
@@ -159,10 +171,11 @@ pub fn describe_custody(record: &ResourceRecord, reservation: &Reservation) -> C
     let legacy = unresolved && intent.is_some_and(|i| i.supervision.is_none());
     let action = match (occupies, stale) {
         (false, _) => "none",
-        (true, false) if unresolved && legacy => "user_revoke_unavailable_until_owner_exits",
-        (true, false) if unresolved => "wait_for_workload_end",
+        (true, false) if unresolved && legacy => "user_force_take_back",
+        (true, false) if unresolved => "wait_for_workload_end_or_user_force",
         (true, false) => "owner_release",
         (true, true) if legacy => "operator_physical_clearance",
+        (true, true) if unresolved => "wait_for_workload_end_or_user_force",
         (true, true) => "recover",
     };
     CustodyStatus {

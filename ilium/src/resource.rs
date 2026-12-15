@@ -28,6 +28,10 @@ pub(crate) struct ResourceArgs {
     /// Reuse the exact time-bearing key when retrying a mutation.
     #[arg(long, global = true)]
     request_id: Option<String>,
+    /// User only: override a refusal of release, cancel, unlink, archive, gate,
+    /// rebind or recover. Stops no program; asks for a y/N confirmation.
+    #[arg(long, global = true, conflicts_with_all = ["agent", "name"])]
+    force: bool,
     #[command(subcommand)]
     command: ResourceCommandArgs,
 }
@@ -310,11 +314,27 @@ async fn exchange(
                             "outcome_unknown" | "observation_failed" | "store_error" => 4,
                             _ => 2,
                         };
-                        error(operation, key, &e.code, e.message, exit)
+                        let forceable = ilium_ipc::resource::is_forceable_refusal(&e.code);
+                        let message = if forceable
+                            && !matches!(request.operation, ResourceOperation::Force(_))
+                            && std::io::stderr().is_terminal()
+                        {
+                            format!("{} (you can override this with --force)", e.message)
+                        } else {
+                            e.message
+                        };
+                        error(operation, key, &e.code, message, exit)
                     });
                 }
             }
         }
+    };
+    // A forced action is answered at once; a server that cannot decode it stays
+    // silent, so give up sooner than for ordinary requests.
+    let answer_limit_seconds = if matches!(request.operation, ResourceOperation::Force(_)) {
+        10
+    } else {
+        45
     };
     tokio::pin!(receive);
     tokio::select! {
@@ -323,7 +343,7 @@ async fn exchange(
             let message = if signal.is_ok() { "Observer interrupted; reservation retained. Use status or wait on the same reservation.".to_owned() } else { "Signal observation failed; reservation outcome unknown".to_owned() };
             Err(error(operation,key,"interrupted",message,130))
         }
-        _ = tokio::time::sleep(Duration::from_secs(45)), if !wait => Err(error(operation,key,"outcome_unknown","No acknowledgement; retry with the same request identifier",4)),
+        _ = tokio::time::sleep(Duration::from_secs(answer_limit_seconds)), if !wait => Err(error(operation,key,"outcome_unknown","No acknowledgement; retry with the same request identifier",4)),
     }
 }
 
@@ -618,7 +638,32 @@ pub(crate) async fn run(
             parsed_agent.as_ref().map(|(_, p)| *p),
         )
     };
-    let pane = if args.name.is_some() { None } else { pane };
+    let force = args.force;
+    if force
+        && !matches!(
+            args.command,
+            ResourceCommandArgs::Release { .. }
+                | ResourceCommandArgs::Cancel { .. }
+                | ResourceCommandArgs::Unlink { .. }
+                | ResourceCommandArgs::Archive { .. }
+                | ResourceCommandArgs::Gate { .. }
+                | ResourceCommandArgs::Rebind { .. }
+                | ResourceCommandArgs::Recover { .. }
+        )
+    {
+        return Err(error(
+            operation,
+            &key,
+            "invalid_input",
+            "--force applies to release, cancel, unlink, archive, gate, rebind and recover",
+            2,
+        ));
+    }
+    let pane = if args.name.is_some() || force {
+        None
+    } else {
+        pane
+    };
     let user_cancel = matches!(
         &args.command,
         ResourceCommandArgs::Cancel {
@@ -627,6 +672,7 @@ pub(crate) async fn run(
         }
     );
     let agent_command = !user_cancel
+        && !force
         && matches!(
             args.command,
             ResourceCommandArgs::Reserve { .. }
@@ -684,7 +730,9 @@ pub(crate) async fn run(
         project_path = path.to_string_lossy().into_owned();
         (attached.connection, Some(node))
     } else {
-        let connection = Connection::connect(&socket, session_name)
+        // Requests and waits read only their own replies; skip the attach
+        // snapshot and the session broadcast stream.
+        let connection = Connection::connect_request_only(&socket)
             .await
             .map_err(|e| error(operation, &key, "service_unavailable", e, 4))?;
         (connection, None)
@@ -886,7 +934,12 @@ pub(crate) async fn run(
         } => {
             selected_reservation = Some(id.clone());
             request.expected_revision = expected_revision;
-            if let Some(reason) = reason {
+            if let (Some(reason), true) = (&reason, force) {
+                Some(ResourceCommand::CancelByUser {
+                    reservation_id: ReservationId(id),
+                    reason: reason.clone(),
+                })
+            } else if let Some(reason) = reason {
                 if !std::io::stdin().is_terminal() || !std::io::stderr().is_terminal() {
                     return Err(error(
                         operation,
@@ -1091,7 +1144,12 @@ pub(crate) async fn run(
             generation,
         } => {
             let id = resolve(&resource)?;
-            if physically_cleared {
+            if force {
+                Some(ResourceCommand::ConfirmClear {
+                    resource_id: id,
+                    reason,
+                })
+            } else if physically_cleared {
                 let (Some(reservation), Some(generation)) = (reservation, generation) else {
                     return Err(error(
                         operation,
@@ -1115,25 +1173,42 @@ pub(crate) async fn run(
                     &key,
                 )
                 .await;
+            } else {
+                recover(
+                    &mut connection,
+                    &snapshot,
+                    id,
+                    pane,
+                    expected_revision,
+                    reason,
+                    &key,
+                )
+                .await?;
+                return Ok(());
             }
-            recover(
-                &mut connection,
-                &snapshot,
-                id,
-                pane,
-                expected_revision,
-                reason,
-                &key,
-            )
-            .await?;
-            return Ok(());
         }
     };
     if let Some(command) = command {
-        request.operation = ResourceOperation::Mutate(command);
+        request.operation = if force {
+            confirm_force(operation, &key)?;
+            request.external_name = None;
+            request.expected_revision = None;
+            ResourceOperation::Force(command)
+        } else {
+            ResourceOperation::Mutate(command)
+        };
     }
     let waiting = matches!(request.operation, ResourceOperation::Wait { .. });
-    let reply = exchange(&mut connection, request, &key, operation, waiting).await?;
+    let forcing = matches!(request.operation, ResourceOperation::Force(_));
+    let reply = exchange(&mut connection, request, &key, operation, waiting)
+        .await
+        .inspect_err(|failure| {
+            // Exit status 4 is "no answer": the server disconnected or never
+            // replied. Any other status means a (newer) server answered.
+            if forcing && matches!(failure, CliError::ExitStatus(4)) {
+                eprintln!("If the server disconnected, it is older than this command: restart Ilium, then force again.");
+            }
+        })?;
     let reservation = reply
         .reservation
         .as_ref()
@@ -1170,6 +1245,35 @@ pub(crate) async fn run(
     }
     println!("{}", result_json(&reply, operation, &key, reservation));
     Ok(())
+}
+
+fn confirm_force(operation: &str, key: &str) -> Result<(), CliError> {
+    if !std::io::stdin().is_terminal() || !std::io::stderr().is_terminal() {
+        return Err(error(
+            operation,
+            key,
+            "interactive_confirmation_required",
+            "Only the user at an interactive terminal may force an action",
+            2,
+        ));
+    }
+    eprint!("Force this action? It overrides ownership and workload safety checks and stops no program. [y/N] ");
+    let mut answer = String::new();
+    std::io::stderr()
+        .flush()
+        .and_then(|()| std::io::stdin().read_line(&mut answer))
+        .map_err(|e| error(operation, key, "confirmation_failed", e, 2))?;
+    if answer.trim().eq_ignore_ascii_case("y") {
+        Ok(())
+    } else {
+        Err(error(
+            operation,
+            key,
+            "confirmation_declined",
+            "Nothing was changed",
+            2,
+        ))
+    }
 }
 
 struct Launch {
@@ -1423,7 +1527,7 @@ async fn recover(
         }) {
             println!(
                 "{}",
-                json!({"type":"result","operation":OP,"request_id":key,"outcome":"blocked","revision":snapshot.catalog.revision,"resource_id":resource_id,"reservation_id":claim.id,"generation":claim.ownership_generation,"status":describe_custody(record, claim)})
+                json!({"type":"result","operation":OP,"request_id":key,"outcome":"blocked","revision":snapshot.catalog.revision,"resource_id":resource_id,"reservation_id":claim.id,"generation":claim.ownership_generation,"status":describe_custody(record, claim),"user_override":"rerun with --force from an interactive terminal"})
             );
             return Err(CliError::ExitStatus(5));
         }
@@ -1649,6 +1753,7 @@ mod tests {
             agent: None,
             name: None,
             request_id: None,
+            force: false,
             command: ResourceCommandArgs::RegisterCustody {
                 reservation: "reservation".into(),
                 generation: 1,

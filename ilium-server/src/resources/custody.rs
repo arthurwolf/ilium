@@ -14,8 +14,15 @@ pub(crate) enum RequestOrigin {
 }
 
 /// The reason this exact workload can no longer be running, if provable now.
-fn observed_end(intent: &CustodyIntent, boot_id: &str) -> Option<WorkloadEndProof> {
-    let supervision = intent.supervision.as_ref()?;
+fn observed_end(
+    reservation: &Reservation,
+    intent: &CustodyIntent,
+    boot_id: &str,
+) -> Option<WorkloadEndProof> {
+    let Some(supervision) = intent.supervision.as_ref() else {
+        // A legacy record names no unit. Only a later boot proves its end.
+        return rebooted_since(reservation, boot_id).then_some(WorkloadEndProof::BootChanged);
+    };
     let Some(activation) = &supervision.activation else {
         return Some(WorkloadEndProof::NeverActivated);
     };
@@ -33,6 +40,13 @@ fn observed_end(intent: &CustodyIntent, boot_id: &str) -> Option<WorkloadEndProo
     }
 }
 
+fn rebooted_since(reservation: &Reservation, boot_id: &str) -> bool {
+    reservation
+        .acquired_at
+        .as_ref()
+        .is_some_and(|at| at.boot_id != boot_id)
+}
+
 /// Re-observes under the ledger lock; the submitted evidence only has to agree.
 struct HostVerifier {
     boot_id: String,
@@ -47,12 +61,16 @@ impl CustodyProofVerifier for HostVerifier {
     ) -> bool {
         evidence.matches(resource, reservation, intent)
             && evidence.observed_boot_id == self.boot_id
-            && observed_end(intent, &self.boot_id).is_some()
+            && observed_end(reservation, intent, &self.boot_id).is_some()
     }
 }
 
 /// Occupied grants the authority may be able to advance.
-fn candidates(catalog: &ResourceCatalog, releasing: Option<&ReservationId>) -> Vec<ReservationId> {
+fn candidates(
+    catalog: &ResourceCatalog,
+    releasing: Option<&ReservationId>,
+    boot_id: &str,
+) -> Vec<ReservationId> {
     catalog
         .resources
         .values()
@@ -66,7 +84,8 @@ fn candidates(catalog: &ResourceCatalog, releasing: Option<&ReservationId>) -> V
                     // unless that owner is releasing the grant right now.
                     (Some(s), None) => s.activation.is_some() || stale || releasing == Some(&q.id),
                     // Cleared but not yet handed off, for example after a crash.
-                    (Some(_), Some(CustodyClearance::Verified(_))) => stale,
+                    (_, Some(CustodyClearance::Verified(_))) => stale,
+                    (None, None) => stale && rebooted_since(q, boot_id),
                     _ => false,
                 }
             })
@@ -86,7 +105,7 @@ pub(super) async fn reconcile(
     releasing: Option<&ReservationId>,
 ) -> Result<Catalog, ResourceError> {
     // Computed inline: an idle pass must not take another worker's quota.
-    let work = candidates(&catalog, releasing);
+    let work = candidates(&catalog, releasing, &now.boot_id);
     for id in &work {
         // Earlier iterations may have changed the catalog.
         let Ok(reservation) = locate(&catalog, id).cloned() else {
@@ -104,6 +123,7 @@ pub(super) async fn reconcile(
             let claim = reservation.clone();
             let clock = now.clone();
             let context = MutationContext {
+                force: false,
                 request_id: key(now),
                 clock: now.clone(),
                 actor: ResourceActor::System,
@@ -111,7 +131,7 @@ pub(super) async fn reconcile(
                 eligibility: eligibility.value.clone(),
             };
             let cleared = io(state, move || {
-                let Some(proof) = observed_end(&intent, &clock.boot_id) else {
+                let Some(proof) = observed_end(&claim, &intent, &clock.boot_id) else {
                     return Ok(false);
                 };
                 let evidence =
@@ -156,6 +176,7 @@ pub(super) async fn reconcile(
                         reason: "Server verified that the stale owner's workload ended".into(),
                     },
                     MutationContext {
+                        force: false,
                         request_id: key(now),
                         clock: now.clone(),
                         actor: ResourceActor::System,
@@ -214,6 +235,7 @@ pub(super) async fn admit(
             activation: activation.value.clone(),
         },
         MutationContext {
+            force: false,
             request_id: key(now),
             clock: now.clone(),
             actor: ResourceActor::System,
@@ -292,4 +314,55 @@ pub(super) async fn refuse_live_legacy_workload(
         ));
     }
     Ok(())
+}
+
+/// Names the processes still inside the supervised units that fence a resource,
+/// so a refusal or a forced override says what is actually still running.
+pub(super) async fn running_workloads(
+    state: &ServerState,
+    catalog: &ResourceCatalog,
+    resource: &ResourceId,
+) -> Option<String> {
+    let units: Vec<(String, String)> = catalog
+        .resources
+        .get(resource)?
+        .reservations
+        .iter()
+        .filter(|q| q.state.occupied())
+        .filter_map(|q| q.custody.as_ref())
+        .filter(|intent| !intent.cleared)
+        .filter_map(|intent| intent.supervision.as_ref())
+        .filter_map(|s| {
+            let activation = s.activation.as_ref()?;
+            Some((s.unit.clone(), activation.cgroup_path.clone()))
+        })
+        .collect();
+    if units.is_empty() {
+        return None;
+    }
+    let described = io(state, move || {
+        let mut parts = Vec::new();
+        for (unit, cgroup_path) in units {
+            let processes = containment::unit_processes(&cgroup_path).unwrap_or_default();
+            if processes.is_empty() {
+                continue;
+            }
+            let listed = processes
+                .iter()
+                .take(4)
+                .map(|(id, command)| {
+                    let command: String = command.chars().take(100).collect();
+                    format!("PID {id} {command}")
+                })
+                .collect::<Vec<_>>()
+                .join("; ");
+            parts.push(format!(
+                "{listed} (stop with: systemctl --user stop {unit}.scope)"
+            ));
+        }
+        Ok(parts.join("; "))
+    })
+    .await
+    .ok()?;
+    (!described.value.is_empty()).then(|| described.value.clone())
 }

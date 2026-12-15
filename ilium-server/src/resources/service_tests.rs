@@ -263,6 +263,7 @@ pub(super) fn reserve_synthetic(f: &Fixture) {
                 estimate_seconds: 600,
             },
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::Agent(agent.clone()),
@@ -387,6 +388,7 @@ async fn connected_server_discovers_first_external_project_link() {
                 link: external_link,
             },
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::User,
@@ -879,6 +881,7 @@ async fn individual_usb_board_bindings_have_independent_ownership_and_queues() {
             .transact(
                 command,
                 MutationContext {
+                    force: false,
                     request_id: key(&now),
                     clock: now,
                     actor: ResourceActor::Agent(agent),
@@ -1009,6 +1012,7 @@ async fn new_server_incarnation_cannot_clear_owner_while_synthetic_workload_live
                 estimate_seconds: 1,
             },
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::Agent(agent.clone()),
@@ -1067,6 +1071,7 @@ async fn recovery_confirmation_from_previous_owner_cannot_revoke_after_handoff()
                 estimate_seconds: 60,
             },
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::Agent(waiter),
@@ -1097,6 +1102,7 @@ async fn recovery_confirmation_from_previous_owner_cannot_revoke_after_handoff()
                 ownership_generation: generation,
             },
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::Agent(owner),
@@ -1355,6 +1361,7 @@ async fn lifecycle_history_survives_repository_reopen_and_acknowledgement_loss()
         .any(|event| event.kind == ResourceLifecycleKind::Acquired));
     let now = clock().unwrap();
     let context = MutationContext {
+        force: false,
         request_id: key(&now),
         clock: now,
         actor: ResourceActor::Agent(synthetic_agent(&fixture)),
@@ -1553,6 +1560,7 @@ async fn captured_actor_replaced_before_commit_cannot_mutate_authority() {
             estimate_seconds: 60,
         },
         MutationContext {
+            force: false,
             request_id: key(&now),
             clock: now,
             actor: captured,
@@ -1594,6 +1602,7 @@ async fn ready_notice_is_once_per_grant_across_reconnect_snapshots_and_wait_retr
                 estimate_seconds: 60,
             },
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::Agent(agent.clone()),
@@ -1614,6 +1623,7 @@ async fn ready_notice_is_once_per_grant_across_reconnect_snapshots_and_wait_retr
                 ownership_generation: 1,
             },
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::Agent(synthetic_agent(&fixture)),
@@ -2046,6 +2056,7 @@ async fn instruction_notices_follow_metadata_revisions_without_queue_churn() {
         for (agent, reservation) in [(owner, "notice-owner"), (waiter, "notice-waiter")] {
             let now = clock().unwrap();
             let context = MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::Agent(agent.clone()),
@@ -2248,6 +2259,7 @@ async fn attached_wait_survives_catalog_busy_until_grant_or_disconnect() {
                     estimate_seconds: 60,
                 },
                 MutationContext {
+                    force: false,
                     request_id: key(&now),
                     clock: now,
                     actor: ResourceActor::Agent(agent.clone()),
@@ -2362,6 +2374,7 @@ async fn attached_wait_survives_catalog_busy_until_grant_or_disconnect() {
                     ownership_generation: owned.ownership_generation,
                 },
                 &MutationContext {
+                    force: false,
                     request_id: key(&now),
                     clock: now,
                     actor: ResourceActor::Agent(owner.clone()),
@@ -2507,6 +2520,7 @@ async fn foreign_live_invocation_with_local_pane_number_is_unknown_not_dead() {
                     estimate_seconds: 600,
                 },
                 MutationContext {
+                    force: false,
                     request_id: key(&now),
                     clock: now,
                     actor: ResourceActor::Agent(agent.clone()),
@@ -2574,6 +2588,7 @@ async fn stale_owner_recovery_is_one_step_and_refuses_a_live_owner() {
                 evidence: InvocationEligibility::Dead,
             },
             MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::System,

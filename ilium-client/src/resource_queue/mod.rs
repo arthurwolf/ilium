@@ -46,6 +46,10 @@ pub(super) fn new_mutation_key() -> String {
         uuid::Uuid::new_v4()
     )
 }
+/// How long a forced action may wait for an answer before the dialog gives up.
+const FORCE_ANSWER_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
+/// How long any other resource request may wait for an answer.
+const REQUEST_ANSWER_LIMIT: std::time::Duration = std::time::Duration::from_secs(60);
 #[derive(Debug, Default)]
 pub struct ResourceUi {
     pub help_open: bool,
@@ -62,6 +66,8 @@ pub struct ResourceUi {
     pub wait_revision: Option<u64>,
     pub next_request: u64,
     pub pending: Option<u64>,
+    /// When the pending request was sent; a missing answer must never wait forever.
+    pub pending_since: Option<std::time::Instant>,
     pub snapshot_retry_at: Option<std::time::Instant>,
     pub retry_request: Option<ilium_ipc::resource::ResourceRequest>,
     pub error: Option<String>,
@@ -288,6 +294,7 @@ impl App {
         if matches!(
             &request.operation,
             ilium_ipc::resource::ResourceOperation::Mutate(_)
+                | ilium_ipc::resource::ResourceOperation::Force(_)
         ) {
             request.request_key = Some(request_key.unwrap_or_else(new_mutation_key));
         }
@@ -305,10 +312,12 @@ impl App {
             if matches!(
                 request.operation,
                 ilium_ipc::resource::ResourceOperation::Mutate(_)
+                    | ilium_ipc::resource::ResourceOperation::Force(_)
             ) {
                 self.resources.retry_request = Some(request);
             }
             self.resources.pending = Some(request_id);
+            self.resources.pending_since = Some(std::time::Instant::now());
             self.resources.error = None;
         }
     }
@@ -339,6 +348,7 @@ impl App {
             request,
         }) {
             self.resources.pending = Some(request_id);
+            self.resources.pending_since = Some(std::time::Instant::now());
             if let Some(dialog) = &mut self.resources.dialog {
                 dialog.submitted = true;
             }
@@ -496,6 +506,49 @@ impl App {
             }
         }
     }
+    /// Give up on a request the server never answered, so the dialog cannot
+    /// wait forever. A server that predates a request kind (for example one
+    /// started before an update added Force) cannot decode it and stays silent.
+    /// The outcome is unknown, so the exact request stays retryable.
+    pub fn expire_unanswered_resource_request(&mut self, now: std::time::Instant) -> bool {
+        let (Some(request_id), Some(since)) =
+            (self.resources.pending, self.resources.pending_since)
+        else {
+            return false;
+        };
+        let forced = self
+            .resources
+            .retry_request
+            .as_ref()
+            .is_some_and(|request| {
+                matches!(
+                    request.operation,
+                    ilium_ipc::resource::ResourceOperation::Force(_)
+                )
+            });
+        let limit = if forced {
+            FORCE_ANSWER_LIMIT
+        } else {
+            REQUEST_ANSWER_LIMIT
+        };
+        if now.saturating_duration_since(since) < limit {
+            return false;
+        }
+        let message = if forced {
+            "The server did not answer the forced action. It was probably started before the last Ilium update and cannot do Force: restart Ilium, then try again. The outcome is unknown; check the resource first."
+        } else {
+            "The server did not answer in time. The outcome is unknown; press Ctrl+R to retry the exact same request."
+        };
+        self.resources.pending_since = None;
+        self.receive_resource_reply(
+            request_id,
+            Err(ilium_ipc::resource::ResourceError {
+                code: "no_answer".into(),
+                message: message.into(),
+            }),
+        );
+        true
+    }
     pub fn receive_resource_reply(
         &mut self,
         request_id: u64,
@@ -635,7 +688,13 @@ impl App {
                         }
                     }
                 } else if correlated && reply.result.is_some() {
-                    self.resources.retry_request = None;
+                    let forced = matches!(
+                        self.resources.retry_request.take(),
+                        Some(ilium_ipc::resource::ResourceRequest {
+                            operation: ilium_ipc::resource::ResourceOperation::Force(_),
+                            ..
+                        })
+                    );
                     if let Some(dialog) = self
                         .resources
                         .dialog
@@ -650,11 +709,14 @@ impl App {
                                 .catalog
                                 .as_ref()
                                 .map(|catalog| catalog.revision);
+                            let archive = ResourceCommand::Archive { resource_id };
                             self.resource_request_with_token(
                                 project,
-                                ilium_ipc::resource::ResourceOperation::Mutate(
-                                    ResourceCommand::Archive { resource_id },
-                                ),
+                                if forced {
+                                    ilium_ipc::resource::ResourceOperation::Force(archive)
+                                } else {
+                                    ilium_ipc::resource::ResourceOperation::Mutate(archive)
+                                },
                                 None,
                                 revision,
                             );
@@ -852,6 +914,9 @@ impl App {
                 self.bump_tree_version();
                 return true;
             }
+        }
+        if self.expire_unanswered_resource_request(now) {
+            return true;
         }
         if self
             .resources
@@ -1293,6 +1358,55 @@ mod review_regressions {
         let (retry_id, retry) = capture(&mut app);
         assert_ne!(retry_id, first_id);
         assert_eq!(first, retry);
+    }
+    #[test]
+    fn an_unanswered_forced_action_gives_up_with_a_restart_hint() {
+        use ilium_ipc::resource::{ResourceOperation, ResourceRequest};
+        let (mut app, project, _) = setup();
+        let command = ResourceCommand::Archive {
+            resource_id: ResourceId::from("gpu"),
+        };
+        let mut form = ResourceDialog::create(project);
+        form.submitted = true;
+        app.resources.dialog = Some(form);
+        app.resources.retry_request = Some(ResourceRequest::new(
+            Some(project),
+            ResourceOperation::Force(command),
+        ));
+        app.resources.pending = Some(5);
+        let sent = std::time::Instant::now();
+        app.resources.pending_since = Some(sent);
+        assert!(!app.expire_unanswered_resource_request(sent + std::time::Duration::from_secs(9)));
+        assert_eq!(app.resources.pending, Some(5));
+        assert!(app.expire_unanswered_resource_request(sent + std::time::Duration::from_secs(11)));
+        assert!(app.resources.pending.is_none());
+        assert!(!app.resources.dialog.as_ref().unwrap().submitted);
+        let message = app.resources.error.clone().unwrap();
+        assert!(message.starts_with("no_answer:"), "{message}");
+        assert!(message.contains("restart Ilium"), "{message}");
+        assert!(
+            app.resources.retry_request.is_some(),
+            "the request stays retryable"
+        );
+    }
+    #[test]
+    fn an_unanswered_ordinary_request_waits_longer_then_offers_retry() {
+        use ilium_ipc::resource::{ResourceOperation, ResourceRequest};
+        let (mut app, project, _) = setup();
+        let command = ResourceCommand::Archive {
+            resource_id: ResourceId::from("gpu"),
+        };
+        app.resources.retry_request = Some(ResourceRequest::new(
+            Some(project),
+            ResourceOperation::Mutate(command),
+        ));
+        app.resources.pending = Some(6);
+        let sent = std::time::Instant::now();
+        app.resources.pending_since = Some(sent);
+        assert!(!app.expire_unanswered_resource_request(sent + std::time::Duration::from_secs(30)));
+        assert!(app.expire_unanswered_resource_request(sent + std::time::Duration::from_secs(61)));
+        assert!(app.resources.pending.is_none());
+        assert!(app.resources.error.clone().unwrap().contains("Ctrl+R"));
     }
     #[test]
     fn stale_success_preserves_form_and_disables_eta_until_fresh_snapshot() {

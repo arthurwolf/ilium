@@ -117,6 +117,45 @@ pub fn unit_state(cgroup_path: &str) -> io::Result<UnitState> {
     }
 }
 
+/// Processes currently inside a unit, descendants' sub-units included.
+pub fn unit_processes(cgroup_path: &str) -> io::Result<Vec<(u32, String)>> {
+    #[cfg(target_os = "linux")]
+    {
+        if !cgroup_path.starts_with('/') || cgroup_path.split('/').any(|part| part == "..") {
+            return Err(io::Error::other("invalid cgroup path"));
+        }
+        let mut pending = vec![std::path::Path::new(CGROUP_ROOT).join(&cgroup_path[1..])];
+        let mut found = Vec::new();
+        while let Some(directory) = pending.pop() {
+            for entry in std::fs::read_dir(&directory)?.flatten() {
+                if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                    pending.push(entry.path());
+                }
+            }
+            let Ok(listed) = std::fs::read_to_string(directory.join("cgroup.procs")) else {
+                continue;
+            };
+            for process_id in listed.lines().filter_map(|line| line.parse::<u32>().ok()) {
+                let command = std::fs::read(format!("/proc/{process_id}/cmdline"))
+                    .map(|bytes| {
+                        String::from_utf8_lossy(&bytes)
+                            .replace(|c: char| c.is_control(), " ")
+                            .trim()
+                            .to_owned()
+                    })
+                    .unwrap_or_default();
+                found.push((process_id, command));
+            }
+        }
+        Ok(found)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = cgroup_path;
+        containment_available().map(|()| Vec::new())
+    }
+}
+
 /// First live process, other than `excluded`, whose command line names any of
 /// `needles`. A hit proves a legacy workload is alive; no hit proves nothing.
 pub fn process_naming(needles: &[&str], excluded: &[u32]) -> io::Result<Option<u32>> {

@@ -58,6 +58,7 @@ pub(super) async fn synchronize_all(
         for link in &changes.value {
             let now = clock()?;
             let context = MutationContext {
+                force: false,
                 request_id: key(&now),
                 clock: now,
                 actor: ResourceActor::System,

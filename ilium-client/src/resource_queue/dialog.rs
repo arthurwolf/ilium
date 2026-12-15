@@ -341,6 +341,12 @@ pub fn handle_event(app: &mut App, event: &Event) -> bool {
                             app.resources.error = None;
                         }
                     }
+                    KeyCode::Char('f')
+                        if key.modifiers.contains(KeyModifiers::CONTROL)
+                            && can_force(app, &dialog) =>
+                    {
+                        force(app, &mut dialog);
+                    }
                     KeyCode::Tab => {
                         dialog.field = (dialog.field + 1) % dialog.fields.len();
                         dialog.cursor = dialog.fields[dialog.field].len();
@@ -436,6 +442,13 @@ pub fn handle_event(app: &mut App, event: &Event) -> bool {
                     if mouse.column >= inner.x + 10 && mouse.column < inner.x + 18 {
                         close = true;
                     }
+                    if mouse.column >= inner.x + 20 && can_force(app, &dialog) {
+                        app.resources.dialog = Some(dialog);
+                        return handle_event(
+                            app,
+                            &Event::Key(KeyEvent::new(KeyCode::Char('f'), KeyModifiers::CONTROL)),
+                        );
+                    }
                     if mouse.column >= inner.x + 20 && physical_collision(app, &dialog).is_some() {
                         app.resources.dialog = Some(dialog);
                         return handle_event(
@@ -499,6 +512,61 @@ pub fn handle_event(app: &mut App, event: &Event) -> bool {
         app.resources.dialog = Some(dialog);
     }
     true
+}
+/// Refusals that protect ownership or workload safety, which the user may waive.
+fn forceable(error: &str) -> bool {
+    ilium_ipc::resource::is_forceable_refusal(error)
+}
+/// A refused confirmation the user may override. Offered only after a refusal.
+fn can_force(app: &App, dialog: &ResourceDialog) -> bool {
+    app.resources.error.as_deref().is_some_and(forceable)
+        && app.resources.pending.is_none()
+        && matches!(&dialog.kind, DialogKind::Confirm { command, .. } if matches!(
+            command.as_ref(),
+            ResourceCommand::Revoke { .. }
+                | ResourceCommand::ConfirmClear { .. }
+                | ResourceCommand::CancelByUser { .. }
+                | ResourceCommand::Cancel { .. }
+                | ResourceCommand::Release { .. }
+                | ResourceCommand::SetGate { .. }
+                | ResourceCommand::Unlink { .. }
+                | ResourceCommand::Archive { .. }
+        ))
+}
+/// The confirmed command with the typed reason, whatever the catalog now says.
+fn confirmed_command(command: &ResourceCommand, reason: &str) -> ResourceCommand {
+    let mut command = command.clone();
+    let reason = reason.trim();
+    if !reason.is_empty() {
+        match &mut command {
+            ResourceCommand::Revoke { reason: target, .. }
+            | ResourceCommand::CancelByUser { reason: target, .. }
+            | ResourceCommand::ConfirmClear { reason: target, .. } => *target = reason.into(),
+            ResourceCommand::SetGate {
+                gate:
+                    ResourceGate::Paused { reason: target }
+                    | ResourceGate::Unavailable { reason: target },
+                ..
+            } => *target = reason.into(),
+            _ => {}
+        }
+    }
+    command
+}
+fn force(app: &mut App, dialog: &mut ResourceDialog) {
+    let DialogKind::Confirm { command, .. } = &dialog.kind else {
+        return;
+    };
+    let command = confirmed_command(command, &dialog.fields[0]);
+    app.resource_request_full(
+        dialog.project,
+        ResourceOperation::Force(command),
+        None,
+        None,
+        Some(super::new_mutation_key()),
+        None,
+    );
+    dialog.submitted = app.resources.pending.is_some();
 }
 pub(super) fn command(app: &App, dialog: &ResourceDialog) -> Result<ResourceCommand, String> {
     if let Some(actor) = &dialog.actor {
@@ -571,23 +639,7 @@ pub(super) fn command(app: &App, dialog: &ResourceDialog) -> Result<ResourceComm
     }
 
     if let DialogKind::Confirm { command, .. } = &dialog.kind {
-        let mut command = *command.clone();
-        let reason = dialog.fields[0].trim();
-        if !reason.is_empty() {
-            match &mut command {
-                ResourceCommand::Revoke { reason: target, .. }
-                | ResourceCommand::CancelByUser { reason: target, .. }
-                | ResourceCommand::ConfirmClear { reason: target, .. } => *target = reason.into(),
-                ResourceCommand::SetGate {
-                    gate:
-                        ResourceGate::Paused { reason: target }
-                        | ResourceGate::Unavailable { reason: target },
-                    ..
-                } => *target = reason.into(),
-                _ => {}
-            }
-        }
-        return Ok(command);
+        return Ok(confirmed_command(command, &dialog.fields[0]));
     }
     let project_path = app
         .tree
@@ -875,6 +927,15 @@ fn content(
             Style::default().add_modifier(ratatui::style::Modifier::BOLD),
         )));
         lines.push(Line::from(consequence));
+        if let (true, Some(error)) = (can_force(app, dialog), &app.resources.error) {
+            lines.push(Line::from(Span::styled(
+                format!("Refused: {}", safe(error)),
+                Style::default().fg(Color::Red),
+            )));
+            lines.push(Line::from(
+                "Force anyway (Ctrl+F) overrides this refusal. It does not stop any program.",
+            ));
+        }
     }
     let mut ranges = Vec::new();
     for (index, label) in dialog.labels().iter().enumerate() {
@@ -970,7 +1031,9 @@ pub fn render(app: &App, frame: &mut Frame) {
     }
     if inner.height >= 2 {
         frame.render_widget(
-            Paragraph::new(if physical_collision(app, dialog).is_some() {
+            Paragraph::new(if can_force(app, dialog) {
+                "[Submit]  [Cancel]  [Force anyway: Ctrl+F]"
+            } else if physical_collision(app, dialog).is_some() {
                 "[Submit]  [Cancel]  [Link this resource: Ctrl+L]"
             } else {
                 "[Submit]  [Cancel] · Esc cancels"

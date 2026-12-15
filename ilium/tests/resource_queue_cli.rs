@@ -277,8 +277,7 @@ async fn uncertain_and_stale_errors_are_structured_without_automatic_retry() {
             .unwrap();
         let server = tokio::spawn(async move {
             let mut stream = listener.accept().await.unwrap();
-            let attach: ClientRequest = read_frame(&mut stream).await.unwrap();
-            assert!(matches!(attach, ClientRequest::AttachInteractive { .. }));
+            // Request-only CLI connections send no attach first.
             let request: ClientRequest = read_frame(&mut stream).await.unwrap();
             let ClientRequest::Resource { request_id, .. } = request else {
                 panic!("expected snapshot request");
@@ -386,8 +385,7 @@ async fn reserve_retries_explicit_busy_and_retains_request_identity_over_real_tr
     });
     let server = tokio::spawn(async move {
         let mut stream = listener.accept().await.unwrap();
-        let attach: ClientRequest = read_frame(&mut stream).await.unwrap();
-        assert!(matches!(attach, ClientRequest::AttachInteractive { .. }));
+        // Request-only CLI connections send no attach first.
         let request: ClientRequest = read_frame(&mut stream).await.unwrap();
         let request = busy_then_identical_retry(&mut stream, request).await;
         let ClientRequest::Resource {
@@ -606,8 +604,7 @@ async fn bare_status_excludes_foreign_and_replaced_invocations_with_same_pane_nu
     );
     let server = tokio::spawn(async move {
         let mut stream = listener.accept().await.unwrap();
-        let attach: ClientRequest = read_frame(&mut stream).await.unwrap();
-        assert!(matches!(attach, ClientRequest::AttachInteractive { .. }));
+        // Request-only CLI connections send no attach first.
         let request: ClientRequest = read_frame(&mut stream).await.unwrap();
         let ClientRequest::Resource {
             request_id,
@@ -743,8 +740,7 @@ async fn blocking_wait_terminal_errors_and_disconnect_are_correlated_jsonl() {
         let (release_tx, release_rx) = tokio::sync::oneshot::channel();
         let server = tokio::spawn(async move {
             let mut stream = listener.accept().await.unwrap();
-            let attach: ClientRequest = read_frame(&mut stream).await.unwrap();
-            assert!(matches!(attach, ClientRequest::AttachInteractive { .. }));
+            // Request-only CLI connections send no attach first.
             let snapshot: ClientRequest = read_frame(&mut stream).await.unwrap();
             let ClientRequest::Resource {
                 request_id,

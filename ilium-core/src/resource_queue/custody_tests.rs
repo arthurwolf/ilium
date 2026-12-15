@@ -15,6 +15,7 @@ fn identity(name: &str) -> AgentIdentity {
 }
 fn context(catalog: &ResourceCatalog, n: i64, actor: ResourceActor) -> MutationContext {
     MutationContext {
+        force: false,
         request_id: RequestId(format!("{n}:request")),
         clock: ResourceClock {
             unix_millis: n,
@@ -297,4 +298,101 @@ fn operator_clearance_touches_only_the_confirmed_stale_legacy_grant() {
     assert_eq!(claim(&c, "b").state, ReservationState::Owned);
     assert_eq!(claim(&c, "c"), claim(&stuck, "c"));
     assert_eq!(operator_clear(&c, "a", 1, user), Err("stale_generation"));
+}
+
+fn forced(c: &ResourceCatalog, command: ResourceCommand) -> ResourceCatalog {
+    let mut ctx = context(c, c.revision as i64 + 90, ResourceActor::User);
+    ctx.force = true;
+    ctx.expected_revision = None;
+    let next = apply_resource_command(c, command, &ctx).unwrap().catalog;
+    validate_resource_catalog(&next).unwrap();
+    next
+}
+/// The grant generation has moved on since custody was registered.
+fn aged(mut c: ResourceCatalog) -> ResourceCatalog {
+    let record = c.resources.get_mut(&BOARD.into()).unwrap();
+    record.next_generation += 5;
+    for q in &mut record.reservations {
+        if q.id.0 == "a" {
+            q.ownership_generation += 5;
+        }
+    }
+    c
+}
+#[test]
+fn forced_actions_escape_every_stuck_grant_shape() {
+    let revoke = ResourceCommand::Revoke {
+        reservation_id: "a".into(),
+        reason: "stuck".into(),
+    };
+    let confirm = ResourceCommand::ConfirmClear {
+        resource_id: BOARD.into(),
+        reason: "checked".into(),
+    };
+    for stuck in [
+        owner_exits(&registered()),
+        owner_exits(&supervised()),
+        supervised(),
+    ] {
+        let c = forced(&stuck, confirm.clone());
+        assert!(matches!(
+            claim(&c, "a").state,
+            ReservationState::Revoked { .. }
+        ));
+        assert_eq!(claim(&c, "b").state, ReservationState::Owned);
+        let c = forced(&stuck, revoke.clone());
+        assert!(claim(&c, "a").custody.as_ref().unwrap().cleared);
+        assert_eq!(claim(&c, "b").state, ReservationState::Queued);
+    }
+    // A legacy record whose generation lags its grant.
+    let c = forced(&aged(owner_exits(&registered())), confirm);
+    assert_eq!(claim(&c, "b").state, ReservationState::Owned);
+}
+#[test]
+fn only_the_user_can_force() {
+    let c = supervised();
+    for actor in [agent("a"), ResourceActor::System] {
+        let mut ctx = context(&c, 90, actor);
+        ctx.force = true;
+        let command = ResourceCommand::Release {
+            reservation_id: "a".into(),
+            ownership_generation: 1,
+        };
+        let refusal = apply_resource_command(&c, command, &ctx).unwrap_err();
+        assert_eq!(refusal.code, "user_required");
+    }
+}
+#[test]
+fn a_reboot_proves_a_legacy_workload_ended() {
+    for stuck in [owner_exits(&registered()), aged(owner_exits(&registered()))] {
+        let q = claim(&stuck, "a");
+        let intent = q.custody.as_ref().unwrap();
+        let mut clock = context(&stuck, 50, ResourceActor::System).clock;
+        let proof = |clock: &ResourceClock| {
+            TerminalEvidence::for_intent(
+                &BOARD.into(),
+                q,
+                intent,
+                WorkloadEndProof::BootChanged,
+                clock,
+            )
+        };
+        assert!(!proof(&clock).matches(&BOARD.into(), q, intent));
+        clock.boot_id = "next-boot".into();
+        let command = ResourceCommand::ClearCustody {
+            reservation_id: "a".into(),
+            ownership_generation: intent.ownership_generation,
+            evidence: Box::new(proof(&clock)),
+        };
+        let c = apply_resource_command_with_verifier(
+            &stuck,
+            command,
+            &context(&stuck, 51, ResourceActor::System),
+            Some(&Observed),
+        )
+        .unwrap()
+        .catalog;
+        validate_resource_catalog(&c).unwrap();
+        assert!(claim(&c, "a").custody.as_ref().unwrap().cleared);
+    }
 }

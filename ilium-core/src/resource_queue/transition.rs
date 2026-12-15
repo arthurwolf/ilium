@@ -400,6 +400,42 @@ fn find_mut<'a>(
     }
     Err(error("not_found", "reservation does not exist"))
 }
+/// Records that the user, not a stop proof, lifted this grant's launch fence.
+fn force_clear_custody(q: &mut Reservation, why: &str, now: i64) -> bool {
+    let Some(intent) = q.custody.as_mut().filter(|intent| !intent.cleared) else {
+        return false;
+    };
+    intent.cleared = true;
+    intent.clearance = Some(CustodyClearance::Operator {
+        reason: why.to_owned(),
+        operator: "interactive-user (forced)".into(),
+        unix_millis: now,
+    });
+    true
+}
+/// Ends one active reservation whatever its owner or workload state.
+fn force_end(q: &mut Reservation, why: &str, now: i64) -> bool {
+    let occupied = q.state.occupied();
+    let cleared = force_clear_custody(q, why, now);
+    q.state = if occupied {
+        ReservationState::Revoked {
+            reason: why.to_owned(),
+        }
+    } else {
+        ReservationState::Cancelled
+    };
+    q.terminal_at = Some(now);
+    q.acquisition_pending = false;
+    cleared
+}
+/// A forced end of a claim that held the device pauses the queue until the user
+/// confirms the hardware is safe, like an ordinary revocation.
+fn require_clearance(r: &mut ResourceRecord, why: &str) {
+    r.clearance_required = true;
+    r.gate = ResourceGate::Paused {
+        reason: format!("Device clearance required: {why}"),
+    };
+}
 fn record_mut<'a>(
     c: &'a mut ResourceCatalog,
     id: &ResourceId,
@@ -506,6 +542,9 @@ pub fn apply_resource_command_with_verifier(
             "catalog changed; reload before confirmation",
         ));
     }
+    if ctx.force && !matches!(ctx.actor, ResourceActor::User) {
+        return Err(error("user_required", "only the user can force an action"));
+    }
     let mut c = catalog.clone();
     let mut resource_id = None;
     let mut reservation_id = None;
@@ -530,7 +569,7 @@ pub fn apply_resource_command_with_verifier(
             require_user(ctx)?;
             validate_id(&project_id.0)?;
             bounded(project_path, 4096, true)?;
-            if ctx.expected_revision.is_none() {
+            if ctx.expected_revision.is_none() && !ctx.force {
                 return Err(error(
                     "revision_required",
                     "project rebind requires current catalog revision",
@@ -661,10 +700,27 @@ pub fn apply_resource_command_with_verifier(
                 .iter()
                 .any(|q| q.agent.project_id == *project_id && q.state.active())
             {
-                return Err(error(
-                    "busy",
-                    "project still has active resource reservations",
-                ));
+                if !ctx.force {
+                    return Err(error(
+                        "busy",
+                        "project still has active resource reservations",
+                    ));
+                }
+                let mut held = false;
+                let mut cleared = false;
+                for q in &mut r.reservations {
+                    if q.agent.project_id == *project_id && q.state.active() {
+                        held |= q.state.occupied();
+                        cleared |=
+                            force_end(q, "Forced removal from project", ctx.clock.unix_millis);
+                    }
+                }
+                if held {
+                    require_clearance(r, "Forced removal from project");
+                }
+                if cleared {
+                    c.schema_version = 3;
+                }
             }
             let n = c.links.len();
             c.links
@@ -676,6 +732,18 @@ pub fn apply_resource_command_with_verifier(
         }
         ResourceCommand::Archive { resource_id: id } => {
             require_user(ctx)?;
+            if ctx.force {
+                c.links.retain(|l| l.resource_id != *id);
+                let mut cleared = false;
+                for q in &mut record_mut(&mut c, id)?.reservations {
+                    if q.state.active() {
+                        cleared |= force_end(q, "Forced deletion", ctx.clock.unix_millis);
+                    }
+                }
+                if cleared {
+                    c.schema_version = 3;
+                }
+            }
             if c.links.iter().any(|l| l.resource_id == *id) {
                 return Err(error("busy", "unlink all projects before archive"));
             }
@@ -949,8 +1017,7 @@ pub fn apply_resource_command_with_verifier(
                     "exact workload stop proof unavailable",
                 ));
             }
-            let supervised = intent.supervision.is_some();
-            if supervised && !evidence.matches(&r.definition.id, q, intent) {
+            if !evidence.matches(&r.definition.id, q, intent) {
                 return Err(error(
                     "evidence_mismatch",
                     "terminal evidence names a different workload",
@@ -958,11 +1025,10 @@ pub fn apply_resource_command_with_verifier(
             }
             let intent = q.custody.as_mut().expect("intent checked above");
             intent.cleared = true;
-            if supervised {
-                intent.clearance = Some(CustodyClearance::Verified((**evidence).clone()));
-            }
+            intent.clearance = Some(CustodyClearance::Verified((**evidence).clone()));
             resource_id = Some(r.definition.id.clone());
             reservation_id = Some(id.clone());
+            c.schema_version = 3;
         }
         ResourceCommand::OperatorClearCustody {
             resource_id: id,
@@ -977,7 +1043,7 @@ pub fn apply_resource_command_with_verifier(
                 ));
             }
             reason(why)?;
-            if ctx.expected_revision.is_none() {
+            if ctx.expected_revision.is_none() && !ctx.force {
                 return Err(error(
                     "revision_required",
                     "physical clearance needs a fresh expected revision",
@@ -989,10 +1055,11 @@ pub fn apply_resource_command_with_verifier(
                 .iter_mut()
                 .find(|q| q.id == *target)
                 .ok_or_else(|| error("not_found", "reservation not on this resource"))?;
-            if q.state == ReservationState::Owned {
+            if q.state == ReservationState::Owned && !ctx.force {
                 return Err(error("owner_live", "the owner is not proven gone"));
             }
-            if !matches!(q.state, ReservationState::NeedsAttention { .. })
+            if !(matches!(q.state, ReservationState::NeedsAttention { .. })
+                || (ctx.force && q.state == ReservationState::Owned))
                 || q.ownership_generation != *ownership_generation
             {
                 return Err(error(
@@ -1010,7 +1077,7 @@ pub fn apply_resource_command_with_verifier(
                         "no unresolved custody; use plain recover",
                     )
                 })?;
-            if intent.supervision.is_some() {
+            if intent.supervision.is_some() && !ctx.force {
                 return Err(error(
                     "supervised_workload",
                     "supervised workloads are cleared only by verified evidence",
@@ -1042,7 +1109,9 @@ pub fn apply_resource_command_with_verifier(
             ownership_generation,
         } => {
             let (r, i) = find_mut(&mut c, id)?;
-            own(&r.reservations[i], ctx)?;
+            if !ctx.force {
+                own(&r.reservations[i], ctx)?;
+            }
             let q = &mut r.reservations[i];
             if q.ownership_generation != *ownership_generation || !q.state.occupied() {
                 return Err(error(
@@ -1050,7 +1119,10 @@ pub fn apply_resource_command_with_verifier(
                     "release does not name a current occupied generation",
                 ));
             }
-            if q.custody.as_ref().is_some_and(|i| !i.cleared) {
+            let mut cleared = false;
+            if ctx.force {
+                cleared = force_clear_custody(q, "Forced release", ctx.clock.unix_millis);
+            } else if q.custody.as_ref().is_some_and(|i| !i.cleared) {
                 return Err(error(
                     "custody_unresolved",
                     "workload stop proof required before release",
@@ -1062,12 +1134,21 @@ pub fn apply_resource_command_with_verifier(
             resource_id = Some(r.definition.id.clone());
             reservation_id = Some(id.clone());
             promote(r, ctx)?;
+            if cleared {
+                c.schema_version = 3;
+            }
         }
         ResourceCommand::Cancel { reservation_id: id } => {
             let (r, i) = find_mut(&mut c, id)?;
-            own(&r.reservations[i], ctx)?;
+            if !ctx.force {
+                own(&r.reservations[i], ctx)?;
+            }
             let q = &mut r.reservations[i];
-            if q.state.occupied() {
+            let ended = q.state.occupied() && ctx.force;
+            let mut cleared = false;
+            if ended {
+                cleared = force_end(q, "Forced cancellation", ctx.clock.unix_millis);
+            } else if q.state.occupied() {
                 return Err(error(
                     "already_owned",
                     "owned resource requires explicit release",
@@ -1077,9 +1158,15 @@ pub fn apply_resource_command_with_verifier(
                 q.state = ReservationState::Cancelled;
                 q.terminal_at = Some(ctx.clock.unix_millis)
             }
+            if ended {
+                require_clearance(r, "Forced cancellation");
+            }
             resource_id = Some(r.definition.id.clone());
             reservation_id = Some(id.clone());
             promote(r, ctx)?;
+            if cleared {
+                c.schema_version = 3;
+            }
         }
         ResourceCommand::CancelByUser {
             reservation_id: id,
@@ -1087,7 +1174,7 @@ pub fn apply_resource_command_with_verifier(
         } => {
             require_user(ctx)?;
             reason(why)?;
-            if ctx.expected_revision.is_none() {
+            if ctx.expected_revision.is_none() && !ctx.force {
                 return Err(error(
                     "revision_required",
                     "cancelling another invocation needs a fresh revision",
@@ -1095,7 +1182,11 @@ pub fn apply_resource_command_with_verifier(
             }
             let (r, i) = find_mut(&mut c, id)?;
             let q = &mut r.reservations[i];
-            if q.state.occupied() {
+            let ended = q.state.occupied() && ctx.force;
+            let mut cleared = false;
+            if ended {
+                cleared = force_end(q, why, ctx.clock.unix_millis);
+            } else if q.state.occupied() {
                 return Err(error(
                     "already_owned",
                     "owned resource requires explicit recovery",
@@ -1105,9 +1196,15 @@ pub fn apply_resource_command_with_verifier(
                 q.state = ReservationState::Cancelled;
                 q.terminal_at = Some(ctx.clock.unix_millis)
             }
+            if ended {
+                require_clearance(r, why);
+            }
             resource_id = Some(r.definition.id.clone());
             reservation_id = Some(id.clone());
             promote(r, ctx)?;
+            if cleared {
+                c.schema_version = 3;
+            }
         }
         ResourceCommand::Estimate {
             reservation_id: id,
@@ -1153,6 +1250,9 @@ pub fn apply_resource_command_with_verifier(
                 ResourceGate::Open => {}
             }
             let r = record_mut(&mut c, id)?;
+            if *gate == ResourceGate::Open && r.clearance_required && ctx.force {
+                r.clearance_required = false;
+            }
             if *gate == ResourceGate::Open && r.clearance_required {
                 return Err(error(
                     "clearance_required",
@@ -1169,7 +1269,7 @@ pub fn apply_resource_command_with_verifier(
         } => {
             require_user(ctx)?;
             reason(why)?;
-            if ctx.expected_revision.is_none() {
+            if ctx.expected_revision.is_none() && !ctx.force {
                 return Err(error(
                     "revision_required",
                     "recovery needs a fresh expected revision",
@@ -1179,6 +1279,11 @@ pub fn apply_resource_command_with_verifier(
             if !r.reservations[i].state.occupied() {
                 return Err(error("not_owned", "only an occupied claim can be revoked"));
             }
+            if ctx.force && force_clear_custody(&mut r.reservations[i], why, ctx.clock.unix_millis)
+            {
+                c.schema_version = 3;
+            }
+            let (r, i) = find_mut(&mut c, id)?;
             if r.reservations[i]
                 .custody
                 .as_ref()
@@ -1207,11 +1312,23 @@ pub fn apply_resource_command_with_verifier(
         } => {
             require_user(ctx)?;
             reason(why)?;
-            if ctx.expected_revision.is_none() {
+            if ctx.expected_revision.is_none() && !ctx.force {
                 return Err(error(
                     "revision_required",
                     "clearance requires current catalog revision",
                 ));
+            }
+            if ctx.force {
+                // One step out of any trap: end whoever holds the device.
+                let mut cleared = false;
+                for q in &mut record_mut(&mut c, id)?.reservations {
+                    if q.state.occupied() {
+                        cleared |= force_end(q, why, ctx.clock.unix_millis);
+                    }
+                }
+                if cleared {
+                    c.schema_version = 3;
+                }
             }
             let r = record_mut(&mut c, id)?;
             if r.reservations
@@ -1254,11 +1371,22 @@ pub fn apply_resource_command_with_verifier(
             // (boot change or dead invocation both produce NeedsAttention);
             // a live Owned claim still needs the user's guarded revoke.
             reason(why)?;
-            if ctx.expected_revision.is_none() {
+            if ctx.expected_revision.is_none() && !ctx.force {
                 return Err(error(
                     "revision_required",
                     "recovery needs a fresh expected revision",
                 ));
+            }
+            if ctx.force {
+                let mut cleared = false;
+                for q in &mut record_mut(&mut c, id)?.reservations {
+                    if q.state.occupied() {
+                        cleared |= force_end(q, why, ctx.clock.unix_millis);
+                    }
+                }
+                if cleared {
+                    c.schema_version = 3;
+                }
             }
             let r = record_mut(&mut c, id)?;
             if r.reservations
@@ -1286,10 +1414,11 @@ pub fn apply_resource_command_with_verifier(
                     "stale-owner recovery is requested by an agent or the user",
                 ));
             }
-            if !r
-                .reservations
-                .iter()
-                .any(|q| matches!(q.state, ReservationState::NeedsAttention { .. }))
+            if !ctx.force
+                && !r
+                    .reservations
+                    .iter()
+                    .any(|q| matches!(q.state, ReservationState::NeedsAttention { .. }))
             {
                 return Err(error(
                     "nothing_to_recover",

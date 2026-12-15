@@ -11,6 +11,7 @@ fn actor(name: &str) -> AgentIdentity {
 }
 fn context(n: i64, agent: Option<&str>) -> MutationContext {
     MutationContext {
+        force: false,
         request_id: RequestId(format!("{n}:request")),
         clock: ResourceClock {
             unix_millis: n,
@@ -1656,8 +1657,8 @@ fn legacy_evidence() -> Box<TerminalEvidence> {
         stage_id: "stage-1".into(),
         workload_invocation_id: "worker-1".into(),
         activation: None,
-        observed_boot_id: "boot".into(),
+        observed_boot_id: "rebooted".into(),
         observed_at_unix_millis: 1,
-        proof: WorkloadEndProof::NeverActivated,
+        proof: WorkloadEndProof::BootChanged,
     })
 }

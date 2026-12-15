@@ -98,7 +98,7 @@ Containment catches orphaned and daemonized descendants. It is not a security bo
 
 ### Migrating from `register-custody`
 
-New `register-custody` records are refused, because nothing can ever prove their workload ended. Replace "register, then launch" with `resource run`. Records made earlier stay fenced. Once their owner is gone, the user clears one at an interactive terminal:
+New `register-custody` records are refused, because nothing can ever prove their workload ended. Replace "register, then launch" with `resource run`. Records made earlier stay fenced until the machine reboots: a reboot proves their workload ended, and the server then clears them itself once the owner is gone. Before a reboot, the user can clear one at an interactive terminal:
 
 ```
 ilium resource recover SLUG --physically-cleared --reservation ID --generation N --reason "what you inspected"
@@ -107,6 +107,16 @@ ilium resource recover SLUG --physically-cleared --reservation ID --generation N
 The command shows the device and recorded workload and asks you to type a confirmation. The server refuses callers that descend from a coding agent, a live owner, a process still naming the workload, supervised workloads and changed reservations. History records your attestation, which is not proof that the workload terminated. `resource status RESERVATION` shows whether the resource is occupied, whether the owner is live, whether termination is verified, what proof is missing and the available action.
 
 Once a supervised or operator-cleared record exists, Ilium servers older than this feature refuse the shared resource ledger, so restart them with the new build.
+
+## Forcing a refused action
+
+The checks above protect hardware, but they cannot foresee every situation. You can override them. In the control panel, when an action is refused, its dialog shows **Force anyway (Ctrl+F)**. On the command line, add `--force` to `release`, `cancel`, `unlink`, `archive`, `gate`, `rebind` or `recover` at an interactive terminal and answer `y`:
+
+```
+ilium resource recover SLUG --force --reason "what you checked"
+```
+
+`recover --force` is the shortest way out of a stuck resource: it ends whoever holds it, clears the workload record and lets the next request take it. Forcing stops no program, so check that nothing still uses the device; the reply names processes that are still running and the command that stops them. Agents cannot force anything, and history records each forced action. A server started before this feature cannot understand a forced request: the dialog (after 10 seconds) and the command say so, and Ilium must be restarted before forcing works.
 
 ## Estimates and recovery
 
