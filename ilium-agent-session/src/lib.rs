@@ -284,15 +284,27 @@ fn bounded_line(
         }
     }
 }
+/// How a bounded metadata check reads and resolves, kept together so the check's
+/// signature stays readable.
+struct MetadataMatchOptions<'a> {
+    parser: Option<&'a dyn TranscriptMetadataParser>,
+    preserve_access_time: bool,
+    canonical_memo: Option<&'a CanonicalPathMemo>,
+}
+
 fn transcript_metadata_matches_bounded(
     class: &AgentClass,
     path: &Path,
     expected_session_id: &str,
     expected_project_cwd: &Path,
     budget: &TranscriptReadBudget,
-    parser: Option<&dyn TranscriptMetadataParser>,
-    preserve_access_time: bool,
+    options: MetadataMatchOptions<'_>,
 ) -> bool {
+    let MetadataMatchOptions {
+        parser,
+        preserve_access_time,
+        canonical_memo,
+    } = options;
     let open = if preserve_access_time {
         ilium_platform::secure_fs::open_regular_file_without_atime
     } else {
@@ -309,7 +321,8 @@ fn transcript_metadata_matches_bounded(
         if let Some(identity) = identity {
             return identity.session_id == expected_session_id
                 && identity.project_cwd.as_deref().is_some_and(|cwd| {
-                    same_canonical_project(Path::new(cwd), expected_project_cwd)
+                    canonical_with(canonical_memo, Path::new(cwd))
+                        == canonical_with(canonical_memo, expected_project_cwd)
                 });
         }
     }
@@ -404,6 +417,66 @@ pub struct TranscriptLocator {
     read_budget: Option<std::sync::Arc<TranscriptReadBudget>>,
     metadata_parser: Option<std::sync::Arc<dyn TranscriptMetadataParser>>,
     preserve_access_time: bool,
+    canonical_memo: Option<std::sync::Arc<CanonicalPathMemo>>,
+}
+
+/// Canonical forms remembered for one owner whose paths do not move while it
+/// lives (one pane identity, one agent process). Readers that build a fresh
+/// [`TranscriptLocator`] every few seconds attach the same memo so the project
+/// directory, store directories and transcript path are resolved once instead
+/// of on every check (each `canonicalize` is a `readlink`/`lstat` per path
+/// component). The owner drops the memo when its working directory or process
+/// identity changes, which is when a different answer becomes possible.
+///
+/// Only successful resolutions are remembered: a path that does not exist yet
+/// (a project or transcript created later) is resolved again next time.
+#[derive(Debug, Default)]
+pub struct CanonicalPathMemo {
+    entries: std::sync::Mutex<std::collections::HashMap<PathBuf, PathBuf>>,
+}
+
+/// Paths one owner resolves are few; the bound only guards misuse.
+const CANONICAL_MEMO_ENTRIES: usize = 64;
+
+impl CanonicalPathMemo {
+    /// The remembered canonical form of `path`, resolving it on first use.
+    /// An unresolvable path is returned unchanged and not remembered.
+    pub fn canonical_or_original(&self, path: &Path) -> PathBuf {
+        if let Some(canonical) = self
+            .entries
+            .lock()
+            .ok()
+            .and_then(|entries| entries.get(path).cloned())
+        {
+            return canonical;
+        }
+        let Ok(canonical) = ilium_platform::paths::canonicalize(path) else {
+            return path.to_path_buf();
+        };
+        if let Ok(mut entries) = self.entries.lock() {
+            if entries.len() >= CANONICAL_MEMO_ENTRIES && !entries.contains_key(path) {
+                entries.clear();
+            }
+            entries.insert(path.to_path_buf(), canonical.clone());
+        }
+        canonical
+    }
+
+    /// How many resolutions are remembered.
+    pub fn len(&self) -> usize {
+        self.entries.lock().map_or(0, |entries| entries.len())
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+fn canonical_with(memo: Option<&CanonicalPathMemo>, path: &Path) -> PathBuf {
+    match memo {
+        Some(memo) => memo.canonical_or_original(path),
+        None => canonical_or_original(path),
+    }
 }
 
 /// A single open, bounded metadata stream. The file and all filesystem
@@ -666,15 +739,41 @@ impl StagedMetadataCursor {
 impl TranscriptLocator {
     /// Builds one locator for a canonical ilium project session.
     pub fn new(home: &Path, project_cwd: &Path) -> Self {
+        Self::new_with_memo(home, project_cwd, None)
+    }
+
+    fn new_with_memo(
+        home: &Path,
+        project_cwd: &Path,
+        canonical_memo: Option<std::sync::Arc<CanonicalPathMemo>>,
+    ) -> Self {
         Self {
             home: home.to_path_buf(),
             claude_config_dir: home.join(".claude"),
             codex_home: home.join(".codex"),
-            project_cwd: canonical_or_original(project_cwd),
+            project_cwd: canonical_with(canonical_memo.as_deref(), project_cwd),
             read_budget: None,
             metadata_parser: None,
             preserve_access_time: false,
+            canonical_memo,
         }
+    }
+
+    /// Like [`Self::new_bounded`], resolving every canonical path through the
+    /// owner's `memo` (see [`CanonicalPathMemo`]).
+    pub fn new_bounded_memoized(
+        home: &Path,
+        project_cwd: &Path,
+        limits: TranscriptReadLimits,
+        memo: std::sync::Arc<CanonicalPathMemo>,
+    ) -> Self {
+        let mut locator = Self::new_with_memo(home, project_cwd, Some(memo));
+        locator.read_budget = Some(std::sync::Arc::new(TranscriptReadBudget::new(limits)));
+        locator
+    }
+
+    fn canonical(&self, path: &Path) -> PathBuf {
+        canonical_with(self.canonical_memo.as_deref(), path)
     }
 
     /// Bounds discovery across every locator operation in one evidence job.
@@ -693,6 +792,7 @@ impl TranscriptLocator {
             read_budget: Some(std::sync::Arc::new(TranscriptReadBudget::new(limits))),
             metadata_parser: self.metadata_parser.clone(),
             preserve_access_time: self.preserve_access_time,
+            canonical_memo: self.canonical_memo.clone(),
         }
     }
     pub fn read_limits(&self) -> Option<TranscriptReadLimits> {
@@ -894,8 +994,11 @@ impl TranscriptLocator {
                 &session_id,
                 &self.project_cwd,
                 budget,
-                self.metadata_parser.as_deref(),
-                self.preserve_access_time,
+                MetadataMatchOptions {
+                    parser: self.metadata_parser.as_deref(),
+                    preserve_access_time: self.preserve_access_time,
+                    canonical_memo: self.canonical_memo.as_deref(),
+                },
             ),
             None if self.preserve_access_time => false,
             None => transcript_metadata_matches(class, path, &session_id, &self.project_cwd),
@@ -988,17 +1091,18 @@ impl TranscriptLocator {
     /// `/var/folders/...` is handed back as `/private/var/folders/...`, so a
     /// textual comparison rejects an agent's own transcript.
     fn path_is_in_expected_store(&self, class: &AgentClass, path: &Path) -> bool {
-        let path = canonical_or_original(path);
+        let path = self.canonical(path);
         match class {
             AgentClass::Claude => {
-                path.parent() == Some(canonical_or_original(&self.claude_project_dir()).as_path())
+                path.parent() == Some(self.canonical(&self.claude_project_dir()).as_path())
             }
-            AgentClass::Codex => {
-                path.starts_with(canonical_or_original(&self.codex_sessions_dir()))
-            }
+            AgentClass::Codex => path.starts_with(self.canonical(&self.codex_sessions_dir())),
             AgentClass::Antigravity => {
                 path.parent()
-                    == Some(canonical_or_original(&self.antigravity_conversations_dir()).as_path())
+                    == Some(
+                        self.canonical(&self.antigravity_conversations_dir())
+                            .as_path(),
+                    )
             }
             AgentClass::Other(_) => false,
         }
@@ -1310,8 +1414,11 @@ mod tests {
                             scanned_entries: 64,
                             retained_path_bytes: 65536,
                         }),
-                        None,
-                        false,
+                        MetadataMatchOptions {
+                            parser: None,
+                            preserve_access_time: false,
+                            canonical_memo: None,
+                        },
                     ),
                     1 => transcript_metadata_matches(
                         &AgentClass::Claude,
@@ -1435,6 +1542,60 @@ mod tests {
             scanned_entries: 64,
             retained_path_bytes: 64 * 1024,
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn canonical_memo_resolves_once_and_never_remembers_a_missing_path() {
+        let root = tempfile::tempdir().unwrap();
+        let first = root.path().join("first");
+        let second = root.path().join("second");
+        std::fs::create_dir(&first).unwrap();
+        std::fs::create_dir(&second).unwrap();
+        let link = root.path().join("project");
+        std::os::unix::fs::symlink(&first, &link).unwrap();
+        let memo = CanonicalPathMemo::default();
+        let resolved = memo.canonical_or_original(&link);
+        assert_eq!(resolved, std::fs::canonicalize(&first).unwrap());
+        // A remembered answer is reused without resolving again: retargeting
+        // the link is only seen by a new memo (a new owner identity).
+        std::fs::remove_file(&link).unwrap();
+        std::os::unix::fs::symlink(&second, &link).unwrap();
+        assert_eq!(memo.canonical_or_original(&link), resolved);
+        assert_eq!(
+            CanonicalPathMemo::default().canonical_or_original(&link),
+            std::fs::canonicalize(&second).unwrap()
+        );
+        let later = root.path().join("later");
+        assert_eq!(memo.canonical_or_original(&later), later);
+        assert_eq!(memo.len(), 1);
+        std::fs::create_dir(&later).unwrap();
+        assert_eq!(
+            memo.canonical_or_original(&later),
+            std::fs::canonicalize(&later).unwrap()
+        );
+        assert_eq!(memo.len(), 2);
+    }
+
+    #[test]
+    fn a_memoized_locator_verifies_the_same_transcripts() {
+        let home = tempfile::tempdir().unwrap();
+        let project = tempfile::tempdir().unwrap();
+        let session_id = "123e4567-e89b-12d3-a456-426614174000";
+        let path = write_claude_transcript(home.path(), project.path(), project.path(), session_id);
+        let memo = std::sync::Arc::new(CanonicalPathMemo::default());
+        for _ in 0..2 {
+            let locator = TranscriptLocator::new_bounded_memoized(
+                home.path(),
+                project.path(),
+                parser_limits(),
+                std::sync::Arc::clone(&memo),
+            );
+            assert!(locator
+                .transcript_from_path(&AgentClass::Claude, &path)
+                .is_some_and(|transcript| transcript.session_id == session_id));
+        }
+        assert!(!memo.is_empty());
     }
 
     #[cfg(target_os = "linux")]

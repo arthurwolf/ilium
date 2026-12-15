@@ -2,7 +2,6 @@
 //! settings schemas. Runtime acceptance retains the last valid list.
 
 use std::future::Future;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use ilium_ipc::{ServerEvent, TextTriggerSettings};
@@ -10,16 +9,10 @@ use ilium_ipc::{ServerEvent, TextTriggerSettings};
 use crate::state::ServerState;
 
 fn read_candidate(path: &Path) -> Result<Option<TextTriggerSettings>, String> {
-    const READ_LIMIT: u64 = 512 * 1024;
-    let file = ilium_platform::secure_fs::open_regular_file(path)
-        .map_err(|error| format!("could not open regular durable configuration: {error}"))?;
-    let mut contents = String::new();
-    file.take(READ_LIMIT + 1)
-        .read_to_string(&mut contents)
+    // This runs on the 2 s settings refresh: share the config reader's stamp
+    // cache (one `stat` while the file is unchanged) and its size limit.
+    let contents = crate::config::read_contents(path)
         .map_err(|error| format!("could not read durable configuration: {error}"))?;
-    if contents.len() as u64 > READ_LIMIT {
-        return Err("durable Text Trigger configuration exceeds the 512 KiB read limit".to_owned());
-    }
     let document: toml::Value = toml::from_str(&contents).map_err(|_error| {
         "could not parse durable configuration; values are omitted from this error".to_owned()
     })?;
@@ -332,7 +325,7 @@ mod durability_tests {
         let before = snapshot(&state).await;
         std::fs::write(&path, vec![b' '; 512 * 1024 + 1]).unwrap();
         let error = refresh(&state).await.unwrap_err();
-        assert!(error.contains("512 KiB"), "{error}");
+        assert!(error.contains("256 KiB"), "{error}");
         assert_eq!(snapshot(&state).await, before);
         assert_eq!(state.text_trigger_settings.read().await.revision, 1);
     }

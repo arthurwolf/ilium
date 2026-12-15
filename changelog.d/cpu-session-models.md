@@ -1,0 +1,2 @@
+### Changed
+- The model icons in the agent tree cost less CPU. A Claude pane whose recorded model has not changed is no longer fully re-verified every 3 seconds (hidden panes are re-checked every 9 seconds, displayed panes keep 3 seconds), Codex panes whose screen has not changed are no longer copied and scanned every second, and the pane-to-model map is no longer rebuilt on every tick and every frame.

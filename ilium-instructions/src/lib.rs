@@ -196,8 +196,89 @@ pub fn global_agent_instruction_paths() -> std::collections::BTreeSet<PathBuf> {
     .collect()
 }
 
+/// Metadata stamp of one input file: modification time, size, device, inode.
+/// `None` means the file does not exist or cannot be inspected.
+type FileStamp = Option<(std::time::SystemTime, u64, u64, u64)>;
+
+/// A status computed from these stamps stays valid while every stamp is equal.
+struct CachedStatus {
+    stamps: Vec<FileStamp>,
+    status: FeatureSetupStatus,
+}
+
+/// A file modified this recently can still change within one timestamp tick
+/// without altering its stamp, so a result derived from it is not remembered.
+const STAMP_SETTLE: std::time::Duration = std::time::Duration::from_secs(2);
+
+fn file_stamp(path: &Path) -> FileStamp {
+    let metadata = fs::metadata(path).ok()?;
+    #[cfg(unix)]
+    let (device, inode) = {
+        use std::os::unix::fs::MetadataExt;
+        (metadata.dev(), metadata.ino())
+    };
+    #[cfg(not(unix))]
+    let (device, inode) = (0, 0);
+    Some((metadata.modified().ok()?, metadata.len(), device, inode))
+}
+
+/// Every file `status_with_policy` can read for this target, in a fixed order.
+fn status_inputs(path: &Path, feature: AgentFeature, policy_path: Option<&Path>) -> Vec<PathBuf> {
+    let mut inputs = vec![path.to_path_buf()];
+    if let Some(policy_path) = policy_path {
+        inputs.push(policy_path.to_path_buf());
+        if let Some(parent) = policy_path.parent() {
+            inputs.extend(
+                feature
+                    .compact_guides()
+                    .iter()
+                    .map(|name| parent.join("docs").join(name)),
+            );
+        }
+    }
+    inputs
+}
+
+fn status_cache(
+) -> &'static std::sync::Mutex<std::collections::HashMap<(PathBuf, AgentFeature), CachedStatus>> {
+    static CACHE: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashMap<(PathBuf, AgentFeature), CachedStatus>>,
+    > = std::sync::OnceLock::new();
+    CACHE.get_or_init(Default::default)
+}
+
+/// Status of `path` for `feature`. The periodic repair polls this every few
+/// seconds for several instruction files; unchanged files (same stamp) are
+/// answered from memory instead of being re-read and re-parsed.
 pub fn status(path: &Path, feature: AgentFeature) -> std::io::Result<FeatureSetupStatus> {
-    status_with_policy(path, feature, global_claude_path().as_deref())
+    let policy_path = global_claude_path();
+    let inputs = status_inputs(path, feature, policy_path.as_deref());
+    let stamps: Vec<FileStamp> = inputs.iter().map(|input| file_stamp(input)).collect();
+    let key = (path.to_path_buf(), feature);
+    if let Some(cached) = status_cache()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(&key)
+    {
+        if cached.stamps == stamps {
+            return Ok(cached.status);
+        }
+    }
+    let status = status_with_policy(path, feature, policy_path.as_deref())?;
+    let now = std::time::SystemTime::now();
+    let settled = stamps.iter().flatten().all(|(modified, ..)| {
+        now.duration_since(*modified)
+            .is_ok_and(|age| age >= STAMP_SETTLE)
+    });
+    let mut cache = status_cache()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if settled {
+        cache.insert(key, CachedStatus { stamps, status });
+    } else {
+        cache.remove(&key);
+    }
+    Ok(status)
 }
 
 fn status_with_policy(
@@ -279,13 +360,24 @@ pub fn uninstall(path: &Path, feature: AgentFeature) -> std::io::Result<()> {
     mutate_target(path, |existing| remove_managed_blocks(existing, feature))
 }
 
+#[cfg(test)]
+thread_local! {
+    static READ_COUNT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 fn read_existing(path: &Path) -> std::io::Result<String> {
     let file = match ilium_platform::secure_fs::open_regular_file(path) {
         Ok(file) => file,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(String::new()),
         Err(error) => return Err(error),
     };
-    let mut bytes = Vec::new();
+    #[cfg(test)]
+    READ_COUNT.with(|count| count.set(count.get() + 1));
+    // Size the buffer from the file so one read replaces a growing-buffer loop.
+    let expected = file
+        .metadata()
+        .map_or(0, |metadata| metadata.len().min(512 * 1024) as usize);
+    let mut bytes = Vec::with_capacity(expected + 1);
     file.take(512 * 1024 + 1).read_to_end(&mut bytes)?;
     if bytes.len() > 512 * 1024 {
         return Err(invalid_data(
@@ -1191,6 +1283,56 @@ mod tests {
         assert_eq!(
             fs::metadata(&target).unwrap().permissions().mode() & 0o777,
             0o640
+        );
+    }
+
+    fn age(path: &Path) {
+        let past = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+        fs::OpenOptions::new()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(past)
+            .unwrap();
+    }
+
+    fn reads() -> usize {
+        READ_COUNT.with(|count| count.get())
+    }
+
+    #[test]
+    fn unchanged_stamp_skips_rereading_and_a_change_rereads() {
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("CLAUDE.md");
+        fs::write(&target, "# notes\n").unwrap();
+        age(&target);
+        let first = super::status(&target, AgentFeature::Chatroom).unwrap();
+        let after_first = reads();
+        assert!(after_first >= 1);
+        assert_eq!(
+            super::status(&target, AgentFeature::Chatroom).unwrap(),
+            first
+        );
+        assert_eq!(reads(), after_first, "unchanged file must not be re-read");
+        super::install_with_policy(&target, AgentFeature::Chatroom, None).unwrap();
+        age(&target);
+        let after_install = reads();
+        let changed = super::status(&target, AgentFeature::Chatroom).unwrap();
+        assert!(reads() > after_install, "changed file must be re-read");
+        assert_ne!(changed, first);
+    }
+
+    #[test]
+    fn recently_modified_file_is_not_remembered() {
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("CLAUDE.md");
+        fs::write(&target, "# notes\n").unwrap();
+        super::status(&target, AgentFeature::Chatroom).unwrap();
+        let before = reads();
+        super::status(&target, AgentFeature::Chatroom).unwrap();
+        assert!(
+            reads() > before,
+            "a file inside the settle window is re-read"
         );
     }
 }

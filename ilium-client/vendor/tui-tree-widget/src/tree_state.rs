@@ -161,6 +161,39 @@ where
         None
     }
 
+    /// Identifier paths of the items the next render of `items` into an
+    /// inner area `available_height` lines tall would draw, without mutating
+    /// any state. It applies the same flattening, separator and fitting
+    /// policy as rendering, so a caller can compose expensive labels only for
+    /// these items as long as every other item keeps its height.
+    #[must_use]
+    pub fn next_render_window(
+        &self,
+        items: &[TreeItem<'_, Identifier>],
+        available_height: usize,
+        subtree_separators: bool,
+    ) -> Vec<Vec<Identifier>> {
+        if available_height == 0 {
+            return Vec::new();
+        }
+        let visible = self.flatten(items);
+        let separators = crate::subtree_separator_indices(&visible, subtree_separators);
+        let item_heights: Vec<_> = visible
+            .iter()
+            .enumerate()
+            .map(|(index, flattened)| {
+                flattened.item.height().max(1) + usize::from(separators.contains(&index))
+            })
+            .collect();
+        let range = self.visible_range(&visible, &item_heights, available_height);
+        visible
+            .into_iter()
+            .skip(range.start)
+            .take(range.end - range.start)
+            .map(|flattened| flattened.identifier)
+            .collect()
+    }
+
     /// Shared fitting policy for rendering and fresh position queries. A
     /// separator travels with its preceding item; only the first item may
     /// be clipped when it is taller than the viewport.

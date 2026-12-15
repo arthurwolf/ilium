@@ -267,8 +267,41 @@ pub fn capture_pty_process(_process_id: u32) -> io::Result<PtyProcessIdentity> {
 
 /// Check that a captured process still owns its numeric identity. This also
 /// detects exit and reuse while an asynchronous provider read is in flight.
+///
+/// Answered by one `poll(2)` on the held pidfd, without re-reading `stat`:
+///
+/// - A pidfd becomes readable when its process has exited, zombie included
+///   (signal 0, which the procfs path below uses, still succeeds on a zombie,
+///   so that path also has to read the `stat` state).
+/// - A held pidfd does not stop the PID *number* from being recycled once the
+///   process is reaped, but it never starts referring to the new process. So
+///   "pidfd not readable" means the captured process is alive, therefore not
+///   reaped, therefore still the sole owner of its PID: the number cannot name
+///   a different process, and its birth ticks are the captured ones.
+/// - [`capture_pty_process`] is the only constructor. It opens the pidfd
+///   first, reads `stat`, then re-checks the pidfd, so the stored birth ticks
+///   always belong to the pidfd's process; a mismatch the procfs path could
+///   detect therefore cannot arise for a pidfd that is still live.
+///
+/// One deliberate difference from the procfs path: a process whose main
+/// thread exited while other threads still run shows `Z` in `stat` (old answer
+/// "not current") but its pidfd is not readable until the whole thread group
+/// exits (new answer "current"). The process is still running and still owns
+/// its PID, so the new answer is the accurate one for every caller (they ask
+/// "may I still attribute this process's files to the pane").
+///
+/// A failing `poll` falls back to the procfs proof.
 #[cfg(target_os = "linux")]
 pub fn captured_process_is_current(identity: &PtyProcessIdentity) -> io::Result<bool> {
+    match linux_pidfd_reports_exit(&identity.pidfd) {
+        Ok(exited) => Ok(!exited),
+        Err(_) => captured_process_is_current_by_procfs(identity),
+    }
+}
+
+/// The full procfs proof: signal-0 liveness, then `stat` birth and state.
+#[cfg(target_os = "linux")]
+fn captured_process_is_current_by_procfs(identity: &PtyProcessIdentity) -> io::Result<bool> {
     if !linux_pidfd_is_live(&identity.pidfd)? {
         return Ok(false);
     }
@@ -710,42 +743,31 @@ struct LinuxProcess {
     start_ticks: u64,
 }
 
+/// One `read(2)` into a stack buffer (see `proc_stat`), not `read_to_string`'s
+/// probing loop. Error kinds are unchanged: a vanished process is `NotFound`
+/// (or the `ESRCH` read error), a malformed record `InvalidData`. A command
+/// name that is not UTF-8 is no longer an error.
 #[cfg(target_os = "linux")]
 fn read_linux_process(process_id: u32) -> io::Result<LinuxProcess> {
-    let stat = std::fs::read_to_string(format!("/proc/{process_id}/stat"))?;
-    parse_linux_stat(process_id, &stat)
+    let stat = crate::proc_stat::read_stat(process_id)?;
+    Ok(linux_process_from_stat(process_id, stat))
 }
 
 #[cfg(target_os = "linux")]
-fn parse_linux_stat(process_id: u32, stat: &str) -> io::Result<LinuxProcess> {
-    // `comm` is parenthesized and may contain spaces or closing parentheses.
-    let tail = stat
-        .rsplit_once(") ")
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "malformed proc stat"))?
-        .1;
-    let fields: Vec<&str> = tail.split_whitespace().collect();
-    let field = |index: usize| {
-        fields
-            .get(index)
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "short proc stat"))
-    };
-    let parse = |index: usize| -> io::Result<u32> {
-        field(index)?
-            .parse()
-            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "invalid proc stat integer"))
-    };
-    Ok(LinuxProcess {
+fn linux_process_from_stat(process_id: u32, stat: crate::proc_stat::ProcStat) -> LinuxProcess {
+    LinuxProcess {
         process_id,
-        state: field(0)?
-            .chars()
-            .next()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "missing proc state"))?,
-        parent_id: parse(1)?,
-        session_id: parse(3)?,
-        start_ticks: field(19)?
-            .parse()
-            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "invalid proc start time"))?,
-    })
+        parent_id: stat.parent_id,
+        session_id: stat.session_id,
+        state: stat.state,
+        start_ticks: stat.start_ticks,
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+fn parse_linux_stat(process_id: u32, stat: &str) -> io::Result<LinuxProcess> {
+    let (parsed, _) = crate::proc_stat::parse_stat(stat.as_bytes())?;
+    Ok(linux_process_from_stat(process_id, parsed))
 }
 
 #[cfg(target_os = "linux")]
@@ -887,6 +909,31 @@ fn signal_linux_pidfd(pidfd: libc::c_int, signal: libc::c_int) -> io::Result<boo
             Ok(false)
         } else {
             Err(error)
+        }
+    }
+}
+
+/// Whether the pidfd's process has exited (zombie included): one
+/// non-blocking `poll(2)`. Any reported event counts as exited, so an
+/// unexpected `POLLERR`/`POLLNVAL` fails closed.
+#[cfg(target_os = "linux")]
+fn linux_pidfd_reports_exit(pidfd: &std::os::fd::OwnedFd) -> io::Result<bool> {
+    use std::os::fd::AsRawFd;
+    let mut descriptor = libc::pollfd {
+        fd: pidfd.as_raw_fd(),
+        events: libc::POLLIN,
+        revents: 0,
+    };
+    loop {
+        // SAFETY: one valid `pollfd` for the duration of the call; zero
+        // timeout, so this never blocks.
+        let ready = unsafe { libc::poll(&mut descriptor, 1, 0) };
+        if ready >= 0 {
+            return Ok(ready > 0 && descriptor.revents != 0);
+        }
+        let error = io::Error::last_os_error();
+        if error.kind() != io::ErrorKind::Interrupted {
+            return Err(error);
         }
     }
 }
@@ -1434,8 +1481,43 @@ mod tests {
         let mut identity =
             capture_pty_process(std::process::id()).expect("capture current process");
         assert!(captured_process_is_current(&identity).expect("inspect current process"));
+        // The pidfd fast path relies on capture storing the pidfd process's
+        // own birth ticks; prove that invariant against procfs.
+        assert_eq!(
+            read_linux_process(std::process::id())
+                .expect("read own stat")
+                .start_ticks,
+            identity.start_ticks
+        );
+        // A forged birth (impossible through `capture_pty_process`) is still
+        // rejected by the procfs proof the fast path falls back to.
         identity.start_ticks ^= 1;
-        assert!(!captured_process_is_current(&identity).expect("inspect different birth identity"));
+        assert!(!captured_process_is_current_by_procfs(&identity)
+            .expect("inspect different birth identity"));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn pidfd_poll_reports_an_unreaped_zombie_as_exited() {
+        let mut child = std::process::Command::new("true")
+            .spawn()
+            .expect("spawn owned child");
+        let identity = capture_pty_process(child.id());
+        // `true` may already have exited before capture; capture then refuses.
+        let Ok(identity) = identity else {
+            child.wait().expect("reap owned child");
+            return;
+        };
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while captured_process_is_current(&identity).expect("inspect child") {
+            assert!(Instant::now() < deadline, "child never exited");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        // Not reaped yet: the PID is a zombie, and both proofs agree it is no
+        // longer current.
+        assert!(!captured_process_is_current_by_procfs(&identity).expect("procfs proof"));
+        child.wait().expect("reap owned child");
+        assert!(!captured_process_is_current(&identity).expect("inspect reaped child"));
     }
 
     #[cfg(target_os = "linux")]

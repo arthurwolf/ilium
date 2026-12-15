@@ -1,0 +1,2 @@
+### Changed
+- The server reads far fewer `/proc` files while watching panes. Agent detection now reads only a parent PID for host processes outside every pane, and reads full process details only for processes inside a pane's process tree, including during the once-a-minute full refresh. The check that runs before input is delivered to an agent reads that one process's `stat` and `cmdline` directly instead of building a fresh process snapshot. The re-check of a captured process uses one `poll` on the pidfd it already holds instead of re-reading `stat`.

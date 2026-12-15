@@ -30,6 +30,9 @@ use crate::icon_settings::{IconSettings, IconTarget};
 use crate::terminal_activity::{TerminalActivityPhase, TerminalActivityTracker};
 use crate::theme;
 use crate::tree_ordering;
+use crate::tree_row_cache::{
+    with_pane_row_cache, PaneRowCache, PaneRowKey, PaneRowScalars, RowCacheFlags,
+};
 use crate::tree_row_layout::{TreeRowElement, TreeRowLayout};
 use crate::tree_transitions::{TreeRowMotion, TreeTransitions};
 
@@ -1129,7 +1132,13 @@ fn layout_tree_row(
 /// Shared immutable inputs for one recursive item-tree build. Keeping these
 /// together prevents each new presentation concern from widening every
 /// recursive helper's signature independently.
+#[derive(Clone, Copy)]
 struct TreeItemBuildContext<'a> {
+    /// `Some` builds a render skeleton: every pane row becomes a blank
+    /// placeholder of exactly its composed height and its identifier path is
+    /// recorded here, so `render` composes real labels only for the rows the
+    /// widget will draw. `None` composes every pane label.
+    pane_placeholders: Option<&'a RefCell<HashSet<Vec<NodeId>>>>,
     visibility: Option<&'a HashSet<NodeId>>,
     custom_agent_labels: Option<&'a HashMap<NodeId, (String, String)>>,
     layout: Option<&'a RowLayoutBuild<'a>>,
@@ -1173,6 +1182,134 @@ struct TreeItemBuildContext<'a> {
     frozen_panes: &'a HashSet<NodeId>,
     blocking_errors: Option<&'a crate::blocking_errors::BlockingErrorFacts>,
     pane_view: Option<crate::custom_status_live::PaneViewFacts>,
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Test-only switch that composes every pane label, so benchmarks and
+    /// equivalence tests can compare window composition with the full build
+    /// inside one binary.
+    static COMPOSE_ALL_PANE_LABELS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Test-only: compose every pane label (the pre-window-composition
+/// behaviour) on this thread while `enabled`.
+#[cfg(test)]
+pub(crate) fn set_compose_all_pane_labels(enabled: bool) {
+    COMPOSE_ALL_PANE_LABELS.with(|flag| flag.set(enabled));
+}
+
+fn compose_all_pane_labels() -> bool {
+    #[cfg(test)]
+    {
+        COMPOSE_ALL_PANE_LABELS.with(std::cell::Cell::get)
+    }
+    #[cfg(not(test))]
+    {
+        false
+    }
+}
+
+/// Builds the items for one render, composing pane labels only for the rows
+/// the widget will draw (P09). The tree is first built as a skeleton whose
+/// pane rows are blank placeholders of their exact composed height, so the
+/// widget's flattening, separators and fitting policy predict the drawn
+/// window exactly; the placeholders inside that window are then replaced by
+/// fully composed rows. Drawn pane rows reuse last frame's label through the
+/// value-keyed row cache (P07, `tree_row_cache`). Returns the placeholder paths left uncomposed, which the caller
+/// verifies the widget never drew.
+fn compose_render_items(
+    tree: &Tree,
+    state: &TreeState<NodeId>,
+    context: TreeItemBuildContext<'_>,
+    list: Rect,
+    subtree_separators: bool,
+) -> (Vec<TreeItem<'static, NodeId>>, HashSet<Vec<NodeId>>) {
+    if compose_all_pane_labels() {
+        return (build_tree_items(tree, context), HashSet::new());
+    }
+    let placeholders = RefCell::new(HashSet::new());
+    let mut items = build_tree_items(
+        tree,
+        TreeItemBuildContext {
+            pane_placeholders: Some(&placeholders),
+            ..context
+        },
+    );
+    let mut placeholders = placeholders.into_inner();
+    if placeholders.is_empty() {
+        return (items, placeholders);
+    }
+    let window = state.next_render_window(&items, usize::from(list.height), subtree_separators);
+    with_pane_row_cache(|mut row_cache| {
+        if let Some(cache) = row_cache.as_deref_mut() {
+            cache.begin_frame(context.icons, row_cache_flags(&context));
+        }
+        for path in window {
+            if !placeholders.remove(&path) {
+                continue;
+            }
+            let Some(node) = path.last().and_then(|id| tree.get(*id)) else {
+                continue;
+            };
+            if let Some(slot) = item_at_path_mut(&mut items, &path) {
+                *slot = build_item_with(tree, node, &context, &path, row_cache.as_deref_mut());
+            }
+        }
+        if let Some(cache) = row_cache {
+            cache.end_frame();
+        }
+    });
+    (items, placeholders)
+}
+
+/// The frame-wide settings every cached pane label depends on.
+fn row_cache_flags(context: &TreeItemBuildContext<'_>) -> RowCacheFlags {
+    RowCacheFlags {
+        agent_identifiers: *context.agent_identifiers,
+        use_stable_glyphs: context.use_stable_glyphs,
+        agent_monitoring_mode: context.agent_monitoring_mode,
+        attention_progress_reports: context.attention_progress_reports,
+        attention_running_indicator: context.attention_running_indicator,
+        show_inferred_title_icons: context.show_inferred_title_icons,
+        custom_second_icon: context.agent_monitoring_mode
+            == crate::agent_monitoring::AgentMonitoringMode::Custom
+            && context.blocking_errors.is_some_and(|errors| {
+                errors.custom_display == crate::config::BlockingErrorDisplay::SecondIcon
+            }),
+    }
+}
+
+/// The item at a full widget identifier path.
+fn item_at_path_mut<'items>(
+    items: &'items mut [TreeItem<'static, NodeId>],
+    path: &[NodeId],
+) -> Option<&'items mut TreeItem<'static, NodeId>> {
+    let (first, rest) = path.split_first()?;
+    let mut item = items.iter_mut().find(|item| item.identifier() == first)?;
+    for id in rest {
+        let index = item
+            .children()
+            .iter()
+            .position(|child| child.identifier() == id)?;
+        item = item.child_mut(index)?;
+    }
+    Some(item)
+}
+
+/// Whether a pane row carries the second, worktree-branch line. Shared by the
+/// composed row and its skeleton placeholder so both have the same height.
+fn shows_worktree_branch_line(
+    tree: &Tree,
+    node_id: NodeId,
+    has_workspace: bool,
+    context: &TreeItemBuildContext<'_>,
+) -> bool {
+    has_workspace
+        && context.show_worktree_branch_line
+        && tree
+            .worktree_container_for_node(node_id)
+            .is_none_or(|parent| is_compact_worktree(tree, parent))
 }
 
 /// Builds the full recursive `TreeItem` tree from the root group's
@@ -1378,6 +1515,18 @@ fn build_item(
     context: &TreeItemBuildContext<'_>,
     identifier_path: &[NodeId],
 ) -> TreeItem<'static, NodeId> {
+    build_item_with(tree, node, context, identifier_path, None)
+}
+
+/// [`build_item`] that reuses and refreshes `row_cache` for a pane row's
+/// label (P07). Only the live render's drawn window passes a cache.
+fn build_item_with(
+    tree: &Tree,
+    node: &Node,
+    context: &TreeItemBuildContext<'_>,
+    identifier_path: &[NodeId],
+    row_cache: Option<&mut PaneRowCache>,
+) -> TreeItem<'static, NodeId> {
     let flash_on = should_flash(node.id, context.recently_created, context.elapsed_ms);
     match &node.kind {
         NodeKind::Container(container) => {
@@ -1440,7 +1589,13 @@ fn build_item(
                                     if let Some(pane) = tree.get(*pane_id) {
                                         let position = resources.rows.positions.get(&id).copied();
                                         let prefix = display.participant_prefix(position);
-                                        *child = build_item(tree, pane, context, identifier_path)
+                                        // Participant rows carry synthetic identifiers
+                                        // and a prefix, so they are always composed.
+                                        let composed = TreeItemBuildContext {
+                                            pane_placeholders: None,
+                                            ..*context
+                                        };
+                                        *child = build_item(tree, pane, &composed, identifier_path)
                                             .with_identifier(id)
                                             .with_prefix(prefix);
                                     }
@@ -1549,187 +1704,27 @@ fn build_item(
             workspace,
             ..
         } => {
-            let editor_filename = context
-                .panes
-                .get(&node.id)
-                .and_then(|runtime| match runtime {
-                    crate::app::PaneRuntime::Editor(editor) => editor.path.as_deref(),
-                    _ => None,
-                })
-                .and_then(|path| path.file_name())
-                .map(|name| name.to_string_lossy().into_owned());
-            let display_name = if prompt_queue.is_empty() {
-                display_title(node, context.panel_width).to_string()
-            } else {
-                format!(
-                    "{} [Queue: {}]",
-                    display_title(node, context.panel_width),
-                    prompt_queue.len()
-                )
-            };
-            let display_name = if let Some((icon, name)) = context
-                .custom_agent_labels
-                .and_then(|labels| labels.get(&node.id))
-            {
-                if name.is_empty() {
-                    format!("{icon} {display_name}")
-                } else {
-                    format!("{icon} {name} · {display_name}")
-                }
-            } else {
-                display_name
-            };
-            let display_name = if context
-                .resources
-                .is_some_and(|resources| resources.waiting(node.id))
-            {
-                format!(
-                    "{} {} {display_name}",
-                    context
-                        .icons
-                        .glyph_for_display(IconTarget::ResourceQueued, context.use_stable_glyphs),
-                    if context
-                        .resources
-                        .is_some_and(|resources| resources.waits.contains_key(&node.id))
-                    {
-                        "parked"
+            if let Some(placeholders) = context.pane_placeholders {
+                placeholders.borrow_mut().insert(identifier_path.to_vec());
+                let lines =
+                    if shows_worktree_branch_line(tree, node.id, workspace.is_some(), context) {
+                        2
                     } else {
-                        "queued"
-                    }
-                )
-            } else {
-                display_name
-            };
-            // A pending scheduled input's countdown is a number, so it belongs
-            // in the text; the long-term slot carries its marker only when no
-            // goal or task claims that slot.
-            let display_name = match scheduled_input.as_ref() {
-                Some(scheduled_input) => format!(
-                    "{} {display_name}",
-                    human_readable_countdown(
-                        scheduled_input
-                            .execute_at_unix_millis
-                            .saturating_sub(context.current_unix_millis)
-                    )
-                ),
-                None => display_name,
-            };
-            let display_name = title_with_bookmark(
-                title_with_optional_icon(
-                    &display_name,
-                    node.inferred_icon.as_deref(),
-                    context.show_inferred_title_icons,
-                ),
-                node.is_bookmarked,
-                context.icons,
-            );
-            let is_frozen = context.frozen_panes.contains(&node.id);
-            let display_name = title_with_frozen_agent(display_name, is_frozen, context.icons);
-            // Custom rules read the same derived facts as the hover tooltip
-            // and the rules inspector (`custom_status_live`).
-            let pane_cost = context.cost.and_then(|cost| cost.details.get(&node.id));
-            let client_facts = crate::custom_status_live::client_pane_facts(
-                crate::custom_status_live::ClientPaneFactSources {
-                    node,
-                    status,
-                    frozen: is_frozen,
-                    session_cost_usd: pane_cost.map(|cost| cost.usd),
-                    context_fill: pane_cost.and_then(|cost| cost.context_fill),
-                    focused_pane_id: context.focused_pane_id,
-                    detection_evidence: context
-                        .detection_evidence
-                        .and_then(|evidence| evidence.get(&node.id)),
-                    current_unix_millis: context.current_unix_millis,
-                    blocking_error: context
-                        .blocking_errors
-                        .map(|errors| errors.pane_has_error(node.id)),
-                    session_error: context.blocking_errors.map(|errors| errors.session),
-                    view: context.pane_view,
-                },
-            );
-            let label = pane_label_with_icons(
-                status,
-                &display_name,
-                PaneLabelContext {
-                    elapsed_ms: context.elapsed_ms,
-                    is_title_loading: context.titles_loading.contains(&node.id),
-                    terminal_activity_phase: context
-                        .terminal_activity
-                        .phase(node.id, context.terminal_activity_elapsed_ms),
-                    agent_identifiers: context.agent_identifiers,
-                    agent_model: context.agent_models.get(&node.id).map(String::as_str),
-                    icons: context.icons,
-                    editor_filename: editor_filename.as_deref(),
-                    progress: progress_monitors,
-                    has_scheduled_input: scheduled_input.is_some(),
-                    use_stable_glyphs: context.use_stable_glyphs,
-                    agent_monitoring_mode: context.agent_monitoring_mode,
-                    attention_progress_reports: context.attention_progress_reports,
-                    custom_status_rules: context.custom_status_rules,
-                    supplementary: client_facts.supplementary,
-                    screen_observations: context.screen_observations,
-                    screen_pane_id: Some(context.screen_pane_id.unwrap_or(node.id)),
-                    icon_motion: context.icon_motion,
-                    activity_stale: client_facts.activity_stale,
-                    attention_running_indicator: context.attention_running_indicator,
-                },
-            );
-            let label = if context.agent_monitoring_mode
-                != crate::agent_monitoring::AgentMonitoringMode::Custom
-                && context.detection_evidence.is_some_and(|evidence| {
-                    crate::status_icons::detection_freshness_warning(
-                        status,
-                        evidence.get(&node.id),
-                        context.current_unix_millis,
-                    )
-                    .is_some()
-                }) {
-                // Rebuild the slots rather than overwriting cells: Attention can
-                // omit the live slot, so its title must move to make room.
-                let identity = label.spans[0].clone();
-                let objective = label.spans[1].clone();
-                let now = Span::styled("⚠", Style::new().fg(Color::Yellow));
-                let text = label.spans[3].clone();
-                if context.agent_monitoring_mode
-                    == crate::agent_monitoring::AgentMonitoringMode::Attention
-                {
-                    attention_row_label(identity, objective, now, text)
-                } else {
-                    status_row_label(identity, objective, now, text)
-                }
-            } else {
-                label
-            };
-            // Custom mode + Second icon reserves the error cell on every pane
-            // row (see `CUSTOM_SECOND_ICON_SLOT_WIDTH`); the glyph itself is
-            // painted afterwards by `PaintedTreeRows::paint_second_error_icons`
-            // so the rule-chosen icon in this span is never replaced.
-            let label = if context.agent_monitoring_mode
-                == crate::agent_monitoring::AgentMonitoringMode::Custom
-                && context.blocking_errors.is_some_and(|errors| {
-                    errors.custom_display == crate::config::BlockingErrorDisplay::SecondIcon
-                }) {
-                let mut label = label;
-                if let Some(custom) = label.spans.get_mut(2) {
-                    *custom = fixed_width_icon_span(custom.clone(), CUSTOM_SECOND_ICON_SLOT_WIDTH);
-                }
-                label
-            } else {
-                label
-            };
-            let mut label = apply_unread_title_bold(
-                label,
-                should_apply_unread_title_bold(
-                    status,
-                    node.has_activity_since_focus(),
-                    context.focused_pane_id == Some(node.id),
-                ),
-            );
-            if is_frozen {
-                if let Some(title) = label.spans.get_mut(3) {
-                    title.style = title.style.fg(Color::DarkGray);
-                }
+                        1
+                    };
+                return TreeItem::new_leaf(node.id, Text::from(vec![Line::default(); lines]));
             }
+            let label = pane_row_label(
+                node,
+                PaneRowParts {
+                    status,
+                    scheduled_input: scheduled_input.as_ref(),
+                    prompt_queue_len: prompt_queue.len(),
+                    progress: progress_monitors,
+                },
+                context,
+                row_cache,
+            );
             let default_offset = label.spans.iter().take(3).map(Span::width).sum();
             let label = layout_tree_row(
                 label,
@@ -1751,12 +1746,10 @@ fn build_item(
                 .unwrap_or(default_offset);
             let title =
                 apply_sidebar_density(apply_recent_pulse(label, flash_on), context.sidebar_density);
-            let text = if let Some(workspace) = workspace.as_ref().filter(|_| {
-                context.show_worktree_branch_line
-                    && tree
-                        .worktree_container_for_node(node.id)
-                        .is_none_or(|parent| is_compact_worktree(tree, parent))
-            }) {
+            let text = if let Some(workspace) = workspace
+                .as_ref()
+                .filter(|_| shows_worktree_branch_line(tree, node.id, true, context))
+            {
                 let live_status = context.workspace_git_statuses.get(&node.id);
                 let has_attention =
                     live_status.is_some_and(|status| status.missing || status.conflicted > 0);
@@ -1825,6 +1818,259 @@ fn build_item(
                 children,
             )
             .expect("folder node ids are unique")
+        }
+    }
+}
+
+/// The pane fields a row label reads, borrowed from `NodeKind::Pane`.
+#[derive(Clone, Copy)]
+struct PaneRowParts<'a> {
+    status: &'a PaneStatus,
+    scheduled_input: Option<&'a ilium_core::ScheduledPaneInput>,
+    prompt_queue_len: usize,
+    progress: &'a [PaneProgress],
+}
+
+/// A pane row's four-span label (identity, long-term slot, right-now slot,
+/// title) before row layout, density and the creation flash. With a
+/// `row_cache`, the previous frame's label is reused when every input of its
+/// identity, long-term slot and title is unchanged, and only the right-now
+/// slot is recomputed (P07).
+fn pane_row_label(
+    node: &Node,
+    parts: PaneRowParts<'_>,
+    context: &TreeItemBuildContext<'_>,
+    row_cache: Option<&mut PaneRowCache>,
+) -> Line<'static> {
+    let PaneRowParts {
+        status,
+        scheduled_input,
+        prompt_queue_len,
+        progress,
+    } = parts;
+    let editor_filename = context
+        .panes
+        .get(&node.id)
+        .and_then(|runtime| match runtime {
+            crate::app::PaneRuntime::Editor(editor) => editor.path.as_deref(),
+            _ => None,
+        })
+        .and_then(|path| path.file_name())
+        .map(|name| name.to_string_lossy());
+    let title = display_title(node, context.panel_width);
+    let custom_label = context
+        .custom_agent_labels
+        .and_then(|labels| labels.get(&node.id));
+    let resource_wait = context
+        .resources
+        .filter(|resources| resources.waiting(node.id))
+        .map(|resources| resources.waits.contains_key(&node.id));
+    let is_frozen = context.frozen_panes.contains(&node.id);
+    // Custom rules read the same derived facts as the hover tooltip
+    // and the rules inspector (`custom_status_live`).
+    let pane_cost = context.cost.and_then(|cost| cost.details.get(&node.id));
+    let client_facts = crate::custom_status_live::client_pane_facts(
+        crate::custom_status_live::ClientPaneFactSources {
+            node,
+            status,
+            frozen: is_frozen,
+            session_cost_usd: pane_cost.map(|cost| cost.usd),
+            context_fill: pane_cost.and_then(|cost| cost.context_fill),
+            focused_pane_id: context.focused_pane_id,
+            detection_evidence: context
+                .detection_evidence
+                .and_then(|evidence| evidence.get(&node.id)),
+            current_unix_millis: context.current_unix_millis,
+            blocking_error: context
+                .blocking_errors
+                .map(|errors| errors.pane_has_error(node.id)),
+            session_error: context.blocking_errors.map(|errors| errors.session),
+            view: context.pane_view,
+        },
+    );
+    let label_context = PaneLabelContext {
+        elapsed_ms: context.elapsed_ms,
+        is_title_loading: context.titles_loading.contains(&node.id),
+        terminal_activity_phase: context
+            .terminal_activity
+            .phase(node.id, context.terminal_activity_elapsed_ms),
+        agent_identifiers: context.agent_identifiers,
+        agent_model: context.agent_models.get(&node.id).map(String::as_str),
+        icons: context.icons,
+        editor_filename: editor_filename.as_deref(),
+        progress,
+        has_scheduled_input: scheduled_input.is_some(),
+        use_stable_glyphs: context.use_stable_glyphs,
+        agent_monitoring_mode: context.agent_monitoring_mode,
+        attention_progress_reports: context.attention_progress_reports,
+        custom_status_rules: context.custom_status_rules,
+        supplementary: client_facts.supplementary,
+        screen_observations: context.screen_observations,
+        screen_pane_id: Some(context.screen_pane_id.unwrap_or(node.id)),
+        icon_motion: context.icon_motion,
+        activity_stale: client_facts.activity_stale,
+        attention_running_indicator: context.attention_running_indicator,
+    };
+    let freshness_warning = context.agent_monitoring_mode
+        != crate::agent_monitoring::AgentMonitoringMode::Custom
+        && context.detection_evidence.is_some_and(|evidence| {
+            crate::status_icons::detection_freshness_warning(
+                status,
+                evidence.get(&node.id),
+                context.current_unix_millis,
+            )
+            .is_some()
+        });
+    // Custom mode + Second icon reserves the error cell on every pane
+    // row (see `CUSTOM_SECOND_ICON_SLOT_WIDTH`); the glyph itself is
+    // painted afterwards by `PaintedTreeRows::paint_second_error_icons`
+    // so the rule-chosen icon in this span is never replaced.
+    let custom_second_icon = context.agent_monitoring_mode
+        == crate::agent_monitoring::AgentMonitoringMode::Custom
+        && context.blocking_errors.is_some_and(|errors| {
+            errors.custom_display == crate::config::BlockingErrorDisplay::SecondIcon
+        });
+    let compose = || -> Line<'static> {
+        let display_name = if prompt_queue_len == 0 {
+            title.to_string()
+        } else {
+            format!("{title} [Queue: {prompt_queue_len}]")
+        };
+        let display_name = if let Some((icon, name)) = custom_label {
+            if name.is_empty() {
+                format!("{icon} {display_name}")
+            } else {
+                format!("{icon} {name} · {display_name}")
+            }
+        } else {
+            display_name
+        };
+        let display_name = if let Some(parked) = resource_wait {
+            format!(
+                "{} {} {display_name}",
+                context
+                    .icons
+                    .glyph_for_display(IconTarget::ResourceQueued, context.use_stable_glyphs),
+                if parked { "parked" } else { "queued" }
+            )
+        } else {
+            display_name
+        };
+        // A pending scheduled input's countdown is a number, so it belongs
+        // in the text; the long-term slot carries its marker only when no
+        // goal or task claims that slot.
+        let display_name = match scheduled_input {
+            Some(scheduled_input) => format!(
+                "{} {display_name}",
+                human_readable_countdown(
+                    scheduled_input
+                        .execute_at_unix_millis
+                        .saturating_sub(context.current_unix_millis)
+                )
+            ),
+            None => display_name,
+        };
+        let display_name = title_with_bookmark(
+            title_with_optional_icon(
+                &display_name,
+                node.inferred_icon.as_deref(),
+                context.show_inferred_title_icons,
+            ),
+            node.is_bookmarked,
+            context.icons,
+        );
+        let display_name = title_with_frozen_agent(display_name, is_frozen, context.icons);
+        let label = pane_label_with_icons(status, &display_name, label_context);
+        let label = if freshness_warning {
+            // Rebuild the slots rather than overwriting cells: Attention can
+            // omit the live slot, so its title must move to make room.
+            let identity = label.spans[0].clone();
+            let objective = label.spans[1].clone();
+            let now = Span::styled("⚠", Style::new().fg(Color::Yellow));
+            let text = label.spans[3].clone();
+            if context.agent_monitoring_mode
+                == crate::agent_monitoring::AgentMonitoringMode::Attention
+            {
+                attention_row_label(identity, objective, now, text)
+            } else {
+                status_row_label(identity, objective, now, text)
+            }
+        } else {
+            label
+        };
+        let label = if custom_second_icon {
+            let mut label = label;
+            if let Some(custom) = label.spans.get_mut(2) {
+                *custom = fixed_width_icon_span(custom.clone(), CUSTOM_SECOND_ICON_SLOT_WIDTH);
+            }
+            label
+        } else {
+            label
+        };
+        let mut label = apply_unread_title_bold(
+            label,
+            should_apply_unread_title_bold(
+                status,
+                node.has_activity_since_focus(),
+                context.focused_pane_id == Some(node.id),
+            ),
+        );
+        if is_frozen {
+            if let Some(title) = label.spans.get_mut(3) {
+                title.style = title.style.fg(Color::DarkGray);
+            }
+        }
+        label
+    };
+    let Some(cache) = row_cache else {
+        return compose();
+    };
+    let activity = pane_activity_slot(
+        status,
+        &label_context,
+        freshness_warning,
+        custom_second_icon,
+    );
+    let key = PaneRowKey {
+        scalars: PaneRowScalars {
+            is_bookmarked: node.is_bookmarked,
+            has_activity_since_focus: node.has_activity_since_focus(),
+            is_focused: context.focused_pane_id == Some(node.id),
+            prompt_queue_len,
+            countdown_seconds: scheduled_input.map(|scheduled_input| {
+                scheduled_input
+                    .execute_at_unix_millis
+                    .saturating_sub(context.current_unix_millis)
+                    .saturating_add(999)
+                    / 1000
+            }),
+            resource_wait,
+            frozen: is_frozen,
+            title_loading_frame: label_context.is_title_loading.then_some(
+                (context.elapsed_ms / SPINNER_FRAME_MS) as usize % AUTO_NAMING_FRAMES.len(),
+            ),
+            terminal_phase: label_context.terminal_activity_phase,
+            done_pulse_on: matches!(
+                status,
+                PaneStatus::Agent(agent) if agent.activity() == AgentActivity::Done
+            )
+            .then_some((context.elapsed_ms / DONE_PULSE_MS).is_multiple_of(2)),
+            freshness_warning,
+        },
+        title,
+        inferred_icon: node.inferred_icon.as_deref(),
+        status,
+        progress,
+        editor_filename: editor_filename.as_deref(),
+        custom_label: custom_label.map(|(icon, name)| (icon.as_str(), name.as_str())),
+        agent_model: label_context.agent_model,
+    };
+    match cache.lookup(node.id, &key, activity) {
+        Ok(label) => label,
+        Err(activity) => {
+            let label = compose();
+            cache.store(node.id, &key, &label, &activity);
+            label
         }
     }
 }
@@ -2180,6 +2426,7 @@ fn should_apply_unread_title_bold(
 }
 
 /// Presentation-only inputs shared by every pane-label variant.
+#[derive(Clone, Copy)]
 struct PaneLabelContext<'a> {
     elapsed_ms: u128,
     is_title_loading: bool,
@@ -2227,23 +2474,13 @@ fn pane_label_with_icons(
     let PaneLabelContext {
         elapsed_ms,
         is_title_loading,
-        terminal_activity_phase,
         agent_identifiers,
         agent_model,
         icons,
         editor_filename,
-        progress,
-        has_scheduled_input,
-        use_stable_glyphs,
         agent_monitoring_mode,
-        attention_progress_reports,
-        custom_status_rules,
-        screen_observations,
-        screen_pane_id,
-        icon_motion,
-        activity_stale,
-        supplementary,
         attention_running_indicator,
+        ..
     } = context;
 
     // While inference is pending the row says so explicitly, followed by the
@@ -2267,15 +2504,7 @@ fn pane_label_with_icons(
             _ => current_title,
         }
     };
-    let signals = crate::agent_monitoring::displayed_pane_signals(
-        agent_monitoring_mode,
-        attention_progress_reports,
-        attention_running_indicator,
-        status,
-        progress,
-        has_scheduled_input,
-        terminal_activity_phase.map(shell_output_phase),
-    );
+    let slots = pane_slot_spans(status, &context);
     let (identity, text) = match status {
         PaneStatus::PlainShell => (
             Span::styled(
@@ -2371,29 +2600,7 @@ fn pane_label_with_icons(
             Span::styled(name.to_string(), Style::new().fg(Color::Cyan)),
         ),
     };
-    let is_quiet_running = agent_monitoring_mode
-        == crate::agent_monitoring::AgentMonitoringMode::Attention
-        && crate::agent_monitoring::is_running_quietly(
-            status,
-            crate::agent_monitoring::attention_status_target(
-                status,
-                crate::agent_monitoring::attention_progress_for_policy(
-                    ilium_core::representative_progress(progress),
-                    attention_progress_reports,
-                ),
-            ),
-        );
-    let now = if is_quiet_running && signals.now == NowSignal::Working {
-        attention_running_span(
-            attention_running_indicator,
-            icons,
-            elapsed_ms,
-            use_stable_glyphs,
-        )
-    } else {
-        crate::status_icons::now_span(signals.now, icons, elapsed_ms, use_stable_glyphs)
-    };
-    let text = if is_quiet_running
+    let text = if slots.quiet_running
         && attention_running_indicator
             == crate::agent_monitoring::AttentionRunningIndicator::TitleAccent
     {
@@ -2402,11 +2609,51 @@ fn pane_label_with_icons(
     } else {
         text
     };
-    let objective =
-        crate::status_icons::objective_span(signals.objective, icons, use_stable_glyphs);
     // Custom mode: every pane kind gets exactly one status slot, so editor and
     // board titles stay aligned with agent titles, and rules may target them
-    // (`PaneKind(Editor)`, `EditorDirty`, `PaneKind(Board)`).
+    // (`PaneKind(Editor)`, `EditorDirty`, `PaneKind(Board)`). Its long-term
+    // slot is always blank.
+    if matches!(
+        agent_monitoring_mode,
+        crate::agent_monitoring::AgentMonitoringMode::Custom
+            | crate::agent_monitoring::AgentMonitoringMode::Attention
+    ) {
+        attention_row_label(identity, slots.objective, slots.activity, text)
+    } else {
+        status_row_label(identity, slots.objective, slots.activity, text)
+    }
+}
+
+/// A pane row's two state slots before column padding, plus whether an
+/// Attention-mode agent is running quietly (which also accents its title).
+struct PaneSlotSpans {
+    objective: Span<'static>,
+    activity: Span<'static>,
+    quiet_running: bool,
+}
+
+/// The long-term and right-now slot contents of a pane row. Shared by the
+/// full label and by the per-frame right-now slot that the row cache patches
+/// into a cached label, so both always agree.
+fn pane_slot_spans(status: &PaneStatus, context: &PaneLabelContext<'_>) -> PaneSlotSpans {
+    let PaneLabelContext {
+        elapsed_ms,
+        terminal_activity_phase,
+        icons,
+        progress,
+        has_scheduled_input,
+        use_stable_glyphs,
+        agent_monitoring_mode,
+        attention_progress_reports,
+        custom_status_rules,
+        screen_observations,
+        screen_pane_id,
+        icon_motion,
+        activity_stale,
+        supplementary,
+        attention_running_indicator,
+        ..
+    } = *context;
     if agent_monitoring_mode == crate::agent_monitoring::AgentMonitoringMode::Custom {
         let custom = custom_status_rules.map_or_else(
             || Span::raw(""),
@@ -2434,11 +2681,82 @@ fn pane_label_with_icons(
                 )
             },
         );
-        attention_row_label(identity, Span::raw(""), custom, text)
-    } else if agent_monitoring_mode == crate::agent_monitoring::AgentMonitoringMode::Attention {
-        attention_row_label(identity, objective, now, text)
+        return PaneSlotSpans {
+            objective: Span::raw(""),
+            activity: custom,
+            quiet_running: false,
+        };
+    }
+    let signals = crate::agent_monitoring::displayed_pane_signals(
+        agent_monitoring_mode,
+        attention_progress_reports,
+        attention_running_indicator,
+        status,
+        progress,
+        has_scheduled_input,
+        terminal_activity_phase.map(shell_output_phase),
+    );
+    let quiet_running = agent_monitoring_mode
+        == crate::agent_monitoring::AgentMonitoringMode::Attention
+        && crate::agent_monitoring::is_running_quietly(
+            status,
+            crate::agent_monitoring::attention_status_target(
+                status,
+                crate::agent_monitoring::attention_progress_for_policy(
+                    ilium_core::representative_progress(progress),
+                    attention_progress_reports,
+                ),
+            ),
+        );
+    let activity = if quiet_running && signals.now == NowSignal::Working {
+        attention_running_span(
+            attention_running_indicator,
+            icons,
+            elapsed_ms,
+            use_stable_glyphs,
+        )
     } else {
-        status_row_label(identity, objective, now, text)
+        crate::status_icons::now_span(signals.now, icons, elapsed_ms, use_stable_glyphs)
+    };
+    PaneSlotSpans {
+        objective: crate::status_icons::objective_span(signals.objective, icons, use_stable_glyphs),
+        activity,
+        quiet_running,
+    }
+}
+
+/// The fully padded right-now slot (span 2) of a pane row, exactly as
+/// `build_item` composes it: the slot content, the stale-detection warning
+/// that replaces it, and the custom-mode second-icon widening.
+fn pane_activity_slot(
+    status: &PaneStatus,
+    context: &PaneLabelContext<'_>,
+    freshness_warning: bool,
+    custom_second_icon: bool,
+) -> Span<'static> {
+    let slots = pane_slot_spans(status, context);
+    let activity = if freshness_warning {
+        Span::styled("⚠", Style::new().fg(Color::Yellow))
+    } else {
+        slots.activity
+    };
+    let padded = if matches!(
+        context.agent_monitoring_mode,
+        crate::agent_monitoring::AgentMonitoringMode::Custom
+            | crate::agent_monitoring::AgentMonitoringMode::Attention
+    ) {
+        let width = attention_now_column_width(
+            !slots.objective.content.is_empty(),
+            !activity.content.is_empty(),
+        );
+        fixed_width_icon_span(activity, width)
+    } else {
+        fixed_width_icon_span(activity, crate::status_icons::NOW_COLUMN_WIDTH)
+    };
+    if custom_second_icon {
+        fixed_width_icon_span(padded, CUSTOM_SECOND_ICON_SLOT_WIDTH)
+    } else {
+        padded
     }
 }
 
@@ -2599,20 +2917,23 @@ fn attention_row_label(
                 0
             },
         ),
-        fixed_width_icon_span(
-            now,
-            if has_now || !has_objective {
-                if has_objective {
-                    crate::status_icons::NOW_COLUMN_WIDTH
-                } else {
-                    crate::status_icons::OBJECTIVE_COLUMN_WIDTH
-                }
-            } else {
-                0
-            },
-        ),
+        fixed_width_icon_span(now, attention_now_column_width(has_objective, has_now)),
         text,
     ])
+}
+
+/// Width of the Attention-mode right-now column, which absorbs the
+/// long-term column when that one is empty.
+fn attention_now_column_width(has_objective: bool, has_now: bool) -> usize {
+    if has_now || !has_objective {
+        if has_objective {
+            crate::status_icons::NOW_COLUMN_WIDTH
+        } else {
+            crate::status_icons::OBJECTIVE_COLUMN_WIDTH
+        }
+    } else {
+        0
+    }
 }
 
 /// A workspace pane's second line starts under its title, not under the
@@ -3282,6 +3603,7 @@ impl TreeItemCache {
             self.items = build_tree_items(
                 tree,
                 TreeItemBuildContext {
+                    pane_placeholders: None,
                     visibility,
                     custom_agent_labels: None,
                     layout: None,
@@ -3394,48 +3716,57 @@ pub(crate) fn render(
         slots: RefCell::new(HashMap::new()),
         reserved,
     };
-    let items = build_tree_items(
+    // Owned so the build context does not borrow `state`, which the widget
+    // mutates while the context is still needed for the fallback below.
+    let opened_paths = state.opened().clone();
+    let base_context = TreeItemBuildContext {
+        pane_placeholders: None,
+        visibility: options.visibility,
+        custom_agent_labels: options.custom_agent_labels,
+        layout: Some(&layout),
+        elapsed_ms: options.elapsed_ms,
+        terminal_activity_elapsed_ms: options.terminal_activity_elapsed_ms,
+        current_unix_millis: options.current_unix_millis,
+        detection_evidence: options.detection_evidence,
+        titles_loading: options.titles_loading,
+        recently_created: options.recently_created,
+        terminal_activity: options.terminal_activity,
+        focused_pane_id: options.focused_pane_id,
+        agent_identifiers: options.agent_identifiers,
+        agent_models: options.agent_models,
+        icons: options.icons,
+        workspace_git_statuses: options.workspace_git_statuses,
+        show_worktree_branch_line: options.show_worktree_branch_line,
+        tree_order: options.tree_order,
+        cost_ranks: &cost_ranks,
+        cost: options.cost,
+        sidebar_density: options.sidebar_density,
+        use_stable_glyphs: options.use_stable_glyphs,
+        agent_monitoring_mode: options.agent_monitoring_mode,
+        attention_progress_reports: options.attention_progress_reports,
+        custom_status_rules: options.custom_status_rules,
+        screen_observations: options.screen_observations,
+        screen_pane_id: options.screen_pane_id,
+        icon_motion: options.icon_motion,
+        attention_running_indicator: options.attention_running_indicator,
+        show_inferred_title_icons: options.show_inferred_title_icons,
+        panel_width: list_area(area).width.saturating_add(2),
+        opened_paths: &opened_paths,
+        sidebar_files: options.sidebar_files,
+        chatroom_projects: options.chatroom_projects,
+        resources: options.resources,
+        panes: options.panes,
+        frozen_panes: options.frozen_panes,
+        blocking_errors: options.blocking_errors,
+        pane_view: options.pane_view,
+    };
+    let list = list_area(area);
+    let (mut items, uncomposed) = compose_render_items(
         tree,
-        TreeItemBuildContext {
-            visibility: options.visibility,
-            custom_agent_labels: options.custom_agent_labels,
-            layout: Some(&layout),
-            elapsed_ms: options.elapsed_ms,
-            terminal_activity_elapsed_ms: options.terminal_activity_elapsed_ms,
-            current_unix_millis: options.current_unix_millis,
-            detection_evidence: options.detection_evidence,
-            titles_loading: options.titles_loading,
-            recently_created: options.recently_created,
-            terminal_activity: options.terminal_activity,
-            focused_pane_id: options.focused_pane_id,
-            agent_identifiers: options.agent_identifiers,
-            agent_models: options.agent_models,
-            icons: options.icons,
-            workspace_git_statuses: options.workspace_git_statuses,
-            show_worktree_branch_line: options.show_worktree_branch_line,
-            tree_order: options.tree_order,
-            cost_ranks: &cost_ranks,
-            cost: options.cost,
-            sidebar_density: options.sidebar_density,
-            use_stable_glyphs: options.use_stable_glyphs,
-            agent_monitoring_mode: options.agent_monitoring_mode,
-            attention_progress_reports: options.attention_progress_reports,
-            custom_status_rules: options.custom_status_rules,
-            screen_observations: options.screen_observations,
-            screen_pane_id: options.screen_pane_id,
-            icon_motion: options.icon_motion,
-            attention_running_indicator: options.attention_running_indicator,
-            show_inferred_title_icons: options.show_inferred_title_icons,
-            panel_width: list_area(area).width.saturating_add(2),
-            opened_paths: state.opened(),
-            sidebar_files: options.sidebar_files,
-            chatroom_projects: options.chatroom_projects,
-            resources: options.resources,
-            panes: options.panes,
-            frozen_panes: options.frozen_panes,
-            blocking_errors: options.blocking_errors,
-            pane_view: options.pane_view,
-        },
+        state,
+        base_context,
+        list,
+        options.show_project_separators,
     );
     let mut title = sidebar_title(
         options.project_name,
@@ -3453,7 +3784,6 @@ pub(crate) fn render(
         title.push_str(&suffix);
     }
     let block = theme::block(options.focused).title(theme::chrome_title(&title));
-    let list = list_area(area);
     frame.render_widget(block, area);
 
     // Top-level items are siblings under the (unrendered) root group, and
@@ -3465,6 +3795,23 @@ pub(crate) fn render(
         .subtree_separators(options.show_project_separators)
         .subtree_separator_style(theme::border_style(false));
     frame.render_stateful_widget(widget, list, state);
+    if state
+        .rendered_rows()
+        .any(|(path, _, _)| uncomposed.contains(path))
+    {
+        // Placeholders keep their composed heights, so the predicted window
+        // is the drawn window. Should that invariant ever break, draw the
+        // fully composed tree rather than show a blank row.
+        debug_assert!(false, "tree render drew an uncomposed placeholder row");
+        items = build_tree_items(tree, base_context);
+        frame.render_widget(Clear, list);
+        let widget = TreeWidget::new(&items)
+            .expect("top-level items have unique identifiers")
+            .highlight_style(theme::selected_style())
+            .subtree_separators(options.show_project_separators)
+            .subtree_separator_style(theme::border_style(options.focused));
+        frame.render_stateful_widget(widget, list, state);
+    }
     let visible_line_count = state.total_line_count();
     let rendered_rows: Vec<(NodeId, u16, u16)>;
 
@@ -3472,6 +3819,7 @@ pub(crate) fn render(
         let presentation_items = build_tree_items(
             presentation_tree,
             TreeItemBuildContext {
+                pane_placeholders: None,
                 visibility: options.visibility,
                 custom_agent_labels: options.custom_agent_labels,
                 layout: Some(&layout),
@@ -7564,6 +7912,7 @@ mod tests {
         let items = build_tree_items(
             &tree,
             TreeItemBuildContext {
+                pane_placeholders: None,
                 visibility: None,
                 custom_agent_labels: None,
                 layout: None,
@@ -7734,6 +8083,7 @@ mod tests {
         let root_items = build_tree_items(
             &tree,
             TreeItemBuildContext {
+                pane_placeholders: None,
                 visibility: None,
                 custom_agent_labels: None,
                 layout: None,
@@ -7785,6 +8135,7 @@ mod tests {
         let first_level_items = build_tree_items(
             &tree,
             TreeItemBuildContext {
+                pane_placeholders: None,
                 visibility: None,
                 custom_agent_labels: None,
                 layout: None,
@@ -7836,6 +8187,7 @@ mod tests {
         let deep_items = build_tree_items(
             &tree,
             TreeItemBuildContext {
+                pane_placeholders: None,
                 visibility: None,
                 custom_agent_labels: None,
                 layout: None,
@@ -7910,6 +8262,7 @@ mod tests {
         let items = build_tree_items(
             &tree,
             TreeItemBuildContext {
+                pane_placeholders: None,
                 visibility: None,
                 custom_agent_labels: None,
                 layout: None,
@@ -8183,6 +8536,7 @@ mod tests {
         let items = build_tree_items(
             &tree,
             TreeItemBuildContext {
+                pane_placeholders: None,
                 visibility: None,
                 custom_agent_labels: None,
                 layout: None,
@@ -8493,6 +8847,7 @@ mod tests {
         let items = build_tree_items(
             &tree,
             TreeItemBuildContext {
+                pane_placeholders: None,
                 visibility: None,
                 custom_agent_labels: None,
                 layout: None,
@@ -9173,5 +9528,656 @@ mod attention_button_tests {
         let area = Rect::new(0, 0, 40, 5);
         assert_eq!(attention_button_area(area), None);
         set_attention_button_reserved(false);
+    }
+}
+
+/// Window composition (P09) must be invisible: every frame equals the frame
+/// that composes all pane labels, across scroll, selection, hover, layout and
+/// every row input that changes between frames.
+#[cfg(test)]
+mod window_composition_tests {
+    use std::time::Instant;
+
+    use ratatui::backend::TestBackend;
+    use ratatui::buffer::Buffer;
+    use ratatui::Terminal;
+
+    use super::*;
+
+    /// Restores full window composition even when an assertion fails.
+    struct ComposeAllGuard;
+    impl Drop for ComposeAllGuard {
+        fn drop(&mut self) {
+            set_compose_all_pane_labels(false);
+        }
+    }
+
+    struct Variant {
+        area: Rect,
+        separators: bool,
+        branch_line: bool,
+        density: SidebarDensity,
+        layout: TreeRowLayout,
+        hover: Option<TreeNodeHit>,
+        focused: bool,
+        elapsed_ms: u128,
+        mode: crate::agent_monitoring::AgentMonitoringMode,
+        use_stable_glyphs: bool,
+        frozen: HashSet<NodeId>,
+        titles_loading: HashSet<NodeId>,
+        focused_pane_id: Option<NodeId>,
+        current_unix_millis: u64,
+    }
+
+    impl Default for Variant {
+        fn default() -> Self {
+            Self {
+                area: Rect::new(0, 0, 48, 16),
+                separators: true,
+                branch_line: true,
+                density: SidebarDensity::Standard,
+                layout: TreeRowLayout::default(),
+                hover: None,
+                focused: true,
+                elapsed_ms: 1_234,
+                mode: crate::agent_monitoring::AgentMonitoringMode::Normal,
+                use_stable_glyphs: false,
+                frozen: HashSet::new(),
+                titles_loading: HashSet::new(),
+                focused_pane_id: None,
+                current_unix_millis: 0,
+            }
+        }
+    }
+
+    fn workspace(branch: &str) -> ilium_core::PaneWorkspace {
+        ilium_core::PaneWorkspace {
+            workspace_id: Some(branch.into()),
+            repo_common_dir: PathBuf::from("/test/repository/.git"),
+            worktree_root: PathBuf::from(format!("/test/{branch}")),
+            branch: branch.into(),
+            base_ref: "main".into(),
+            base_commit: "abcdef0".into(),
+            created_by_ilium: true,
+            created_at_unix: 0,
+        }
+    }
+
+    /// Two projects, three groups, mixed statuses, compact worktree panes
+    /// with a second branch line, and enough rows to scroll.
+    fn many_row_tree() -> (Tree, Vec<Vec<NodeId>>, Vec<NodeId>) {
+        let mut tree = Tree::new();
+        let project = tree.add_project(PathBuf::from("/test/repository")).unwrap();
+        let mut opened = vec![vec![project]];
+        let mut panes = Vec::new();
+        for group_number in 0..3 {
+            let group = tree
+                .add_group(project, format!("group {group_number}"))
+                .unwrap();
+            opened.push(vec![project, group]);
+            for pane_number in 0..9 {
+                let pane = tree
+                    .add_pane(
+                        group,
+                        format!("pane {group_number}-{pane_number}"),
+                        ilium_core::PaneContentKind::Terminal,
+                    )
+                    .unwrap();
+                let status = match pane_number % 4 {
+                    0 => PaneStatus::from_activity(
+                        AgentClass::Codex,
+                        AgentActivity::Working,
+                        Some(ilium_core::GoalState::Active),
+                    ),
+                    1 => PaneStatus::from_activity(AgentClass::Claude, AgentActivity::Done, None),
+                    2 => PaneStatus::from_activity(
+                        AgentClass::Claude,
+                        AgentActivity::WaitingApproval,
+                        None,
+                    ),
+                    _ => PaneStatus::PlainShell,
+                };
+                tree.set_pane_status(pane, status).unwrap();
+                if pane_number % 3 == 1 {
+                    tree.set_pane_workspace(
+                        pane,
+                        Some(workspace(&format!("agent/{group_number}-{pane_number}"))),
+                    )
+                    .unwrap();
+                }
+                panes.push(pane);
+            }
+        }
+        let second = tree.add_project(PathBuf::from("/test/second")).unwrap();
+        opened.push(vec![second]);
+        for pane_number in 0..4 {
+            panes.push(
+                tree.add_pane(
+                    second,
+                    format!("second {pane_number}"),
+                    ilium_core::PaneContentKind::Terminal,
+                )
+                .unwrap(),
+            );
+        }
+        (tree, opened, panes)
+    }
+
+    fn render_variant(
+        tree: &Tree,
+        state: &mut TreeState<NodeId>,
+        variant: &Variant,
+        compose_all: bool,
+    ) -> (Buffer, PaintedTreeRows) {
+        set_compose_all_pane_labels(compose_all);
+        let agent_identifiers = AgentIdentifierSettings::default();
+        let transitions = TreeTransitions::default();
+        let workspace_git_statuses = HashMap::new();
+        let mut terminal =
+            Terminal::new(TestBackend::new(variant.area.width, variant.area.height)).unwrap();
+        let mut painted = None;
+        terminal
+            .draw(|frame| {
+                painted = Some(render(
+                    frame,
+                    variant.area,
+                    tree,
+                    state,
+                    TreeRenderOptions {
+                        visibility: None,
+                        toolbar_layout: &Default::default(),
+                        custom_toolbar_profiles: None,
+                        custom_toolbar_selected: None,
+                        custom_toolbar_pending: None,
+                        custom_agent_labels: None,
+                        focused: variant.focused,
+                        elapsed_ms: variant.elapsed_ms,
+                        terminal_activity_elapsed_ms: variant.elapsed_ms,
+                        current_unix_millis: variant.current_unix_millis,
+                        detection_evidence: None,
+                        project_name: None,
+                        project_icon: None,
+                        is_project_name_loading: false,
+                        titles_loading: &variant.titles_loading,
+                        recently_created: &HashMap::new(),
+                        terminal_activity: &TerminalActivityTracker::default(),
+                        focused_pane_id: variant.focused_pane_id,
+                        transitions: &transitions,
+                        agent_identifiers: &agent_identifiers,
+                        agent_models: &HashMap::new(),
+                        icons: &IconSettings::default(),
+                        row_layout: &variant.layout,
+                        workspace_git_statuses: &workspace_git_statuses,
+                        show_worktree_branch_line: variant.branch_line,
+                        tree_order: TreeOrder::Manual,
+                        show_project_separators: variant.separators,
+                        sidebar_density: variant.density,
+                        use_stable_glyphs: variant.use_stable_glyphs,
+                        agent_monitoring_mode: variant.mode,
+                        attention_progress_reports: true,
+                        custom_status_rules: None,
+                        screen_observations: None,
+                        screen_pane_id: None,
+                        icon_motion: crate::config::MotionLevel::Full,
+                        attention_running_indicator:
+                            crate::agent_monitoring::AttentionRunningIndicator::default(),
+                        show_inferred_title_icons: false,
+                        frozen_panes: &variant.frozen,
+                        blocking_errors: None,
+                        pane_view: None,
+                        cost: None,
+                        hover: TreeHoverState {
+                            node: variant.hover,
+                            ..TreeHoverState::default()
+                        },
+                        sidebar_files: &Default::default(),
+                        chatroom_projects: &HashSet::new(),
+                        resources: None,
+                        panes: &HashMap::new(),
+                    },
+                ));
+            })
+            .unwrap();
+        set_compose_all_pane_labels(false);
+        (terminal.backend().buffer().clone(), painted.unwrap())
+    }
+
+    /// Renders one frame both ways from identical states and asserts the
+    /// buffer, the hit rows, the row-layout slots and the scroll agree. The
+    /// window-composed state is returned so callers can keep scrolling it.
+    fn assert_same_frame(
+        tree: &Tree,
+        state: &mut TreeState<NodeId>,
+        variant: &Variant,
+        context: &str,
+    ) {
+        let _guard = ComposeAllGuard;
+        let mut full_state = copy_tree_state_for_presentation(state);
+        let mut window_state = copy_tree_state_for_presentation(state);
+        let (full_buffer, full_rows) = render_variant(tree, &mut full_state, variant, true);
+        let (window_buffer, window_rows) = render_variant(tree, &mut window_state, variant, false);
+        assert_eq!(window_buffer, full_buffer, "buffer differs: {context}");
+        assert_eq!(
+            window_rows.rows, full_rows.rows,
+            "hit rows differ: {context}"
+        );
+        assert_eq!(
+            window_rows.layout_slots, full_rows.layout_slots,
+            "layout slots differ: {context}"
+        );
+        assert_eq!(
+            window_state.get_offset(),
+            full_state.get_offset(),
+            "scroll differs: {context}"
+        );
+        // Carry the rendered scroll forward like a live session does.
+        *state = window_state;
+    }
+
+    fn opened_state(opened: &[Vec<NodeId>]) -> TreeState<NodeId> {
+        let mut state = TreeState::default();
+        for path in opened {
+            state.open(path.clone());
+        }
+        state
+    }
+
+    #[test]
+    fn window_composition_matches_full_composition_across_layouts_and_scroll() {
+        let (tree, opened, panes) = many_row_tree();
+        let deep_pane = panes[20];
+        let deep_path = tree_path(&tree, deep_pane);
+        for separators in [false, true] {
+            for branch_line in [false, true] {
+                for density in [SidebarDensity::Compact, SidebarDensity::Comfortable] {
+                    for layout in [TreeRowLayout::default(), TreeRowLayout::mixed()] {
+                        for height in [5, 11, 24, 60] {
+                            for offset in [0, 3, 17, 40] {
+                                for select in [false, true] {
+                                    let variant = Variant {
+                                        area: Rect::new(0, 0, 44, height),
+                                        separators,
+                                        branch_line,
+                                        density,
+                                        layout: layout.clone(),
+                                        ..Variant::default()
+                                    };
+                                    let mut state = opened_state(&opened);
+                                    state.set_item_offset(offset);
+                                    if select {
+                                        state.select(deep_path.clone());
+                                    }
+                                    assert_same_frame(
+                                        &tree,
+                                        &mut state,
+                                        &variant,
+                                        &format!(
+                                            "separators {separators}, branch {branch_line}, \
+                                             density {density:?}, height {height}, \
+                                             offset {offset}, select {select}"
+                                        ),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn window_composition_follows_every_row_input_change_between_frames() {
+        let (mut tree, opened, panes) = many_row_tree();
+        let mut state = opened_state(&opened);
+        let mut variant = Variant::default();
+        let first_visible = panes[0];
+        assert_same_frame(&tree, &mut state, &variant, "initial frame");
+
+        // Animation clock only.
+        for elapsed_ms in [1_324, 1_684, 2_500, 9_999] {
+            variant.elapsed_ms = elapsed_ms;
+            assert_same_frame(&tree, &mut state, &variant, "animation frame");
+        }
+        // Title and status changes on a drawn row.
+        tree.rename_node(first_visible, "renamed while drawn", None, None)
+            .unwrap();
+        assert_same_frame(&tree, &mut state, &variant, "rename");
+        tree.set_pane_status(
+            first_visible,
+            PaneStatus::from_activity(AgentClass::Codex, AgentActivity::Done, None),
+        )
+        .unwrap();
+        assert_same_frame(&tree, &mut state, &variant, "status change");
+        // A drawn row gains a branch line, which changes its height.
+        tree.set_pane_workspace(first_visible, Some(workspace("agent/new")))
+            .unwrap();
+        assert_same_frame(&tree, &mut state, &variant, "branch line added");
+        // Selection and scroll.
+        state.select(tree_path(&tree, panes[25]));
+        assert_same_frame(&tree, &mut state, &variant, "selection below the window");
+        state.scroll_up(4);
+        assert_same_frame(&tree, &mut state, &variant, "scroll up");
+        state.select(tree_path(&tree, panes[2]));
+        assert_same_frame(&tree, &mut state, &variant, "selection above the window");
+        // Hover, focus, width, density and layout.
+        variant.hover = Some(TreeNodeHit {
+            id: panes[3],
+            row: 4,
+            line: 0,
+        });
+        assert_same_frame(&tree, &mut state, &variant, "hover");
+        variant.focused = false;
+        assert_same_frame(&tree, &mut state, &variant, "focus lost");
+        variant.area = Rect::new(0, 0, 30, 9);
+        assert_same_frame(&tree, &mut state, &variant, "narrow and short");
+        variant.density = SidebarDensity::Compact;
+        variant.layout = TreeRowLayout::all_right();
+        assert_same_frame(&tree, &mut state, &variant, "density and layout");
+        variant.branch_line = false;
+        assert_same_frame(&tree, &mut state, &variant, "branch line setting off");
+        // Structure: collapse and reopen a group, add and remove panes.
+        state.close(&opened[1]);
+        assert_same_frame(&tree, &mut state, &variant, "group collapsed");
+        state.open(opened[1].clone());
+        assert_same_frame(&tree, &mut state, &variant, "group reopened");
+        let added = tree
+            .add_pane(
+                opened[2][1],
+                "added between frames",
+                ilium_core::PaneContentKind::Terminal,
+            )
+            .unwrap();
+        state.select(tree_path(&tree, added));
+        assert_same_frame(&tree, &mut state, &variant, "pane added and selected");
+        tree.remove_node(panes[4]).unwrap();
+        assert_same_frame(&tree, &mut state, &variant, "pane removed");
+    }
+
+    /// Re-enables (and empties) the pane-row cache even when an assertion
+    /// fails, so later tests on this thread start from the default.
+    struct RowCacheGuard;
+    impl Drop for RowCacheGuard {
+        fn drop(&mut self) {
+            crate::tree_row_cache::set_row_cache_enabled(true);
+        }
+    }
+
+    /// Turns every Done agent working, so the Done pulse cannot recompose
+    /// rows while a test measures pure animation frames.
+    fn without_done_pulses(tree: &mut Tree, panes: &[NodeId]) {
+        for pane in panes {
+            let is_done = matches!(
+                tree.get(*pane).map(|node| &node.kind),
+                Some(NodeKind::Pane {
+                    status: PaneStatus::Agent(agent),
+                    ..
+                }) if agent.activity() == AgentActivity::Done
+            );
+            if is_done {
+                tree.set_pane_status(
+                    *pane,
+                    PaneStatus::from_activity(AgentClass::Claude, AgentActivity::Working, None),
+                )
+                .unwrap();
+            }
+        }
+    }
+
+    /// Renders through `assert_same_frame` (cached window against the
+    /// uncached full build) and returns the cache counters' change:
+    /// (hits, compositions, rejected compositions).
+    fn cached_frame(
+        tree: &Tree,
+        state: &mut TreeState<NodeId>,
+        variant: &Variant,
+        context: &str,
+    ) -> (u64, u64, u64) {
+        let (hits, compositions, rejections) = crate::tree_row_cache::row_cache_counters();
+        assert_same_frame(tree, state, variant, context);
+        let (hits_after, compositions_after, rejections_after) =
+            crate::tree_row_cache::row_cache_counters();
+        (
+            hits_after - hits,
+            compositions_after - compositions,
+            rejections_after - rejections,
+        )
+    }
+
+    #[test]
+    fn row_cache_patches_only_the_spinner_on_animation_frames() {
+        let _guard = RowCacheGuard;
+        crate::tree_row_cache::set_row_cache_enabled(true);
+        for mode in [
+            crate::agent_monitoring::AgentMonitoringMode::Normal,
+            crate::agent_monitoring::AgentMonitoringMode::Attention,
+            crate::agent_monitoring::AgentMonitoringMode::Custom,
+        ] {
+            let (mut tree, opened, panes) = many_row_tree();
+            without_done_pulses(&mut tree, &panes);
+            let mut state = opened_state(&opened);
+            let mut variant = Variant {
+                mode,
+                ..Variant::default()
+            };
+            let (_, cold, rejected) = cached_frame(&tree, &mut state, &variant, "cold frame");
+            assert!(cold > 0, "{mode:?}: the cold frame composes its rows");
+            assert_eq!(rejected, 0, "{mode:?}: slot helper disagrees with label");
+            assert!(crate::tree_row_cache::row_cache_len() > 0);
+            let mut previous = None;
+            for step in 1..=12 {
+                variant.elapsed_ms += SPINNER_FRAME_MS;
+                let (hits, compositions, rejected) =
+                    cached_frame(&tree, &mut state, &variant, "animation frame");
+                assert_eq!(compositions, 0, "{mode:?}: step {step} recomposed a row");
+                assert_eq!(rejected, 0);
+                assert!(hits > 0, "{mode:?}: step {step} reused no row");
+                let (buffer, _) = render_variant(&tree, &mut state, &variant, false);
+                if mode == crate::agent_monitoring::AgentMonitoringMode::Normal {
+                    assert_ne!(
+                        previous.as_ref(),
+                        Some(&buffer),
+                        "{mode:?}: the spinner must still move"
+                    );
+                }
+                previous = Some(buffer);
+            }
+        }
+    }
+
+    #[test]
+    fn row_cache_recomposes_when_any_row_input_changes() {
+        let _guard = RowCacheGuard;
+        crate::tree_row_cache::set_row_cache_enabled(true);
+        let (mut tree, opened, panes) = many_row_tree();
+        without_done_pulses(&mut tree, &panes);
+        let mut state = opened_state(&opened);
+        let mut variant = Variant::default();
+        let drawn = panes[1];
+        cached_frame(&tree, &mut state, &variant, "cold frame");
+
+        let mut expect_recomposed = |tree: &Tree, variant: &Variant, context: &str| {
+            let (_, compositions, rejected) = cached_frame(tree, &mut state, variant, context);
+            assert!(compositions > 0, "{context}: no row was recomposed");
+            assert_eq!(rejected, 0, "{context}: slot helper disagrees with label");
+        };
+        tree.rename_node(drawn, "renamed while cached", None, None)
+            .unwrap();
+        expect_recomposed(&tree, &variant, "rename");
+        tree.set_pane_status(
+            drawn,
+            PaneStatus::from_activity(AgentClass::Codex, AgentActivity::WaitingApproval, None),
+        )
+        .unwrap();
+        expect_recomposed(&tree, &variant, "status");
+        tree.set_node_bookmarked(drawn, true).unwrap();
+        expect_recomposed(&tree, &variant, "bookmark");
+        let was_unread = tree.get(drawn).unwrap().has_activity_since_focus();
+        if was_unread {
+            tree.mark_node_focused(drawn).unwrap();
+        } else {
+            tree.record_node_activity(drawn).unwrap();
+        }
+        assert_ne!(
+            tree.get(drawn).unwrap().has_activity_since_focus(),
+            was_unread
+        );
+        expect_recomposed(&tree, &variant, "unread state");
+        variant.focused_pane_id = Some(drawn);
+        expect_recomposed(&tree, &variant, "viewed pane");
+        variant.frozen.insert(drawn);
+        expect_recomposed(&tree, &variant, "frozen");
+        variant.titles_loading.insert(drawn);
+        expect_recomposed(&tree, &variant, "title inference started");
+        variant.elapsed_ms += SPINNER_FRAME_MS;
+        expect_recomposed(&tree, &variant, "title inference frame");
+        variant.titles_loading.clear();
+        expect_recomposed(&tree, &variant, "title inference finished");
+        tree.schedule_pane_input(
+            drawn,
+            ilium_core::ScheduledPaneInput {
+                execute_at_unix_millis: 10_000,
+                text: "continue".into(),
+                send_enter: true,
+            },
+        )
+        .unwrap();
+        expect_recomposed(&tree, &variant, "scheduled input");
+        variant.current_unix_millis = 2_500;
+        expect_recomposed(&tree, &variant, "countdown second");
+        tree.set_pane_status(
+            drawn,
+            PaneStatus::from_activity(AgentClass::Codex, AgentActivity::Done, None),
+        )
+        .unwrap();
+        expect_recomposed(&tree, &variant, "done");
+        variant.elapsed_ms += DONE_PULSE_MS;
+        expect_recomposed(&tree, &variant, "done pulse");
+        variant.use_stable_glyphs = true;
+        expect_recomposed(&tree, &variant, "stable glyphs setting");
+        variant.mode = crate::agent_monitoring::AgentMonitoringMode::Attention;
+        expect_recomposed(&tree, &variant, "attention mode");
+        variant.mode = crate::agent_monitoring::AgentMonitoringMode::Custom;
+        expect_recomposed(&tree, &variant, "custom mode");
+        // Geometry-only changes keep the labels but must still match.
+        variant.area = Rect::new(0, 0, 30, 12);
+        cached_frame(&tree, &mut state, &variant, "narrow");
+        variant.layout = TreeRowLayout::mixed();
+        variant.density = SidebarDensity::Comfortable;
+        cached_frame(&tree, &mut state, &variant, "layout and density");
+        state.scroll_down(6);
+        cached_frame(&tree, &mut state, &variant, "scrolled");
+    }
+
+    /// Manual microbenchmark: the tree panel on animation-only frames with
+    /// the pane-row cache off and on (P07). Each frame advances the clock by
+    /// one spinner frame, so every working row's spinner changes, unlike
+    /// wall-clock draws that mostly repeat one frame.
+    #[test]
+    #[ignore = "manual performance benchmark"]
+    fn benchmark_tree_render_153_panes_row_cache() {
+        let _guard = RowCacheGuard;
+        let mut tree = Tree::new();
+        let project = tree.add_project(PathBuf::from("/test/benchmark")).unwrap();
+        let mut opened = vec![vec![project]];
+        let mut groups = Vec::new();
+        for group_number in 0..6 {
+            let group = tree
+                .add_group(project, format!("group {group_number}"))
+                .unwrap();
+            opened.push(vec![project, group]);
+            groups.push(group);
+        }
+        for pane_number in 0..153 {
+            let pane = tree
+                .add_pane(
+                    groups[pane_number % groups.len()],
+                    format!("Agent performance pane {pane_number:03}"),
+                    ilium_core::PaneContentKind::Terminal,
+                )
+                .unwrap();
+            tree.set_pane_status(
+                pane,
+                PaneStatus::from_activity(AgentClass::Claude, AgentActivity::Working, None),
+            )
+            .unwrap();
+        }
+        let mut state = opened_state(&opened);
+        let mut variant = Variant {
+            area: Rect::new(0, 0, 60, 66),
+            ..Variant::default()
+        };
+        for (enabled, label) in [(false, "uncached"), (true, "row_cache")] {
+            crate::tree_row_cache::set_row_cache_enabled(enabled);
+            let mut samples = Vec::new();
+            for _sample in 0..7 {
+                let started = Instant::now();
+                for _iteration in 0..200 {
+                    variant.elapsed_ms = variant.elapsed_ms.wrapping_add(SPINNER_FRAME_MS);
+                    std::hint::black_box(render_variant(&tree, &mut state, &variant, false));
+                }
+                samples.push(started.elapsed().as_nanos() / 200);
+            }
+            samples.sort_unstable();
+            println!(
+                "PERF client.tree_render_153_working_animation_{label} median_ns={} \
+                 samples_ns={samples:?}",
+                samples[3]
+            );
+        }
+    }
+
+    /// Manual microbenchmark: tree-panel render for 153 working panes in a
+    /// 266x68 client, composing every label against the drawn window.
+    #[test]
+    #[ignore = "manual performance benchmark"]
+    fn benchmark_tree_render_153_panes_window_composition() {
+        let mut tree = Tree::new();
+        let project = tree.add_project(PathBuf::from("/test/benchmark")).unwrap();
+        let mut opened = vec![vec![project]];
+        let mut groups = Vec::new();
+        for group_number in 0..6 {
+            let group = tree
+                .add_group(project, format!("group {group_number}"))
+                .unwrap();
+            opened.push(vec![project, group]);
+            groups.push(group);
+        }
+        for pane_number in 0..153 {
+            let pane = tree
+                .add_pane(
+                    groups[pane_number % groups.len()],
+                    format!("Agent performance pane {pane_number:03}"),
+                    ilium_core::PaneContentKind::Terminal,
+                )
+                .unwrap();
+            tree.set_pane_status(
+                pane,
+                PaneStatus::from_activity(AgentClass::Claude, AgentActivity::Working, None),
+            )
+            .unwrap();
+        }
+        let mut state = opened_state(&opened);
+        let mut variant = Variant {
+            area: Rect::new(0, 0, 60, 66),
+            ..Variant::default()
+        };
+        for (compose_all, label) in [(true, "all_labels"), (false, "window_labels")] {
+            let _guard = ComposeAllGuard;
+            let mut samples = Vec::new();
+            for _sample in 0..7 {
+                let started = Instant::now();
+                for _iteration in 0..200 {
+                    variant.elapsed_ms = variant.elapsed_ms.wrapping_add(90);
+                    std::hint::black_box(render_variant(&tree, &mut state, &variant, compose_all));
+                }
+                samples.push(started.elapsed().as_nanos() / 200);
+            }
+            samples.sort_unstable();
+            println!(
+                "PERF client.tree_render_153_working_{label} median_ns={} samples_ns={samples:?}",
+                samples[3]
+            );
+        }
     }
 }

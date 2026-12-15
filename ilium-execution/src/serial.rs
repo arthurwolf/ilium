@@ -110,6 +110,9 @@ enum Advance {
 
 trait SerialTask: Send + Sync {
     fn advance(&self, cancelling: bool) -> Advance;
+    /// True once a detached group is waiting on adapter readiness, which only
+    /// polling can observe.
+    fn is_armed(&self) -> bool;
 }
 
 struct Claim<'a>(&'a AtomicBool);
@@ -141,6 +144,9 @@ impl<J: Job> SerialGroup<J> {
     }
 }
 impl<J: Job> SerialTask for SerialGroup<J> {
+    fn is_armed(&self) -> bool {
+        self.armed.load(Ordering::Acquire)
+    }
     fn advance(&self, cancelling: bool) -> Advance {
         if !self.armed.load(Ordering::Acquire) {
             return Advance::Active;
@@ -301,13 +307,28 @@ pub(crate) struct SerialRegistry {
     state: Mutex<RegistryState>,
     recovery_reserved: AtomicUsize,
     completed: AtomicUsize,
+    /// Wakes idle I/O workers when a group is detached.
+    armed_hook: std::sync::OnceLock<Box<dyn Fn() + Send + Sync>>,
 }
 impl SerialRegistry {
+    pub(crate) fn set_armed_hook(&self, hook: impl Fn() + Send + Sync + 'static) {
+        let _ = self.armed_hook.set(Box::new(hook));
+    }
+    /// Whether any detached group needs readiness polling.
+    pub(crate) fn has_armed(&self) -> bool {
+        self.state
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .active
+            .iter()
+            .any(|group| group.is_armed())
+    }
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
             state: Mutex::new(RegistryState::default()),
             recovery_reserved: AtomicUsize::new(0),
             completed: AtomicUsize::new(0),
+            armed_hook: std::sync::OnceLock::new(),
         })
     }
     fn add(&self, group: Arc<dyn SerialTask>) {
@@ -474,6 +495,9 @@ impl<J: Job> SerialCustody<J> {
         });
         self.group.armed.store(true, Ordering::Release);
         self.detached = true;
+        if let Some(hook) = self.registry.armed_hook.get() {
+            hook();
+        }
     }
 }
 impl<J: Job> Drop for SerialCustody<J> {

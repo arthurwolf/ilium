@@ -1,0 +1,2 @@
+### Changed
+- The sidebar now composes row labels only for the rows it actually draws. Before, every frame, including frames where only a spinner moved, built the full label of every pane in every open group, so a session with 150 panes paid for about 150 labels to show about 60. Rows outside the visible window now get blank placeholders of the same height. Scrolling, selection and hit-testing are unchanged.

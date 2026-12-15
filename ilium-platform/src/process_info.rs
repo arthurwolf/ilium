@@ -4,6 +4,8 @@
 //! a shell has wandered into; the open-file list is how a running Claude Code
 //! or Codex process is matched to the transcript file it is currently writing,
 //! which is what turns "some agent is running" into "this specific session".
+//! [`live_process_instances`] lists every live PID cheaply (Linux only) so the
+//! detection loop can update its process table incrementally.
 //!
 //! Every function here answers "unknown" rather than failing. A process can
 //! exit between the caller's decision to inspect it and the inspection itself,
@@ -53,7 +55,9 @@ pub struct AgentProviderHomes {
 pub fn agent_provider_homes(process_id: u32) -> Option<AgentProviderHomes> {
     use std::io::Read;
     let file = std::fs::File::open(format!("/proc/{process_id}/environ")).ok()?;
-    let mut bytes = Vec::new();
+    // procfs reports size 0, so `read_to_end` would start at 32 bytes and grow
+    // through many reads; most environments fit this first buffer.
+    let mut bytes = Vec::with_capacity(16 * 1024);
     file.take(1024 * 1024 + 1).read_to_end(&mut bytes).ok()?;
     if bytes.len() > 1024 * 1024 {
         return None;
@@ -427,6 +431,48 @@ pub fn executable_path(process_id: u32) -> Option<PathBuf> {
     None
 }
 
+/// Every live process on the host, each paired with an instance token.
+///
+/// Agent detection uses this to keep a cached process table current without
+/// re-reading every process: a PID missing from the table is new, a table PID
+/// missing here has exited, and a changed token means the PID now belongs to
+/// a different process. Only those PIDs (plus the panes' own subtrees) then
+/// need their per-process files read.
+///
+/// On Linux this is one directory listing of `/proc`, with no per-process
+/// file read. The token is the inode procfs assigned to the process's
+/// `/proc/<pid>` directory, which is allocated afresh for each new process,
+/// so a reused PID shows a different token. A token that changes without a
+/// new process (for example after the kernel dropped the cached directory
+/// entry) only costs a redundant per-process read, never a missed process.
+///
+/// `None` means the platform has no cheap listing or the listing failed part
+/// way; callers then fall back to a whole-host process refresh.
+#[cfg(target_os = "linux")]
+pub fn live_process_instances() -> Option<std::collections::HashMap<u32, u64>> {
+    use std::os::unix::fs::DirEntryExt;
+    let mut instances = std::collections::HashMap::new();
+    for entry in std::fs::read_dir("/proc").ok()? {
+        // A partial listing could report a live process as exited, so any
+        // iteration error discards the whole answer.
+        let entry = entry.ok()?;
+        let Some(process_id) = entry
+            .file_name()
+            .to_str()
+            .and_then(|name| name.parse::<u32>().ok())
+        else {
+            continue;
+        };
+        instances.insert(process_id, entry.ino());
+    }
+    Some(instances)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn live_process_instances() -> Option<std::collections::HashMap<u32, u64>> {
+    None
+}
+
 /// Per-attempt descriptor and retained-path admission. Overflow is an error,
 /// never a partial set that could incorrectly prove exclusive ownership.
 #[derive(Clone, Copy)]
@@ -476,6 +522,85 @@ fn descriptor_limit_error() -> std::io::Error {
         std::io::ErrorKind::OutOfMemory,
         "open-file evidence resource limit reached",
     )
+}
+
+/// What one complete descriptor pass found about an agent's transcript.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TranscriptDescriptorOwnership {
+    /// A descriptor refers to the same opened file (device and inode).
+    pub holds_expected: bool,
+    /// Another `.jsonl` file (or a deleted one) is also open, so which session
+    /// the process is writing is ambiguous.
+    pub other_transcripts_open: bool,
+}
+
+impl TranscriptDescriptorOwnership {
+    /// The process holds exactly this transcript and no other one.
+    pub fn is_exclusive(&self) -> bool {
+        self.holds_expected && !self.other_transcripts_open
+    }
+}
+
+/// One strict pass over `/proc/<pid>/fd` answering both ownership questions
+/// that used to need two passes: is `expected_file` open (compared by device
+/// and inode, so a replaced path never matches), and is any other transcript
+/// open. Each descriptor costs one `readlink`; only candidates (a `.jsonl`
+/// link, a deleted `.jsonl`, or the expected path itself) are also `stat`ed.
+/// Any unreadable descriptor, failed candidate `stat` or overflow is an error,
+/// never a partial answer that could prove exclusive ownership.
+#[cfg(target_os = "linux")]
+pub fn transcript_descriptor_ownership(
+    process_id: u32,
+    expected_path: &std::path::Path,
+    expected_file: &std::fs::File,
+    descriptor_limit: usize,
+) -> std::io::Result<TranscriptDescriptorOwnership> {
+    use std::os::unix::fs::MetadataExt;
+    let expected = expected_file.metadata()?;
+    let entries = std::fs::read_dir(format!("/proc/{process_id}/fd"))?;
+    let mut ownership = TranscriptDescriptorOwnership {
+        holds_expected: false,
+        other_transcripts_open: false,
+    };
+    for (index, entry) in entries.enumerate() {
+        if index >= descriptor_limit {
+            return Err(descriptor_limit_error());
+        }
+        let entry = entry?;
+        let target = std::fs::read_link(entry.path())?;
+        let is_candidate = target == expected_path
+            || target
+                .extension()
+                .is_some_and(|extension| extension == "jsonl")
+            || target
+                .as_os_str()
+                .to_string_lossy()
+                .ends_with(".jsonl (deleted)");
+        if !is_candidate {
+            continue;
+        }
+        // Follows the descriptor's magic link to the opened file itself.
+        let actual = std::fs::metadata(entry.path())?;
+        if actual.dev() == expected.dev() && actual.ino() == expected.ino() {
+            ownership.holds_expected = true;
+        } else {
+            ownership.other_transcripts_open = true;
+        }
+    }
+    Ok(ownership)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn transcript_descriptor_ownership(
+    _process_id: u32,
+    _expected_path: &std::path::Path,
+    _expected_file: &std::fs::File,
+    _descriptor_limit: usize,
+) -> std::io::Result<TranscriptDescriptorOwnership> {
+    Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "transcript descriptor ownership unavailable",
+    ))
 }
 
 /// A complete descriptor inventory for privacy-sensitive ownership decisions.
@@ -1220,6 +1345,55 @@ mod tests {
         child.wait().expect("reap owned process");
     }
 
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn one_descriptor_pass_proves_exclusive_transcript_ownership() {
+        use std::process::Stdio;
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("current.jsonl");
+        let other = directory.path().join("other.jsonl");
+        std::fs::write(&path, b"{}\n").expect("write transcript");
+        std::fs::write(&other, b"{}\n").expect("write other transcript");
+        let transcript = std::fs::File::open(&path).expect("open transcript");
+        let alone = std::process::Command::new("sleep")
+            .arg("30")
+            .stdin(transcript.try_clone().expect("clone transcript"))
+            .spawn()
+            .expect("spawn owned process");
+        let ownership =
+            transcript_descriptor_ownership(alone.id(), &path, &transcript, 4096).expect("inspect");
+        assert!(ownership.is_exclusive());
+        assert!(transcript_descriptor_ownership(alone.id(), &path, &transcript, 0).is_err());
+        let ambiguous = std::process::Command::new("sleep")
+            .arg("30")
+            .stdin(transcript.try_clone().expect("clone transcript"))
+            .stdout(Stdio::from(
+                std::fs::OpenOptions::new()
+                    .append(true)
+                    .open(&other)
+                    .expect("open other transcript"),
+            ))
+            .spawn()
+            .expect("spawn owned process");
+        let ownership = transcript_descriptor_ownership(ambiguous.id(), &path, &transcript, 4096)
+            .expect("inspect");
+        assert!(ownership.holds_expected);
+        assert!(ownership.other_transcripts_open);
+        assert!(!ownership.is_exclusive());
+        // A replacement at the same path is a different opened file.
+        std::fs::rename(&path, directory.path().join("old.jsonl")).expect("rename transcript");
+        std::fs::write(&path, b"{}\n").expect("write replacement");
+        let replacement = std::fs::File::open(&path).expect("open replacement");
+        let ownership = transcript_descriptor_ownership(alone.id(), &path, &replacement, 4096)
+            .expect("inspect");
+        assert!(!ownership.holds_expected);
+        assert!(ownership.other_transcripts_open);
+        for mut child in [alone, ambiguous] {
+            child.kill().expect("stop owned process");
+            child.wait().expect("reap owned process");
+        }
+    }
+
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     #[test]
     fn the_current_process_working_directory_is_readable() {
@@ -1310,5 +1484,31 @@ mod tests {
         assert_eq!(working_directory(0), None);
         assert_eq!(executable_path(0), None);
         assert!(open_file_paths(0).is_empty());
+    }
+
+    /// The listing must contain this process and a freshly spawned child,
+    /// keep a stable token for an unchanged process, and drop the child once
+    /// it has been reaped.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn live_process_listing_tracks_spawned_and_exited_processes() {
+        let own = std::process::id();
+        let first = live_process_instances().expect("procfs listing");
+        assert!(first.contains_key(&own));
+        assert!(!first.contains_key(&0));
+
+        let mut child = std::process::Command::new("sleep")
+            .arg("30")
+            .spawn()
+            .expect("spawn sleep");
+        let child_id = child.id();
+        let second = live_process_instances().expect("procfs listing");
+        assert!(second.contains_key(&child_id));
+        assert_eq!(first.get(&own), second.get(&own));
+
+        child.kill().expect("kill sleep");
+        child.wait().expect("reap sleep");
+        let third = live_process_instances().expect("procfs listing");
+        assert!(!third.contains_key(&child_id));
     }
 }

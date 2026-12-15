@@ -443,3 +443,158 @@ fn benchmark_displayed_pane_subscription_snapshot() {
         black_box(fixture.app.displayed_pane_slots());
     });
 }
+
+/// The live shape that motivated the tree render cache: 153 working agent
+/// panes across six open groups, one viewport selected, 266x68 client.
+fn live_scale_fixture() -> ManyPaneFixture {
+    let project_directory = tempfile::tempdir().expect("create benchmark project");
+    let project_path = project_directory.path().to_path_buf();
+    let mut app = App::new("performance-153".to_string(), project_path.clone());
+    let project_id = app
+        .tree
+        .add_project(project_path)
+        .expect("add benchmark project");
+    let mut first_pane_id = None;
+    let mut group_ids = Vec::new();
+    for group_number in 0..6 {
+        let group_id = app
+            .tree
+            .add_group(project_id, format!("group {group_number}"))
+            .expect("add benchmark group");
+        group_ids.push(group_id);
+    }
+    for pane_number in 0..153 {
+        let group_id = group_ids[pane_number % group_ids.len()];
+        let class = if pane_number % 3 == 0 {
+            AgentClass::Codex
+        } else {
+            AgentClass::Claude
+        };
+        let pane_id = app
+            .tree
+            .add_pane(
+                group_id,
+                format!("Agent performance pane {pane_number:03}"),
+                PaneContentKind::Terminal,
+            )
+            .expect("add benchmark pane");
+        app.tree
+            .set_pane_status(
+                pane_id,
+                PaneStatus::from_activity(class, AgentActivity::Working, None),
+            )
+            .expect("mark benchmark pane working");
+        let mut terminal_view = TerminalView::new(64, 200);
+        terminal_view.feed(format!("pane {pane_number}\r\n").as_bytes());
+        app.panes
+            .insert(pane_id, PaneRuntime::Terminal(Box::new(terminal_view)));
+        first_pane_id.get_or_insert(pane_id);
+    }
+    app.set_screen_area(Rect::new(0, 0, 266, 68));
+    app.focus_pane(first_pane_id.expect("benchmark has a pane"));
+    app.tree_state.open(vec![project_id]);
+    for group_id in group_ids {
+        app.tree_state.open(vec![project_id, group_id]);
+    }
+    let terminal = Terminal::new(TestBackend::new(266, 68)).expect("create benchmark terminal");
+    ManyPaneFixture {
+        _project_directory: project_directory,
+        app,
+        terminal,
+    }
+}
+
+/// Full UI frames for the 153-pane live shape, composing every pane label
+/// (the previous behaviour) against composing only the drawn window. Both
+/// variants run in one binary so other source changes cannot skew them.
+#[test]
+#[ignore = "manual performance benchmark"]
+fn benchmark_tree_frames_with_153_working_panes() {
+    let mut fixture = live_scale_fixture();
+    for (compose_all, variant) in [(true, "all_labels"), (false, "window_labels")] {
+        crate::tree_ui::set_compose_all_pane_labels(compose_all);
+        // Only the animation clock moves between these frames.
+        measure_median_nanoseconds(
+            &format!("client.full_ui_draw_153_animation_only_{variant}_266x68"),
+            100,
+            || {
+                fixture
+                    .terminal
+                    .draw(|frame| crate::ui::draw(frame, &mut fixture.app))
+                    .expect("draw benchmark frame");
+                black_box(fixture.terminal.backend().buffer());
+            },
+        );
+        // A selection move changes row inputs on every frame.
+        let mut flip = false;
+        measure_median_nanoseconds(
+            &format!("client.full_ui_draw_153_selection_change_{variant}_266x68"),
+            100,
+            || {
+                flip = !flip;
+                if flip {
+                    fixture.app.tree_state.key_down();
+                } else {
+                    fixture.app.tree_state.key_up();
+                }
+                fixture
+                    .terminal
+                    .draw(|frame| crate::ui::draw(frame, &mut fixture.app))
+                    .expect("draw benchmark frame");
+                black_box(fixture.terminal.backend().buffer());
+            },
+        );
+    }
+    crate::tree_ui::set_compose_all_pane_labels(false);
+    // Every group collapsed: the floor with almost no pane rows.
+    let opened = fixture.app.tree_state.opened().clone();
+    for path in &opened {
+        if path.len() > 1 {
+            fixture.app.tree_state.close(path);
+        }
+    }
+    measure_median_nanoseconds(
+        "client.full_ui_draw_153_groups_collapsed_266x68",
+        100,
+        || {
+            fixture
+                .terminal
+                .draw(|frame| crate::ui::draw(frame, &mut fixture.app))
+                .expect("draw benchmark frame");
+            black_box(fixture.terminal.backend().buffer());
+        },
+    );
+}
+
+/// Full UI frames for the 153-pane live shape on animation-only frames with
+/// the pane-row cache (P07) off and on. The animation clock is moved one
+/// spinner frame per draw, so every working row's spinner changes on every
+/// measured frame instead of mostly repeating one wall-clock frame.
+#[test]
+#[ignore = "manual performance benchmark"]
+fn benchmark_tree_row_cache_animation_frames_with_153_working_panes() {
+    let mut fixture = live_scale_fixture();
+    let spinner_frame = std::time::Duration::from_millis(
+        u64::try_from(crate::tree_ui::SPINNER_FRAME_MS).expect("spinner frame fits u64"),
+    );
+    for (enabled, variant) in [(false, "uncached"), (true, "row_cache")] {
+        crate::tree_row_cache::set_row_cache_enabled(enabled);
+        measure_median_nanoseconds(
+            &format!("client.full_ui_draw_153_spinner_frames_{variant}_266x68"),
+            100,
+            || {
+                fixture.app.started_at = fixture
+                    .app
+                    .started_at
+                    .checked_sub(spinner_frame)
+                    .expect("animation clock can move back");
+                fixture
+                    .terminal
+                    .draw(|frame| crate::ui::draw(frame, &mut fixture.app))
+                    .expect("draw benchmark frame");
+                black_box(fixture.terminal.backend().buffer());
+            },
+        );
+    }
+    crate::tree_row_cache::set_row_cache_enabled(true);
+}

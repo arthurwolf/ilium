@@ -1,0 +1,4 @@
+### Changed
+- `ilium progress` and `ilium resource` commands no longer attach to the session: they connect, send their request and read only its replies. Previously every waiting command received a full session snapshot and then the whole metadata stream, so a dozen `ilium progress wait` processes multiplied the server's socket traffic and encoding work about thirteen-fold.
+- The server no longer rebroadcasts detector evidence whose only change is its observation timestamp. An unchanged observation is republished only after a third of its freshness window, so clients never show a false "stale" mark; any change of status, identity, activity or goal is still sent at once.
+- With `[debug] file_logging_enabled = true`, the server logs IPC traffic per message type every 10 seconds (`ilium_server::ipc_traffic` target: frames/s and bytes/s per event and request variant).

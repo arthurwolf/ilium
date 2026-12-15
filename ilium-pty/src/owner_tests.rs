@@ -183,7 +183,7 @@ impl Harness {
             publish: Box::new(move |bytes| capture.lock().unwrap().push(bytes.to_vec())),
         };
         let screen_reader = terminal.screen_reader.clone();
-        let expiry_worker = queue.start_expiry_worker().unwrap();
+        let expiry = queue.register_expiry().unwrap();
         // Production wires writer completion back to the owner queue (see
         // `Session` spawn in owner.rs); the harness must do the same, or a
         // completed write leaves the owner asleep until its write deadline.
@@ -232,7 +232,7 @@ impl Harness {
             },
         )
         .unwrap();
-        let mut tickets = vec![worker.ticket(), expiry_worker.ticket()];
+        let mut tickets = vec![worker.ticket()];
         tickets.extend(writer_tickets);
         let input = PtyInput {
             queue,
@@ -241,8 +241,9 @@ impl Harness {
         let owner = PtyOwner {
             input: input.clone(),
             status,
-            owned: vec![worker, expiry_worker],
+            owned: vec![worker],
             tickets,
+            _expiry: expiry,
         };
         Self {
             owner,

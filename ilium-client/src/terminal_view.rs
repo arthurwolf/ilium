@@ -1169,6 +1169,15 @@ impl TerminalState {
     }
 }
 
+/// Cheap identity of a terminal's displayed screen; see `TerminalView::screen_scan_key`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct ScreenScanKey {
+    identity: usize,
+    screen: usize,
+    revision: u64,
+    sequence: u64,
+}
+
 /// Published state contains no mutable parser. Large clones are made only by
 /// the persistent parsing owner; readers share its immutable allocation.
 pub(crate) struct TerminalSnapshot {
@@ -2702,6 +2711,27 @@ impl TerminalView {
             }
         } else {
             self.admission_error = Some("terminal parser is awaiting registration".into());
+        }
+    }
+    /// Identifies the screen `with_screen` would show, without reading it. Two
+    /// equal keys from the same view mean the visible text is unchanged, so
+    /// periodic scanners can skip copying the screen.
+    pub(crate) fn screen_scan_key(&self) -> ScreenScanKey {
+        #[cfg(any(test, feature = "ui-capture"))]
+        if let Some(state) = &self.standalone {
+            return ScreenScanKey {
+                identity: 0,
+                screen: 0,
+                revision: state.render_revision,
+                sequence: state.last_output_sequence,
+            };
+        }
+        let snapshot = self.display_snapshot();
+        ScreenScanKey {
+            identity: Arc::as_ptr(&self.identity) as usize,
+            screen: Arc::as_ptr(&snapshot.visible) as usize,
+            revision: snapshot.revision,
+            sequence: snapshot.sequence,
         }
     }
     pub fn with_screen<R>(&self, f: impl FnOnce(&vt100::Screen) -> R) -> R {

@@ -1,0 +1,3 @@
+### Changed
+- Goal reading for Codex and Claude panes now reuses a verified process-to-transcript binding for up to 60 seconds instead of proving it from scratch every 3 seconds. Busy agent panes therefore cause far fewer file and process inspections, and goal changes still appear within about 3 seconds. Any change of the agent process, its session or its transcript file still discards the binding immediately.
+- Session statistics reuse resolved project and store paths per session instead of resolving every path component again on each refresh, and reading an agent process's environment for its provider homes takes one or two reads instead of about eight.

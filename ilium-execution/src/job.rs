@@ -16,6 +16,14 @@ pub trait Job: Send + 'static {
     type Output: Send + 'static;
     type Error: Send + 'static;
     fn run(self, context: JobContext) -> Result<Self::Output, Self::Error>;
+    /// Label under which this job's thread CPU time is accounted. Defaults to
+    /// the type name (a closure's name includes its defining function).
+    fn kind() -> &'static str
+    where
+        Self: Sized,
+    {
+        std::any::type_name::<Self>()
+    }
 }
 
 impl<F, O, E> Job for F
@@ -359,7 +367,9 @@ impl<J: Job> ErasedJob for Task<J> {
         } else {
             metrics.running.fetch_add(1, Ordering::AcqRel);
             let running = Running(Arc::clone(&metrics));
+            let cpu_start = crate::accounting::start();
             let answer = catch_unwind(AssertUnwindSafe(|| job.run(JobContext { stop, cost })));
+            crate::accounting::finish(J::kind(), cpu_start);
             drop(running);
             match answer {
                 Ok(value) => {

@@ -692,6 +692,8 @@ mod render_tests {
         let before_render: Vec<_> = (0..area.height)
             .map(|relative_row| query_hit(items, state, area, relative_row, separators))
             .collect();
+        let predicted_window =
+            state.next_render_window(items, usize::from(area.height), separators);
         let mut buffer = Buffer::empty(area);
         StatefulWidget::render(
             Tree::new(items).unwrap().subtree_separators(separators),
@@ -699,6 +701,11 @@ mod render_tests {
             &mut buffer,
             state,
         );
+        let drawn_window: Vec<_> = state
+            .rendered_rows()
+            .map(|(identifier, _, _)| identifier.to_vec())
+            .collect();
+        assert_eq!(predicted_window, drawn_window, "predicted render window");
         for (relative_row, fresh_hit) in (0..area.height).zip(before_render) {
             let row = area.y + relative_row;
             let rendered_hit = state

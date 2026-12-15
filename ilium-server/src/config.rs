@@ -563,8 +563,97 @@ pub fn load(config_dir: &Path) -> Result<ServerConfig, ServerError> {
 /// Match the client reader bound. Open once and reject overflow/invalid UTF-8
 /// before parsing; an oversized file never becomes a truncated valid config.
 pub(crate) fn read_contents(path: &Path) -> std::io::Result<String> {
+    read_contents_cached(path, &CONFIG_READ_CACHE)
+}
+
+/// Stamp of the config file at the time its contents were read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ConfigStamp {
+    modified: std::time::SystemTime,
+    length: u64,
+    identity: (u64, u64),
+    /// Inode change time: any write or rename moves it and, unlike mtime, it cannot be set
+    /// back, so a same-size rewrite that keeps the mtime is still detected.
+    changed: (i64, i64),
+}
+
+/// Contents remembered for one config path while its stamp is unchanged.
+static CONFIG_READ_CACHE: std::sync::Mutex<Vec<(std::path::PathBuf, ConfigStamp, String)>> =
+    std::sync::Mutex::new(Vec::new());
+
+/// A file modified this recently could change again inside one timestamp tick
+/// without changing its stamp, so such contents are never remembered.
+const CONFIG_STAMP_SETTLE: Duration = Duration::from_secs(2);
+const CONFIG_CACHE_ENTRIES: usize = 8;
+
+fn config_stamp(path: &Path) -> Option<ConfigStamp> {
+    let metadata = std::fs::metadata(path).ok()?;
+    #[cfg(unix)]
+    let (identity, changed) = {
+        use std::os::unix::fs::MetadataExt;
+        (
+            (metadata.dev(), metadata.ino()),
+            (metadata.ctime(), metadata.ctime_nsec()),
+        )
+    };
+    #[cfg(not(unix))]
+    let (identity, changed) = ((0, 0), (0, 0));
+    Some(ConfigStamp {
+        modified: metadata.modified().ok()?,
+        length: metadata.len(),
+        identity,
+        changed,
+    })
+}
+
+/// Three subsystems poll `config.toml` every two seconds. One `stat` answers
+/// "unchanged" from memory; any change of mtime, size or inode re-reads.
+fn read_contents_cached(
+    path: &Path,
+    cache: &std::sync::Mutex<Vec<(std::path::PathBuf, ConfigStamp, String)>>,
+) -> std::io::Result<String> {
+    let before = config_stamp(path);
+    if let Some(stamp) = before {
+        let entries = cache
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some((_, _, contents)) = entries
+            .iter()
+            .find(|(cached_path, cached_stamp, _)| cached_path == path && *cached_stamp == stamp)
+        {
+            return Ok(contents.clone());
+        }
+    }
+    let contents = read_contents_uncached(path)?;
+    // Only a stamp taken before the read and still equal after it, and old
+    // enough to be settled, proves the remembered contents match the file.
+    if let (Some(before), Some(after)) = (before, config_stamp(path)) {
+        let settled = std::time::SystemTime::now()
+            .duration_since(before.modified)
+            .is_ok_and(|age| age >= CONFIG_STAMP_SETTLE);
+        let mut entries = cache
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        entries.retain(|(cached_path, _, _)| cached_path != path);
+        if before == after && settled {
+            if entries.len() >= CONFIG_CACHE_ENTRIES {
+                entries.remove(0);
+            }
+            entries.push((path.to_path_buf(), before, contents.clone()));
+        }
+    }
+    Ok(contents)
+}
+
+fn read_contents_uncached(path: &Path) -> std::io::Result<String> {
     let file = std::fs::File::open(path)?;
-    let mut contents = String::new();
+    // Size the buffer from the file so the read is one call, not a chain of
+    // 32-byte probe reads (`Take` gives `read_to_string` no size hint).
+    let expected = file
+        .metadata()
+        .map_or(0, |metadata| metadata.len())
+        .min(MAX_CONFIG_BYTES as u64 + 1) as usize;
+    let mut contents = String::with_capacity(expected + 1);
     file.take((MAX_CONFIG_BYTES + 1) as u64)
         .read_to_string(&mut contents)?;
     if contents.len() > MAX_CONFIG_BYTES {
@@ -1143,5 +1232,69 @@ mod tests {
         std::fs::write(&path, format!("#{}", "x".repeat(MAX_CONFIG_BYTES - 1))).unwrap();
         assert_eq!(read_contents(&path).unwrap().len(), MAX_CONFIG_BYTES);
         assert!(load(dir.path()).is_ok());
+    }
+
+    fn set_age(path: &Path, seconds: u64) {
+        let when = std::time::SystemTime::now() - Duration::from_secs(seconds);
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(when)
+            .unwrap();
+    }
+
+    #[test]
+    fn unchanged_stamp_skips_the_read_and_a_changed_stamp_rereads() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.toml");
+        let cache = std::sync::Mutex::new(Vec::new());
+        std::fs::write(&path, "aaaa").unwrap();
+        set_age(&path, 3600);
+        assert_eq!(read_contents_cached(&path, &cache).unwrap(), "aaaa");
+        // Unchanged stamp: answered from memory without reading. Poison the
+        // remembered text to prove the file was not read again.
+        cache.lock().unwrap()[0].2 = "remembered".to_owned();
+        assert_eq!(read_contents_cached(&path, &cache).unwrap(), "remembered");
+        // A same-size rewrite with the mtime set back still changes the
+        // inode change time, so it re-reads.
+        let stamp_before = config_stamp(&path).unwrap();
+        let mtime = stamp_before.modified;
+        // Inode times use the kernel's coarse clock (a few ms per tick).
+        std::thread::sleep(Duration::from_millis(50));
+        let mut file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
+        file.write_all(b"bbbb").unwrap();
+        file.set_modified(mtime).unwrap();
+        drop(file);
+        assert_ne!(config_stamp(&path).unwrap(), stamp_before);
+        assert_eq!(read_contents_cached(&path, &cache).unwrap(), "bbbb");
+        // A different size re-reads.
+        std::fs::write(&path, "longer contents").unwrap();
+        set_age(&path, 3600);
+        assert_eq!(
+            read_contents_cached(&path, &cache).unwrap(),
+            "longer contents"
+        );
+        // A replaced inode (atomic save) re-reads.
+        let replacement = dir.path().join("config.toml.new");
+        std::fs::write(&replacement, "swapped contents").unwrap();
+        set_age(&replacement, 3600);
+        std::fs::rename(&replacement, &path).unwrap();
+        assert_eq!(
+            read_contents_cached(&path, &cache).unwrap(),
+            "swapped contents"
+        );
+    }
+
+    #[test]
+    fn freshly_modified_config_is_never_remembered() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.toml");
+        let cache = std::sync::Mutex::new(Vec::new());
+        std::fs::write(&path, "aaaa").unwrap();
+        assert_eq!(read_contents_cached(&path, &cache).unwrap(), "aaaa");
+        std::fs::write(&path, "bbbb").unwrap();
+        assert_eq!(read_contents_cached(&path, &cache).unwrap(), "bbbb");
+        assert!(cache.lock().unwrap().is_empty());
     }
 }

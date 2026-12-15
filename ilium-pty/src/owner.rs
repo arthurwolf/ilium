@@ -6,6 +6,7 @@ use crate::admission::PtyOwnerReservations;
 use crate::delivery::{
     Delivery, DeliveryError, DeliveryFailure, DeliveryReceipt, OperationKind, ShutdownReason,
 };
+use crate::expiry_hub::ExpiryRegistration;
 use crate::owner_queue::{Event, Queue, WorkItem};
 use crate::query::TerminalQueryResponder;
 use crossterm::event::MouseEvent;
@@ -108,6 +109,9 @@ pub(crate) struct PtyOwner {
     status: watch::Sender<OwnerStatus>,
     owned: Vec<OwnedWorker>,
     tickets: Vec<WorkerTicket>,
+    /// Queued-command deadlines run on the process-wide deadline worker;
+    /// dropping this removes the queue from it.
+    _expiry: ExpiryRegistration,
 }
 
 struct CleanupOnFailure(Option<Box<dyn FnOnce() + Send>>);
@@ -161,7 +165,7 @@ impl PtyOwner {
         } = prepared.attach_master(master);
         // Declared after control/writer so setup cleanup runs before their drop.
         let mut failure = CleanupOnFailure(setup_failure);
-        let expiry_worker = queue.start_expiry_worker_reserved(reservations.expiry)?;
+        let expiry = queue.register_expiry()?;
         let writer_wake_queue = Arc::clone(&queue);
         let writer = AsyncWriter::spawn_reserved_with_completion_wake(
             writer,
@@ -244,11 +248,7 @@ impl PtyOwner {
             drop(engine);
             return Err(io::Error::other("PTY owner exited during startup"));
         }
-        let mut tickets = vec![
-            owner_worker.ticket(),
-            reader_worker.ticket(),
-            expiry_worker.ticket(),
-        ];
+        let mut tickets = vec![owner_worker.ticket(), reader_worker.ticket()];
         tickets.extend(writer_tickets);
         failure.disarm();
         Ok((
@@ -258,8 +258,9 @@ impl PtyOwner {
                     status: receiver,
                 },
                 status,
-                owned: vec![owner_worker, reader_worker, expiry_worker],
+                owned: vec![owner_worker, reader_worker],
                 tickets,
+                _expiry: expiry,
             },
             shell_probe,
         ))

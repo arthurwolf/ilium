@@ -395,7 +395,21 @@ impl Connection {
         let (owner, preparation) = crate::ipc_preparation::IpcPreparation::standalone()
             .await
             .map_err(ConnectionError::CodecBootstrap)?;
-        Self::connect_prepared(socket_path, session, preparation, Some(owner), None).await
+        Self::connect_prepared(socket_path, Some(session), preparation, Some(owner), None).await
+    }
+
+    /// Connects without attaching, for CLI commands that only exchange
+    /// request/reply pairs answered on this connection (`ilium progress`,
+    /// `ilium resource`). The server then sends no session snapshot and, once
+    /// the first such request arrives, none of the session's metadata
+    /// broadcasts: a long `ilium progress wait` costs no traffic while idle.
+    pub async fn connect_request_only(socket_path: &Path) -> Result<Self, ConnectionError> {
+        crate::execution::bootstrap_process_quota()
+            .map_err(|error| ConnectionError::CodecBootstrap(IpcError::Io(error)))?;
+        let (owner, preparation) = crate::ipc_preparation::IpcPreparation::standalone()
+            .await
+            .map_err(ConnectionError::CodecBootstrap)?;
+        Self::connect_prepared(socket_path, None, preparation, Some(owner), None).await
     }
 
     pub(crate) async fn connect_admitted(
@@ -412,12 +426,12 @@ impl Connection {
                         "codec admission: {reason:?}"
                     ))))
                 })?;
-        Self::connect_prepared(socket_path, session, preparation, None, None).await
+        Self::connect_prepared(socket_path, Some(session), preparation, None, None).await
     }
 
     async fn connect_prepared(
         socket_path: &Path,
-        session: String,
+        initial_attach: Option<String>,
         preparation: crate::ipc_preparation::IpcPreparation,
         owner: Option<ilium_execution::Execution>,
         admission: Option<ilium_execution::Client>,
@@ -439,25 +453,27 @@ impl Connection {
             admission: admission.unwrap_or_else(|| preparation.outbound_client()),
         };
 
-        request_tx
-            .send(ClientRequest::AttachInteractive {
-                session,
-                hello: Default::default(),
-            })
-            .await
-            // The receiver can only be closed if `writer_task` already
-            // panicked before this line, which can't happen -- it hasn't
-            // been spawned yet. A freshly created bounded channel always
-            // has spare capacity for its very first item, so this can
-            // never actually block waiting for `write_loop` (not spawned
-            // yet either) to drain it. Treated as an invariant, not a real
-            // error path, but surfaced via the typed error rather than
-            // `.unwrap()` per `CLAUDE.md`'s no-panics rule.
-            .map_err(|error| {
-                ConnectionError::InitialAttach(IpcError::Io(std::io::Error::other(
-                    error.to_string(),
-                )))
-            })?;
+        if let Some(session) = initial_attach {
+            request_tx
+                .send(ClientRequest::AttachInteractive {
+                    session,
+                    hello: Default::default(),
+                })
+                .await
+                // The receiver can only be closed if `writer_task` already
+                // panicked before this line, which can't happen -- it hasn't
+                // been spawned yet. A freshly created bounded channel always
+                // has spare capacity for its very first item, so this can
+                // never actually block waiting for `write_loop` (not spawned
+                // yet either) to drain it. Treated as an invariant, not a real
+                // error path, but surfaced via the typed error rather than
+                // `.unwrap()` per `CLAUDE.md`'s no-panics rule.
+                .map_err(|error| {
+                    ConnectionError::InitialAttach(IpcError::Io(std::io::Error::other(
+                        error.to_string(),
+                    )))
+                })?;
+        }
 
         let read_health = health.task(Direction::Read);
         let write_health = health.task(Direction::Write);

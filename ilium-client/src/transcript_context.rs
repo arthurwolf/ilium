@@ -230,6 +230,14 @@ pub fn user_prompt_history(
     Ok(read_user_prompts(class, transcript_path, 0, max_prompts)?.prompts)
 }
 
+/// The user's home directory never changes within a client run; resolving it
+/// reads the environment and the passwd database, so do it once.
+pub(crate) fn cached_home_dir() -> Option<std::path::PathBuf> {
+    static HOME: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
+    HOME.get_or_init(|| directories::BaseDirs::new().map(|dirs| dirs.home_dir().to_path_buf()))
+        .clone()
+}
+
 /// Prompts read from a transcript, and where the next read should resume.
 #[derive(Debug, PartialEq, Eq)]
 pub struct PromptRead {
@@ -241,15 +249,18 @@ pub struct PromptRead {
     pub replace: bool,
 }
 
-/// Reads user prompts, resuming at `from_offset` (a value earlier returned as
-/// `next_offset`) so a growing Claude transcript is tailed instead of parsed
-/// again. A truncated file, offset 0 and Codex (whose event and response
-/// records are deduplicated across the whole stream) read everything.
-pub fn read_user_prompts(
+/// Reference reader: forward-only, resuming at `from_offset` only for Claude.
+/// Codex always starts at byte 0 (its event and response records are
+/// deduplicated across the whole stream). Production uses
+/// [`read_user_prompts_with_cursor`], which returns the same prompts with far
+/// less work; this one is the Claude path and the oracle the Codex results
+/// are tested against.
+fn read_user_prompts_forward(
     class: &AgentClass,
     transcript_path: &Path,
     from_offset: u64,
     max_prompts: usize,
+    allow_incremental: bool,
 ) -> anyhow::Result<PromptRead> {
     use std::io::{BufRead, Seek, SeekFrom};
 
@@ -262,8 +273,10 @@ pub fn read_user_prompts(
     }
     let mut file = std::fs::File::open(transcript_path)?;
     let length = file.metadata()?.len();
-    let incremental =
-        matches!(class, AgentClass::Claude) && from_offset > 0 && from_offset <= length;
+    let incremental = matches!(class, AgentClass::Claude)
+        && from_offset > 0
+        && from_offset <= length
+        && allow_incremental;
     let start = if incremental { from_offset } else { 0 };
     file.seek(SeekFrom::Start(start))?;
     let mut reader = BufReader::new(file);
@@ -308,6 +321,485 @@ pub fn read_user_prompts(
         next_offset: offset,
         replace: !incremental,
     })
+}
+
+/// Identity, length and modification time of one transcript, as last read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct FileStamp {
+    length: u64,
+    modified: Option<std::time::SystemTime>,
+    created: Option<std::time::SystemTime>,
+    #[cfg(unix)]
+    identity: (u64, u64),
+}
+
+impl FileStamp {
+    fn read(metadata: &std::fs::Metadata) -> Self {
+        Self {
+            length: metadata.len(),
+            modified: metadata.modified().ok(),
+            created: metadata.created().ok(),
+            #[cfg(unix)]
+            identity: {
+                use std::os::unix::fs::MetadataExt;
+                (metadata.dev(), metadata.ino())
+            },
+        }
+    }
+
+    fn same_file(&self, other: &Self) -> bool {
+        #[cfg(unix)]
+        {
+            self.identity == other.identity
+        }
+        #[cfg(not(unix))]
+        {
+            self.created.is_some() && self.created == other.created
+        }
+    }
+}
+
+/// What a Codex transcript has contributed to the prompt history so far: the
+/// newest `cap` user prompts of each of the two user-turn record shapes, the
+/// shape preference, and where the next record starts. Feeding the records of
+/// a file in order, from either end, yields exactly what
+/// `codex_entries_into` yields for the whole file.
+#[derive(Debug)]
+struct CodexPromptState {
+    cap: usize,
+    /// Byte offset just past the last complete line consumed.
+    offset: u64,
+    event: VecDeque<String>,
+    response: VecDeque<String>,
+    /// Once a genuine `response_item` user turn exists the complete response
+    /// stream replaces the event stream, so duplicate event records cannot
+    /// evict genuine user turns.
+    has_response: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CodexUserRecord {
+    Event,
+    Response,
+}
+
+impl CodexPromptState {
+    fn new(cap: usize) -> Self {
+        Self {
+            cap,
+            offset: 0,
+            event: VecDeque::new(),
+            response: VecDeque::new(),
+            has_response: false,
+        }
+    }
+
+    /// Feeds one complete record in file order.
+    fn push_line(&mut self, line: &[u8]) {
+        let Some((kind, text)) = codex_user_record(line) else {
+            return;
+        };
+        let (queue, flag) = match kind {
+            CodexUserRecord::Event => (&mut self.event, None),
+            CodexUserRecord::Response => (&mut self.response, Some(&mut self.has_response)),
+        };
+        if queue.len() == self.cap {
+            queue.pop_front();
+        }
+        queue.push_back(text);
+        if let Some(flag) = flag {
+            *flag = true;
+        }
+    }
+
+    fn prompts(&self) -> Vec<String> {
+        let queue = if self.has_response {
+            &self.response
+        } else {
+            &self.event
+        };
+        queue
+            .iter()
+            .map(|content| ilium_agent_session::unwrap_claude_command(content))
+            .collect()
+    }
+}
+
+/// The user prompt a Codex record carries, if any. Cheap byte tests reject the
+/// overwhelming majority of records (tool calls, outputs, reasoning) before
+/// any JSON is parsed or any `String` is allocated.
+fn codex_user_record(line: &[u8]) -> Option<(CodexUserRecord, String)> {
+    let text = match std::str::from_utf8(line) {
+        Ok(text) => std::borrow::Cow::Borrowed(text),
+        Err(_) => String::from_utf8_lossy(line),
+    };
+    // `event_msg` user turns carry the payload type `user_message`;
+    // `response_item` user turns carry `"role":"user"`.
+    if !text.contains("\"user_message\"") && !text.contains("\"user\"") {
+        return None;
+    }
+    let entry: Value = serde_json::from_str(&text).ok()?;
+    let payload = entry.get("payload")?;
+    let kind = match entry.get("type").and_then(Value::as_str)? {
+        "event_msg" if payload.get("type").and_then(Value::as_str) == Some("user_message") => {
+            CodexUserRecord::Event
+        }
+        "response_item"
+            if payload.get("type").and_then(Value::as_str) == Some("message")
+                && payload.get("role").and_then(Value::as_str) == Some("user") =>
+        {
+            CodexUserRecord::Response
+        }
+        _ => return None,
+    };
+    let message = genuine_request_text(&AgentClass::Codex, &entry)?;
+    let message = message.trim();
+    (!message.is_empty()).then(|| (kind, message.to_string()))
+}
+
+/// What one transcript's earlier reads already established, so the next read
+/// can skip the file, resume where the last one stopped, or restart.
+#[derive(Debug, Default)]
+pub struct PromptCursor {
+    stamp: Option<FileStamp>,
+    codex: Option<CodexPromptState>,
+    /// Shared-watcher tokens taken just before the read that produced
+    /// `stamp`; while they say "unchanged" the next read can be skipped
+    /// without even a `stat`.
+    watch: crate::transcript_watch::WatchStamp,
+    /// Tests inject a private watcher here instead of the client-wide one.
+    #[cfg(test)]
+    watch_override: Option<ilium_platform::file_watch::FileWatchHandle>,
+    /// Bytes read from the transcript by every read through this cursor.
+    pub bytes_read: u64,
+}
+
+impl PromptCursor {
+    fn begin_watch(&self) -> crate::transcript_watch::WatchStamp {
+        #[cfg(test)]
+        if let Some(handle) = &self.watch_override {
+            return crate::transcript_watch::WatchStamp::with_handle(Some(handle.clone()));
+        }
+        crate::transcript_watch::WatchStamp::begin()
+    }
+
+    /// Whether a transcript of `length` bytes whose stamp matches the cached
+    /// one needs no read at all for this request.
+    fn resumable(&self, codex: bool, from_offset: u64, max_prompts: usize, length: u64) -> bool {
+        if codex {
+            self.codex
+                .as_ref()
+                .is_some_and(|state| state.cap == max_prompts && state.offset == from_offset)
+        } else {
+            from_offset > 0 && from_offset <= length
+        }
+    }
+
+    /// Whether the shared transcript watcher vouches that `transcript_path`
+    /// has not changed since this cursor's last successful read, so a read
+    /// with these arguments would return nothing new. Callers may then skip
+    /// the read (and its `stat`) entirely; `false` means "read as before".
+    pub fn unchanged_by_watch(
+        &self,
+        class: &AgentClass,
+        transcript_path: &Path,
+        from_offset: u64,
+        max_prompts: usize,
+    ) -> bool {
+        let Some(stamp) = self.stamp.as_ref() else {
+            return false;
+        };
+        let codex = match class {
+            AgentClass::Codex => true,
+            AgentClass::Claude => false,
+            _ => return false,
+        };
+        self.watch.covers(transcript_path)
+            && self.resumable(codex, from_offset, max_prompts.max(1), stamp.length)
+            && self.watch.unchanged()
+    }
+}
+
+const BACKWARD_BLOCK_BYTES: u64 = 1024 * 1024;
+
+fn read_block(
+    file: &mut std::fs::File,
+    start: u64,
+    end: u64,
+    bytes_read: &mut u64,
+) -> std::io::Result<Vec<u8>> {
+    use std::io::{Read, Seek, SeekFrom};
+    file.seek(SeekFrom::Start(start))?;
+    let mut block = vec![0; (end - start) as usize];
+    file.read_exact(&mut block)?;
+    *bytes_read += end - start;
+    Ok(block)
+}
+
+/// Builds the state of a whole Codex transcript by scanning from its end in
+/// blocks, and stops once `cap` genuine response-item user turns are found
+/// (older turns can then neither change the answer nor matter to later
+/// appends). Equal to feeding every line forward.
+fn codex_state_from_end(
+    file: &mut std::fs::File,
+    length: u64,
+    cap: usize,
+    block_bytes: u64,
+    bytes_read: &mut u64,
+) -> std::io::Result<CodexPromptState> {
+    let mut state = CodexPromptState::new(cap);
+    // A line still being written has no terminator yet: it is not consumed.
+    let mut probe_end = length;
+    let consumed_end = loop {
+        if probe_end == 0 {
+            break 0;
+        }
+        let start = probe_end.saturating_sub(block_bytes);
+        let block = read_block(file, start, probe_end, bytes_read)?;
+        if let Some(position) = block.iter().rposition(|byte| *byte == b'\n') {
+            break start + position as u64 + 1;
+        }
+        probe_end = start;
+    };
+    state.offset = consumed_end;
+
+    let mut event_newest_first: Vec<String> = Vec::new();
+    let mut response_newest_first: Vec<String> = Vec::new();
+    let mut end = consumed_end;
+    // Head of the earliest line seen so far, whose start lies in an earlier block.
+    let mut pending: Vec<u8> = Vec::new();
+    'blocks: while end > 0 {
+        let start = end.saturating_sub(block_bytes);
+        let mut data = read_block(file, start, end, bytes_read)?;
+        data.extend_from_slice(&pending);
+        let lines_from = if start > 0 {
+            match data.iter().position(|byte| *byte == b'\n') {
+                Some(first_newline) => {
+                    pending = data[..first_newline].to_vec();
+                    first_newline + 1
+                }
+                None => {
+                    pending = data;
+                    end = start;
+                    continue;
+                }
+            }
+        } else {
+            pending.clear();
+            0
+        };
+        let mut region = &data[lines_from..];
+        loop {
+            let line_start = region
+                .iter()
+                .rposition(|byte| *byte == b'\n')
+                .map_or(0, |position| position + 1);
+            if let Some((kind, text)) = codex_user_record(&region[line_start..]) {
+                let found = match kind {
+                    CodexUserRecord::Event => &mut event_newest_first,
+                    CodexUserRecord::Response => &mut response_newest_first,
+                };
+                if found.len() < cap {
+                    found.push(text);
+                }
+                if response_newest_first.len() >= cap {
+                    break 'blocks;
+                }
+            }
+            if line_start == 0 {
+                break;
+            }
+            region = &region[..line_start - 1];
+        }
+        end = start;
+    }
+    state.has_response = !response_newest_first.is_empty();
+    state.event = event_newest_first.into_iter().rev().collect();
+    state.response = response_newest_first.into_iter().rev().collect();
+    Ok(state)
+}
+
+/// Feeds the complete lines from `state.offset` to the end of the file.
+fn feed_codex_forward(
+    file: &mut std::fs::File,
+    state: &mut CodexPromptState,
+    bytes_read: &mut u64,
+) -> std::io::Result<()> {
+    use std::io::{BufRead, Seek, SeekFrom};
+    file.seek(SeekFrom::Start(state.offset))?;
+    let mut reader = BufReader::with_capacity(256 * 1024, file);
+    let mut buffer = Vec::new();
+    loop {
+        buffer.clear();
+        let read = reader.read_until(b'\n', &mut buffer)?;
+        *bytes_read += read as u64;
+        // A line still being written has no terminator yet: leave it for the
+        // next read instead of parsing half of it.
+        if read == 0 || buffer.last() != Some(&b'\n') {
+            return Ok(());
+        }
+        state.offset += read as u64;
+        state.push_line(&buffer);
+    }
+}
+
+fn unchanged_read(from_offset: u64) -> PromptRead {
+    PromptRead {
+        prompts: Vec::new(),
+        next_offset: from_offset,
+        replace: false,
+    }
+}
+
+/// Reads user prompts without redoing earlier work.
+///
+/// * A transcript whose identity, length and modification time match the
+///   previous read is not opened again: nothing changed.
+/// * Claude resumes at `from_offset` (a value earlier returned as
+///   `next_offset`) while the file is the same one and has not shrunk.
+/// * Codex keeps its parser state in `cursor` and parses only the appended
+///   lines; its first read scans backwards from the end until the newest
+///   `max_prompts` prompts are known. A replaced or truncated file restarts.
+///
+/// Whenever the Codex history changed, `replace` is set and `prompts` is the
+/// whole newest-`max_prompts` list, equal to what a full forward read returns.
+pub fn read_user_prompts_with_cursor(
+    class: &AgentClass,
+    transcript_path: &Path,
+    from_offset: u64,
+    max_prompts: usize,
+    cursor: &mut PromptCursor,
+) -> anyhow::Result<PromptRead> {
+    if !matches!(class, AgentClass::Claude | AgentClass::Codex) {
+        return Ok(PromptRead {
+            prompts: Vec::new(),
+            next_offset: 0,
+            replace: true,
+        });
+    }
+    let max_prompts = max_prompts.max(1);
+    let codex = matches!(class, AgentClass::Codex);
+    // The shared watcher saw no write since the last read: not even a `stat`.
+    if cursor.unchanged_by_watch(class, transcript_path, from_offset, max_prompts) {
+        return Ok(unchanged_read(from_offset));
+    }
+    // Watch before the `stat` and the read, so a write after this point is
+    // reported to the next call.
+    let mut watch = cursor.begin_watch();
+    watch.file(transcript_path);
+    // The one `stat` that lets an idle transcript cost nothing more.
+    let observed = match std::fs::metadata(transcript_path) {
+        Ok(metadata) => FileStamp::read(&metadata),
+        Err(error) => {
+            cursor.watch = Default::default();
+            return Err(error.into());
+        }
+    };
+    if cursor.stamp.as_ref() == Some(&observed)
+        && cursor.resumable(codex, from_offset, max_prompts, observed.length)
+    {
+        cursor.watch = watch;
+        return Ok(unchanged_read(from_offset));
+    }
+    if !codex {
+        let stamp_allows = cursor.stamp.as_ref().is_none_or(|previous| {
+            previous.same_file(&observed) && observed.length >= previous.length
+        });
+        let read = read_user_prompts_forward(
+            class,
+            transcript_path,
+            from_offset,
+            max_prompts,
+            stamp_allows,
+        );
+        cursor.stamp = read.is_ok().then_some(observed);
+        cursor.watch = if read.is_ok() {
+            watch
+        } else {
+            Default::default()
+        };
+        if let Ok(read) = &read {
+            cursor.bytes_read +=
+                read.next_offset
+                    .saturating_sub(if read.replace { 0 } else { from_offset });
+        }
+        return read;
+    }
+
+    let mut file = std::fs::File::open(transcript_path)?;
+    let stamp = FileStamp::read(&file.metadata()?);
+    let continues = cursor.codex.as_ref().is_some_and(|state| {
+        state.cap == max_prompts
+            && state.offset <= stamp.length
+            && cursor.stamp.as_ref().is_some_and(|previous| {
+                previous.same_file(&stamp) && stamp.length >= previous.length
+            })
+    });
+    let mut bytes_read = 0;
+    let outcome = if let Some(state) = cursor.codex.as_mut().filter(|_| continues) {
+        let before = state.prompts();
+        feed_codex_forward(&mut file, state, &mut bytes_read).map(|()| {
+            let after = state.prompts();
+            let next_offset = state.offset;
+            if after == before {
+                unchanged_read(next_offset)
+            } else {
+                PromptRead {
+                    prompts: after,
+                    next_offset,
+                    replace: true,
+                }
+            }
+        })
+    } else {
+        codex_state_from_end(
+            &mut file,
+            stamp.length,
+            max_prompts,
+            BACKWARD_BLOCK_BYTES,
+            &mut bytes_read,
+        )
+        .map(|state| {
+            let read = PromptRead {
+                prompts: state.prompts(),
+                next_offset: state.offset,
+                replace: true,
+            };
+            cursor.codex = Some(state);
+            read
+        })
+    };
+    cursor.bytes_read += bytes_read;
+    match outcome {
+        Ok(read) => {
+            cursor.stamp = Some(stamp);
+            cursor.watch = watch;
+            Ok(read)
+        }
+        Err(error) => {
+            cursor.stamp = None;
+            cursor.codex = None;
+            cursor.watch = Default::default();
+            Err(error.into())
+        }
+    }
+}
+
+/// Reads user prompts with no earlier knowledge of the transcript, resuming a
+/// Claude transcript at `from_offset`.
+pub fn read_user_prompts(
+    class: &AgentClass,
+    transcript_path: &Path,
+    from_offset: u64,
+    max_prompts: usize,
+) -> anyhow::Result<PromptRead> {
+    read_user_prompts_with_cursor(
+        class,
+        transcript_path,
+        from_offset,
+        max_prompts,
+        &mut PromptCursor::default(),
+    )
 }
 
 /// Compatibility-shaped projection used by project restructuring, which only
@@ -912,6 +1404,392 @@ mod tests {
         assert_eq!(
             recent_transcript_entries(&AgentClass::Antigravity, &conversation_path).unwrap(),
             Vec::new()
+        );
+    }
+
+    // ---- Codex incremental, backward and gated reads ----
+
+    fn codex_user_pair(index: usize) -> [String; 2] {
+        // Codex records each user turn twice: a clean event and a response item.
+        [
+            format!(
+                r#"{{"type":"event_msg","payload":{{"type":"user_message","message":"prompt {index}"}}}}"#
+            ),
+            format!(
+                r#"{{"type":"response_item","payload":{{"type":"message","role":"user","content":[{{"type":"input_text","text":"prompt {index}"}}]}}}}"#
+            ),
+        ]
+    }
+
+    fn codex_noise(index: usize) -> [String; 3] {
+        [
+            format!(
+                r#"{{"type":"response_item","payload":{{"type":"function_call_output","output":"say \"user\" {index}"}}}}"#
+            ),
+            r#"{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>\n  <cwd>/x</cwd>\n</environment_context>"}]}}"#.to_string(),
+            format!(r#"{{"type":"event_msg","payload":{{"type":"agent_message","message":"answer {index}"}}}}"#),
+        ]
+    }
+
+    fn codex_lines(range: std::ops::Range<usize>, with_response: bool) -> String {
+        let mut text = String::new();
+        for index in range {
+            let pair = codex_user_pair(index);
+            text.push_str(&pair[0]);
+            text.push('\n');
+            if with_response {
+                text.push_str(&pair[1]);
+                text.push('\n');
+            }
+            for line in codex_noise(index) {
+                text.push_str(&line);
+                text.push('\n');
+            }
+        }
+        text
+    }
+
+    fn oracle(path: &Path, cap: usize) -> Vec<String> {
+        read_user_prompts_forward(&AgentClass::Codex, path, 0, cap, false)
+            .unwrap()
+            .prompts
+    }
+
+    #[test]
+    fn codex_backward_scan_equals_full_forward_read_across_block_boundaries() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("rollout.jsonl");
+        for (with_response, count, cap) in
+            [(true, 40, 7), (true, 3, 7), (false, 40, 7), (true, 40, 100)]
+        {
+            let mut text = codex_lines(0..count, with_response);
+            text.push_str(
+                r#"{"type":"event_msg","payload":{"type":"user_message","message":"half written"#,
+            );
+            std::fs::write(&path, &text).unwrap();
+            let expected = oracle(&path, cap);
+            for block in [1u64, 7, 64, 211, 4096, 1 << 20] {
+                let mut file = std::fs::File::open(&path).unwrap();
+                let mut bytes = 0;
+                let state =
+                    codex_state_from_end(&mut file, text.len() as u64, cap, block, &mut bytes)
+                        .unwrap();
+                assert_eq!(state.prompts(), expected, "block {block} cap {cap}");
+                let full =
+                    read_user_prompts_forward(&AgentClass::Codex, &path, 0, cap, false).unwrap();
+                assert_eq!(state.offset, full.next_offset, "block {block}");
+            }
+        }
+    }
+
+    #[test]
+    fn codex_backward_scan_stops_early_but_keeps_exact_results() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("rollout.jsonl");
+        std::fs::write(&path, codex_lines(0..2000, true)).unwrap();
+        let length = std::fs::metadata(&path).unwrap().len();
+        let mut file = std::fs::File::open(&path).unwrap();
+        let mut bytes = 0;
+        let state = codex_state_from_end(&mut file, length, 5, 4096, &mut bytes).unwrap();
+        assert_eq!(state.prompts(), oracle(&path, 5));
+        assert!(bytes < length / 20, "read {bytes} of {length}");
+    }
+
+    #[test]
+    fn codex_cursor_reads_are_gated_incremental_and_equal_to_a_full_read() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("rollout.jsonl");
+        std::fs::write(&path, codex_lines(0..30, true)).unwrap();
+        let mut cursor = PromptCursor::default();
+        let cap = 10;
+        let first =
+            read_user_prompts_with_cursor(&AgentClass::Codex, &path, 0, cap, &mut cursor).unwrap();
+        assert!(first.replace);
+        assert_eq!(first.prompts, oracle(&path, cap));
+        let after_first = cursor.bytes_read;
+
+        // Unchanged: no bytes read, nothing to apply.
+        let gated = read_user_prompts_with_cursor(
+            &AgentClass::Codex,
+            &path,
+            first.next_offset,
+            cap,
+            &mut cursor,
+        )
+        .unwrap();
+        assert!(!gated.replace && gated.prompts.is_empty());
+        assert_eq!(gated.next_offset, first.next_offset);
+        assert_eq!(cursor.bytes_read, after_first);
+
+        // Appended complete lines plus a partial one: only the new bytes are read.
+        let appended = codex_lines(30..33, true);
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .open(&path)
+            .unwrap();
+        file.write_all(appended.as_bytes()).unwrap();
+        file.write_all(br#"{"type":"event_msg","payl"#).unwrap();
+        drop(file);
+        let second = read_user_prompts_with_cursor(
+            &AgentClass::Codex,
+            &path,
+            first.next_offset,
+            cap,
+            &mut cursor,
+        )
+        .unwrap();
+        assert!(second.replace);
+        assert_eq!(second.prompts, oracle(&path, cap));
+        assert!(cursor.bytes_read - after_first < appended.len() as u64 + 64);
+
+        // The partial line completes (this is a non-user record): the history
+        // is unchanged, so the read reports nothing to apply.
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .open(&path)
+            .unwrap();
+        file.write_all(b"oad\":{\"type\":\"other\"}}\n").unwrap();
+        drop(file);
+        let third = read_user_prompts_with_cursor(
+            &AgentClass::Codex,
+            &path,
+            second.next_offset,
+            cap,
+            &mut cursor,
+        )
+        .unwrap();
+        assert!(!third.replace && third.prompts.is_empty());
+        assert_eq!(third.next_offset, std::fs::metadata(&path).unwrap().len());
+    }
+
+    #[test]
+    fn codex_cursor_restarts_on_truncation_and_replacement() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("rollout.jsonl");
+        let cap = 6;
+        std::fs::write(&path, codex_lines(0..20, true)).unwrap();
+        let mut cursor = PromptCursor::default();
+        let first =
+            read_user_prompts_with_cursor(&AgentClass::Codex, &path, 0, cap, &mut cursor).unwrap();
+
+        // Truncated in place and rewritten shorter.
+        std::fs::write(&path, codex_lines(100..103, true)).unwrap();
+        let second = read_user_prompts_with_cursor(
+            &AgentClass::Codex,
+            &path,
+            first.next_offset,
+            cap,
+            &mut cursor,
+        )
+        .unwrap();
+        assert!(second.replace);
+        assert_eq!(second.prompts, oracle(&path, cap));
+
+        // Replaced by a different, longer file (new inode).
+        let replacement = dir.path().join("replacement.jsonl");
+        std::fs::write(&replacement, codex_lines(200..260, true)).unwrap();
+        std::fs::rename(&replacement, &path).unwrap();
+        let third = read_user_prompts_with_cursor(
+            &AgentClass::Codex,
+            &path,
+            second.next_offset,
+            cap,
+            &mut cursor,
+        )
+        .unwrap();
+        assert!(third.replace);
+        assert_eq!(third.prompts, oracle(&path, cap));
+    }
+
+    #[test]
+    fn codex_event_only_history_switches_to_the_response_stream_when_it_appears() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("rollout.jsonl");
+        std::fs::write(&path, codex_lines(0..12, false)).unwrap();
+        let mut cursor = PromptCursor::default();
+        let cap = 4;
+        let first =
+            read_user_prompts_with_cursor(&AgentClass::Codex, &path, 0, cap, &mut cursor).unwrap();
+        assert_eq!(first.prompts, oracle(&path, cap));
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .open(&path)
+            .unwrap();
+        file.write_all(codex_lines(12..13, true).as_bytes())
+            .unwrap();
+        drop(file);
+        let second = read_user_prompts_with_cursor(
+            &AgentClass::Codex,
+            &path,
+            first.next_offset,
+            cap,
+            &mut cursor,
+        )
+        .unwrap();
+        assert_eq!(second.prompts, oracle(&path, cap));
+        assert_eq!(second.prompts, vec!["prompt 12"]);
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn watched_cursor_skips_unchanged_transcripts_without_a_stat() {
+        use ilium_platform::file_watch::{FileWatchConfig, FileWatcher};
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("t.jsonl");
+        let line = |text: &str| format!(r#"{{"type":"user","message":{{"content":"{text}"}}}}"#);
+        std::fs::write(&path, format!("{}\n", line("a"))).unwrap();
+        let watcher = FileWatcher::start(FileWatchConfig {
+            coalesce: std::time::Duration::from_millis(5),
+            ..FileWatchConfig::default()
+        })
+        .unwrap();
+        let changes = watcher.handle().subscribe();
+        let mut cursor = PromptCursor {
+            watch_override: Some(watcher.handle()),
+            ..PromptCursor::default()
+        };
+        let first =
+            read_user_prompts_with_cursor(&AgentClass::Claude, &path, 0, 50, &mut cursor).unwrap();
+        assert_eq!(first.prompts, vec!["a"]);
+        assert!(cursor.unchanged_by_watch(&AgentClass::Claude, &path, first.next_offset, 50));
+        // Another transcript path, or a different resume offset, is not vouched for.
+        assert!(!cursor.unchanged_by_watch(
+            &AgentClass::Claude,
+            &dir.path().join("other.jsonl"),
+            first.next_offset,
+            50
+        ));
+        assert!(!cursor.unchanged_by_watch(&AgentClass::Claude, &path, 0, 50));
+
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .open(&path)
+            .unwrap();
+        writeln!(file, "{}", line("b")).unwrap();
+        drop(file);
+        changes
+            .recv_timeout(std::time::Duration::from_secs(10))
+            .unwrap();
+        assert!(!cursor.unchanged_by_watch(&AgentClass::Claude, &path, first.next_offset, 50));
+        let tail = read_user_prompts_with_cursor(
+            &AgentClass::Claude,
+            &path,
+            first.next_offset,
+            50,
+            &mut cursor,
+        )
+        .unwrap();
+        assert_eq!(tail.prompts, vec!["b"]);
+        assert!(cursor.unchanged_by_watch(&AgentClass::Claude, &path, tail.next_offset, 50));
+    }
+
+    #[test]
+    fn claude_cursor_gates_unchanged_files_and_restarts_on_replacement() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("t.jsonl");
+        let line = |text: &str| format!(r#"{{"type":"user","message":{{"content":"{text}"}}}}"#);
+        std::fs::write(&path, format!("{}\n{}\n", line("a"), line("b"))).unwrap();
+        let mut cursor = PromptCursor::default();
+        let first =
+            read_user_prompts_with_cursor(&AgentClass::Claude, &path, 0, 50, &mut cursor).unwrap();
+        assert_eq!(first.prompts, vec!["a", "b"]);
+        let read_so_far = cursor.bytes_read;
+        let gated = read_user_prompts_with_cursor(
+            &AgentClass::Claude,
+            &path,
+            first.next_offset,
+            50,
+            &mut cursor,
+        )
+        .unwrap();
+        assert!(gated.prompts.is_empty() && !gated.replace);
+        assert_eq!(cursor.bytes_read, read_so_far);
+
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .open(&path)
+            .unwrap();
+        writeln!(file, "{}", line("c")).unwrap();
+        drop(file);
+        let tail = read_user_prompts_with_cursor(
+            &AgentClass::Claude,
+            &path,
+            first.next_offset,
+            50,
+            &mut cursor,
+        )
+        .unwrap();
+        assert!(!tail.replace);
+        assert_eq!(tail.prompts, vec!["c"]);
+
+        // A different, longer file at the same path is read from the start.
+        let replacement = dir.path().join("new.jsonl");
+        let text: String = (0..20)
+            .map(|index| line(&format!("n{index}")) + "\n")
+            .collect();
+        std::fs::write(&replacement, text).unwrap();
+        std::fs::rename(&replacement, &path).unwrap();
+        let replaced = read_user_prompts_with_cursor(
+            &AgentClass::Claude,
+            &path,
+            tail.next_offset,
+            50,
+            &mut cursor,
+        )
+        .unwrap();
+        assert!(replaced.replace);
+        assert_eq!(replaced.prompts.len(), 20);
+        assert_eq!(replaced.prompts[0], "n0");
+    }
+
+    /// Run with `--ignored --nocapture`: bytes read per tick for a large
+    /// synthetic Codex rollout, before (full forward read) and after.
+    #[test]
+    #[ignore = "measurement"]
+    fn measure_codex_bytes_read_per_tick() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("rollout.jsonl");
+        let mut file = std::fs::File::create(&path).unwrap();
+        let filler = "x".repeat(4000);
+        for index in 0..40_000 {
+            if index % 100 == 0 {
+                for line in codex_user_pair(index / 100) {
+                    writeln!(file, "{line}").unwrap();
+                }
+            }
+            writeln!(
+                file,
+                r#"{{"type":"response_item","payload":{{"type":"function_call_output","output":"{filler}"}}}}"#
+            )
+            .unwrap();
+        }
+        drop(file);
+        let length = std::fs::metadata(&path).unwrap().len();
+        let ticks = 20;
+        let started = std::time::Instant::now();
+        for _ in 0..ticks {
+            read_user_prompts_forward(&AgentClass::Codex, &path, 0, 100, false).unwrap();
+        }
+        let before = started.elapsed();
+        let mut cursor = PromptCursor::default();
+        let started = std::time::Instant::now();
+        let mut offset = 0;
+        for _ in 0..ticks {
+            offset =
+                read_user_prompts_with_cursor(&AgentClass::Codex, &path, offset, 100, &mut cursor)
+                    .unwrap()
+                    .next_offset;
+        }
+        let after = started.elapsed();
+        println!(
+            "file {length} bytes, {ticks} ticks: before {} bytes read ({before:?}); after {} bytes read ({after:?})",
+            length * ticks,
+            cursor.bytes_read
         );
     }
 }

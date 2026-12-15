@@ -53,6 +53,11 @@ impl EncodedFrame {
     pub fn retained_bytes(&self) -> usize {
         self.payload.capacity()
     }
+
+    /// Encoded payload length on the wire, excluding the 4-byte header.
+    pub fn payload_len(&self) -> usize {
+        self.payload.len()
+    }
 }
 
 #[derive(Debug, thiserror::Error)]

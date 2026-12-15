@@ -221,7 +221,7 @@ fn push_wrapped(lines: &mut Vec<Line<'static>>, text: &str, style: Style, width:
     // a single word that is wider than the whole line.
     let mut current = String::new();
     let mut used = 0usize;
-    let mut flush = |current: &mut String, used: &mut usize, lines: &mut Vec<Line<'static>>| {
+    let flush = |current: &mut String, used: &mut usize, lines: &mut Vec<Line<'static>>| {
         if !current.is_empty() {
             lines.push(Line::from(Span::styled(std::mem::take(current), style)));
         }

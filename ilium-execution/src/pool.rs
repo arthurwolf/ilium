@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
-use crossbeam_channel::{Receiver, RecvTimeoutError, Sender, TrySendError};
+use crossbeam_channel::{Receiver, Sender, TrySendError};
 use ilium_platform::owned_worker::{
     spawn_owned, OwnedWorker, StopToken, WorkerExit, WorkerKind, MAX_OWNED_WORKERS,
 };
@@ -28,7 +28,38 @@ use crate::serial::{SerialCustody, SerialRecoveryTicket, SerialRegistry};
 const OPEN: u8 = 0;
 const DRAIN: u8 = 1;
 const CANCEL: u8 = 2;
+/// Poll period used ONLY while a condition without its own wake-up is outstanding:
+/// shutdown in progress, or a detached serial group awaiting readiness.
 const IDLE_CHECK: Duration = Duration::from_millis(25);
+/// Defensive upper bound for a fully idle worker; every state change nudges it.
+const IDLE_SAFETY_CHECK: Duration = Duration::from_secs(5);
+
+/// One coalescing wake-up channel per worker, so an idle worker can sleep on
+/// its job channels and be woken for shutdown, cancellation or detached work.
+#[derive(Default)]
+pub(crate) struct Nudges {
+    senders: Mutex<Vec<Sender<()>>>,
+}
+impl Nudges {
+    fn register(&self) -> Receiver<()> {
+        let (sender, receiver) = crossbeam_channel::bounded(1);
+        self.senders
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .push(sender);
+        receiver
+    }
+    pub(crate) fn nudge_all(&self) {
+        for sender in self
+            .senders
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .iter()
+        {
+            let _ = sender.try_send(());
+        }
+    }
+}
 // These are cooperative declarations, not allocator measurements. The pinned
 // crossbeam bounded array stores one erased job pointer plus a stamp per slot;
 // extra bytes cover alignment/waker bookkeeping and fixed bank allocations.
@@ -318,6 +349,9 @@ struct Signal {
     pending: AtomicUsize,
     enqueued: AtomicUsize,
     service_slots: Arc<AtomicUsize>,
+    /// Loop passes that ended without work (idle wake-ups); a test and
+    /// qualification counter.
+    idle_wakeups: AtomicUsize,
 }
 impl Signal {
     fn new() -> Self {
@@ -325,6 +359,7 @@ impl Signal {
             pending: AtomicUsize::new(0),
             enqueued: AtomicUsize::new(0),
             service_slots: Arc::new(AtomicUsize::new(0)),
+            idle_wakeups: AtomicUsize::new(0),
         }
     }
 }
@@ -404,6 +439,7 @@ pub(crate) struct Shared {
     phase: AtomicU8,
     stop: StopToken,
     reservations: Mutex<Vec<Weak<ReservationTrace>>>,
+    nudges: Arc<Nudges>,
     // Last field: all bank/channel storage is destroyed before this charge.
     _metadata_charge: Debit,
 }
@@ -440,8 +476,9 @@ impl Shared {
         if self.cancelling() {
             self.stop.stop();
         }
-        // Workers use a bounded receive timeout to observe close even when a
-        // caller still owns an unsubmitted reservation.
+        // Idle workers are nudged; once the phase leaves OPEN they poll with a
+        // bounded timeout so a caller-owned unsubmitted reservation cannot hang them.
+        self.nudges.nudge_all();
     }
     fn health(&self) -> Health {
         let serial = self.serial.upgrade();
@@ -649,8 +686,11 @@ impl Execution {
             phase: AtomicU8::new(OPEN),
             stop: StopToken::default(),
             reservations: Mutex::new(Vec::new()),
+            nudges: Arc::new(Nudges::default()),
             _metadata_charge: metadata_charge,
         });
+        let armed_nudges = Arc::clone(&shared.nudges);
+        serial.set_armed_hook(move || armed_nudges.nudge_all());
         let mut workers = Vec::new();
         workers
             .try_reserve_exact(total)
@@ -664,6 +704,8 @@ impl Execution {
             let body_shared = Arc::clone(&execution.shared);
             let body_serial = Arc::clone(&execution.serial);
             let stop = execution.shared.stop.child();
+            let nudge_receiver = execution.shared.nudges.register();
+            let wake_nudges = Arc::clone(&execution.shared.nudges);
             let name = format!("ilium-exec-{}-{index}", lane.name());
             let owner = before_spawn(lane, index).and_then(|()| {
                 spawn_owned(
@@ -675,8 +717,9 @@ impl Execution {
                         // It survives body return, TLS teardown and hung retirement.
                         // Remaining private ticket references may extend it further.
                         let _keep_debit_alive = &debit;
+                        wake_nudges.nudge_all();
                     },
-                    move |stop| run_bank(body_shared, body_serial, lane, stop),
+                    move |stop| run_bank(body_shared, body_serial, lane, stop, nudge_receiver),
                 )
             });
             let owner = match owner {
@@ -1227,7 +1270,13 @@ impl Drop for ThreadBodyExit {
     }
 }
 
-fn run_bank(shared: Arc<Shared>, serial: Arc<SerialRegistry>, lane: Lane, stop: StopToken) {
+fn run_bank(
+    shared: Arc<Shared>,
+    serial: Arc<SerialRegistry>,
+    lane: Lane,
+    stop: StopToken,
+    nudge: Receiver<()>,
+) {
     ON_BANK_THREAD.with(|flag| flag.set(true));
     ON_CPU_BANK_THREAD.with(|flag| flag.set(lane == Lane::Cpu));
     let _body_exit = ThreadBodyExit {
@@ -1279,7 +1328,9 @@ fn run_bank(shared: Arc<Shared>, serial: Arc<SerialRegistry>, lane: Lane, stop: 
                 prefer_retirement = false;
                 continue;
             }
+            let idle_timeout = idle_timeout(&shared, &serial, lane);
             crossbeam_channel::select! {
+                recv(nudge) -> _ => {}
                 recv(bank.queue_receiver) -> result => {
                     if let Ok(job) = result {
                         bank.signal.enqueued.fetch_sub(1, Ordering::AcqRel);
@@ -1310,22 +1361,27 @@ fn run_bank(shared: Arc<Shared>, serial: Arc<SerialRegistry>, lane: Lane, stop: 
                     shared.close(ShutdownMode::Cancel);
                     return;
                 }
-                default(IDLE_CHECK) => {}
+                default(idle_timeout) => {}
             }
         } else {
-            match bank.queue_receiver.recv_timeout(IDLE_CHECK) {
-                Ok(job) => {
-                    bank.signal.enqueued.fetch_sub(1, Ordering::AcqRel);
-                    job.execute(&shared);
-                    continue;
-                }
-                Err(RecvTimeoutError::Timeout) => {}
-                Err(RecvTimeoutError::Disconnected) => {
-                    shared.close(ShutdownMode::Cancel);
-                    return;
-                }
+            let idle_timeout = idle_timeout(&shared, &serial, lane);
+            crossbeam_channel::select! {
+                recv(nudge) -> _ => {}
+                recv(bank.queue_receiver) -> result => match result {
+                    Ok(job) => {
+                        bank.signal.enqueued.fetch_sub(1, Ordering::AcqRel);
+                        job.execute(&shared);
+                        continue;
+                    }
+                    Err(_) => {
+                        shared.close(ShutdownMode::Cancel);
+                        return;
+                    }
+                },
+                default(idle_timeout) => {}
             }
         }
+        bank.signal.idle_wakeups.fetch_add(1, Ordering::Relaxed);
         let pending = bank.signal.pending.load(Ordering::Acquire);
         let recovery_reserved = if lane == Lane::Io {
             serial.recovery_reserved()
@@ -1339,6 +1395,19 @@ fn run_bank(shared: Arc<Shared>, serial: Arc<SerialRegistry>, lane: Lane, stop: 
         {
             return;
         }
+    }
+}
+
+/// How long an idle worker may sleep. Every ordinary event (job, retirement,
+/// shutdown, cancellation, detached serial work) nudges or feeds a channel the
+/// worker sleeps on; only conditions without a wake-up keep the short poll.
+fn idle_timeout(shared: &Shared, serial: &SerialRegistry, lane: Lane) -> Duration {
+    let polling_needed =
+        shared.phase.load(Ordering::Acquire) != OPEN || (lane == Lane::Io && serial.has_armed());
+    if polling_needed {
+        IDLE_CHECK
+    } else {
+        IDLE_SAFETY_CHECK
     }
 }
 
@@ -1691,3 +1760,71 @@ mod root_recovery_scan_tests;
 #[cfg(test)]
 #[path = "startup_custody_tests.rs"]
 mod startup_custody_tests;
+
+#[cfg(test)]
+mod idle_wakeup_tests {
+    use super::*;
+    use crate::QuotaLimits;
+
+    fn start_three_banks() -> Execution {
+        let lane = |threads| LaneConfig {
+            threads,
+            queue_slots: 2,
+            priority: None,
+            resident_bytes_per_thread: 4096,
+        };
+        let quota = QuotaGroup::new(QuotaLimits {
+            clients: 2,
+            jobs: 6,
+            service_jobs: 1,
+            input_bytes: 4096,
+            result_bytes: 4096,
+            worker_threads: 6,
+            worker_bytes: 4 * 1024 * 1024,
+        });
+        Execution::start(
+            quota,
+            ExecutionConfig {
+                cpu: lane(2),
+                io: lane(2),
+                service: lane(2),
+            },
+        )
+        .expect("start idle fixture")
+    }
+
+    fn idle_wakeups(execution: &Execution) -> usize {
+        execution
+            .shared
+            .banks
+            .iter()
+            .map(|bank| bank.signal.idle_wakeups.load(Ordering::Relaxed))
+            .sum()
+    }
+
+    #[test]
+    fn idle_workers_do_not_poll_and_shutdown_still_completes() {
+        let mut execution = start_three_banks();
+        std::thread::sleep(Duration::from_millis(100)); // settle startup
+        let before = idle_wakeups(&execution);
+        std::thread::sleep(Duration::from_millis(500));
+        let idle = idle_wakeups(&execution) - before;
+        assert_eq!(idle, 0, "six idle workers woke {idle} times in 500 ms");
+
+        execution.request_shutdown(ShutdownMode::Drain);
+        let deadline = Instant::now() + Duration::from_secs(3);
+        let report = loop {
+            let report = execution
+                .join_until_background(deadline)
+                .expect("join report");
+            if report.shutdown_complete || Instant::now() >= deadline {
+                break report;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        };
+        assert!(
+            report.shutdown_complete,
+            "idle workers must observe shutdown promptly"
+        );
+    }
+}

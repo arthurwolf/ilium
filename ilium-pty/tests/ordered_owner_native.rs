@@ -71,7 +71,8 @@ mod unix {
             "worker panicked: {shutdown:?}"
         );
         assert!(
-            shutdown.joined.len() >= 5,
+            // Every per-pane thread plus the shared reaper's child custody.
+            shutdown.joined.len() > ilium_pty::PTY_WORKERS_PER_SESSION,
             "missing owned workers: {shutdown:?}"
         );
         assert!(closed, "owner did not settle after its session was dropped");

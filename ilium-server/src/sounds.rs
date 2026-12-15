@@ -103,7 +103,7 @@ impl SoundPlayer for NoopSoundPlayer {
 
 #[derive(Debug, Clone)]
 pub(crate) struct PlaybackRequest {
-    pub settings: Arc<SharedSoundSettings>,
+    pub(crate) settings: Arc<SharedSoundSettings>,
     pub event: Option<SoundEvent>,
     pub pane_name: Option<String>,
 }

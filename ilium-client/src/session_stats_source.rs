@@ -1,14 +1,42 @@
 //! Revalidates server-provided transcript hints on the statistics I/O lane.
 
 use super::StatsRequest;
-use ilium_agent_session::{TranscriptLocator, TranscriptReadLimits};
+use ilium_agent_session::{CanonicalPathMemo, TranscriptLocator, TranscriptReadLimits};
 use ilium_core::AgentClass;
+use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex, OnceLock};
+
+/// Sessions whose memo is kept; more than this many live sessions only costs
+/// re-resolution after the map is cleared.
+const MEMOIZED_SESSIONS: usize = 256;
+
+/// One canonical-path memo per (home, project, session): a pass runs every
+/// few seconds per pane and would otherwise re-resolve the project and store
+/// directories (one `readlink` per path component) each time. A new session
+/// or a different project gets a fresh memo, as the goal readers do.
+fn session_memo(request: &StatsRequest) -> Arc<CanonicalPathMemo> {
+    type Key = (PathBuf, PathBuf, String);
+    static MEMOS: OnceLock<Mutex<HashMap<Key, Arc<CanonicalPathMemo>>>> = OnceLock::new();
+    let key = (
+        request.home.clone(),
+        request.project_path.clone(),
+        request.session_id.clone(),
+    );
+    let mut memos = MEMOS
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if memos.len() >= MEMOIZED_SESSIONS && !memos.contains_key(&key) {
+        memos.clear();
+    }
+    Arc::clone(memos.entry(key).or_default())
+}
 
 pub(super) fn locator(
     request: &StatsRequest,
 ) -> Result<(TranscriptLocator, Option<PathBuf>), String> {
-    let mut locator = TranscriptLocator::new_bounded(
+    let mut locator = TranscriptLocator::new_bounded_memoized(
         &request.home,
         &request.project_path,
         TranscriptReadLimits {
@@ -17,6 +45,7 @@ pub(super) fn locator(
             scanned_entries: 1_000_000,
             retained_path_bytes: 1024 * 1024,
         },
+        session_memo(request),
     );
     let Some(path) = &request.transcript_hint else {
         return Ok((locator, None));

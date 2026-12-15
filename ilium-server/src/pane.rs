@@ -398,7 +398,7 @@ pub struct TerminalPaneRuntime {
     /// Persisted monitors remain authored state while their worktree is
     /// missing. They must survive subsequent snapshots without probing or
     /// delivering their commands in the fallback shell.
-    pub deferred_progress_monitors: Vec<crate::persistence::PersistedProgressMonitor>,
+    pub(crate) deferred_progress_monitors: Vec<crate::persistence::PersistedProgressMonitor>,
     pub shell_command_tracker: Option<ShellCommandTracker>,
     /// Observes submitted agent slash commands only so an in-process
     /// `/resume`-style transition can invalidate launch-time identity before
@@ -479,7 +479,7 @@ pub struct TerminalPaneRuntime {
     /// is replaced. Manual input still awaits its receipt for recovery.
     pub agent_input_cancel: watch::Sender<u64>,
     pub verified_agent_exit: Option<VerifiedAgentExit>,
-    pub authored_title_receipt: Option<crate::title_eligibility::AuthoredRequestReceipt>,
+    pub(crate) authored_title_receipt: Option<crate::title_eligibility::AuthoredRequestReceipt>,
     pub last_agent_prompt: Option<String>,
     pub latest_agent_prompt_unavailable: bool,
     /// Unfenced legacy transcript reports are bootstrap-only after input.
@@ -1239,7 +1239,7 @@ impl TerminalPaneRuntime {
         }
     }
 
-    pub fn progress_monitor_snapshots(
+    pub(crate) fn progress_monitor_snapshots(
         &self,
         pane_id: NodeId,
     ) -> Vec<crate::persistence::PersistedProgressMonitor> {
@@ -1258,7 +1258,7 @@ impl TerminalPaneRuntime {
     /// Applies crash-recovery delivery evidence. Only a caller that separately
     /// checks `Queued` may retry it; attempted/uncertain states remain sticky
     /// evidence.
-    pub fn restore_progress_delivery_state(
+    pub(crate) fn restore_progress_delivery_state(
         &mut self,
         monitor_id: u64,
         result_delivery: crate::persistence::PersistedProgressDeliveryState,
@@ -1528,7 +1528,7 @@ pub struct DetectionSchedule {
     /// Process identity result associated with one refreshed `System` table.
     pub identity_system_generation: Option<u64>,
     pub cached_identity: Option<ilium_detect::AgentIdentity>,
-    pub cached_screen_classification: Option<crate::detection::ScreenClassificationCache>,
+    pub(crate) cached_screen_classification: Option<crate::detection::ScreenClassificationCache>,
 }
 
 /// What a pane resource should be built from -- either a terminal to spawn
@@ -1567,7 +1567,7 @@ pub struct UnrestoredPane {
     /// The saved kind, persisted unchanged while the pane stays unrestored.
     pub kind: PaneSnapshotKind,
     /// The saved progress monitors, re-registered once the pane starts.
-    pub progress_monitors: Vec<crate::persistence::PersistedProgressMonitor>,
+    pub(crate) progress_monitors: Vec<crate::persistence::PersistedProgressMonitor>,
     /// Why the last start failed; `None` while the first attempt is queued.
     pub failure: Option<String>,
     /// Failed start attempts so far.

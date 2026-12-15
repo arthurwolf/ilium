@@ -819,25 +819,25 @@ async fn progress(command: ProgressCommand) -> Result<(), CliError> {
             return Err(error);
         }
     };
-    let mut connection = match ilium_client::connection::Connection::connect(
-        &identity.socket_path,
-        identity.session_name.clone(),
-    )
-    .await
-    {
-        Ok(connection) => connection,
-        Err(error) => {
-            let error = CliError::from(error);
-            print_progress_request_failure(
-                operation,
-                request_id,
-                Some(identity.pane_id),
-                "connection-failed",
-                &error,
-            );
-            return Err(error);
-        }
-    };
+    // Progress commands read only their own replies: skip the attach
+    // snapshot and the session broadcast stream.
+    let mut connection =
+        match ilium_client::connection::Connection::connect_request_only(&identity.socket_path)
+            .await
+        {
+            Ok(connection) => connection,
+            Err(error) => {
+                let error = CliError::from(error);
+                print_progress_request_failure(
+                    operation,
+                    request_id,
+                    Some(identity.pane_id),
+                    "connection-failed",
+                    &error,
+                );
+                return Err(error);
+            }
+        };
 
     // Registration and waiting are separate: nonblocking `set` remains unchanged.
     let mut wait_after_set = false;

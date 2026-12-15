@@ -75,7 +75,7 @@ impl ProviderRoots {
         transcript_hints: impl Iterator<Item = (&'a AgentClass, &'a Path)>,
     ) -> Self {
         let mut roots = Self::default();
-        let mut push = |list: &mut Vec<PathBuf>, path: PathBuf| {
+        let push = |list: &mut Vec<PathBuf>, path: PathBuf| {
             if !list.contains(&path) {
                 list.push(path);
             }
@@ -205,7 +205,7 @@ fn numeric_dirs_desc(directory: &Path) -> Vec<(u32, PathBuf)> {
                 .map(|_| (number, entry.path()))
         })
         .collect();
-    dirs.sort_by(|left, right| right.0.cmp(&left.0));
+    dirs.sort_by_key(|dir| std::cmp::Reverse(dir.0));
     dirs
 }
 
@@ -536,9 +536,10 @@ fn prompt_label(text: &str) -> Option<String> {
 // -------------------------------------------------------------------- names
 
 type ArchiveNames = Arc<Vec<(String, String)>>;
+type ArchiveCache = Mutex<HashMap<PathBuf, (u64, i64, ArchiveNames)>>;
 
-fn archive_cache() -> &'static Mutex<HashMap<PathBuf, (u64, i64, ArchiveNames)>> {
-    static CACHE: OnceLock<Mutex<HashMap<PathBuf, (u64, i64, ArchiveNames)>>> = OnceLock::new();
+fn archive_cache() -> &'static ArchiveCache {
+    static CACHE: OnceLock<ArchiveCache> = OnceLock::new();
     CACHE.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
@@ -638,7 +639,7 @@ impl ArchiveIndex {
                     }
                 }
             }
-            files.sort_by(|left, right| right.0.cmp(&left.0));
+            files.sort_by_key(|file| std::cmp::Reverse(file.0));
             files.truncate(ARCHIVE_FILES_PER_PROJECT);
             for (modified, length, path) in files {
                 if cancelled() {
@@ -718,7 +719,7 @@ fn discover(job: &DiscoverSessions, cancelled: impl Fn() -> bool) -> DiscoveryOu
             && (candidate.class != AgentClass::Codex
                 || !crate::session_stats_codex_children::is_sub_agent_thread(&candidate.path))
     });
-    candidates.sort_by(|left, right| right.modified_ms.cmp(&left.modified_ms));
+    candidates.sort_by_key(|candidate| std::cmp::Reverse(candidate.modified_ms));
     let mut seen = HashSet::new();
     candidates.retain(|candidate| {
         seen.insert((

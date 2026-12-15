@@ -6,12 +6,15 @@ pub(crate) use connection::SERVER_EVENT_RETIREMENT_BYTES;
 pub(crate) mod direct_events;
 pub(crate) use direct_events::DirectEventSender;
 pub(crate) use direct_events::EventReply;
+mod evidence_refresh;
+pub(crate) use evidence_refresh::EvidenceRefreshGate;
 // `pub(crate)`, not private: `crate::run`'s crash-recovery restore path
 // (in `lib.rs`) calls `handlers::spawn_and_register_pane` directly, the
 // same function `handle_new_pane` uses for a live client's `NewPane`
 // request -- see that function's doc comment for why the two share it.
 pub(crate) mod handlers;
 mod recaps;
+mod traffic;
 
 use std::future::Future;
 use std::pin::Pin;

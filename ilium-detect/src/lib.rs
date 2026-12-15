@@ -1636,13 +1636,40 @@ fn is_numbered_option_line(line: &str) -> bool {
 /// rather than on every tick.
 pub fn refresh(system: &mut System) {
     configure_process_refresh();
+    system.refresh_processes_specifics(ProcessesToUpdate::All, true, detection_refresh_kind());
+}
+
+/// [`refresh`], restricted to `process_ids`, with the same per-process facts.
+///
+/// The caller decides which PIDs matter (new, exited, reused, and the panes'
+/// own process subtrees); every other entry of `system` is left as it was.
+/// A listed PID that no longer exists is removed from `system`, and a listed
+/// PID now owned by a different process (a changed start time) is re-read as
+/// a new process, so callers must list exited PIDs explicitly for them to
+/// disappear.
+pub fn refresh_processes(system: &mut System, process_ids: &[Pid]) {
+    configure_process_refresh();
+    if process_ids.is_empty() {
+        return;
+    }
+    system.refresh_processes_specifics(
+        ProcessesToUpdate::Some(process_ids),
+        true,
+        detection_refresh_kind(),
+    );
+}
+
+fn detection_refresh_kind() -> ProcessRefreshKind {
     // macOS keeps a process's name and first-read arguments for its whole
-    // life (sysinfo only re-reads them when the start second changes), so a
+    // life (sysinfo only re-reads them when the start second changes; on Linux
+    // the name is likewise fixed at first read and argv is `OnlyIfNotSet`, so
+    // the server re-reads argv of young processes itself, see
+    // `ilium-server` `plan_settling`), so a
     // pane process first observed between `fork` and `exec` -- still wearing
     // the server's identity -- would never be recognised as the agent it
     // becomes. Re-reading the arguments each tick repairs that; matching falls
-    // back to `argv[0]`, so the stale name no longer matters. Elsewhere the
-    // name follows exec and the arguments really never change.
+    // back to `argv[0]`, so the stale name no longer matters. Linux gets the
+    // same repair, scoped to young processes, from the server.
     let command_line_refresh = if cfg!(target_os = "macos") {
         UpdateKind::Always
     } else {
@@ -1652,13 +1679,31 @@ pub fn refresh(system: &mut System) {
     // its own entry: on a workstation running a hundred agents (10-30 threads
     // each) that multiplies the host scan several times over, and detection
     // never needs threads -- agents are identified by their process.
-    system.refresh_processes_specifics(
-        ProcessesToUpdate::All,
-        true,
-        ProcessRefreshKind::nothing()
-            .without_tasks()
-            .with_cmd(command_line_refresh),
-    );
+    ProcessRefreshKind::nothing()
+        .without_tasks()
+        .with_cmd(command_line_refresh)
+}
+
+/// Every process reachable from `roots` through parent links in `index`,
+/// roots included. Used to choose which processes a scoped refresh re-reads.
+pub fn process_subtree(index: &ProcessChildrenIndex, roots: &[Pid]) -> Vec<Pid> {
+    let mut seen: HashSet<Pid> = HashSet::with_capacity(roots.len());
+    let mut stack: Vec<Pid> = Vec::with_capacity(roots.len());
+    for root in roots {
+        if seen.insert(*root) {
+            stack.push(*root);
+        }
+    }
+    while let Some(pid) = stack.pop() {
+        for child in index.children_of(pid) {
+            if seen.insert(*child) {
+                stack.push(*child);
+            }
+        }
+    }
+    let mut subtree: Vec<Pid> = seen.into_iter().collect();
+    subtree.sort_unstable();
+    subtree
 }
 
 /// A parent-pid -> direct-children-pids adjacency, built once from an
@@ -2048,7 +2093,13 @@ fn expand_shell_command_line(arguments: &[String]) -> Vec<String> {
 /// match as weaker evidence than a natively-named descendant, because the
 /// launcher a shim runs is usually not the process actually doing the work.
 pub fn identifying_process_names(process: &sysinfo::Process) -> Vec<String> {
-    let arguments = process.cmd();
+    identifying_names(&process.name().to_string_lossy(), process.cmd())
+}
+
+/// [`identifying_process_names`] from a kernel name and argv read by other
+/// means (the server's fresh identity guard reads them straight from the OS
+/// rather than through a sysinfo `System`). Same candidates, same order.
+pub fn identifying_names(kernel_name: &str, arguments: &[std::ffi::OsString]) -> Vec<String> {
     let invoked = argument_file_name(arguments, 0);
     // When the first argument is an interpreter, the program it was handed is
     // the name worth matching. Where that program sits is not fixed: a shebang
@@ -2063,7 +2114,7 @@ pub fn identifying_process_names(process: &sysinfo::Process) -> Vec<String> {
         .then(|| interpreted_program_name(arguments))
         .flatten();
 
-    let mut candidates = vec![process.name().to_string_lossy().to_lowercase()];
+    let mut candidates = vec![kernel_name.to_lowercase()];
     for candidate in [script, invoked].into_iter().flatten() {
         if !candidate.is_empty() && !candidates.contains(&candidate) {
             candidates.push(candidate);
@@ -2294,6 +2345,48 @@ fn match_process_name_with_extra(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The name/argv core yields the kernel name first, then the program an
+    /// interpreter runs, then the invoked file name, without duplicates.
+    #[test]
+    fn identifying_names_from_raw_facts_match_the_sysinfo_candidates() {
+        let arguments = |values: &[&str]| -> Vec<std::ffi::OsString> {
+            values.iter().map(std::ffi::OsString::from).collect()
+        };
+        assert_eq!(
+            identifying_names("Codex", &arguments(&["/usr/bin/codex", "--yolo"])),
+            vec!["codex".to_owned()]
+        );
+        assert_eq!(
+            identifying_names("node", &arguments(&["node", "/home/u/.bun/bin/claude"])),
+            vec!["node".to_owned(), "claude".to_owned()]
+        );
+        assert_eq!(
+            identifying_names("sh", &arguments(&["/bin/sh", "-c", "/opt/codex"])),
+            vec!["sh".to_owned(), "codex".to_owned()]
+        );
+        assert_eq!(identifying_names("bash", &[]), vec!["bash".to_owned()]);
+    }
+
+    /// A scoped refresh must cover every descendant of each pane root, the
+    /// roots themselves, and nothing outside those trees.
+    #[test]
+    fn process_subtree_covers_descendants_of_every_root_only() {
+        let pid = Pid::from_u32;
+        let mut edges: HashMap<Pid, Vec<Pid>> = HashMap::new();
+        edges.insert(pid(10), vec![pid(11), pid(12)]);
+        edges.insert(pid(12), vec![pid(13)]);
+        edges.insert(pid(20), vec![pid(21)]);
+        edges.insert(pid(1), vec![pid(10), pid(20), pid(30)]);
+        let index = ProcessChildrenIndex(edges);
+
+        assert_eq!(
+            process_subtree(&index, &[pid(10), pid(20), pid(10)]),
+            vec![pid(10), pid(11), pid(12), pid(13), pid(20), pid(21)]
+        );
+        assert_eq!(process_subtree(&index, &[pid(99)]), vec![pid(99)]);
+        assert!(process_subtree(&index, &[]).is_empty());
+    }
 
     /// The shebang case this exists for: the kernel puts the interpreter in
     /// the first argument and the agent's own script in the second, so the

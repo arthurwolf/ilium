@@ -1860,3 +1860,224 @@ pub enum ServerEvent {
         event: crate::polling::PollingFeedEvent,
     },
 }
+
+impl ServerEvent {
+    /// The variant's name, for per-variant traffic diagnostics. A plain
+    /// match keeps it allocation-free on the server's per-frame send path.
+    pub fn variant_name(&self) -> &'static str {
+        match self {
+            Self::TreeSnapshot { .. } => "TreeSnapshot",
+            Self::ScreenUpdate { .. } => "ScreenUpdate",
+            Self::ScreenPreview { .. } => "ScreenPreview",
+            Self::PaneStatusChanged { .. } => "PaneStatusChanged",
+            Self::Error { .. } => "Error",
+            Self::PaneSessionIdResolved { .. } => "PaneSessionIdResolved",
+            Self::PaneSessionIdCleared { .. } => "PaneSessionIdCleared",
+            Self::PaneEditorPathResolved { .. } => "PaneEditorPathResolved",
+            Self::TerminalReplay { .. } => "TerminalReplay",
+            Self::PaneSessionTitleCleared { .. } => "PaneSessionTitleCleared",
+            Self::SessionRecoveryAvailable { .. } => "SessionRecoveryAvailable",
+            Self::InitialStateSyncComplete { .. } => "InitialStateSyncComplete",
+            Self::PanePromptSubmitted { .. } => "PanePromptSubmitted",
+            Self::DebugLoggingChanged { .. } => "DebugLoggingChanged",
+            Self::AgentDebugMenuChanged { .. } => "AgentDebugMenuChanged",
+            Self::PaneDebugLogSnapshot { .. } => "PaneDebugLogSnapshot",
+            Self::PaneDebugEntryAppended { .. } => "PaneDebugEntryAppended",
+            Self::NodeActivityChanged { .. } => "NodeActivityChanged",
+            Self::NodeFocusCheckpointChanged { .. } => "NodeFocusCheckpointChanged",
+            Self::ProjectRestructureApplied { .. } => "ProjectRestructureApplied",
+            Self::ProjectRestructureRejected { .. } => "ProjectRestructureRejected",
+            Self::PaneLastPromptChanged { .. } => "PaneLastPromptChanged",
+            Self::PaneProgressChanged { .. } => "PaneProgressChanged",
+            Self::ProgressMonitorEnabledChanged { .. } => "ProgressMonitorEnabledChanged",
+            Self::TextTriggersChanged { .. } => "TextTriggersChanged",
+            Self::ProgressMonitorCheckCompleted { .. } => "ProgressMonitorCheckCompleted",
+            Self::ProgressMonitorSetCompleted { .. } => "ProgressMonitorSetCompleted",
+            Self::ProgressMonitorStatusReported { .. } => "ProgressMonitorStatusReported",
+            Self::ProgressMonitorCleared { .. } => "ProgressMonitorCleared",
+            Self::VoiceTextOffered { .. } => "VoiceTextOffered",
+            Self::VoiceTextResult { .. } => "VoiceTextResult",
+            Self::RepoFactsReported { .. } => "RepoFactsReported",
+            Self::WorkspaceCreateProgress { .. } => "WorkspaceCreateProgress",
+            Self::WorkspaceCreated { .. } => "WorkspaceCreated",
+            Self::WorkspaceCreateFailed { .. } => "WorkspaceCreateFailed",
+            Self::PaneGitStatusChanged { .. } => "PaneGitStatusChanged",
+            Self::WorkspaceRemoved { .. } => "WorkspaceRemoved",
+            Self::WorkspaceRemovalBlocked { .. } => "WorkspaceRemovalBlocked",
+            Self::WorkspaceInventoryReported { .. } => "WorkspaceInventoryReported",
+            Self::WorkspacePruneCompleted { .. } => "WorkspacePruneCompleted",
+            Self::WorkspaceCloseOfferReported { .. } => "WorkspaceCloseOfferReported",
+            Self::PaneDetectionEvidenceChanged { .. } => "PaneDetectionEvidenceChanged",
+            Self::PaneStateSnapshot { .. } => "PaneStateSnapshot",
+            Self::PaneDetectedStateChanged { .. } => "PaneDetectedStateChanged",
+            Self::AgentDetectionSettingsChanged { .. } => "AgentDetectionSettingsChanged",
+            Self::PaneProcessTerminated { .. } => "PaneProcessTerminated",
+            Self::PaneFrozen { .. } => "PaneFrozen",
+            Self::PaneResizeRejected { .. } => "PaneResizeRejected",
+            Self::AntigravityStatuslineCompleted { .. } => "AntigravityStatuslineCompleted",
+            Self::ProgressWaitCompleted { .. } => "ProgressWaitCompleted",
+            Self::SoundPreviewCompleted { .. } => "SoundPreviewCompleted",
+            Self::PaneNodeChanged { .. } => "PaneNodeChanged",
+            Self::PaneRecapScreen { .. } => "PaneRecapScreen",
+            Self::BlockingErrorsSnapshot { .. } => "BlockingErrorsSnapshot",
+            Self::PaneCreateFinished { .. } => "PaneCreateFinished",
+            Self::RecapUpdated { .. } => "RecapUpdated",
+            Self::Plugin { .. } => "Plugin",
+            Self::Contributions { .. } => "Contributions",
+            Self::Rejected { .. } => "Rejected",
+            Self::TerminalSnapshot { .. } => "TerminalSnapshot",
+            Self::TerminalHistory { .. } => "TerminalHistory",
+            Self::ResourceObservationFailed { .. } => "ResourceObservationFailed",
+            Self::ResourceSnapshot { .. } => "ResourceSnapshot",
+            Self::ResourceResult { .. } => "ResourceResult",
+            Self::ResourceWaitChanged { .. } => "ResourceWaitChanged",
+            Self::PaneCustomAgentIdentity { .. } => "PaneCustomAgentIdentity",
+            Self::PaneRecentActivity { .. } => "PaneRecentActivity",
+            Self::StatusScreenObserved { .. } => "StatusScreenObserved",
+            Self::StatusScreenWatchesRejected { .. } => "StatusScreenWatchesRejected",
+            Self::MonitoringEvents { .. } => "MonitoringEvents",
+            Self::ControlWrite { .. } => "ControlWrite",
+            Self::MonitoringAck { .. } => "MonitoringAck",
+            Self::Polling { .. } => "Polling",
+            Self::PollingEvidence { .. } => "PollingEvidence",
+        }
+    }
+}
+
+impl ClientRequest {
+    /// The variant's name, for per-variant traffic diagnostics.
+    pub fn variant_name(&self) -> &'static str {
+        match self {
+            Self::Attach { .. } => "Attach",
+            Self::NewPane { .. } => "NewPane",
+            Self::ClosePane { .. } => "ClosePane",
+            Self::MoveNode { .. } => "MoveNode",
+            Self::RenameNode { .. } => "RenameNode",
+            Self::ResizePane { .. } => "ResizePane",
+            Self::KeyInput { .. } => "KeyInput",
+            Self::MouseInput { .. } => "MouseInput",
+            Self::Detach { .. } => "Detach",
+            Self::KillSession { .. } => "KillSession",
+            Self::NewGroup { .. } => "NewGroup",
+            Self::ReparentNode { .. } => "ReparentNode",
+            Self::SetAutomaticPaneTitle { .. } => "SetAutomaticPaneTitle",
+            Self::SetPaneFocus { .. } => "SetPaneFocus",
+            Self::RestartServer { .. } => "RestartServer",
+            Self::NewFolder { .. } => "NewFolder",
+            Self::NewProject { .. } => "NewProject",
+            Self::ChangeProjectFolder { .. } => "ChangeProjectFolder",
+            Self::NewBoard { .. } => "NewBoard",
+            Self::CreateSplitView { .. } => "CreateSplitView",
+            Self::UpdateSoundSettings { .. } => "UpdateSoundSettings",
+            Self::PreviewSound { .. } => "PreviewSound",
+            Self::SchedulePaneInput { .. } => "SchedulePaneInput",
+            Self::EnqueuePrompt { .. } => "EnqueuePrompt",
+            Self::ClearPromptQueue { .. } => "ClearPromptQueue",
+            Self::SetSessionPaneTitle { .. } => "SetSessionPaneTitle",
+            Self::ApplyRestructurePlan { .. } => "ApplyRestructurePlan",
+            Self::RevertLastRestructure { .. } => "RevertLastRestructure",
+            Self::ApplyProjectRestructurePlan { .. } => "ApplyProjectRestructurePlan",
+            Self::RevertProjectRestructure { .. } => "RevertProjectRestructure",
+            Self::ResolveSessionRecovery { .. } => "ResolveSessionRecovery",
+            Self::UpdateDebugLogging { .. } => "UpdateDebugLogging",
+            Self::UpdateAgentDebugMenu { .. } => "UpdateAgentDebugMenu",
+            Self::GetPaneDebugLog { .. } => "GetPaneDebugLog",
+            Self::RecordAgentDebugEvent { .. } => "RecordAgentDebugEvent",
+            Self::SetNodeBookmarked { .. } => "SetNodeBookmarked",
+            Self::RecordNodeActivity { .. } => "RecordNodeActivity",
+            Self::AttachInteractive { .. } => "AttachInteractive",
+            Self::SetVisiblePanes { .. } => "SetVisiblePanes",
+            Self::SetNodeExpanded { .. } => "SetNodeExpanded",
+            Self::SetNodeLockedClosed { .. } => "SetNodeLockedClosed",
+            Self::ReportLastPromptFromTranscript { .. } => "ReportLastPromptFromTranscript",
+            Self::CheckPaneProgressMonitor { .. } => "CheckPaneProgressMonitor",
+            Self::SetPaneProgressMonitor { .. } => "SetPaneProgressMonitor",
+            Self::GetPaneProgressMonitorStatus { .. } => "GetPaneProgressMonitorStatus",
+            Self::ClearPaneProgressMonitor { .. } => "ClearPaneProgressMonitor",
+            Self::UpdateProgressMonitorEnabled { .. } => "UpdateProgressMonitorEnabled",
+            Self::UpdateTextTriggers { .. } => "UpdateTextTriggers",
+            Self::SubmitTerminalText { .. } => "SubmitTerminalText",
+            Self::RegisterVoiceTextReceiver { .. } => "RegisterVoiceTextReceiver",
+            Self::SubmitVoiceText { .. } => "SubmitVoiceText",
+            Self::AnswerVoiceText { .. } => "AnswerVoiceText",
+            Self::QueryRepoFacts { .. } => "QueryRepoFacts",
+            Self::CreateAgentInWorkspace { .. } => "CreateAgentInWorkspace",
+            Self::RefreshPaneGitStatus { .. } => "RefreshPaneGitStatus",
+            Self::RemoveWorkspace { .. } => "RemoveWorkspace",
+            Self::ClosePaneWithWorkspaceDisposition { .. } => "ClosePaneWithWorkspaceDisposition",
+            Self::QueryWorkspaceInventory { .. } => "QueryWorkspaceInventory",
+            Self::PruneWorkspace { .. } => "PruneWorkspace",
+            Self::QueryWorkspaceCloseOffer { .. } => "QueryWorkspaceCloseOffer",
+            Self::UpdateAgentDetectionSettings { .. } => "UpdateAgentDetectionSettings",
+            Self::TerminatePaneProcess { .. } => "TerminatePaneProcess",
+            Self::ReplacePaneWithCommand { .. } => "ReplacePaneWithCommand",
+            Self::FreezePane { .. } => "FreezePane",
+            Self::PreviewSoundSettings { .. } => "PreviewSoundSettings",
+            Self::ApplyRecommendedProjectRestructurePlan { .. } => {
+                "ApplyRecommendedProjectRestructurePlan"
+            }
+            Self::UserKeyInput { .. } => "UserKeyInput",
+            Self::ReportAgentPromptFromTranscript { .. } => "ReportAgentPromptFromTranscript",
+            Self::DiscardTerminalDelivery { .. } => "DiscardTerminalDelivery",
+            Self::UnfreezePane { .. } => "UnfreezePane",
+            Self::UpdateAntigravityStatusline { .. } => "UpdateAntigravityStatusline",
+            Self::WaitPaneProgressMonitor { .. } => "WaitPaneProgressMonitor",
+            Self::PasteTerminalText { .. } => "PasteTerminalText",
+            Self::GetPaneRecapScreen { .. } => "GetPaneRecapScreen",
+            Self::ApplyRecap { .. } => "ApplyRecap",
+            Self::Plugin { .. } => "Plugin",
+            Self::TerminalHistory { .. } => "TerminalHistory",
+            Self::Resource { .. } => "Resource",
+            Self::CreateCustomAgentInWorkspace { .. } => "CreateCustomAgentInWorkspace",
+            Self::SetStatusScreenWatches { .. } => "SetStatusScreenWatches",
+            Self::MonitoringEvents { .. } => "MonitoringEvents",
+            Self::ControlWrite { .. } => "ControlWrite",
+            Self::MonitoringAck { .. } => "MonitoringAck",
+            Self::ReplacePaneWithCommandConfirmed { .. } => "ReplacePaneWithCommandConfirmed",
+            Self::Polling { .. } => "Polling",
+            Self::SubscribePollingEvidence { .. } => "SubscribePollingEvidence",
+            Self::FlattenProject { .. } => "FlattenProject",
+        }
+    }
+}
+
+#[cfg(test)]
+mod variant_name_tests {
+    use super::*;
+
+    /// `variant_name` must name the variant, which `Debug` also starts with.
+    #[test]
+    fn variant_names_match_debug_names() {
+        let events = [
+            ServerEvent::TreeSnapshot(Tree::new()),
+            ServerEvent::InitialStateSyncComplete,
+            ServerEvent::Error {
+                message: "x".to_string(),
+            },
+            ServerEvent::PaneRecentActivity {
+                pane_id: NodeId(1),
+                revision: 2,
+                age_millis: 3,
+            },
+        ];
+        for event in events {
+            let debug = format!("{event:?}");
+            assert!(
+                debug.starts_with(event.variant_name()),
+                "{debug} vs {}",
+                event.variant_name()
+            );
+        }
+        let requests = [
+            ClientRequest::Detach,
+            ClientRequest::KillSession,
+            ClientRequest::SetVisiblePanes {
+                pane_ids: Vec::new(),
+            },
+        ];
+        for request in requests {
+            let debug = format!("{request:?}");
+            assert!(debug.starts_with(request.variant_name()), "{debug}");
+        }
+    }
+}

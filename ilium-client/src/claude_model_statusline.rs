@@ -105,6 +105,16 @@ pub fn reconcile_app_setting(
     }
 }
 
+/// True once `reconcile_app_setting` has applied its last request and is not
+/// waiting out an error back-off, so a caller may stop repeating identical
+/// requests until its inputs change.
+pub fn app_setting_settled() -> bool {
+    APP_RECONCILER
+        .get()
+        .and_then(|reconciler| reconciler.lock().ok())
+        .is_some_and(|state| state.initialized && state.retry_after.is_none())
+}
+
 /// Fences cached observations immediately when the user changes the setting.
 pub fn reset_app_generation() {
     if let Some(reconciler) = APP_RECONCILER.get() {
@@ -590,6 +600,22 @@ pub fn model_for_verified_session(
         )
     })?;
     model_for_verified_session_in_config(home, project, session_id, &config_dir)
+}
+
+/// Files whose contents alone decide `model_for_verified_session_in_config`
+/// for one session: the bridge registry and the session's observation. A
+/// caller that sees identical file metadata for both may keep its last answer.
+pub(crate) fn model_verification_paths(
+    home: &Path,
+    session_id: &str,
+    config_dir: &Path,
+) -> io::Result<[PathBuf; 2]> {
+    Ok([
+        config_dir
+            .join("claude-model-statusline")
+            .join(REGISTRY_FILE),
+        observation_path(home, session_id)?,
+    ])
 }
 
 pub(crate) fn model_for_verified_session_in_config(

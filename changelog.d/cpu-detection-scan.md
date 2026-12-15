@@ -1,0 +1,2 @@
+### Changed
+- Agent detection no longer re-reads every process on the machine about once per second. When a pane needs fresh process facts (a new pane, Enter or focus, an exited agent, or its five-second age ceiling), the server now re-reads only that pane's process subtree plus the processes that started, exited or reused a PID since the last check, found with one cheap listing on Linux. A whole-host process scan remains as a once-a-minute safety net, and other platforms keep the whole-host scan.

@@ -13,7 +13,7 @@ use ilium_execution::{
 };
 use ilium_platform::file_identity::{identity, FileIdentity};
 use ilium_platform::secure_fs::open_regular_file_without_atime;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -24,6 +24,42 @@ use crate::session_stats_store::StatsRequest;
 pub(crate) const CHUNK_BYTES: usize = 256 * 1024;
 const BOUNDARY_BYTES: usize = 128;
 pub(crate) const RECORD_LIMIT: usize = 8 * 1024 * 1024;
+/// How often a displayed pane's transcript is checked for new goal records.
+const DISPLAYED_REFRESH: Duration = Duration::from_secs(3);
+/// How often a hidden pane's is; a pane that becomes displayed is checked at once.
+const HIDDEN_REFRESH: Duration = Duration::from_secs(30);
+
+fn refresh_interval(displayed: &BTreeSet<NodeId>, pane: NodeId) -> Duration {
+    if displayed.contains(&pane) {
+        DISPLAYED_REFRESH
+    } else {
+        HIDDEN_REFRESH
+    }
+}
+
+impl Cursor {
+    /// Whether the shared watcher saw no change of the transcript since this
+    /// cursor finished reading all of it.
+    fn unchanged_by_watch(&self) -> bool {
+        self.offset == self.observed_length && self.watch.unchanged()
+    }
+
+    /// Whether the transcript is still exactly the file this cursor finished
+    /// reading: same file, same length, same modification time. One open and
+    /// one `fstat`, no process or descriptor inspection.
+    fn transcript_unchanged(&self) -> bool {
+        let Ok(file) = open_regular_file_without_atime(&self.path) else {
+            return false;
+        };
+        let Ok(metadata) = file.metadata() else {
+            return false;
+        };
+        identity(&file).ok() == Some(self.identity)
+            && metadata.len() == self.observed_length
+            && self.offset == self.observed_length
+            && metadata.modified().ok() == self.modified
+    }
+}
 
 #[derive(Clone)]
 pub(crate) struct Cursor {
@@ -34,12 +70,51 @@ pub(crate) struct Cursor {
     observed_length: u64,
     modified: Option<SystemTime>,
     boundary: Vec<u8>,
+    /// Shared-watcher token taken before this cursor's read.
+    watch: crate::transcript_watch::WatchStamp,
+    /// The ownership proof this read relied on, reusable by the next read of
+    /// the same identity (see [`crate::session_goal_custody`]).
+    proof: OwnershipProof,
+}
+
+/// A verified binding of one Claude process identity to its main transcript.
+///
+/// Reuse skips the environment read, the transcript metadata parse and, in
+/// record mode, the session-record parse and socket proof. It still requires
+/// the same live process, the same transcript file (device and inode), and
+/// either an unchanged session record (record mode, which Claude rewrites on
+/// a session switch) or one exclusive descriptor pass (descriptor mode).
+#[derive(Clone)]
+pub(crate) struct OwnershipProof {
+    key: crate::session_goal_custody::ProofKey,
+    proven_at: Instant,
+    /// Ownership came from Claude's process-bound session record.
+    use_record: bool,
+    /// The record as it was before the proof parsed it; `None` in record mode
+    /// makes the proof single-use.
+    record: Option<ilium_platform::claude_session_record::SessionRecordStamp>,
+    /// Canonical paths for this identity; kept across full re-proofs.
+    canonical: Arc<ilium_agent_session::CanonicalPathMemo>,
+}
+
+impl OwnershipProof {
+    /// Whether the session record still vouches for the proven session.
+    fn record_unchanged(&self, process_id: u32, claude_config: &std::path::Path) -> bool {
+        !self.use_record
+            || self.record.is_some_and(|stamp| {
+                ilium_platform::claude_session_record::session_record_stamp(
+                    process_id,
+                    claude_config,
+                ) == Some(stamp)
+            })
+    }
 }
 
 pub(crate) struct ReadChunk {
     pub request: StatsRequest,
     pub process_id: u32,
     pub process_identity_inode: u64,
+    pub identity_generation: u64,
     pub transcript_path: PathBuf,
     pub cursor: Option<Cursor>,
     pub storage: Arc<StorageAdmission>,
@@ -51,6 +126,200 @@ pub(crate) struct Chunk {
     pub reset: bool,
     pub caught_up: bool,
     pub storage: Arc<StorageAdmission>,
+}
+
+/// What the pre-read ownership step established for one read.
+struct Ownership {
+    homes: ilium_platform::process_info::AgentProviderHomes,
+    file: std::fs::File,
+    proof: OwnershipProof,
+    /// The proof was reused rather than established by this read.
+    reused: bool,
+}
+
+impl ReadChunk {
+    fn proof_key(&self) -> crate::session_goal_custody::ProofKey {
+        crate::session_goal_custody::ProofKey {
+            process_id: self.process_id,
+            process_identity_inode: self.process_identity_inode,
+            identity_generation: self.identity_generation,
+            session_id: self.request.session_id.clone(),
+            project: self.request.project_path.clone(),
+            transcript_path: self.transcript_path.clone(),
+        }
+    }
+
+    fn locator(
+        &self,
+        homes: &ilium_platform::process_info::AgentProviderHomes,
+        canonical: &Arc<ilium_agent_session::CanonicalPathMemo>,
+    ) -> TranscriptLocator {
+        TranscriptLocator::new_bounded_memoized(
+            &homes.home,
+            &self.request.project_path,
+            TranscriptReadLimits {
+                line_bytes: 1024 * 1024,
+                total_read_bytes: 16 * 1024 * 1024,
+                scanned_entries: 1_000_000,
+                retained_path_bytes: 1024 * 1024,
+            },
+            Arc::clone(canonical),
+        )
+        .with_claude_config_dir(&homes.claude_config)
+        .without_access_time_updates()
+    }
+
+    fn current_record(
+        &self,
+        process: &ilium_platform::process_control::PtyProcessIdentity,
+        homes: &ilium_platform::process_info::AgentProviderHomes,
+    ) -> Option<String> {
+        ilium_platform::claude_session_record::session_for_process(
+            self.process_id,
+            process,
+            &homes.claude_config,
+            &self.request.project_path,
+        )
+    }
+
+    /// Reuse the previous read's proof when it is fresh for this exact key
+    /// and its cheap live checks still hold; `None` means prove again.
+    fn reuse(&self, key: &crate::session_goal_custody::ProofKey) -> Option<Ownership> {
+        use crate::session_goal_custody::{proof_use, ProofUse};
+        let cursor = self.cursor.as_ref()?;
+        let proof = &cursor.proof;
+        if cursor.path != self.transcript_path
+            || proof_use(Some((&proof.key, proof.proven_at)), key, Instant::now())
+                != ProofUse::Reuse
+            || !proof.record_unchanged(self.process_id, &cursor.provider_homes.claude_config)
+        {
+            return None;
+        }
+        let file = open_regular_file_without_atime(&self.transcript_path).ok()?;
+        if identity(&file).ok()? != cursor.identity
+            || (!proof.use_record
+                && !crate::session_goal_custody::holds_only_transcript(
+                    self.process_id,
+                    &self.transcript_path,
+                    &file,
+                ))
+        {
+            return None;
+        }
+        Some(Ownership {
+            homes: cursor.provider_homes.clone(),
+            file,
+            proof: proof.clone(),
+            reused: true,
+        })
+    }
+
+    /// The full proof: start environment, session record or one exclusive
+    /// descriptor pass, and the transcript's own session metadata.
+    fn prove(
+        &self,
+        key: crate::session_goal_custody::ProofKey,
+        process: &ilium_platform::process_control::PtyProcessIdentity,
+    ) -> Result<Ownership, &'static str> {
+        // Canonical paths stay valid for the same identity across re-proofs.
+        let canonical = self
+            .cursor
+            .as_ref()
+            .filter(|cursor| cursor.proof.key == key)
+            .map(|cursor| Arc::clone(&cursor.proof.canonical))
+            .unwrap_or_default();
+        let proven_at = Instant::now();
+        let homes = ilium_platform::process_info::agent_provider_homes(self.process_id)
+            .ok_or("Agent provider home is unavailable")?;
+        // Stamped before the parse: a rewrite during the proof is a change.
+        let record_stamp = ilium_platform::claude_session_record::session_record_stamp(
+            self.process_id,
+            &homes.claude_config,
+        );
+        let record = self.current_record(process, &homes);
+        if record
+            .as_deref()
+            .is_some_and(|session_id| session_id != self.request.session_id)
+        {
+            return Err("Agent session changed");
+        }
+        let use_record = record.is_some();
+        let locator = self.locator(&homes, &canonical);
+        let transcript = locator
+            .transcript_from_path(&AgentClass::Claude, &self.transcript_path)
+            .filter(|transcript| transcript.session_id == self.request.session_id);
+        if locator.read_limit_reached() {
+            return Err("Transcript ownership could not be established within its limits");
+        }
+        transcript.ok_or("No verified Claude main transcript")?;
+        let file = open_regular_file_without_atime(&self.transcript_path)
+            .map_err(|_| "Transcript unavailable")?;
+        if !use_record
+            && !crate::session_goal_custody::holds_only_transcript(
+                self.process_id,
+                &self.transcript_path,
+                &file,
+            )
+        {
+            return Err("Agent transcript ownership is unavailable or ambiguous");
+        }
+        Ok(Ownership {
+            homes,
+            file,
+            proof: OwnershipProof {
+                key,
+                proven_at,
+                use_record,
+                record: record_stamp.filter(|_| use_record),
+                canonical,
+            },
+            reused: false,
+        })
+    }
+
+    /// After the read: the same transcript file, the same live process, and
+    /// the ownership evidence still standing (re-checked in full after a full
+    /// proof, by its cheap signals after a reuse).
+    fn still_owned(
+        &self,
+        process: &ilium_platform::process_control::PtyProcessIdentity,
+        ownership: &Ownership,
+        file_identity: FileIdentity,
+    ) -> bool {
+        let reopened = open_regular_file_without_atime(&self.transcript_path);
+        if reopened.ok().and_then(|file| identity(&file).ok()) != Some(file_identity)
+            || !ilium_platform::process_control::captured_process_is_current(process)
+                .unwrap_or(false)
+        {
+            return false;
+        }
+        let proof = &ownership.proof;
+        if ownership.reused {
+            return proof.record_unchanged(self.process_id, &ownership.homes.claude_config);
+        }
+        let locator = self.locator(&ownership.homes, &proof.canonical);
+        let verified = locator
+            .transcript_from_path(&AgentClass::Claude, &self.transcript_path)
+            .is_some_and(|verified| verified.session_id == self.request.session_id);
+        let record_holds = if proof.use_record {
+            self.current_record(process, &ownership.homes).as_deref()
+                == Some(self.request.session_id.as_str())
+        } else {
+            self.current_record(process, &ownership.homes)
+                .as_deref()
+                .is_none_or(|session_id| session_id == self.request.session_id)
+                && crate::session_goal_custody::holds_only_transcript(
+                    self.process_id,
+                    &self.transcript_path,
+                    &ownership.file,
+                )
+        };
+        verified
+            && !locator.read_limit_reached()
+            && record_holds
+            && ilium_platform::process_info::agent_provider_homes(self.process_id).as_ref()
+                == Some(&ownership.homes)
+    }
 }
 
 impl Job for ReadChunk {
@@ -66,69 +335,27 @@ impl Job for ReadChunk {
         if process.pidfs_inode() != Some(self.process_identity_inode) {
             return Err("Agent process identity changed");
         }
-        let homes = ilium_platform::process_info::agent_provider_homes(self.process_id)
-            .ok_or("Agent provider home is unavailable")?;
-        let current_record = || {
-            ilium_platform::claude_session_record::session_for_process(
-                self.process_id,
-                &process,
-                &homes.claude_config,
-                &self.request.project_path,
-            )
+        // Watch before the `fstat` and the read: a later write is reported.
+        let mut watch = crate::transcript_watch::WatchStamp::begin();
+        watch.file(&self.transcript_path);
+        let key = self.proof_key();
+        let ownership = match self.reuse(&key) {
+            Some(ownership) => ownership,
+            None => self.prove(key, &process)?,
         };
-        let record = current_record();
-        if record
-            .as_deref()
-            .is_some_and(|session_id| session_id != self.request.session_id)
-        {
-            return Err("Agent session changed");
-        }
-        let descriptor_matches = crate::session_goal_custody::only_transcript_open(
-            self.process_id,
-            &self.transcript_path,
-        );
-        let use_record = record.is_some();
-        if !use_record && !descriptor_matches {
-            return Err("Agent transcript ownership is unavailable or ambiguous");
-        }
-        let locator = TranscriptLocator::new_bounded(
-            &homes.home,
-            &self.request.project_path,
-            TranscriptReadLimits {
-                line_bytes: 1024 * 1024,
-                total_read_bytes: 16 * 1024 * 1024,
-                scanned_entries: 1_000_000,
-                retained_path_bytes: 1024 * 1024,
-            },
-        )
-        .with_claude_config_dir(&homes.claude_config)
-        .without_access_time_updates();
-        let transcript = locator
-            .transcript_from_path(&AgentClass::Claude, &self.transcript_path)
-            .filter(|transcript| transcript.session_id == self.request.session_id);
-        if locator.read_limit_reached() {
-            return Err("Transcript ownership could not be established within its limits");
-        }
-        let transcript = transcript.ok_or("No verified Claude main transcript")?;
-        let mut file = open_regular_file_without_atime(&transcript.path)
-            .map_err(|_| "Transcript unavailable")?;
-        if !use_record
-            && !ilium_platform::process_info::process_has_open_file(self.process_id, &file, 4096)
-                .map_err(|_| "Agent transcript identity unavailable")?
-        {
-            return Err("Agent no longer holds this transcript file");
-        }
+        // `&File` reads and seeks the one descriptor the proof checked.
+        let mut file = &ownership.file;
         let metadata = file
             .metadata()
             .map_err(|_| "Transcript metadata unavailable")?;
-        let file_identity = identity(&file).map_err(|_| "Transcript identity unavailable")?;
+        let file_identity = identity(file).map_err(|_| "Transcript identity unavailable")?;
         let length = metadata.len();
         let modified = metadata.modified().ok();
         let mut reset = true;
         let mut offset = 0;
-        if let Some(previous) = self.cursor.filter(|cursor| {
-            cursor.provider_homes == homes
-                && cursor.path == transcript.path
+        if let Some(previous) = self.cursor.as_ref().filter(|cursor| {
+            cursor.provider_homes == ownership.homes
+                && cursor.path == self.transcript_path
                 && cursor.identity == file_identity
                 && cursor.offset <= length
                 && cursor.observed_length <= length
@@ -167,36 +394,7 @@ impl Job for ReadChunk {
         if after.len() != length || after.modified().ok() != modified {
             return Err("Transcript changed while reading");
         }
-        let verified = locator
-            .transcript_from_path(&AgentClass::Claude, &transcript.path)
-            .is_some_and(|verified| verified.session_id == self.request.session_id);
-        let reopened = open_regular_file_without_atime(&transcript.path)
-            .map_err(|_| "Transcript disappeared")?;
-        if !verified
-            || locator.read_limit_reached()
-            || identity(&reopened).ok() != Some(file_identity)
-            || if use_record {
-                current_record().as_deref() != Some(self.request.session_id.as_str())
-            } else {
-                current_record()
-                    .as_deref()
-                    .is_some_and(|session_id| session_id != self.request.session_id)
-                    || !crate::session_goal_custody::only_transcript_open(
-                        self.process_id,
-                        &transcript.path,
-                    )
-                    || !ilium_platform::process_info::process_has_open_file(
-                        self.process_id,
-                        &file,
-                        4096,
-                    )
-                    .unwrap_or(false)
-            }
-            || !ilium_platform::process_control::captured_process_is_current(&process)
-                .unwrap_or(false)
-            || ilium_platform::process_info::agent_provider_homes(self.process_id).as_ref()
-                != Some(&homes)
-        {
+        if !self.still_owned(&process, &ownership, file_identity) {
             return Err("Transcript identity changed while reading");
         }
         if context.stop_requested() {
@@ -204,13 +402,15 @@ impl Job for ReadChunk {
         }
         Ok(Chunk {
             cursor: Cursor {
-                path: transcript.path,
-                provider_homes: homes,
+                path: self.transcript_path,
+                provider_homes: ownership.homes,
                 identity: file_identity,
                 offset: next_offset,
                 observed_length: length,
                 modified,
                 boundary,
+                watch,
+                proof: ownership.proof,
             },
             bytes,
             reset,
@@ -324,6 +524,8 @@ pub(crate) struct ClaudeGoalStore {
     pending: Option<Pending>,
     generation: u64,
     last_scheduled: Option<NodeId>,
+    /// Panes whose goal can be shown now; the others are checked slowly.
+    displayed: BTreeSet<NodeId>,
 }
 
 impl ClaudeGoalStore {
@@ -344,6 +546,18 @@ impl ClaudeGoalStore {
     pub(crate) fn configure_execution(&mut self, client: Client) {
         self.client = Some(client);
     }
+
+    /// Records which panes are displayed. A pane that just became displayed
+    /// is checked on the next tick instead of after its slow hidden interval.
+    pub(crate) fn set_displayed(&mut self, displayed: BTreeSet<NodeId>, now: Instant) {
+        for pane in displayed.difference(&self.displayed) {
+            if let Some(entry) = self.entries.get_mut(pane) {
+                entry.due = entry.due.min(now);
+            }
+        }
+        self.displayed = displayed;
+    }
+
     pub(crate) fn observation(
         &self,
         pane: NodeId,
@@ -440,7 +654,7 @@ impl ClaudeGoalStore {
         entry.transcript = Some(ClaudeGoalTranscript::default());
         entry.observation.objective = None;
         entry.observation.freshness = Freshness::Stale;
-        entry.due = now + Duration::from_secs(3);
+        entry.due = now + refresh_interval(&self.displayed, owner.pane);
         true
     }
 
@@ -466,7 +680,19 @@ impl ClaudeGoalStore {
         let Some(entry) = self.entries.get_mut(&pane) else {
             return false;
         };
-        entry.due = now + Duration::from_secs(3);
+        entry.due = now + refresh_interval(&self.displayed, pane);
+        // Nothing was appended since the last complete read: the cached
+        // objective still stands, so skip the identity proofs and the read.
+        // The shared watcher answers without touching the file; without it
+        // (or when it cannot vouch) one open and `fstat` decide.
+        if entry.observation.freshness == Freshness::Current
+            && entry
+                .cursor
+                .as_ref()
+                .is_some_and(|cursor| cursor.unchanged_by_watch() || cursor.transcript_unchanged())
+        {
+            return false;
+        }
         let Ok(storage) =
             crate::execution::process_quota().reserve_external_storage(RECORD_LIMIT * 6)
         else {
@@ -482,6 +708,7 @@ impl ClaudeGoalStore {
             request: entry.context.request.clone(),
             process_id: entry.context.process_id,
             process_identity_inode: entry.context.process_identity_inode,
+            identity_generation: entry.context.identity_generation,
             transcript_path: entry.context.transcript_path.clone(),
             cursor: entry.cursor.clone(),
             storage: Arc::new(storage),
@@ -615,7 +842,7 @@ impl ClaudeGoalStore {
                             entry.transcript = Some(parsed.transcript);
                             entry.storage = Arc::new(storage);
                             entry.due = if parsed.caught_up {
-                                now + Duration::from_secs(3)
+                                now + refresh_interval(&self.displayed, owner.pane)
                             } else {
                                 now
                             };
@@ -661,7 +888,7 @@ impl crate::app::App {
         if class != AgentClass::Claude {
             return None;
         }
-        let home = directories::BaseDirs::new()?.home_dir().to_path_buf();
+        let home = crate::transcript_context::cached_home_dir()?;
         let process_id = *self.agent_process_ids.get(&pane)?;
         let process_identity_inode = *self.agent_process_identity_inode.get(&pane)?;
         let transcript_path = self.agent_transcript_paths.get(&pane)?.clone();
@@ -707,6 +934,8 @@ impl crate::app::App {
                 }
             }
         }
+        let displayed = self.displayed_pane_ids().into_iter().collect();
+        self.claude_goals.set_displayed(displayed, now);
         self.claude_goals.tick(contexts, now)
     }
 }
@@ -758,5 +987,131 @@ mod tests {
         changed = original.clone();
         changed.request.class = AgentClass::Codex;
         assert!(!original.same_identity(&changed));
+    }
+
+    #[cfg(target_os = "linux")]
+    fn homes(root: &std::path::Path) -> ilium_platform::process_info::AgentProviderHomes {
+        ilium_platform::process_info::AgentProviderHomes {
+            home: root.to_path_buf(),
+            claude_config: root.join(".claude"),
+            codex_home: root.join(".codex"),
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn record_mode_reuse_follows_the_session_record() {
+        let root = tempfile::tempdir().unwrap();
+        let homes = homes(root.path());
+        let sessions = homes.claude_config.join("sessions");
+        std::fs::create_dir_all(&sessions).unwrap();
+        let record = sessions.join("4242.json");
+        std::fs::write(&record, br#"{"sessionId":"a"}"#).unwrap();
+        let key = crate::session_goal_custody::ProofKey {
+            process_id: 4242,
+            process_identity_inode: 1,
+            identity_generation: 1,
+            session_id: "a".into(),
+            project: "/project".into(),
+            transcript_path: "/t.jsonl".into(),
+        };
+        let stamped = OwnershipProof {
+            key: key.clone(),
+            proven_at: Instant::now(),
+            use_record: true,
+            record: ilium_platform::claude_session_record::session_record_stamp(
+                4242,
+                &homes.claude_config,
+            ),
+            canonical: Arc::default(),
+        };
+        assert!(stamped.record_unchanged(4242, &homes.claude_config));
+        // A session switch rewrites the record.
+        std::fs::write(&record, br#"{"sessionId":"session-b"}"#).unwrap();
+        assert!(!stamped.record_unchanged(4242, &homes.claude_config));
+        let unstamped = OwnershipProof {
+            record: None,
+            ..stamped.clone()
+        };
+        assert!(!unstamped.record_unchanged(4242, &homes.claude_config));
+        let descriptor_mode = OwnershipProof {
+            use_record: false,
+            record: None,
+            ..stamped
+        };
+        assert!(descriptor_mode.record_unchanged(4242, &homes.claude_config));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn descriptor_mode_reuse_requires_the_same_identity_file_and_freshness() {
+        let root = tempfile::tempdir().unwrap();
+        let homes = homes(root.path());
+        let transcript = root.path().join("session-a.jsonl");
+        std::fs::write(&transcript, b"{}\n").unwrap();
+        let held = std::fs::File::open(&transcript).unwrap();
+        let mut child = std::process::Command::new("sleep")
+            .arg("30")
+            .stdin(held.try_clone().unwrap())
+            .spawn()
+            .unwrap();
+        let file_identity = identity(&held).unwrap();
+        let read = |generation: u64, proven_at: Instant| {
+            let request = StatsRequest {
+                transcript_hint: None,
+                class: AgentClass::Claude,
+                session_id: "session-a".into(),
+                project_path: "/project".into(),
+                home: root.path().to_path_buf(),
+            };
+            let mut job = ReadChunk {
+                request,
+                process_id: child.id(),
+                process_identity_inode: 9,
+                identity_generation: generation,
+                transcript_path: transcript.clone(),
+                cursor: None,
+                storage: Arc::new(
+                    crate::execution::process_quota()
+                        .reserve_external_storage(1)
+                        .unwrap(),
+                ),
+            };
+            let mut proven = job.proof_key();
+            proven.identity_generation = 1;
+            job.cursor = Some(Cursor {
+                path: transcript.clone(),
+                provider_homes: homes.clone(),
+                identity: file_identity,
+                offset: 3,
+                observed_length: 3,
+                modified: None,
+                boundary: Vec::new(),
+                watch: crate::transcript_watch::WatchStamp::with_handle(None),
+                proof: OwnershipProof {
+                    key: proven,
+                    proven_at,
+                    use_record: false,
+                    record: None,
+                    canonical: Arc::default(),
+                },
+            });
+            let key = job.proof_key();
+            job.reuse(&key).is_some()
+        };
+        let now = Instant::now();
+        assert!(read(1, now), "fresh proof for the same identity is reused");
+        assert!(!read(2, now), "a renewed identity generation proves again");
+        let expired = now
+            .checked_sub(crate::session_goal_custody::REPROVE_INTERVAL)
+            .unwrap_or(now);
+        if expired != now {
+            assert!(!read(1, expired), "an old proof is fully re-established");
+        }
+        std::fs::rename(&transcript, root.path().join("old.jsonl")).unwrap();
+        std::fs::write(&transcript, b"{}\n").unwrap();
+        assert!(!read(1, now), "a replaced transcript is never reused");
+        child.kill().unwrap();
+        child.wait().unwrap();
     }
 }

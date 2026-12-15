@@ -116,7 +116,7 @@ async fn cancelled_slow_native_result_keeps_fence_and_debit_until_callback_finis
     let client = execution.client.clone();
     let changed = Arc::new(Notify::new());
     let wake = Arc::clone(&changed);
-    let worker_count = 5;
+    let worker_count = ilium_pty::PTY_WORKERS_PER_SESSION;
     // Exactly one normal PTY, not a lowered production capacity gate.
     let quota = QuotaGroup::new_with_admission_wake(
         QuotaLimits {

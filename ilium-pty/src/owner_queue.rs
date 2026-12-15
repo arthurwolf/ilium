@@ -5,14 +5,13 @@ use crate::delivery::{
     Completion, Delivery, DeliveryError, DeliveryFailure, DeliveryReceipt, OperationKind,
     ShutdownReason,
 };
+use crate::expiry_hub::{ExpiryHub, ExpiryRegistration};
 use crossterm::event::MouseEvent;
-#[cfg(test)]
-use ilium_platform::owned_worker::reserve_owned_worker;
-use ilium_platform::owned_worker::{OwnedWorker, StopToken, WorkerKind, WorkerReservation};
+use ilium_platform::owned_worker::StopToken;
 use ilium_platform::pty_io::{ReadMessage, WriteFailureKind, OUTPUT_CHUNK_BYTES};
 use std::cell::Cell;
 use std::collections::VecDeque;
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, Copy)]
@@ -104,7 +103,16 @@ pub(crate) struct Queue {
     pub(crate) stop: StopToken,
     state: Mutex<State>,
     changed: Condvar,
-    deadlines_changed: Condvar,
+    /// This queue's slot in the process-wide deadline worker.
+    expiry: OnceLock<(Arc<ExpiryHub>, u64)>,
+}
+
+/// Result of one [`Queue::expire_due`] scan.
+pub(crate) enum ExpiryScan {
+    /// The queue is closed; it needs no more deadline work.
+    Closed,
+    /// The earliest remaining queued-command deadline, if any.
+    Next(Option<Instant>),
 }
 
 impl Queue {
@@ -125,7 +133,7 @@ impl Queue {
                 wake_generation: 0,
             }),
             changed: Condvar::new(),
-            deadlines_changed: Condvar::new(),
+            expiry: OnceLock::new(),
         })
     }
 
@@ -133,36 +141,35 @@ impl Queue {
         self.state.lock().unwrap_or_else(|e| e.into_inner()).load
     }
 
-    /// Queued commands have never reached the writer. An independent owned
-    /// deadline worker completes them as proven zero delivery even when the
-    /// state owner is held at an earlier reply or native control operation.
-    #[cfg(test)]
-    pub(crate) fn start_expiry_worker(self: &Arc<Self>) -> std::io::Result<OwnedWorker> {
-        let reservation = reserve_owned_worker(None, ())?;
-        self.start_expiry_worker_reserved(reservation)
+    /// Queued commands have never reached the writer. The shared deadline
+    /// worker (`expiry_hub`) completes them as proven zero delivery even when
+    /// the state owner is held at an earlier reply or native control operation.
+    /// Dropping the registration removes this queue from that worker.
+    pub(crate) fn register_expiry(self: &Arc<Self>) -> std::io::Result<ExpiryRegistration> {
+        let registration = ExpiryHub::register(self)?;
+        // One registration per queue lifetime; a second one would only scan.
+        let _ = self
+            .expiry
+            .set((Arc::clone(registration.hub()), registration.id()));
+        Ok(registration)
     }
 
-    /// Starts the deadline worker with the session's pre-child reservation.
-    pub(crate) fn start_expiry_worker_reserved<C: Send + 'static>(
-        self: &Arc<Self>,
-        reservation: WorkerReservation<C>,
-    ) -> std::io::Result<OwnedWorker> {
-        let queue = Arc::clone(self);
-        let wake_queue = Arc::clone(self);
-        reservation.spawn(
-            "ilium-pty-queued-deadlines",
-            WorkerKind::Cooperative,
-            self.stop.child(),
-            move || wake_queue.wake(),
-            move |worker_stop| queue.expiry_loop(&worker_stop),
-        )
+    /// Asks the shared deadline worker to scan this queue now (cancellation,
+    /// close). Never called with a lock the worker could need.
+    fn poke_expiry(&self) {
+        if let Some((hub, id)) = self.expiry.get() {
+            hub.mark_dirty(*id);
+        }
     }
 
-    fn expiry_loop(&self, worker_stop: &StopToken) {
+    /// One scan on the shared deadline worker: settle every queued command
+    /// whose deadline passed or whose receipt was cancelled, then report the
+    /// next deadline. Completions are published outside the queue lock.
+    pub(crate) fn expire_due(&self) -> ExpiryScan {
         loop {
             let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
-            if state.closed.is_some() || worker_stop.is_stopped() {
-                return;
+            if state.closed.is_some() {
+                return ExpiryScan::Closed;
             }
             let now = Instant::now();
             // Preserve the resident deque and leave output in admission order.
@@ -196,45 +203,30 @@ impl Queue {
                     completion.finish(Err(DeliveryError::new(Some(entry.id), failure)));
                 }
             }
-            let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
-            if state.closed.is_some() || worker_stop.is_stopped() {
-                return;
+            let state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+            if state.closed.is_some() {
+                return ExpiryScan::Closed;
             }
             // Cancellation can race publication while the lock is released.
-            // Its notification may already have fired; inspect the predicate
-            // again before sleeping, rather than waiting until the deadline.
+            // Its poke may already have been consumed; inspect the predicate
+            // again rather than waiting until the deadline.
             if state
                 .entries
                 .iter()
                 .any(|entry| entry.command.is_some() && entry.stop.is_stopped())
             {
-                drop(state);
                 continue;
             }
-            // The deadline may have changed while completions were published.
-            // Rechecking under the queue lock prevents a lost admission wake.
-            let deadline = state
-                .entries
-                .iter()
-                .filter(|entry| entry.command.is_some())
-                .map(|entry| entry.deadline)
-                .min();
-            if let Some(deadline) = deadline {
-                let wait = deadline.saturating_duration_since(Instant::now());
-                if !wait.is_zero() {
-                    state = self
-                        .deadlines_changed
-                        .wait_timeout(state, wait)
-                        .unwrap_or_else(|error| error.into_inner())
-                        .0;
-                }
-            } else {
-                state = self
-                    .deadlines_changed
-                    .wait(state)
-                    .unwrap_or_else(|error| error.into_inner());
-            }
-            drop(state);
+            // Admission order makes the first queued command's deadline the
+            // earliest; the minimum stays correct regardless.
+            return ExpiryScan::Next(
+                state
+                    .entries
+                    .iter()
+                    .filter(|entry| entry.command.is_some())
+                    .map(|entry| entry.deadline)
+                    .min(),
+            );
         }
     }
 
@@ -252,10 +244,12 @@ impl Queue {
         }
     }
 
+    /// Wakes the state owner (writer completion, cancellation). Deadline
+    /// work is not affected: the shared deadline worker is poked only on
+    /// admission, cancellation and close.
     pub(crate) fn wake(&self) {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         Self::notify_changed(&self.changed, &mut state);
-        self.deadlines_changed.notify_all();
     }
 
     pub(crate) fn wake_generation(&self) -> u64 {
@@ -305,6 +299,7 @@ impl Queue {
             .ok_or_else(|| DeliveryError::new(None, DeliveryFailure::IdentityExhausted))?;
         let completion = Completion::new();
         let stop = self.stop.child();
+        let deadline = Instant::now() + self.limits.command_timeout;
         // Admission and byte allocation are one bounded critical section. A
         // rejected oversized paste does not first allocate an owned copy.
         state.entries.push_back(Entry {
@@ -312,17 +307,21 @@ impl Queue {
             event: make_event(),
             command: Some(kind),
             charge,
-            deadline: Instant::now() + self.limits.command_timeout,
+            deadline,
             stop: stop.clone(),
             completion: Some(Arc::clone(&completion)),
         });
         state.load.commands += 1;
         state.load.command_bytes += charge;
         Self::notify_changed(&self.changed, &mut state);
-        self.deadlines_changed.notify_one();
+        drop(state);
+        if let Some((hub, expiry_id)) = self.expiry.get() {
+            hub.schedule(*expiry_id, deadline);
+        }
         let queue = Arc::clone(self);
         Ok(DeliveryReceipt::new(id, completion, stop, move || {
-            queue.wake()
+            queue.wake();
+            queue.poke_expiry();
         }))
     }
 
@@ -457,8 +456,8 @@ impl Queue {
             Self::uncharge(&mut state.load, entry.command.is_some(), entry.charge);
         }
         Self::notify_changed(&self.changed, &mut state);
-        self.deadlines_changed.notify_all();
         drop(state);
+        self.poke_expiry();
         // Receipt observers may immediately submit again; publish outside the
         // queue lock so teardown never nests completion and admission locks.
         for entry in entries {
@@ -471,7 +470,7 @@ impl Queue {
         }
         // Cancel only after every queued receipt holds its shutdown verdict:
         // the per-entry stop tokens are children of this one, so stopping
-        // first lets the expiry worker observe a stopped entry and settle it
+        // first lets the deadline worker observe a stopped entry and settle it
         // as `Cancelled` before this drain reaches it.
         self.stop.stop();
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());

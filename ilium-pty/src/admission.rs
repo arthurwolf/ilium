@@ -1,5 +1,6 @@
 //! Server PTY worker capacity is reserved before a child process is started.
-//! Each native owner retains a clone of one shared debit until physical join.
+//! Each native owner retains a clone of one shared debit until physical join,
+//! and the shared child reaper retains another clone until the child is reaped.
 
 use ilium_execution::QuotaGroup;
 use ilium_platform::owned_worker::{reserve_owned_worker, WorkerReservation};
@@ -10,21 +11,25 @@ use std::{io, sync::Arc};
 /// touches it; 4 MiB doubles Rust's 2 MiB default so deep terminal parsing
 /// never needs to be the reason a pane fails.
 pub const PTY_WORKER_STACK_BYTES: usize = 4 * 1024 * 1024;
-/// Persistent OS workers one PTY session owns until its physical join.
-pub const PTY_WORKERS_PER_SESSION: usize = if cfg!(windows) { 6 } else { 5 };
+/// Persistent OS workers one PTY session owns until its physical join: the
+/// blocking reader, the transport writer and the state owner (plus the native
+/// writer on Windows). Child reaping and queued-command deadlines run on two
+/// process-wide shared threads, not per pane.
+pub const PTY_WORKERS_PER_SESSION: usize = if cfg!(windows) { 4 } else { 3 };
 const WORKER_RESIDENT_BYTES: usize = PTY_WORKER_STACK_BYTES;
 const PTY_WORKER_COUNT: usize = PTY_WORKERS_PER_SESSION;
 
-type Custody = Arc<dyn Send + Sync>;
+pub(crate) type Custody = Arc<dyn Send + Sync>;
 pub(crate) type PtyWorkerReservation = WorkerReservation<Custody>;
 
 pub(crate) struct PtyWorkerReservations {
-    pub(crate) child_reaper: PtyWorkerReservation,
+    /// The session's admission debit, retained by the shared reaper until the
+    /// child is reaped (the reaper is not a per-session thread any more).
+    pub(crate) child_custody: Custody,
     pub(crate) owner: PtyOwnerReservations,
 }
 
 pub(crate) struct PtyOwnerReservations {
-    pub(crate) expiry: PtyWorkerReservation,
     pub(crate) writer: PtyWorkerReservation,
     pub(crate) reader: PtyWorkerReservation,
     pub(crate) owner: PtyWorkerReservation,
@@ -55,9 +60,8 @@ impl PtyWorkerReservations {
         }
         let mut reservations = reservations.into_iter();
         Ok(Self {
-            child_reaper: reservations.next().unwrap(),
+            child_custody: custody,
             owner: PtyOwnerReservations {
-                expiry: reservations.next().unwrap(),
                 writer: reservations.next().unwrap(),
                 reader: reservations.next().unwrap(),
                 owner: reservations.next().unwrap(),

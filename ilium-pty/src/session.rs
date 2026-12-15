@@ -19,11 +19,10 @@ use crate::error::{PtyCaptureError, PtyError};
 use crate::owner::{OwnerLimits, PtyInput, PtyOwner, TerminalState};
 use crate::query::TerminalQueryResponder;
 use crate::screen_reader::ScreenReader;
-use ilium_platform::owned_worker::OwnedWorker;
 
 #[path = "child_reaper.rs"]
 mod child_reaper;
-use child_reaper::PendingChildReaper;
+use child_reaper::{ChildCustody, PendingChildReaper};
 use ilium_platform::pty_io::ShellProbe;
 
 /// Terminal identity exported to every application running behind Ilium's
@@ -335,10 +334,11 @@ pub struct PtySession {
     owner: PtyOwner,
     identity: PtySessionIdentity,
     shell_probe: ShellProbe,
-    // The reaper holds only the child, never parser or journal. It polls even
-    // when a descendant keeps the slave fd open after the direct child exits.
+    // The shared reaper holds only the child, never parser or journal. It
+    // watches the child even when a descendant keeps the slave fd open after
+    // the direct child exits.
     child: Arc<Mutex<Box<dyn Child + Send + Sync>>>,
-    _child_reaper: OwnedWorker,
+    _child_reaper: ChildCustody,
     child_exit: Arc<Mutex<Option<PtyChildExit>>>,
     // OS pid of the directly-spawned child, if the platform reported one.
     process_id: Option<u32>,
@@ -1069,9 +1069,10 @@ impl PtySession {
 
         let child_exit = Arc::new(Mutex::new(None));
         // Establish physical child custody BEFORE the native spawn can create
-        // a process. Thread-start failure therefore has no child to clean up.
+        // a process: the shared reaper is running and holds a pending handoff.
+        // Thread-start failure therefore has no child to clean up.
         let pending_reaper =
-            PendingChildReaper::start(reservations.child_reaper, Arc::clone(&child_exit))
+            PendingChildReaper::start(reservations.child_custody, Arc::clone(&child_exit))
                 .map_err(|error| PtyError::Io(error.into()))?;
         let child = pair.slave.spawn_command(cmd).map_err(PtyError::Spawn)?;
         let child = Arc::new(Mutex::new(child));
@@ -1487,6 +1488,12 @@ impl PtySession {
                 return retained.clone();
             }
         }
+        // The shared reaper watches this child's pidfd and publishes the receipt
+        // above the moment it reaps, so an empty receipt already means "running".
+        // Skipping our own `wait4` here removed ~2 polls/s per pane.
+        if self._child_reaper.exit_watched() {
+            return None;
+        }
         // Cleanup may be waiting to reap the child. Status inspection must
         // not wait behind it while the caller owns a server registry lock.
         let mut child = match self.child.try_lock() {
@@ -1714,7 +1721,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn admitted_pty_workers_remain_charged_until_native_shutdown_joins() {
-        let worker_count = 5;
+        let worker_count = crate::PTY_WORKERS_PER_SESSION;
         let quota = ilium_execution::QuotaGroup::new(ilium_execution::QuotaLimits {
             clients: 0,
             jobs: 0,
@@ -1744,7 +1751,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn pty_worker_overload_refuses_before_starting_the_child() {
-        let worker_count = 5;
+        let worker_count = crate::PTY_WORKERS_PER_SESSION;
         let quota = ilium_execution::QuotaGroup::new(ilium_execution::QuotaLimits {
             clients: 0,
             jobs: 0,

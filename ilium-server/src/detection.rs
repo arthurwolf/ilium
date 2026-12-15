@@ -61,15 +61,25 @@ const OUTPUT_WAKE_MIN_SPACING: Duration = Duration::from_secs(5);
 /// Focused panes retain the previous one-second classification cadence, while
 /// the scheduler itself now sleeps to exact deadlines instead of polling.
 const FOCUSED_POLL_INTERVAL: Duration = Duration::from_secs(1);
-/// Maximum age of a process-table snapshot while all due panes still have a
-/// live, cached identity and no user-triggered recheck is pending. Visible
-/// screen classification remains one-second responsive; only the expensive
-/// whole-host discovery scan is reused between those ticks.
+/// Maximum age of one pane's process facts while it still has a live, cached
+/// identity and no user-triggered recheck is pending. Visible screen
+/// classification remains one-second responsive; past this age the pane's own
+/// process subtree is re-read (not the whole host, see
+/// [`FULL_HOST_REFRESH_INTERVAL`]).
 const MAXIMUM_STABLE_SYSTEM_SNAPSHOT_AGE: Duration = Duration::from_secs(5);
 /// Minimum spacing between two whole-host process scans. Forced checks (new
 /// panes, Enter, focus) that arrive faster wait for this spacing instead of
 /// rescanning every process on the machine several times a second.
 const MINIMUM_SYSTEM_REFRESH_SPACING: Duration = Duration::from_millis(750);
+/// Maximum age of the incremental process table before a whole-host refresh.
+/// Between full refreshes, pane-local needs re-read only the panes' own
+/// subtrees plus the host's new, exited and reused PIDs (found by one cheap
+/// listing; new host processes outside every pane cost one parent read). The
+/// full refresh is the safety net for what that misses, such as a process
+/// reparented into a pane by a subreaper: it re-reads every host process's
+/// parent, but full process details only for the panes' trees (see
+/// [`refresh_process_table`]).
+const FULL_HOST_REFRESH_INTERVAL: Duration = Duration::from_secs(60);
 /// Retry delay after a failed detection tick, doubled per consecutive failure.
 /// The failed batch stays due, so a fixed short delay turned one persistent
 /// failure into a tight loop of host scans.
@@ -134,10 +144,196 @@ const MAX_DUE_PANES: usize = 32;
 const EVIDENCE_DEADLINE: Duration = Duration::from_secs(10);
 struct CachedProcessTable {
     system: std::sync::Mutex<System>,
+    /// The host's live PIDs with their instance tokens (see
+    /// `ilium_platform::process_info::live_process_instances`) and parents.
+    /// Diffing a new listing against it tells a refresh which PIDs are new,
+    /// exited or reused, and the parents tell it which of them belong to a
+    /// pane, so only those are read into `system` (see
+    /// [`crate::host_process_index`]).
+    host_processes: std::sync::Mutex<crate::host_process_index::HostProcessIndex>,
+    /// Processes first read while younger than [`UNSETTLED_PROCESS_GRACE_SECONDS`]:
+    /// their name and argv may still be the pre-`exec` copy of their parent's
+    /// (see [`plan_settling`]).
+    unsettled_processes: std::sync::Mutex<std::collections::HashSet<u32>>,
     // Reservation survives coordinator cancellation while any admitted job
     // still holds this cache. No cached table escapes its admission lifetime.
     _retention: Reservation,
 }
+
+impl CachedProcessTable {
+    fn new(retention: Reservation) -> Self {
+        let system = System::new();
+        // Read the identity guard's boot time next to the table's own
+        // reading, so identity start times compare equal there.
+        crate::agent_identity_guard::cached_boot_time_unix_seconds();
+        Self {
+            system: std::sync::Mutex::new(system),
+            host_processes: std::sync::Mutex::new(Default::default()),
+            unsettled_processes: std::sync::Mutex::new(std::collections::HashSet::new()),
+            _retention: retention,
+        }
+    }
+}
+
+/// What the next detection batch needs from the process table.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum SystemRefreshPlan {
+    /// Every due pane may reuse its cached identity conclusion.
+    Reuse,
+    /// Only these panes need fresh process facts: re-read their own process
+    /// subtrees plus the host's new, exited and reused PIDs.
+    Scoped(Vec<NodeId>),
+    /// Re-read every process on the host (the slow safety net).
+    Full,
+}
+
+/// Why a due pane needs fresh process facts. Logged at debug level so the
+/// refresh rate of a live server can be attributed to its cause.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PaneRefreshReason {
+    /// Agent-debug capture wants per-tick process evidence.
+    Diagnostic,
+    /// The pane has never been identified (or its identity was cleared).
+    NoIdentity,
+    /// A user-triggered recheck (Enter, focus) has not been served yet.
+    UserRequest,
+    /// The cached agent process has exited.
+    AgentExited,
+    /// The pane's process subtree has not been re-read within the stable
+    /// snapshot age, bounding in-place `exec` and PID reuse.
+    SubtreeAge,
+}
+
+/// One due pane's inputs to [`plan_system_refresh`].
+#[derive(Clone, Debug)]
+struct DuePaneRefreshFacts {
+    pane_id: NodeId,
+    has_identity_generation: bool,
+    user_request_pending: bool,
+    cached_process_id: Option<u32>,
+    subtree_refreshed_at: Option<Instant>,
+}
+
+fn pane_refresh_reason(
+    facts: &DuePaneRefreshFacts,
+    exited_process_ids: &std::collections::HashSet<u32>,
+    diagnostic: bool,
+    now: Instant,
+) -> Option<PaneRefreshReason> {
+    if diagnostic {
+        Some(PaneRefreshReason::Diagnostic)
+    } else if !facts.has_identity_generation {
+        Some(PaneRefreshReason::NoIdentity)
+    } else if facts.user_request_pending {
+        Some(PaneRefreshReason::UserRequest)
+    } else if facts
+        .cached_process_id
+        .is_some_and(|process_id| exited_process_ids.contains(&process_id))
+    {
+        Some(PaneRefreshReason::AgentExited)
+    } else if system_snapshot_age_requires_refresh(facts.subtree_refreshed_at, now) {
+        Some(PaneRefreshReason::SubtreeAge)
+    } else {
+        None
+    }
+}
+
+/// Decides how much of the process table the next batch must re-read.
+///
+/// A pane-local reason (a new pane, an Enter, an exited agent, one pane's
+/// subtree reaching the age ceiling) refreshes only the panes that have it:
+/// their subtrees plus the host's new/exited/reused PIDs, which keeps a
+/// newly launched agent discoverable at once. The whole host is re-read only
+/// when the last full refresh is older than [`FULL_HOST_REFRESH_INTERVAL`],
+/// and only when some pane needs fresh facts at all.
+fn plan_system_refresh(
+    due_panes: &[DuePaneRefreshFacts],
+    exited_process_ids: &std::collections::HashSet<u32>,
+    diagnostic: bool,
+    last_full_refresh_at: Option<Instant>,
+    now: Instant,
+) -> SystemRefreshPlan {
+    let needing: Vec<NodeId> = due_panes
+        .iter()
+        .filter(|facts| pane_refresh_reason(facts, exited_process_ids, diagnostic, now).is_some())
+        .map(|facts| facts.pane_id)
+        .collect();
+    if needing.is_empty() {
+        SystemRefreshPlan::Reuse
+    } else if last_full_refresh_at.is_none_or(|refreshed_at| {
+        now.saturating_duration_since(refreshed_at) >= FULL_HOST_REFRESH_INTERVAL
+    }) {
+        SystemRefreshPlan::Full
+    } else {
+        SystemRefreshPlan::Scoped(needing)
+    }
+}
+
+/// When each pane's view of the process table was last brought up to date,
+/// either by a whole-host refresh or by a scoped refresh of its subtree.
+/// Owned by the detection loop; a pane's cached identity is valid only for
+/// the table generation recorded here for that pane.
+#[derive(Clone, Debug, Default)]
+struct ProcessTableFreshness {
+    /// Generation of the latest refresh of either kind.
+    generation: u64,
+    full_generation: u64,
+    last_full_refresh_at: Option<Instant>,
+    /// Panes refreshed by a scoped refresh since the last full refresh.
+    panes: std::collections::HashMap<NodeId, (u64, Instant)>,
+}
+
+impl ProcessTableFreshness {
+    #[cfg(test)]
+    fn uniform(generation: u64) -> Self {
+        Self {
+            generation,
+            full_generation: generation,
+            last_full_refresh_at: Some(Instant::now()),
+            panes: std::collections::HashMap::new(),
+        }
+    }
+
+    /// The table generation this pane's process facts belong to.
+    fn pane_generation(&self, pane_id: NodeId) -> u64 {
+        self.panes
+            .get(&pane_id)
+            .map_or(self.full_generation, |(generation, _)| *generation)
+    }
+
+    /// When this pane's process subtree was last re-read.
+    fn subtree_refreshed_at(&self, pane_id: NodeId) -> Option<Instant> {
+        self.panes
+            .get(&pane_id)
+            .map(|(_, refreshed_at)| *refreshed_at)
+            .or(self.last_full_refresh_at)
+    }
+
+    /// Whether the latest refresh re-read this pane's subtree.
+    fn pane_is_current(&self, pane_id: NodeId) -> bool {
+        self.pane_generation(pane_id) == self.generation
+    }
+
+    fn record_full(&mut self, now: Instant) {
+        self.generation = self.generation.saturating_add(1);
+        self.full_generation = self.generation;
+        self.last_full_refresh_at = Some(now);
+        self.panes.clear();
+    }
+
+    fn record_scoped(&mut self, pane_ids: &[NodeId], now: Instant) {
+        self.generation = self.generation.saturating_add(1);
+        for pane_id in pane_ids {
+            self.panes.insert(*pane_id, (self.generation, now));
+        }
+    }
+
+    /// Forgets panes that no longer exist.
+    fn retain_panes(&mut self, is_live: impl Fn(NodeId) -> bool) {
+        self.panes.retain(|pane_id, _| is_live(*pane_id));
+    }
+}
+
 fn process_table_estimated_bytes(system: &System) -> usize {
     system.processes().values().fold(
         system.processes().len().saturating_mul(4096),
@@ -259,12 +455,9 @@ async fn run_loop(state: std::sync::Arc<ServerState>) {
             return;
         }
     };
-    let system = Arc::new(CachedProcessTable {
-        system: std::sync::Mutex::new(System::new()),
-        _retention: retention,
-    });
+    let system = Arc::new(CachedProcessTable::new(retention));
+    let mut freshness = ProcessTableFreshness::default();
     let mut last_system_refresh_at: Option<Instant> = None;
-    let mut system_generation = 0_u64;
     let mut consecutive_tick_failures = 0_u32;
 
     loop {
@@ -290,13 +483,15 @@ async fn run_loop(state: std::sync::Arc<ServerState>) {
             }
         }
 
-        if !crate::agent_debug::is_any_debug_sink_enabled(&state)
-            && !system_refresh_required(&state, last_system_refresh_at, Instant::now()).await
-        {
-            let outcome = run_due_panes(&state, &system, system_generation).await;
-            back_off_after_tick(outcome, &mut consecutive_tick_failures).await;
-            continue;
-        }
+        let scoped_pane_ids = match plan_due_refresh(&state, &mut freshness, Instant::now()).await {
+            SystemRefreshPlan::Reuse => {
+                let outcome = run_due_panes(&state, &system, &freshness).await;
+                back_off_after_tick(outcome, &mut consecutive_tick_failures).await;
+                continue;
+            }
+            SystemRefreshPlan::Scoped(pane_ids) => Some(pane_ids),
+            SystemRefreshPlan::Full => None,
+        };
 
         if let Some(last_refresh_at) = last_system_refresh_at {
             let spacing_left = MINIMUM_SYSTEM_REFRESH_SPACING
@@ -309,7 +504,8 @@ async fn run_loop(state: std::sync::Arc<ServerState>) {
         // Only remembered interpreted launchers need fresh argv on platforms
         // whose ordinary snapshot caches it. Exec can change argv without a
         // new PID/birth key; keep this native read in the owned scan worker.
-        let command_refresh_process_ids = {
+        // The same lock also yields the root PIDs of a scoped refresh.
+        let (command_refresh_process_ids, subtree_roots, pane_roots) = {
             let panes = state.panes.read().await;
             let bytes = panes
                 .values()
@@ -339,11 +535,35 @@ async fn run_loop(state: std::sync::Arc<ServerState>) {
             }
             process_ids.sort_unstable();
             process_ids.dedup();
-            process_ids
+            let subtree_roots = scoped_pane_ids.as_ref().map(|pane_ids| {
+                pane_ids
+                    .iter()
+                    .filter_map(|pane_id| match panes.get(pane_id) {
+                        Some(PaneResource::Terminal(runtime)) => {
+                            runtime.session.process_id().map(Pid::from_u32)
+                        }
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>()
+            });
+            // Every terminal pane's root, scoped or not: the refresh reads
+            // only processes these roots reach (see `refresh_process_table`).
+            let pane_roots = panes
+                .values()
+                .filter_map(|resource| match resource {
+                    PaneResource::Terminal(runtime) => {
+                        runtime.session.process_id().map(Pid::from_u32)
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            (process_ids, subtree_roots, pane_roots)
         };
         let refresh_input_bytes = (64usize * 1024 * 1024).saturating_add(
             command_refresh_process_ids
                 .capacity()
+                .saturating_add(subtree_roots.as_ref().map_or(0, Vec::capacity))
+                .saturating_add(pane_roots.capacity())
                 .saturating_mul(std::mem::size_of::<Pid>()),
         );
         let process_table = Arc::clone(&system);
@@ -354,12 +574,21 @@ async fn run_loop(state: std::sync::Arc<ServerState>) {
                     input_bytes: refresh_input_bytes,
                     result_bytes: 1024,
                 },
-                move |_| -> Result<(), std::io::Error> {
+                move |_| -> Result<bool, std::io::Error> {
                     let mut system = process_table
                         .system
                         .lock()
                         .map_err(|_| std::io::Error::other("process table lock poisoned"))?;
-                    ilium_detect::refresh(&mut system);
+                    let mut host_processes = process_table
+                        .host_processes
+                        .lock()
+                        .map_err(|_| std::io::Error::other("process listing lock poisoned"))?;
+                    let was_full = refresh_process_table(
+                        &mut system,
+                        &mut host_processes,
+                        &pane_roots,
+                        subtree_roots.as_deref(),
+                    );
                     if !command_refresh_process_ids.is_empty() {
                         system.refresh_processes_specifics(
                             sysinfo::ProcessesToUpdate::Some(&command_refresh_process_ids),
@@ -369,33 +598,313 @@ async fn run_loop(state: std::sync::Arc<ServerState>) {
                                 .with_cmd(sysinfo::UpdateKind::Always),
                         );
                     }
+                    let mut unsettled = process_table
+                        .unsettled_processes
+                        .lock()
+                        .map_err(|_| std::io::Error::other("unsettled process lock poisoned"))?;
+                    settle_young_processes(&mut system, &mut unsettled);
                     if process_table_estimated_bytes(&system) > PROCESS_TABLE_BYTES {
                         *system = System::new();
+                        host_processes.clear();
+                        unsettled.clear();
                         return Err(std::io::Error::other(
                             "process table exceeds retained admission",
                         ));
                     }
-                    Ok(())
+                    Ok(was_full)
                 },
             )
             .await;
         match refreshed {
-            Ok(_completed) => {
-                system_generation = system_generation.saturating_add(1);
-                last_system_refresh_at = Some(Instant::now());
+            Ok(completed) => {
+                let now = Instant::now();
+                match (*completed.view(), &scoped_pane_ids) {
+                    (false, Some(pane_ids)) => freshness.record_scoped(pane_ids, now),
+                    _ => freshness.record_full(now),
+                }
+                last_system_refresh_at = Some(now);
             }
             Err(error) => {
                 // Failed/overflowed native evidence is not an empty process
                 // table: retain live classification and retry after backoff.
+                // The next refresh re-reads the whole host.
                 tracing::error!(%error, "detection process refresh failed");
                 last_system_refresh_at = None;
+                freshness.last_full_refresh_at = None;
                 tokio::time::sleep(Duration::from_millis(250)).await;
                 continue;
             }
         }
 
-        let outcome = run_due_panes(&state, &system, system_generation).await;
+        let outcome = run_due_panes(&state, &system, &freshness).await;
         back_off_after_tick(outcome, &mut consecutive_tick_failures).await;
+    }
+}
+
+/// A process younger than this when read may still be between `fork` and
+/// `exec`, so what was read can be its parent's name and argv.
+const UNSETTLED_PROCESS_GRACE_SECONDS: u64 = 3;
+
+/// What [`settle_young_processes`] must do for one refresh.
+#[derive(Debug, PartialEq, Eq)]
+struct SettlingPlan {
+    /// Previously unsettled processes still alive: re-read their argv once.
+    reread: Vec<u32>,
+    /// Processes to watch at the next refresh: every live process younger
+    /// than the grace period.
+    next_unsettled: std::collections::HashSet<u32>,
+}
+
+/// sysinfo (Linux, 0.39) sets a process's name only when it first creates
+/// the entry and, with `UpdateKind::OnlyIfNotSet`, keeps the first non-empty
+/// argv. A process first read between `fork` and `exec` therefore keeps its
+/// parent's name and argv for life, and a shell forking `claude` could be
+/// missed. Reading argv again once the process is a few seconds old repairs
+/// argv (matching falls back to `argv[0]`); only processes first seen young
+/// are touched, never the whole host. `processes` is `(pid, start_time_unix)`.
+fn plan_settling(
+    previous: &std::collections::HashSet<u32>,
+    processes: impl Iterator<Item = (u32, u64)>,
+    now_unix_seconds: u64,
+) -> SettlingPlan {
+    let mut reread = Vec::new();
+    let mut next_unsettled = std::collections::HashSet::new();
+    for (process_id, start_time) in processes {
+        if previous.contains(&process_id) {
+            reread.push(process_id);
+        }
+        if now_unix_seconds.saturating_sub(start_time) < UNSETTLED_PROCESS_GRACE_SECONDS {
+            next_unsettled.insert(process_id);
+        }
+    }
+    reread.sort_unstable();
+    SettlingPlan {
+        reread,
+        next_unsettled,
+    }
+}
+
+fn settle_young_processes(system: &mut System, unsettled: &mut std::collections::HashSet<u32>) {
+    let now_unix_seconds = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs());
+    let plan = plan_settling(
+        unsettled,
+        system
+            .processes()
+            .iter()
+            .map(|(pid, process)| (pid.as_u32(), process.start_time())),
+        now_unix_seconds,
+    );
+    if !plan.reread.is_empty() {
+        let process_ids: Vec<Pid> = plan.reread.iter().copied().map(Pid::from_u32).collect();
+        system.refresh_processes_specifics(
+            sysinfo::ProcessesToUpdate::Some(&process_ids),
+            true,
+            sysinfo::ProcessRefreshKind::nothing()
+                .without_tasks()
+                .with_cmd(sysinfo::UpdateKind::Always),
+        );
+    }
+    *unsettled = plan.next_unsettled;
+}
+
+/// Brings the process table up to date and returns true for a full refresh.
+///
+/// With a platform listing (Linux), the table holds only what agent
+/// identification can reach: the processes `pane_roots` reach through parent
+/// links (see [`crate::host_process_index`]). Every other host process costs
+/// one `stat` read for its parent when first listed (or on a full refresh),
+/// never a sysinfo read of its `status` and `cmdline`.
+///
+/// - Scoped (`scoped_roots` given): parents are read for new and reused PIDs
+///   only; sysinfo re-reads the scoped roots' subtrees, new pane processes,
+///   reused and exited table PIDs, and any pane process the table lacks.
+/// - Full (`scoped_roots` is `None`): parents are re-read for every listed
+///   PID (repairing reparenting, for example into a pane by a subreaper),
+///   then sysinfo re-reads the whole table plus every pane process.
+///
+/// Without a listing, every host process is re-read through sysinfo.
+fn refresh_process_table(
+    system: &mut System,
+    host_processes: &mut crate::host_process_index::HostProcessIndex,
+    pane_roots: &[Pid],
+    scoped_roots: Option<&[Pid]>,
+) -> bool {
+    // List before reading: a process born after the listing is either
+    // already in the table or found by the next listing, never lost.
+    let Some(listing) = ilium_platform::process_info::live_process_instances() else {
+        ilium_detect::refresh(system);
+        host_processes.clear();
+        return true;
+    };
+    let full = scoped_roots.is_none();
+    let reads: Vec<(u32, ilium_platform::process_facts::ProcessParentRead)> = host_processes
+        .processes_to_read(&listing, full)
+        .into_iter()
+        .map(|process_id| {
+            (
+                process_id,
+                ilium_platform::process_facts::read_process_parent(process_id),
+            )
+        })
+        .collect();
+    let update = host_processes.apply_listing(&listing, reads);
+    let subtree: Vec<u32> = scoped_roots.map_or_else(Vec::new, |roots| {
+        let index = ilium_detect::ProcessChildrenIndex::build(system);
+        ilium_detect::process_subtree(&index, roots)
+            .into_iter()
+            .map(|pid| pid.as_u32())
+            .collect()
+    });
+    let pane_roots: Vec<u32> = pane_roots.iter().map(|pid| pid.as_u32()).collect();
+    let process_ids: Vec<Pid> = host_processes
+        .plan_table_refresh(
+            &update,
+            system.processes().keys().map(|pid| pid.as_u32()),
+            &pane_roots,
+            subtree,
+        )
+        .into_iter()
+        .map(Pid::from_u32)
+        .collect();
+    ilium_detect::refresh_processes(system, &process_ids);
+    for process_id in &process_ids {
+        if let Some(process) = system.process(*process_id) {
+            host_processes.record_parent(
+                process_id.as_u32(),
+                process.parent().map_or(0, |parent| parent.as_u32()),
+            );
+        }
+    }
+    full
+}
+
+/// Plans the next batch's process-table refresh from the same oldest-first
+/// due batch [`run_due_panes`] will classify (see [`plan_system_refresh`]).
+///
+/// A stable agent process does not need to be rediscovered merely because its
+/// terminal repainted. The cheap cross-platform liveness probe catches exits;
+/// user-triggered checks catch a newly launched command immediately; and the
+/// per-pane age ceiling still catches an in-place `exec` or unusual
+/// process-tree change that preserves the cached PID.
+async fn plan_due_refresh(
+    state: &ServerState,
+    freshness: &mut ProcessTableFreshness,
+    now: Instant,
+) -> SystemRefreshPlan {
+    let diagnostic = crate::agent_debug::is_any_debug_sink_enabled(state);
+    let due_panes: Vec<DuePaneRefreshFacts> = {
+        let panes = state.panes.read().await;
+        freshness
+            .retain_panes(|pane_id| matches!(panes.get(&pane_id), Some(PaneResource::Terminal(_))));
+        select_due_pane_ids(
+            panes
+                .iter()
+                .filter_map(|(pane_id, resource)| match resource {
+                    PaneResource::Terminal(runtime) => {
+                        Some((runtime.detection_schedule.next_due, *pane_id))
+                    }
+                    PaneResource::Editor { .. } | PaneResource::Unrestored(_) => None,
+                }),
+            now,
+            MAX_DUE_PANES,
+        )
+        .into_iter()
+        .filter_map(|pane_id| {
+            let Some(PaneResource::Terminal(runtime)) = panes.get(&pane_id) else {
+                return None;
+            };
+            let schedule = &runtime.detection_schedule;
+            Some(DuePaneRefreshFacts {
+                pane_id,
+                has_identity_generation: schedule.identity_system_generation.is_some(),
+                user_request_pending: schedule
+                    .cached_screen_classification
+                    .as_ref()
+                    .is_none_or(|cache| cache.request_generation != schedule.request_generation),
+                cached_process_id: schedule
+                    .cached_identity
+                    .as_ref()
+                    .map(|identity| identity.pid),
+                subtree_refreshed_at: freshness.subtree_refreshed_at(pane_id),
+            })
+        })
+        .collect()
+    };
+    if due_panes.is_empty() {
+        return SystemRefreshPlan::Reuse;
+    }
+
+    // Liveness is one signal-0 syscall per cached agent. Panes that already
+    // need fresh facts for another reason are not probed.
+    let no_exits = std::collections::HashSet::new();
+    let probe: Vec<u32> = due_panes
+        .iter()
+        .filter(|facts| pane_refresh_reason(facts, &no_exits, diagnostic, now).is_none())
+        .filter_map(|facts| facts.cached_process_id)
+        .collect();
+    let exited_process_ids = if probe.is_empty() {
+        no_exits
+    } else {
+        probe_exited_processes(state, probe).await
+    };
+
+    let plan = plan_system_refresh(
+        &due_panes,
+        &exited_process_ids,
+        diagnostic,
+        freshness.last_full_refresh_at,
+        now,
+    );
+    if plan != SystemRefreshPlan::Reuse && tracing::enabled!(tracing::Level::DEBUG) {
+        let mut reasons: std::collections::BTreeMap<String, usize> = Default::default();
+        for facts in &due_panes {
+            if let Some(reason) = pane_refresh_reason(facts, &exited_process_ids, diagnostic, now) {
+                *reasons.entry(format!("{reason:?}")).or_default() += 1;
+            }
+        }
+        tracing::debug!(?plan, ?reasons, "detection process-table refresh planned");
+    }
+    plan
+}
+
+/// The subset of `process_ids` that are no longer running. An unavailable
+/// probe reports every PID as exited, which forces fresh process facts
+/// rather than trusting a cache it could not check.
+async fn probe_exited_processes(
+    state: &ServerState,
+    process_ids: Vec<u32>,
+) -> std::collections::HashSet<u32> {
+    let Some(owner) = state.execution.get() else {
+        return process_ids.into_iter().collect();
+    };
+    let fallback: std::collections::HashSet<u32> = process_ids.iter().copied().collect();
+    match owner
+        .detection
+        .run(
+            Lane::Io,
+            JobCost {
+                input_bytes: process_ids
+                    .capacity()
+                    .saturating_mul(std::mem::size_of::<u32>())
+                    .max(8192),
+                result_bytes: process_ids
+                    .capacity()
+                    .saturating_mul(std::mem::size_of::<u32>())
+                    .max(64),
+            },
+            move |_| -> Result<Vec<u32>, std::io::Error> {
+                Ok(process_ids
+                    .into_iter()
+                    .filter(|process_id| !ilium_platform::process_control::is_running(*process_id))
+                    .collect())
+            },
+        )
+        .await
+    {
+        Ok(exited) => exited.view().iter().copied().collect(),
+        Err(_) => fallback,
     }
 }
 
@@ -437,80 +946,6 @@ fn tick_failure_backoff(consecutive_failures: u32) -> Duration {
     TICK_FAILURE_BACKOFF_INITIAL
         .saturating_mul(1_u32 << doublings)
         .min(TICK_FAILURE_BACKOFF_MAXIMUM)
-}
-
-/// Decides whether a due batch needs a fresh whole-host process snapshot.
-///
-/// A stable agent process does not need to be rediscovered merely because its
-/// terminal repainted. The cheap cross-platform liveness probe catches exits;
-/// user-triggered checks catch a newly launched command immediately; and the
-/// age ceiling still catches an in-place `exec` or unusual process-tree change
-/// that preserves the cached PID.
-async fn system_refresh_required(
-    state: &ServerState,
-    last_refresh_at: Option<Instant>,
-    now: Instant,
-) -> bool {
-    if system_snapshot_age_requires_refresh(last_refresh_at, now) {
-        return true;
-    }
-
-    let processes = {
-        let panes = state.panes.read().await;
-        let mut processes = Vec::new();
-        for resource in panes.values() {
-            let PaneResource::Terminal(runtime) = resource else {
-                continue;
-            };
-            if runtime.detection_schedule.next_due > now {
-                continue;
-            }
-            let schedule = &runtime.detection_schedule;
-            if schedule.identity_system_generation.is_none()
-                || schedule
-                    .cached_screen_classification
-                    .as_ref()
-                    .is_none_or(|cache| cache.request_generation != schedule.request_generation)
-            {
-                return true;
-            }
-            // Liveness is one signal-0 syscall per cached agent, so every due
-            // pane is checked. A due set larger than one detection batch is
-            // ordinary at scale and is no reason to rescan the whole host.
-            if let Some(identity) = &schedule.cached_identity {
-                processes.push(identity.pid);
-            }
-        }
-        processes
-    };
-    if processes.is_empty() {
-        return false;
-    }
-    let Some(owner) = state.execution.get() else {
-        return true;
-    };
-    match owner
-        .detection
-        .run(
-            Lane::Io,
-            JobCost {
-                input_bytes: processes
-                    .capacity()
-                    .saturating_mul(std::mem::size_of::<u32>())
-                    .max(8192),
-                result_bytes: 64,
-            },
-            move |_| -> Result<bool, std::io::Error> {
-                Ok(processes
-                    .into_iter()
-                    .any(|process_id| !ilium_platform::process_control::is_running(process_id)))
-            },
-        )
-        .await
-    {
-        Ok(required) => *required.view(),
-        Err(_) => true,
-    }
 }
 
 fn system_snapshot_age_requires_refresh(last_refresh_at: Option<Instant>, now: Instant) -> bool {
@@ -803,14 +1238,14 @@ fn auto_answer_completion_phase(
 async fn run_due_panes(
     state: &Arc<ServerState>,
     system: &Arc<CachedProcessTable>,
-    system_generation: u64,
+    freshness: &ProcessTableFreshness,
 ) -> Result<(), crate::error::ServerError> {
-    run_due_panes_with_hook(state, system, system_generation, || {}).await
+    run_due_panes_with_hook(state, system, freshness, || {}).await
 }
 async fn run_due_panes_with_hook(
     state: &Arc<ServerState>,
     system: &Arc<CachedProcessTable>,
-    system_generation: u64,
+    freshness: &ProcessTableFreshness,
     before_evidence: impl FnOnce() + Send + 'static,
 ) -> Result<(), crate::error::ServerError> {
     let execution = state
@@ -881,6 +1316,10 @@ async fn run_due_panes_with_hook(
         session_process_identity: Option<Arc<ilium_platform::process_control::PtyProcessIdentity>>,
         pending_generated_session_id: Option<String>,
         identity_system_generation: Option<u64>,
+        /// The process-table generation this pane's facts belong to, and
+        /// whether the latest refresh re-read this pane's subtree.
+        table_generation: u64,
+        table_is_current: bool,
         agent_launcher_ancestors: Vec<AgentProcessKey>,
         cached_identity: Option<ilium_detect::AgentIdentity>,
         cached_screen_classification: Option<ScreenClassificationCache>,
@@ -971,6 +1410,8 @@ async fn run_due_panes_with_hook(
                 session_process_identity: runtime.session_process_identity.clone(),
                 pending_generated_session_id: runtime.pending_generated_session_id.clone(),
                 identity_system_generation: runtime.detection_schedule.identity_system_generation,
+                table_generation: freshness.pane_generation(pane_id),
+                table_is_current: freshness.pane_is_current(pane_id),
                 agent_launcher_ancestors: runtime.agent_launcher_ancestors.clone(),
                 cached_identity: runtime.detection_schedule.cached_identity.clone(),
                 cached_screen_classification: runtime
@@ -1058,6 +1499,10 @@ async fn run_due_panes_with_hook(
         session_agent_class: Option<ilium_core::AgentClass>,
         pending_generated_session_id: Option<String>,
         needs_session_discovery: bool,
+        /// Generation to record for this identity conclusion. `None` keeps a
+        /// never-identified pane flagged for a refresh of its own subtree
+        /// when this batch had to identify it from facts not refreshed for it.
+        identity_table_generation: Option<u64>,
         shell_pid: Option<u32>,
         shell_birth_identity: Option<Arc<ilium_platform::process_control::PtyProcessIdentity>>,
         shell_was_plain: bool,
@@ -1143,7 +1588,7 @@ async fn run_due_panes_with_hook(
                             {
                                 cached_identity_for_generation(
                                     due.identity_system_generation,
-                                    system_generation,
+                                    due.table_generation,
                                     &due.cached_identity,
                                 )
                             } else {
@@ -1360,6 +1805,11 @@ async fn run_due_panes_with_hook(
                                 session_agent_class: due_pane.session_agent_class,
                                 pending_generated_session_id: due_pane.pending_generated_session_id,
                                 needs_session_discovery,
+                                identity_table_generation: (due_pane
+                                    .identity_system_generation
+                                    .is_some()
+                                    || due_pane.table_is_current)
+                                    .then_some(due_pane.table_generation),
                                 shell_pid: due_pane.shell_pid,
                                 shell_birth_identity: due_pane.shell_birth_identity,
                                 shell_was_plain: due_pane.shell_was_plain,
@@ -2476,7 +2926,8 @@ async fn run_due_panes_with_hook(
                 }
                 state.request_snapshot_save();
             }
-            runtime.detection_schedule.identity_system_generation = Some(system_generation);
+            runtime.detection_schedule.identity_system_generation =
+                classified_pane.identity_table_generation;
             runtime.detection_schedule.cached_identity = classified_pane.identity.clone();
             runtime.detection_schedule.cached_screen_classification =
                 Some(classified_pane.screen_classification_cache.clone());
@@ -4282,18 +4733,20 @@ mod tests {
                 },
             )
             .expect("cache admission");
-        let process_table = Arc::new(CachedProcessTable {
-            system: std::sync::Mutex::new(System::new()),
-            _retention: retention,
-        });
+        let process_table = Arc::new(CachedProcessTable::new(retention));
         let (started_tx, started_rx) = tokio::sync::oneshot::channel();
         let (release_tx, release_rx) = std::sync::mpsc::channel();
         let task_state = Arc::clone(&state);
         let task = tokio::spawn(async move {
-            run_due_panes_with_hook(&task_state, &process_table, 0, move || {
-                let _ = started_tx.send(());
-                release_rx.recv().expect("release evidence fixture");
-            })
+            run_due_panes_with_hook(
+                &task_state,
+                &process_table,
+                &ProcessTableFreshness::uniform(0),
+                move || {
+                    let _ = started_tx.send(());
+                    release_rx.recv().expect("release evidence fixture");
+                },
+            )
             .await
         });
         started_rx.await.expect("evidence started");
@@ -4402,19 +4855,21 @@ mod tests {
                 },
             )
             .expect("cache admission");
-        let process_table = Arc::new(CachedProcessTable {
-            system: std::sync::Mutex::new(System::new()),
-            _retention: retention,
-        });
+        let process_table = Arc::new(CachedProcessTable::new(retention));
         let (started_tx, started_rx) = tokio::sync::oneshot::channel();
         let (release_tx, release_rx) = std::sync::mpsc::channel();
         let task_state = Arc::clone(&state);
         let task = tokio::spawn(async move {
-            run_due_panes_with_hook(&task_state, &process_table, 0, move || {
-                let _ =
-                    started_tx.send(std::thread::current().name().unwrap_or_default().to_owned());
-                release_rx.recv().expect("release evidence fixture");
-            })
+            run_due_panes_with_hook(
+                &task_state,
+                &process_table,
+                &ProcessTableFreshness::uniform(0),
+                move || {
+                    let _ = started_tx
+                        .send(std::thread::current().name().unwrap_or_default().to_owned());
+                    release_rx.recv().expect("release evidence fixture");
+                },
+            )
             .await
         });
         let evidence_thread = started_rx.await.expect("native job started");
@@ -4534,11 +4989,8 @@ mod tests {
                 },
             )
             .expect("cache admission");
-        let process_table = Arc::new(CachedProcessTable {
-            system: std::sync::Mutex::new(System::new()),
-            _retention: retention,
-        });
-        run_due_panes(&state, &process_table, 1)
+        let process_table = Arc::new(CachedProcessTable::new(retention));
+        run_due_panes(&state, &process_table, &ProcessTableFreshness::uniform(1))
             .await
             .expect("stale evidence reduction");
         tokio::time::timeout(Duration::from_secs(2), cancellation.changed())
@@ -5255,6 +5707,464 @@ mod tests {
         assert!(session_identity_is_stale(false, false, true, false));
         assert!(session_identity_is_stale(false, false, false, true));
         assert!(!session_identity_is_stale(false, false, false, false));
+    }
+
+    #[test]
+    fn settling_rereads_only_previously_young_live_processes() {
+        let previous = std::collections::HashSet::from([10, 11, 12]);
+        // 10: now old; 11: still young; 12: exited; 13: newly seen young;
+        // 14: old and never young.
+        let live = [(10, 90), (11, 99), (13, 100), (14, 1)];
+        let plan = plan_settling(&previous, live.into_iter(), 100);
+        assert_eq!(plan.reread, vec![10, 11]);
+        assert_eq!(
+            plan.next_unsettled,
+            std::collections::HashSet::from([11, 13])
+        );
+        let later = plan_settling(&plan.next_unsettled, [(11, 99), (13, 100)].into_iter(), 110);
+        assert_eq!(later.reread, vec![11, 13]);
+        assert!(later.next_unsettled.is_empty());
+    }
+
+    fn refresh_facts(pane: u64) -> DuePaneRefreshFacts {
+        DuePaneRefreshFacts {
+            pane_id: NodeId(pane),
+            has_identity_generation: true,
+            user_request_pending: false,
+            cached_process_id: Some(1000 + pane as u32),
+            subtree_refreshed_at: None,
+        }
+    }
+
+    #[test]
+    fn refresh_plan_scopes_pane_local_needs_to_those_panes() {
+        let now = Instant::now();
+        let recent_full = Some(now - Duration::from_secs(10));
+        let fresh = Some(now - Duration::from_secs(1));
+        let no_exits = std::collections::HashSet::new();
+        let stable: Vec<_> = (1..=3)
+            .map(|pane| DuePaneRefreshFacts {
+                subtree_refreshed_at: fresh,
+                ..refresh_facts(pane)
+            })
+            .collect();
+        assert_eq!(
+            plan_system_refresh(&stable, &no_exits, false, recent_full, now),
+            SystemRefreshPlan::Reuse
+        );
+
+        // Each pane-local reason refreshes only its own pane.
+        let mut mixed = stable.clone();
+        mixed[0].has_identity_generation = false;
+        mixed[2].user_request_pending = true;
+        assert_eq!(
+            plan_system_refresh(&mixed, &no_exits, false, recent_full, now),
+            SystemRefreshPlan::Scoped(vec![NodeId(1), NodeId(3)])
+        );
+        let exited: std::collections::HashSet<u32> = [1002].into_iter().collect();
+        assert_eq!(
+            plan_system_refresh(&stable, &exited, false, recent_full, now),
+            SystemRefreshPlan::Scoped(vec![NodeId(2)])
+        );
+        let mut aged = stable.clone();
+        aged[1].subtree_refreshed_at = Some(now - MAXIMUM_STABLE_SYSTEM_SNAPSHOT_AGE);
+        assert_eq!(
+            plan_system_refresh(&aged, &no_exits, false, recent_full, now),
+            SystemRefreshPlan::Scoped(vec![NodeId(2)])
+        );
+        // Agent-debug capture keeps per-tick evidence for every due pane.
+        assert_eq!(
+            plan_system_refresh(&stable, &no_exits, true, recent_full, now),
+            SystemRefreshPlan::Scoped(vec![NodeId(1), NodeId(2), NodeId(3)])
+        );
+
+        // The whole host is re-read only when some pane needs facts and the
+        // last full refresh is missing or past its interval.
+        assert_eq!(
+            plan_system_refresh(&mixed, &no_exits, false, None, now),
+            SystemRefreshPlan::Full
+        );
+        assert_eq!(
+            plan_system_refresh(
+                &mixed,
+                &no_exits,
+                false,
+                Some(now - FULL_HOST_REFRESH_INTERVAL),
+                now
+            ),
+            SystemRefreshPlan::Full
+        );
+        assert_eq!(
+            plan_system_refresh(&stable, &no_exits, false, None, now),
+            SystemRefreshPlan::Reuse
+        );
+    }
+
+    #[test]
+    fn process_table_freshness_tracks_each_panes_generation() {
+        let now = Instant::now();
+        let mut freshness = ProcessTableFreshness::default();
+        assert_eq!(freshness.subtree_refreshed_at(NodeId(1)), None);
+        freshness.record_full(now);
+        assert_eq!(freshness.pane_generation(NodeId(1)), 1);
+        assert!(freshness.pane_is_current(NodeId(1)));
+
+        let later = now + Duration::from_secs(2);
+        freshness.record_scoped(&[NodeId(2)], later);
+        // The scoped pane moved on; the other pane keeps its full-refresh
+        // generation, so its cached identity stays valid but is not current.
+        assert_eq!(freshness.pane_generation(NodeId(2)), 2);
+        assert!(freshness.pane_is_current(NodeId(2)));
+        assert_eq!(freshness.pane_generation(NodeId(1)), 1);
+        assert!(!freshness.pane_is_current(NodeId(1)));
+        assert_eq!(freshness.subtree_refreshed_at(NodeId(1)), Some(now));
+        assert_eq!(freshness.subtree_refreshed_at(NodeId(2)), Some(later));
+
+        freshness.retain_panes(|pane_id| pane_id != NodeId(2));
+        assert_eq!(freshness.pane_generation(NodeId(2)), 1);
+        freshness.record_full(later);
+        assert!(freshness.pane_is_current(NodeId(1)));
+        assert_eq!(freshness.pane_generation(NodeId(1)), 3);
+    }
+
+    /// Real processes: a scoped refresh rooted at this test process finds a
+    /// newly spawned child without a whole-host scan, and drops it again once
+    /// it has exited.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn scoped_refresh_finds_new_children_and_drops_exited_ones() {
+        let own = Pid::from_u32(std::process::id());
+        let mut system = System::new();
+        let mut host_processes = crate::host_process_index::HostProcessIndex::default();
+        assert!(refresh_process_table(
+            &mut system,
+            &mut host_processes,
+            &[own],
+            None
+        ));
+        assert!(host_processes.len() > 1);
+        // Only the pane tree is read into the table, never the whole host.
+        assert!(system.process(own).is_some());
+        assert!(system.processes().len() < host_processes.len());
+
+        let mut child = std::process::Command::new("sleep")
+            .arg("30")
+            .spawn()
+            .expect("spawn sleep");
+        let child_pid = Pid::from_u32(child.id());
+        assert!(system.process(child_pid).is_none());
+        assert!(!refresh_process_table(
+            &mut system,
+            &mut host_processes,
+            &[own],
+            Some(&[own])
+        ));
+        assert_eq!(
+            system
+                .process(child_pid)
+                .and_then(|process| process.parent()),
+            Some(own)
+        );
+        let index = ilium_detect::ProcessChildrenIndex::build(&system);
+        assert!(ilium_detect::process_subtree(&index, &[own]).contains(&child_pid));
+
+        child.kill().expect("kill sleep");
+        child.wait().expect("reap sleep");
+        assert!(!refresh_process_table(
+            &mut system,
+            &mut host_processes,
+            &[own],
+            Some(&[own])
+        ));
+        assert!(system.process(child_pid).is_none());
+    }
+
+    /// Real processes: a new process no pane reaches costs only its parent
+    /// read and stays out of the table, and is read as soon as a pane root
+    /// reaches it (a pane registered after its shell was first listed).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn processes_outside_every_pane_stay_out_of_the_table_until_a_pane_reaches_them() {
+        let own = Pid::from_u32(std::process::id());
+        let mut system = System::new();
+        let mut host_processes = crate::host_process_index::HostProcessIndex::default();
+        refresh_process_table(&mut system, &mut host_processes, &[], None);
+        let mut child = std::process::Command::new("sleep")
+            .arg("30")
+            .spawn()
+            .expect("spawn sleep");
+        let child_pid = Pid::from_u32(child.id());
+        refresh_process_table(&mut system, &mut host_processes, &[], Some(&[]));
+        assert!(system.process(child_pid).is_none());
+        assert!(host_processes
+            .pane_tree_processes(&[own.as_u32()])
+            .contains(&child_pid.as_u32()));
+
+        refresh_process_table(&mut system, &mut host_processes, &[own], Some(&[]));
+        assert_eq!(
+            system
+                .process(child_pid)
+                .and_then(|process| process.parent()),
+            Some(own)
+        );
+        child.kill().expect("kill sleep");
+        child.wait().expect("reap sleep");
+    }
+
+    /// Outcome of one simulated minute of detection scheduling.
+    #[derive(Debug, Default)]
+    struct SimulatedMinute {
+        full_refreshes: usize,
+        scoped_refreshes: usize,
+        scoped_pane_subtrees: usize,
+        /// Estimated per-process `/proc` reads, using the live host's shape.
+        proc_reads: usize,
+        /// Forced or never-identified panes classified without fresh facts.
+        stale_discoveries: usize,
+    }
+
+    /// Simulates the detection loop's refresh decisions for one minute with
+    /// 150 panes at the default cadences: one focused pane (1 s), 20 working
+    /// agents (10 s), 110 idle agents (15 s) and 19 plain shells (45 s). A
+    /// user presses Enter in some pane every three seconds. With
+    /// `discarded_pane`, one pane's classification is always discarded before
+    /// write-back, so its user request stays pending (as a pass discarded by a
+    /// concurrent session/title change leaves it). `legacy` replays the
+    /// previous whole-host predicate; otherwise the scoped planner runs.
+    fn simulate_detection_minute(legacy: bool, discarded_pane: Option<u64>) -> SimulatedMinute {
+        // Measured live: 1,455 host processes, ~2.2 reads per process per
+        // whole-host refresh; 519 processes below 151 pane roots (~3.4 each).
+        const HOST_PROCESSES: usize = 1_455;
+        const READS_PER_PROCESS: usize = 2;
+        const PROCESSES_PER_PANE: usize = 4;
+        const LISTING_READS: usize = 3;
+        const NEW_OR_EXITED_PER_REFRESH: usize = 4;
+        const STEP: Duration = Duration::from_millis(50);
+
+        struct SimPane {
+            interval: Duration,
+            next_due: Instant,
+            identity_generation_known: bool,
+            request_pending: bool,
+        }
+        let start = Instant::now();
+        let mut panes: Vec<SimPane> = (0..150_u64)
+            .map(|index| SimPane {
+                interval: match index {
+                    0 => FOCUSED_POLL_INTERVAL,
+                    1..=20 => Duration::from_secs(10),
+                    21..=130 => AGENT_IDLE_POLL_CEILING,
+                    _ => Duration::from_secs(45),
+                },
+                // Spread the first deadlines across a pane's interval.
+                next_due: start + Duration::from_millis(index * 97 % 15_000),
+                identity_generation_known: true,
+                request_pending: false,
+            })
+            .collect();
+        if let Some(pane) = discarded_pane {
+            panes[pane as usize].request_pending = true;
+        }
+        let mut freshness = ProcessTableFreshness::default();
+        freshness.record_full(start);
+        let mut last_refresh_at = Some(start);
+        let mut outcome = SimulatedMinute::default();
+        let no_exits = std::collections::HashSet::new();
+        let mut now = start;
+        let mut next_enter = start;
+        let mut enter_count = 0_u64;
+        while now < start + Duration::from_secs(60) {
+            if now >= next_enter {
+                let pane = (enter_count * 37 % 150) as usize;
+                panes[pane].request_pending = true;
+                panes[pane].next_due = panes[pane].next_due.min(now);
+                enter_count += 1;
+                next_enter = now + Duration::from_secs(3);
+            }
+            let batch = select_due_pane_ids(
+                panes
+                    .iter()
+                    .enumerate()
+                    .map(|(index, pane)| (pane.next_due, NodeId(index as u64))),
+                now,
+                MAX_DUE_PANES,
+            );
+            if batch.is_empty() {
+                now += STEP;
+                continue;
+            }
+            let refreshed: Option<Vec<NodeId>> = if legacy {
+                let any_pane_needs = panes.iter().any(|pane| {
+                    pane.next_due <= now
+                        && (!pane.identity_generation_known || pane.request_pending)
+                });
+                (system_snapshot_age_requires_refresh(last_refresh_at, now) || any_pane_needs).then(
+                    || {
+                        panes
+                            .iter()
+                            .enumerate()
+                            .map(|(i, _)| NodeId(i as u64))
+                            .collect()
+                    },
+                )
+            } else {
+                let facts: Vec<_> = batch
+                    .iter()
+                    .map(|pane_id| {
+                        let pane = &panes[pane_id.0 as usize];
+                        DuePaneRefreshFacts {
+                            pane_id: *pane_id,
+                            has_identity_generation: pane.identity_generation_known,
+                            user_request_pending: pane.request_pending,
+                            cached_process_id: Some(pane_id.0 as u32 + 1),
+                            subtree_refreshed_at: freshness.subtree_refreshed_at(*pane_id),
+                        }
+                    })
+                    .collect();
+                match plan_system_refresh(
+                    &facts,
+                    &no_exits,
+                    false,
+                    freshness.last_full_refresh_at,
+                    now,
+                ) {
+                    SystemRefreshPlan::Reuse => None,
+                    SystemRefreshPlan::Full => Some(
+                        panes
+                            .iter()
+                            .enumerate()
+                            .map(|(i, _)| NodeId(i as u64))
+                            .collect(),
+                    ),
+                    SystemRefreshPlan::Scoped(pane_ids) => Some(pane_ids),
+                }
+            };
+            if let Some(pane_ids) = &refreshed {
+                // Honour the refresh spacing exactly like the loop does.
+                if let Some(last) = last_refresh_at {
+                    now = now.max(last + MINIMUM_SYSTEM_REFRESH_SPACING);
+                }
+                if legacy || pane_ids.len() == panes.len() {
+                    outcome.full_refreshes += 1;
+                    outcome.proc_reads += HOST_PROCESSES * READS_PER_PROCESS;
+                    freshness.record_full(now);
+                } else {
+                    outcome.scoped_refreshes += 1;
+                    outcome.scoped_pane_subtrees += pane_ids.len();
+                    outcome.proc_reads += LISTING_READS
+                        + (pane_ids.len() * PROCESSES_PER_PANE + NEW_OR_EXITED_PER_REFRESH)
+                            * READS_PER_PROCESS;
+                    freshness.record_scoped(pane_ids, now);
+                }
+                last_refresh_at = Some(now);
+            }
+            for pane_id in batch {
+                let fresh = refreshed
+                    .as_ref()
+                    .is_some_and(|pane_ids| pane_ids.contains(&pane_id));
+                let pane = &mut panes[pane_id.0 as usize];
+                if (pane.request_pending || !pane.identity_generation_known) && !fresh {
+                    outcome.stale_discoveries += 1;
+                }
+                pane.next_due = now + pane.interval;
+                if Some(pane_id.0) == discarded_pane {
+                    pane.next_due = now + FOCUSED_POLL_INTERVAL;
+                    continue;
+                }
+                pane.identity_generation_known = true;
+                pane.request_pending = false;
+            }
+            now += STEP;
+        }
+        outcome
+    }
+
+    /// Reproduces the whole-host rescan cause with 150 panes and measures the
+    /// scoped planner against it: the legacy predicate re-read the whole host
+    /// at least every five seconds (some pane is always due) and on every
+    /// tick while any due pane had a pending request; the planner re-reads
+    /// only the panes that need it, still serving every request at once.
+    #[test]
+    fn scoped_refresh_cuts_proc_reads_for_150_panes() {
+        for discarded_pane in [None, Some(42)] {
+            let legacy = simulate_detection_minute(true, discarded_pane);
+            let scoped = simulate_detection_minute(false, discarded_pane);
+            println!(
+                "PERF server.detection_refresh_minute panes=150 discarded_pane={discarded_pane:?} \
+                 legacy_full={} legacy_proc_reads={} scoped_full={} scoped_refreshes={} \
+                 scoped_pane_subtrees={} scoped_proc_reads={}",
+                legacy.full_refreshes,
+                legacy.proc_reads,
+                scoped.full_refreshes,
+                scoped.scoped_refreshes,
+                scoped.scoped_pane_subtrees,
+                scoped.proc_reads,
+            );
+            // The safety-net full refresh runs at most once per minute.
+            assert!(scoped.full_refreshes <= 1, "{scoped:?}");
+            assert!(legacy.full_refreshes >= 12, "{legacy:?}");
+            assert!(
+                scoped.proc_reads * 4 < legacy.proc_reads,
+                "legacy {legacy:?} scoped {scoped:?}"
+            );
+            // No forced or new pane is ever classified without fresh facts.
+            assert_eq!(scoped.stale_discoveries, 0, "{scoped:?}");
+            assert_eq!(legacy.stale_discoveries, 0, "{legacy:?}");
+        }
+    }
+
+    /// Real host cost of one whole-host refresh against one scoped refresh of
+    /// 32 pane subtrees (one detection batch), counted from this process's
+    /// own `/proc/self/io` read syscalls and bytes.
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore = "manual performance benchmark"]
+    fn benchmark_full_versus_scoped_process_refresh() {
+        fn io_counters() -> (u64, u64) {
+            let text = std::fs::read_to_string("/proc/self/io").expect("read /proc/self/io");
+            let field = |name: &str| {
+                text.lines()
+                    .find_map(|line| line.strip_prefix(name))
+                    .and_then(|value| value.trim().parse::<u64>().ok())
+                    .expect("io field")
+            };
+            (field("syscr:"), field("rchar:"))
+        }
+        // A whole-host table only to choose realistic roots.
+        let mut host_system = System::new();
+        ilium_detect::refresh(&mut host_system);
+        let host_processes = host_system.processes().len();
+        // Roots: up to 32 processes heading a small subtree (two to ten
+        // processes, like a pane shell running an agent) stand in for one
+        // detection batch of pane shells.
+        let index = ilium_detect::ProcessChildrenIndex::build(&host_system);
+        let mut roots: Vec<Pid> = host_system
+            .processes()
+            .keys()
+            .copied()
+            .filter(|pid| (2..=10).contains(&ilium_detect::process_subtree(&index, &[*pid]).len()))
+            .collect();
+        roots.sort_unstable();
+        roots.truncate(MAX_DUE_PANES);
+        let subtree_processes = ilium_detect::process_subtree(&index, &roots).len();
+
+        let mut system = System::new();
+        let mut host_index = crate::host_process_index::HostProcessIndex::default();
+        refresh_process_table(&mut system, &mut host_index, &roots, None);
+        let (calls_before, bytes_before) = io_counters();
+        refresh_process_table(&mut system, &mut host_index, &roots, None);
+        let (calls_full, bytes_full) = io_counters();
+        refresh_process_table(&mut system, &mut host_index, &roots, Some(&roots));
+        let (calls_scoped, bytes_scoped) = io_counters();
+        println!(
+            "PERF server.process_refresh host_processes={host_processes} \
+             subtree_processes={subtree_processes} full_read_syscalls={} full_read_bytes={} \
+             scoped_read_syscalls={} scoped_read_bytes={}",
+            calls_full - calls_before,
+            bytes_full - bytes_before,
+            calls_scoped - calls_full,
+            bytes_scoped - bytes_full,
+        );
     }
 
     #[test]

@@ -25,6 +25,7 @@
 //! Destructors, panic hooks, and Retained::map transformations must not block
 //! the UI. Abort, OOM, unsafe code and double panics are not isolated here.
 
+mod accounting;
 mod budget;
 mod job;
 mod pool;
@@ -32,6 +33,7 @@ mod retirement;
 mod serial;
 mod startup; // Admit startup owners without creating a bank or changing fixture semantics.
 
+pub use accounting::{job_cpu_snapshot, JobKindCpu};
 pub use budget::{
     AdmissionBoundary, AdmissionFailure, AdmissionGroup, ClientLimits, JobCost, QuotaGroup,
     QuotaLimits, QuotaRefusal, QuotaResource, QuotaSnapshot, RejectReason, StorageAdmission,

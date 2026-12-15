@@ -57,6 +57,8 @@ pub struct ServerEvents {
         std::sync::Mutex<ilium_control::digest_consumers::DigestConsumers>,
     monitoring_changed: tokio::sync::watch::Sender<u64>,
     pub(crate) resource_monitoring_order: std::sync::Mutex<()>,
+    /// Drops detector evidence that only refreshes its timestamp.
+    evidence_refresh: std::sync::Mutex<crate::ipc::EvidenceRefreshGate>,
 }
 
 /// Wait once for a change, then collect the rest of its burst without polling.
@@ -83,6 +85,7 @@ impl ServerEvents {
                 ilium_control::digest_consumers::DigestConsumers::default(),
             ),
             resource_monitoring_order: std::sync::Mutex::new(()),
+            evidence_refresh: std::sync::Mutex::new(crate::ipc::EvidenceRefreshGate::default()),
             // The fixed nonzero limit bounds retained monitoring records per session.
             monitoring: std::sync::Mutex::new(
                 crate::monitoring_event_log::MonitoringEventLog::new(
@@ -170,6 +173,24 @@ impl ServerEvents {
                 self.monitoring_changed
                     .send_replace(monitoring.latest_cursor());
             }
+        }
+        if matches!(
+            event,
+            ServerEvent::PaneDetectionEvidenceChanged { .. }
+                | ServerEvent::PaneDetectedStateChanged { .. }
+                | ServerEvent::PaneStateSnapshot { .. }
+                | ServerEvent::TreeSnapshot(_)
+        ) {
+            // Decide and send under one lock so the gate's record of what
+            // clients saw follows the channel order.
+            let mut gate = self
+                .evidence_refresh
+                .lock()
+                .unwrap_or_else(|error| error.into_inner());
+            if gate.admit(&event) {
+                let _ = self.sender.send(Arc::new(event));
+            }
+            return;
         }
         let _ = self.sender.send(Arc::new(event));
     }
@@ -352,8 +373,8 @@ pub struct ServerStateOptions {
     pub socket_path: PathBuf,
     pub detection_config: DetectionConfig,
     pub notifications_config: NotificationsConfig,
-    pub sound_settings: Arc<crate::sounds::SharedSoundSettings>,
-    pub sound_requests: PlaybackSender,
+    pub(crate) sound_settings: Arc<crate::sounds::SharedSoundSettings>,
+    pub(crate) sound_requests: PlaybackSender,
     pub custom_signatures: Vec<AgentSignature>,
     pub agent_debug_menu_enabled: bool,
     pub progress_monitor_enabled: bool,
@@ -396,7 +417,7 @@ pub struct ServerState {
     /// Bounds repeated task-outcome alerts per pane. Held only briefly and
     /// never across an await.
     pub task_outcome_coalescer: std::sync::Mutex<crate::notifications::TaskOutcomeCoalescer>,
-    pub sound_settings: RwLock<Arc<crate::sounds::SharedSoundSettings>>,
+    pub(crate) sound_settings: RwLock<Arc<crate::sounds::SharedSoundSettings>>,
     /// Last server-accepted Text Trigger configuration. Execution state is
     /// added separately so a rejected candidate never replaces this value.
     pub text_trigger_settings: RwLock<VersionedTextTriggerSettings>,
@@ -405,7 +426,7 @@ pub struct ServerState {
     /// Serializes source read, validation, mutation, and publication.
     /// Acquire before text_trigger_settings; never while holding tree/panes.
     pub(crate) text_trigger_settings_transaction: Mutex<()>,
-    pub sound_requests: PlaybackSender,
+    pub(crate) sound_requests: PlaybackSender,
     pub tree: std::sync::Arc<RwLock<Tree>>,
     pub panes: std::sync::Arc<RwLock<PaneRegistry>>,
     /// Monotonic activity observations, including unsubscribed terminal output.

@@ -146,6 +146,33 @@ pub fn session_for_process(
     None
 }
 
+/// Cheap change signal for one process's session record: file identity,
+/// length and modification time. Claude rewrites the record when the process
+/// switches session, so an unchanged stamp lets a caller keep a session it
+/// proved with [`session_for_process`]. One open and one `fstat`; no parse.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SessionRecordStamp {
+    identity: crate::file_identity::FileIdentity,
+    length: u64,
+    modified: Option<std::time::SystemTime>,
+}
+
+pub fn session_record_stamp(
+    process_id: u32,
+    config_directory: &Path,
+) -> Option<SessionRecordStamp> {
+    let path = config_directory
+        .join("sessions")
+        .join(format!("{process_id}.json"));
+    let file = crate::secure_fs::open_regular_file_without_atime(&path).ok()?;
+    let metadata = file.metadata().ok()?;
+    Some(SessionRecordStamp {
+        identity: crate::file_identity::identity(&file).ok()?,
+        length: metadata.len(),
+        modified: metadata.modified().ok(),
+    })
+}
+
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;

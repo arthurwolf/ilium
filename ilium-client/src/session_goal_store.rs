@@ -1,7 +1,7 @@
 //! Per-pane, generation-fenced goal observations, refreshed without a popover.
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use ilium_agent_session::goal_evidence::{
@@ -15,6 +15,14 @@ use crate::session_goal_codex::{CodexGoalService, ProviderGoalResult, ProviderRe
 const REFRESH: Duration = Duration::from_secs(3);
 // A queued or stalled reader must not leave its last result current forever.
 const MAX_PROVIDER_AGE: Duration = Duration::from_secs(15);
+
+/// The user's home directory never changes within a client run; resolving it
+/// reads the environment and the passwd database, so do it once.
+fn cached_home_dir() -> Option<&'static Path> {
+    static HOME: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+    HOME.get_or_init(|| directories::BaseDirs::new().map(|dirs| dirs.home_dir().to_path_buf()))
+        .as_deref()
+}
 
 fn provider_home_matches(
     previous: Option<&ilium_platform::process_info::AgentProviderHomes>,
@@ -36,15 +44,64 @@ pub(crate) struct CodexContext {
     pub screen: Option<GoalPhase>,
 }
 
+/// Borrowed form of [`CodexContext`] for one live pane, so ticks and frames
+/// can compare a pane's identity with its stored entry without cloning its
+/// session ID and paths.
+#[derive(Clone, Copy)]
+pub(crate) struct CodexContextRef<'a> {
+    pub session_id: &'a str,
+    pub project: &'a Path,
+    pub home: &'a Path,
+    pub transcript_path: Option<&'a Path>,
+    pub process_id: u32,
+    pub process_identity_inode: u64,
+    pub identity_generation: u64,
+    pub screen: Option<GoalPhase>,
+}
+
+impl CodexContextRef<'_> {
+    fn to_context(self) -> CodexContext {
+        CodexContext {
+            session_id: self.session_id.to_owned(),
+            project: self.project.to_path_buf(),
+            home: self.home.to_path_buf(),
+            transcript_path: self.transcript_path.map(Path::to_path_buf),
+            process_id: self.process_id,
+            process_identity_inode: self.process_identity_inode,
+            identity_generation: self.identity_generation,
+            screen: self.screen,
+        }
+    }
+}
+
 impl CodexContext {
-    fn same_identity(&self, other: &Self) -> bool {
+    fn borrowed(&self) -> CodexContextRef<'_> {
+        CodexContextRef {
+            session_id: &self.session_id,
+            project: &self.project,
+            home: &self.home,
+            transcript_path: self.transcript_path.as_deref(),
+            process_id: self.process_id,
+            process_identity_inode: self.process_identity_inode,
+            identity_generation: self.identity_generation,
+            screen: self.screen,
+        }
+    }
+
+    /// Every field except the screen phase, which changes freely within one
+    /// identity and is refreshed in place.
+    fn same_identity_ref(&self, other: &CodexContextRef<'_>) -> bool {
         self.session_id == other.session_id
             && self.project == other.project
             && self.home == other.home
-            && self.transcript_path == other.transcript_path
+            && self.transcript_path.as_deref() == other.transcript_path
             && self.process_id == other.process_id
             && self.process_identity_inode == other.process_identity_inode
             && self.identity_generation == other.identity_generation
+    }
+
+    fn same_identity(&self, other: &Self) -> bool {
+        self.same_identity_ref(&other.borrowed())
     }
 }
 
@@ -74,6 +131,12 @@ pub(crate) struct SessionGoalStore {
     next_generation: u64,
     last_scheduled: Option<NodeId>,
     retry_service_at: Option<Instant>,
+    /// Reused per tick for the live panes' screen phases when every identity
+    /// is unchanged, so the steady-state tick allocates nothing.
+    screen_scratch: Vec<(NodeId, Option<GoalPhase>)>,
+    /// Ticks that rebuilt the owned context map (memoization test hook).
+    #[cfg(test)]
+    context_rebuilds: u64,
 }
 
 impl SessionGoalStore {
@@ -90,21 +153,60 @@ impl SessionGoalStore {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn observation(
         &self,
         pane: NodeId,
         current: &CodexContext,
     ) -> Option<&GoalObservation> {
+        self.observation_ref(pane, &current.borrowed())
+    }
+
+    pub(crate) fn observation_ref(
+        &self,
+        pane: NodeId,
+        current: &CodexContextRef<'_>,
+    ) -> Option<&GoalObservation> {
         let entry = self.entries.get(&pane)?;
         entry
             .context
-            .same_identity(current)
+            .same_identity_ref(current)
             .then(|| entry.evidence.observation())
+    }
+
+    /// Whether `pane` has an entry for exactly this live identity.
+    fn holds_identity(&self, pane: NodeId, live: &CodexContextRef<'_>) -> bool {
+        self.entries
+            .get(&pane)
+            .is_some_and(|entry| entry.context.same_identity_ref(live))
     }
 
     /// Reconcile identities before collecting work so even an ABA reuse is
     /// unable to accept a result from a previous observed generation.
     pub(crate) fn tick(&mut self, contexts: BTreeMap<NodeId, CodexContext>, now: Instant) -> bool {
+        #[cfg(test)]
+        {
+            self.context_rebuilds += 1;
+        }
+        let changed = self.reconcile(contexts, now);
+        self.advance(now) | changed
+    }
+
+    /// Steady-state tick: the caller has checked that every live pane's
+    /// identity matches its entry and no entry is extra, so only the screen
+    /// phases are refreshed in place before the shared per-tick work.
+    fn tick_screens(&mut self, screens: &[(NodeId, Option<GoalPhase>)], now: Instant) -> bool {
+        for (pane, screen) in screens {
+            if let Some(entry) = self.entries.get_mut(pane) {
+                entry.context.screen = *screen;
+            }
+        }
+        self.advance(now)
+    }
+
+    /// Drop entries whose identity changed or whose pane is gone, and create
+    /// entries for new identities. Returns whether the entry set changed.
+    fn reconcile(&mut self, contexts: BTreeMap<NodeId, CodexContext>, now: Instant) -> bool {
         let previous_count = self.entries.len();
         self.entries.retain(|pane, entry| {
             contexts
@@ -123,13 +225,6 @@ impl SessionGoalStore {
         for (pane, context) in contexts {
             if let Some(entry) = self.entries.get_mut(&pane) {
                 entry.context.screen = context.screen;
-                if entry.valid_until.is_some_and(|deadline| now >= deadline) {
-                    entry.valid_until = None;
-                    changed |= entry
-                        .evidence
-                        .apply_codex(entry.generation, None, context.screen);
-                }
-                changed |= entry.evidence.update_screen(context.screen);
                 continue;
             }
             let size = context.session_id.capacity()
@@ -165,6 +260,23 @@ impl SessionGoalStore {
                 },
             );
             changed = true;
+        }
+        changed
+    }
+
+    /// Per-tick work over the current entries: expire overdue provider
+    /// evidence, follow the screen phase, collect a finished read, and
+    /// schedule the next one.
+    fn advance(&mut self, now: Instant) -> bool {
+        let mut changed = false;
+        for entry in self.entries.values_mut() {
+            let screen = entry.context.screen;
+            if entry.valid_until.is_some_and(|deadline| now >= deadline) {
+                entry.valid_until = None;
+                changed |= entry.evidence.apply_codex(entry.generation, None, screen);
+            }
+            // A no-op for a just-created entry: it already shows this screen.
+            changed |= entry.evidence.update_screen(screen);
         }
         if let Some(mut pending) = self.pending.take() {
             match pending.receiver.try_recv() {
@@ -253,6 +365,7 @@ impl SessionGoalStore {
                             entry.context.session_id.clone(),
                             entry.context.process_id,
                             entry.context.process_identity_inode,
+                            entry.context.identity_generation,
                             entry.context.project.clone(),
                             entry.context.transcript_path.clone()?,
                         )
@@ -348,114 +461,113 @@ impl crate::app::App {
     /// Check the live binding again at render time: IPC identity changes can
     /// arrive between refresh ticks and must immediately hide the old text.
     pub(crate) fn codex_goal_observation(&self, pane: NodeId) -> Option<&GoalObservation> {
-        use ilium_core::{AgentClass, NodeKind, PaneStatus};
-        let node = self.tree.get(pane)?;
+        let live = self.codex_goal_context(pane, cached_home_dir()?)?;
+        self.session_goals.observation_ref(pane, &live)
+    }
+
+    /// The borrowed goal identity of one live Codex pane, if it has a
+    /// complete server-verified binding.
+    fn codex_goal_context<'a>(
+        &'a self,
+        pane: NodeId,
+        home: &'a Path,
+    ) -> Option<CodexContextRef<'a>> {
+        use ilium_core::{AgentClass, GoalState, NodeKind, PaneStatus};
         let NodeKind::Pane {
             status: PaneStatus::Agent(agent),
             ..
-        } = &node.kind
+        } = &self.tree.get(pane)?.kind
         else {
             return None;
         };
         if agent.class != AgentClass::Codex {
             return None;
         }
-        let (class, session_id, project) = self.known_agent_history_context(pane)?;
-        if class != AgentClass::Codex {
+        let (class, session_id, project) = self.known_agent_history_context_ref(pane)?;
+        if *class != AgentClass::Codex {
             return None;
         }
-        let home = directories::BaseDirs::new()?.home_dir().to_path_buf();
         let process_id = *self.agent_process_ids.get(&pane)?;
         let process_identity_inode = *self.agent_process_identity_inode.get(&pane)?;
+        // The server increments this on process replacement and session
+        // invalidation, including reuse of the same PID.
         let identity_generation = self
             .agent_title_generations
             .get(&pane)
             .copied()
             .filter(|value| *value != u64::MAX)?;
-        let transcript_path = self.agent_transcript_paths.get(&pane).cloned();
-        self.session_goals.observation(
-            pane,
-            &CodexContext {
-                session_id,
-                project,
-                home,
-                transcript_path,
-                process_id,
-                process_identity_inode,
-                identity_generation,
-                screen: None,
-            },
-        )
+        let screen = agent.goal.map(|phase| match phase {
+            GoalState::Active => GoalPhase::Active,
+            GoalState::Paused => GoalPhase::Paused,
+            GoalState::Blocked => GoalPhase::Blocked,
+            GoalState::UsageLimited => GoalPhase::UsageLimited,
+            GoalState::Reached => GoalPhase::Reached,
+        });
+        Some(CodexContextRef {
+            session_id,
+            project,
+            home,
+            transcript_path: self.agent_transcript_paths.get(&pane).map(PathBuf::as_path),
+            process_id,
+            process_identity_inode,
+            identity_generation,
+            screen,
+        })
     }
 
-    pub(crate) fn tick_session_goals(&mut self, now: Instant) -> bool {
-        use ilium_core::{AgentClass, GoalState, NodeKind, PaneStatus};
+    /// Collect every live Codex pane's screen phase into `screens` and report
+    /// whether the store already holds exactly these identities. Borrowed
+    /// comparison only: nothing is cloned when nothing changed.
+    fn codex_goal_identities_unchanged(
+        &self,
+        home: Option<&Path>,
+        screens: &mut Vec<(NodeId, Option<GoalPhase>)>,
+    ) -> bool {
+        let Some(home) = home else {
+            return self.session_goals.entries.is_empty();
+        };
+        let mut matched = 0;
+        for node in self.tree.panes() {
+            let Some(live) = self.codex_goal_context(node.id, home) else {
+                continue;
+            };
+            if !self.session_goals.holds_identity(node.id, &live) {
+                return false;
+            }
+            screens.push((node.id, live.screen));
+            matched += 1;
+        }
+        matched == self.session_goals.entries.len()
+    }
 
-        let home = directories::BaseDirs::new().map(|dirs| dirs.home_dir().to_path_buf());
+    /// Rebuild the owned per-pane context map only when a pane's identity
+    /// changed, appeared or went away (or the goal display was toggled);
+    /// otherwise refresh the screen phases in place.
+    pub(crate) fn tick_session_goals(&mut self, now: Instant) -> bool {
         let enabled =
             self.ui_settings.goal_tab_enabled || self.ui_settings.goal_toolbar_icon_enabled;
-        let mut contexts = BTreeMap::new();
-        if let (true, Some(home)) = (enabled, home) {
-            for node in self.tree.panes() {
-                let NodeKind::Pane {
-                    status: PaneStatus::Agent(agent),
-                    ..
-                } = &node.kind
-                else {
-                    continue;
-                };
-                if agent.class != AgentClass::Codex {
-                    continue;
-                }
-                let Some((class, session_id, project)) = self.known_agent_history_context(node.id)
-                else {
-                    continue;
-                };
-                if class != AgentClass::Codex {
-                    continue;
-                }
-                let Some(process_id) = self.agent_process_ids.get(&node.id).copied() else {
-                    continue;
-                };
-                let Some(process_identity_inode) =
-                    self.agent_process_identity_inode.get(&node.id).copied()
-                else {
-                    continue;
-                };
-                // The server increments this on process replacement and
-                // session invalidation, including reuse of the same PID.
-                let Some(identity_generation) = self
-                    .agent_title_generations
-                    .get(&node.id)
-                    .copied()
-                    .filter(|value| *value != u64::MAX)
-                else {
-                    continue;
-                };
-                let screen = agent.goal.map(|phase| match phase {
-                    GoalState::Active => GoalPhase::Active,
-                    GoalState::Paused => GoalPhase::Paused,
-                    GoalState::Blocked => GoalPhase::Blocked,
-                    GoalState::UsageLimited => GoalPhase::UsageLimited,
-                    GoalState::Reached => GoalPhase::Reached,
-                });
-                let transcript_path = self.agent_transcript_paths.get(&node.id).cloned();
-                contexts.insert(
-                    node.id,
-                    CodexContext {
-                        session_id,
-                        project,
-                        home: home.clone(),
-                        transcript_path,
-                        process_id,
-                        process_identity_inode,
-                        identity_generation,
-                        screen,
-                    },
-                );
-            }
-        }
-        self.session_goals.tick(contexts, now)
+        let home = cached_home_dir().filter(|_| enabled);
+        let mut screens = std::mem::take(&mut self.session_goals.screen_scratch);
+        screens.clear();
+        let changed = if self.codex_goal_identities_unchanged(home, &mut screens) {
+            self.session_goals.tick_screens(&screens, now)
+        } else {
+            let contexts = match home {
+                Some(home) => self
+                    .tree
+                    .panes()
+                    .filter_map(|node| {
+                        let live = self.codex_goal_context(node.id, home)?;
+                        Some((node.id, live.to_context()))
+                    })
+                    .collect(),
+                None => BTreeMap::new(),
+            };
+            self.session_goals.tick(contexts, now)
+        };
+        screens.clear();
+        self.session_goals.screen_scratch = screens;
+        changed
     }
 }
 
@@ -863,5 +975,89 @@ mod tests {
         next = context.clone();
         next.home = "/other-home".into();
         assert!(!context.same_identity(&next));
+    }
+
+    #[test]
+    fn goal_contexts_are_rebuilt_only_when_an_identity_changes() {
+        use ilium_core::{
+            AgentActivity, AgentClass, GoalState, PaneContentKind, PaneStatus, ROOT_ID,
+        };
+        if cached_home_dir().is_none() {
+            return;
+        }
+        let mut app = crate::app::App::new("test-session".to_string(), "/work".into());
+        let group = app.tree.add_group(ROOT_ID, "work").unwrap();
+        let pane = app
+            .tree
+            .add_pane(group, "agent", PaneContentKind::Terminal)
+            .unwrap();
+        let set_goal = |app: &mut crate::app::App, goal: Option<GoalState>| {
+            app.tree
+                .set_pane_status(
+                    pane,
+                    PaneStatus::from_activity(AgentClass::Codex, AgentActivity::Idle, goal),
+                )
+                .unwrap();
+        };
+        set_goal(&mut app, Some(GoalState::Paused));
+        app.agent_session_ids
+            .insert(pane, "synthetic-thread".into());
+        app.agent_process_ids.insert(pane, 42);
+        app.agent_process_identity_inode.insert(pane, 123);
+        app.agent_title_generations.insert(pane, 1);
+        app.agent_transcript_paths
+            .insert(pane, "/home/synthetic/first.jsonl".into());
+        app.ui_settings.goal_tab_enabled = true;
+        let now = Instant::now();
+        for _ in 0..1000 {
+            app.tick_session_goals(now);
+        }
+        assert_eq!(
+            app.session_goals.context_rebuilds, 1,
+            "1000 ticks rebuilt the context map once (baseline: 1000 rebuilds)"
+        );
+        assert_eq!(
+            app.codex_goal_observation(pane).unwrap().phase,
+            Some(GoalPhase::Paused)
+        );
+
+        // The screen phase is not identity: it follows without a rebuild.
+        set_goal(&mut app, Some(GoalState::Active));
+        app.tick_session_goals(now);
+        assert_eq!(app.session_goals.context_rebuilds, 1);
+        assert_eq!(
+            app.codex_goal_observation(pane).unwrap().phase,
+            Some(GoalPhase::Active)
+        );
+
+        // A new identity hides the old entry at once and rebuilds once.
+        app.agent_title_generations.insert(pane, 2);
+        assert!(app.codex_goal_observation(pane).is_none());
+        app.tick_session_goals(now);
+        app.tick_session_goals(now);
+        assert_eq!(app.session_goals.context_rebuilds, 2);
+        assert!(app.codex_goal_observation(pane).is_some());
+
+        app.agent_transcript_paths
+            .insert(pane, "/home/synthetic/second.jsonl".into());
+        app.tick_session_goals(now);
+        assert_eq!(app.session_goals.context_rebuilds, 3);
+
+        // A pane that loses its binding leaves; an empty store stays memoized.
+        app.agent_process_ids.remove(&pane);
+        app.tick_session_goals(now);
+        app.tick_session_goals(now);
+        assert_eq!(app.session_goals.context_rebuilds, 4);
+        assert!(app.session_goals.entries.is_empty());
+
+        app.agent_process_ids.insert(pane, 42);
+        app.tick_session_goals(now);
+        assert_eq!(app.session_goals.entries.len(), 1);
+        app.ui_settings.goal_tab_enabled = false;
+        app.ui_settings.goal_toolbar_icon_enabled = false;
+        app.tick_session_goals(now);
+        app.tick_session_goals(now);
+        assert_eq!(app.session_goals.context_rebuilds, 6);
+        assert!(app.session_goals.entries.is_empty());
     }
 }

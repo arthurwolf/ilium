@@ -15,6 +15,8 @@
 //! - [`file_lock`] -- one cross-process exclusive lock, used to serialize
 //!   competing first-attach processes so two clients cannot start rival
 //!   servers for one project.
+//! - [`file_watch`] -- one shared directory-level change watcher (inotify on
+//!   Linux) that tells pollers whether a file changed since they last read it.
 //! - [`provider_admission`] -- two native-account finite-provider slots,
 //!   acquired only in bounded IO work and retained through actual body exit.
 //! - [`paths`] -- resolving a path to its real location without leaving a
@@ -24,6 +26,8 @@
 //!   is still alive, the CLI's fallback when a graceful IPC shutdown cannot be
 //!   delivered, plus replacing the current process in place when the client
 //!   restarts itself.
+//! - [`process_facts`] -- one process's fresh identity facts (name, argv,
+//!   birth) and parent, each read with one `read(2)` from procfs.
 //! - [`process_info`] -- a live process's working directory and open files,
 //!   which agent detection uses to identify a running CLI's session.
 //! - [`runtime_dir`] -- where sockets and debug logs live, kept short enough
@@ -52,17 +56,22 @@
 pub mod animation_files;
 pub mod animation_sandbox;
 pub mod audio_backend;
+pub mod child_exit_watch;
 pub mod child_limits;
 pub mod claude_session_record;
+#[cfg(target_os = "linux")]
+pub mod codex_goal_reader;
 #[cfg(target_os = "linux")]
 pub mod codex_goal_sandbox;
 #[cfg(target_os = "linux")]
 pub mod codex_goal_storage;
 pub mod detached;
+pub mod dir_watch;
 pub mod disk_space;
 pub mod file_identity;
 pub mod file_lock;
 pub mod file_lock_owner;
+pub mod file_watch;
 pub mod flatpak_host;
 #[cfg(unix)]
 pub mod interruptible_reader;
@@ -73,7 +82,10 @@ mod nofollow_windows;
 pub mod open_external;
 pub mod owned_worker;
 pub mod paths;
+#[cfg(target_os = "linux")]
+mod proc_stat;
 pub mod process_control;
+pub mod process_facts;
 pub mod process_info;
 pub mod provider_admission; // Native-account finite-provider slot ownership.
 pub mod pty_io;
@@ -82,4 +94,5 @@ pub mod resource_fs;
 pub mod runtime_dir;
 pub mod secure_fs;
 pub mod startup_timing;
+pub mod thread_cpu;
 pub mod thread_priority;

@@ -194,7 +194,7 @@ pub(crate) struct PersistedProgressMonitor {
     pub interval_seconds: u64,
     pub latest_progress: PaneProgress,
     #[serde(default)]
-    pub result_delivery: PersistedProgressDeliveryState,
+    pub(crate) result_delivery: PersistedProgressDeliveryState,
 }
 
 impl PersistedProgressMonitor {

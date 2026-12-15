@@ -2275,14 +2275,89 @@ struct PromptTail {
     /// Delay between successful reads, set from the agent class.
     interval: Duration,
     in_flight: bool,
+    /// What earlier reads of this transcript established (identity, length,
+    /// modification time, parser state); shared with the read in flight.
+    cursor: Arc<std::sync::Mutex<crate::transcript_context::PromptCursor>>,
+    /// The read running on the execution I/O bank; dropped with the tail.
+    receipt: Option<ilium_execution::Receipt<LastPromptReadJob>>,
+    /// Whether the pane's banner could be shown at the previous tick. Hidden
+    /// panes are not read; a pane that becomes displayed is read at once.
+    displayed: bool,
+}
+
+/// One transcript read of the last-prompt history, run on the execution I/O
+/// bank. It reports through the backfill channel; the receipt only lets the
+/// owner see that the job ended.
+struct LastPromptReadJob {
+    pane_id: NodeId,
+    session_id: String,
+    binding: Arc<()>,
+    agent_class: ilium_core::AgentClass,
+    project_path: std::path::PathBuf,
+    home_dir: std::path::PathBuf,
+    transcript_hint: Option<std::path::PathBuf>,
+    known_path: Option<std::path::PathBuf>,
+    offset: u64,
+    cursor: Arc<std::sync::Mutex<crate::transcript_context::PromptCursor>>,
+    sender: tokio::sync::mpsc::UnboundedSender<LastPromptBackfill>,
+}
+
+impl ilium_execution::Job for LastPromptReadJob {
+    type Output = ();
+    type Error = &'static str;
+
+    fn run(self, context: ilium_execution::JobContext) -> Result<(), Self::Error> {
+        if context.stop_requested() {
+            return Err("Last-prompt read cancelled");
+        }
+        let read = self
+            .known_path
+            .filter(|path| path.is_file())
+            .or_else(|| {
+                crate::agent_history_path::verified_background_jsonl_history_path_with_hint(
+                    &self.home_dir,
+                    &self.project_path,
+                    &self.agent_class,
+                    &self.session_id,
+                    self.transcript_hint.as_deref(),
+                )
+            })
+            .and_then(|path| {
+                let mut cursor = self
+                    .cursor
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                crate::transcript_context::read_user_prompts_with_cursor(
+                    &self.agent_class,
+                    &path,
+                    self.offset,
+                    crate::last_prompt_toolbar::MAX_HISTORY_ENTRIES,
+                    &mut cursor,
+                )
+                .ok()
+                .map(|read| (path, read))
+            });
+        // The receiver is gone only when the app is shutting down.
+        let _ = self.sender.send(LastPromptBackfill {
+            pane_id: self.pane_id,
+            session_id: self.session_id,
+            binding: self.binding,
+            read,
+        });
+        Ok(())
+    }
 }
 
 /// How long a failed prompt-history read waits before the next attempt (the
 /// transcript may not exist yet, or may be momentarily unreadable).
 const LAST_PROMPT_BACKFILL_RETRY: Duration = Duration::from_secs(30);
 
-/// Delay between tail reads of a Claude transcript (a stat plus the appended
-/// bytes). Codex transcripts are re-read whole, so they wait longer.
+/// How long a read the execution bank refused (busy) waits before retrying.
+const LAST_PROMPT_ADMISSION_RETRY: Duration = Duration::from_secs(1);
+
+/// Delay between tail reads of a displayed pane's transcript (a stat plus the
+/// appended bytes; nothing at all when the file is unchanged). Codex keeps the
+/// longer delay it had when its rollout was re-read whole.
 const LAST_PROMPT_TAIL_INTERVAL: Duration = Duration::from_secs(3);
 const LAST_PROMPT_TAIL_INTERVAL_CODEX: Duration = Duration::from_secs(15);
 
@@ -2296,6 +2371,9 @@ impl PromptTail {
             next_read_at: now,
             interval: LAST_PROMPT_TAIL_INTERVAL,
             in_flight: false,
+            cursor: Arc::default(),
+            receipt: None,
+            displayed: false,
         }
     }
 }
@@ -2678,6 +2756,8 @@ pub struct App {
     pub last_prompt_history: HashMap<NodeId, crate::last_prompt_toolbar::PromptHistory>,
     /// Transcript read position of each pane's prompt history.
     last_prompt_tails: HashMap<NodeId, PromptTail>,
+    /// Execution client the last-prompt transcript reads run on.
+    last_prompt_client: Option<ilium_execution::Client>,
     last_prompt_backfill_sender: tokio::sync::mpsc::UnboundedSender<LastPromptBackfill>,
     last_prompt_backfill_receiver: tokio::sync::mpsc::UnboundedReceiver<LastPromptBackfill>,
     /// Panes whose last-prompt banner the user closed. Per agent and per
@@ -3340,6 +3420,16 @@ impl App {
             hovered_agent_toolbar_action: None,
             last_prompt_history: HashMap::new(),
             last_prompt_tails: HashMap::new(),
+            last_prompt_client: {
+                #[cfg(test)]
+                {
+                    Some(crate::execution::test_client())
+                }
+                #[cfg(not(test))]
+                {
+                    None
+                }
+            },
             last_prompt_backfill_sender: last_prompt_backfill_channel.0,
             last_prompt_backfill_receiver: last_prompt_backfill_channel.1,
             last_prompt_banner_closed: HashSet::new(),
@@ -4329,33 +4419,38 @@ impl App {
         &self,
         pane_id: NodeId,
     ) -> Option<(ilium_core::AgentClass, String, std::path::PathBuf)> {
+        let (class, session_id, pane_cwd) = self.known_agent_history_context_ref(pane_id)?;
+        Some((class.clone(), session_id.to_owned(), pane_cwd.to_path_buf()))
+    }
+
+    /// Borrowing form of `known_agent_history_context`, for callers that only
+    /// compare the identity against a cached copy and must not allocate.
+    pub(crate) fn known_agent_history_context_ref(
+        &self,
+        pane_id: NodeId,
+    ) -> Option<(&ilium_core::AgentClass, &str, &std::path::Path)> {
         let node = self.tree.get(pane_id)?;
         let NodeKind::Pane { status, .. } = &node.kind else {
             return None;
         };
         let (class, session_id) = match status {
-            PaneStatus::Agent(agent) => (
-                agent.class.clone(),
-                self.agent_session_ids.get(&pane_id)?.clone(),
-            ),
+            PaneStatus::Agent(agent) => {
+                (&agent.class, self.agent_session_ids.get(&pane_id)?.as_str())
+            }
             PaneStatus::AgentUnavailable(recovery) => {
-                let session_id = recovery.session_id.as_ref()?.clone();
+                let session_id = recovery.session_id.as_ref()?.as_str();
                 if self
                     .agent_session_ids
                     .get(&pane_id)
-                    .is_some_and(|client_id| client_id != &session_id)
+                    .is_some_and(|client_id| client_id != session_id)
                 {
                     return None;
                 }
-                (recovery.process.class.clone(), session_id)
+                (&recovery.process.class, session_id)
             }
             _ => return None,
         };
-        let pane_cwd = self
-            .tree
-            .pane_cwd(pane_id)
-            .unwrap_or(&self.session_cwd)
-            .to_path_buf();
+        let pane_cwd = self.tree.pane_cwd(pane_id).unwrap_or(&self.session_cwd);
         Some((class, session_id, pane_cwd))
     }
 
@@ -5216,7 +5311,7 @@ impl App {
     /// initial snapshot) so they join the history.
     pub(crate) fn sync_last_prompt_histories(&mut self) -> bool {
         let mut changed = self.apply_last_prompt_backfills();
-        self.request_last_prompt_backfills();
+        changed |= self.request_last_prompt_backfills();
         let missing: Vec<(NodeId, String)> = self
             .panes
             .keys()
@@ -5236,25 +5331,69 @@ impl App {
         changed
     }
 
+    /// Gives the last-prompt transcript reads their execution I/O bank.
+    pub(crate) fn configure_last_prompt_execution(&mut self, client: ilium_execution::Client) {
+        self.last_prompt_client = Some(client);
+    }
+
     /// Starts a background read of the transcript of every agent pane whose
-    /// history is due: the first read of a session loads its earlier
-    /// prompts, later reads append what was typed since.
-    fn request_last_prompt_backfills(&mut self) {
-        let Some(home_dir) = directories::BaseDirs::new().map(|dirs| dirs.home_dir().to_path_buf())
-        else {
-            return;
-        };
+    /// banner can be shown and whose history is due: the first read of a
+    /// session loads its earlier prompts, later reads append what was typed
+    /// since. Hidden panes are not read; one that becomes displayed is read
+    /// at once. Reads run on the execution I/O bank.
+    fn request_last_prompt_backfills(&mut self) -> bool {
         let now = Instant::now();
-        let pane_ids: Vec<NodeId> = self.panes.keys().copied().collect();
+        // A read that ended without reporting (cancelled, bank closing) must
+        // not leave its pane waiting forever. Results are sent before the job
+        // ends, so draining the channel first sees every delivered one.
+        let mut ended: Vec<NodeId> = Vec::new();
+        for (pane_id, tail) in &mut self.last_prompt_tails {
+            let finished = tail.receipt.as_mut().is_some_and(|receipt| {
+                !matches!(receipt.try_take(), ilium_execution::JobPoll::Pending)
+            });
+            if finished {
+                tail.receipt = None;
+                ended.push(*pane_id);
+            }
+        }
+        let mut changed = false;
+        if !ended.is_empty() {
+            changed = self.apply_last_prompt_backfills();
+            for pane_id in ended {
+                if let Some(tail) = self
+                    .last_prompt_tails
+                    .get_mut(&pane_id)
+                    .filter(|tail| tail.in_flight && tail.receipt.is_none())
+                {
+                    tail.in_flight = false;
+                    tail.next_read_at = now + LAST_PROMPT_BACKFILL_RETRY;
+                }
+            }
+        }
+
         self.last_prompt_tails
-            .retain(|pane_id, _| self.panes.contains_key(pane_id));
-        for pane_id in pane_ids {
+            .retain(|pane_id, _| self.tree.get(*pane_id).is_some());
+        let displayed_slots = self.displayed_pane_slots();
+        for (pane_id, tail) in &mut self.last_prompt_tails {
+            if !displayed_slots.contains(&Some(*pane_id)) {
+                tail.displayed = false;
+            }
+        }
+        if !self.ui_settings.last_prompt_enabled {
+            return changed;
+        }
+        let Some(home_dir) = crate::transcript_context::cached_home_dir() else {
+            return changed;
+        };
+        let Some(client) = self.last_prompt_client.clone() else {
+            return changed;
+        };
+        for pane_id in displayed_slots.into_iter().flatten() {
             let Some((agent_class, session_id, project_path)) =
                 self.known_agent_history_context(pane_id)
             else {
                 continue;
             };
-            let transcript_hint = self.agent_transcript_paths.get(&pane_id).cloned();
             let tail = self
                 .last_prompt_tails
                 .entry(pane_id)
@@ -5269,54 +5408,62 @@ impl App {
             } else {
                 LAST_PROMPT_TAIL_INTERVAL
             };
+            if !tail.displayed {
+                // Newly displayed: catch up now instead of at the next interval.
+                tail.displayed = true;
+                if !tail.in_flight {
+                    tail.next_read_at = now;
+                }
+            }
             if tail.in_flight || tail.next_read_at > now {
                 continue;
             }
-            tail.in_flight = true;
-            let binding = Arc::clone(&tail.binding);
-            let known_path = tail.path.clone();
-            let offset = tail.offset;
-            let sender = self.last_prompt_backfill_sender.clone();
-            let home_dir = home_dir.clone();
-            let spawned = std::thread::Builder::new()
-                .name("last-prompt-history".into())
-                .spawn(move || {
-                    let read = known_path
-                        .filter(|path| path.is_file())
-                        .or_else(|| {
-                            crate::agent_history_path::verified_background_jsonl_history_path_with_hint(
-                                &home_dir,
-                                &project_path,
-                                &agent_class,
-                                &session_id,
-                                transcript_hint.as_deref(),
-                            )
-                        })
-                        .and_then(|path| {
-                            crate::transcript_context::read_user_prompts(
-                                &agent_class,
-                                &path,
-                                offset,
-                                crate::last_prompt_toolbar::MAX_HISTORY_ENTRIES,
-                            )
-                            .ok()
-                            .map(|read| (path, read))
-                        });
-                    // The receiver is gone only when the app is shutting down.
-                    let _ = sender.send(LastPromptBackfill {
-                        pane_id,
-                        session_id,
-                        binding,
-                        read,
-                    });
-                });
-            if spawned.is_err() {
-                if let Some(tail) = self.last_prompt_tails.get_mut(&pane_id) {
-                    tail.in_flight = false;
-                    tail.next_read_at = now + LAST_PROMPT_BACKFILL_RETRY;
+            // Shared transcript watcher (B1): no write since the last read,
+            // so skip the job and its `stat`s until the next interval.
+            if tail.path.as_deref().is_some_and(|path| {
+                tail.cursor.try_lock().is_ok_and(|cursor| {
+                    cursor.unchanged_by_watch(
+                        &agent_class,
+                        path,
+                        tail.offset,
+                        crate::last_prompt_toolbar::MAX_HISTORY_ENTRIES,
+                    )
+                })
+            }) {
+                tail.next_read_at = now + tail.interval;
+                continue;
+            }
+            let job = LastPromptReadJob {
+                pane_id,
+                session_id,
+                binding: Arc::clone(&tail.binding),
+                agent_class,
+                project_path,
+                home_dir: home_dir.clone(),
+                transcript_hint: self.agent_transcript_paths.get(&pane_id).cloned(),
+                known_path: tail.path.clone(),
+                offset: tail.offset,
+                cursor: Arc::clone(&tail.cursor),
+                sender: self.last_prompt_backfill_sender.clone(),
+            };
+            match client.try_submit(
+                ilium_execution::Lane::Io,
+                // A first Codex read scans backwards in 1 MiB blocks; a tail
+                // read streams through a 256 KiB reader.
+                ilium_execution::JobCost {
+                    input_bytes: 8 * 1024 * 1024,
+                    result_bytes: 1024 * 1024,
+                },
+                job,
+            ) {
+                Ok(receipt) => {
+                    tail.in_flight = true;
+                    tail.receipt = Some(receipt);
                 }
+                Err(_) => tail.next_read_at = now + LAST_PROMPT_ADMISSION_RETRY,
             }
         }
+        changed
     }
 
     fn apply_last_prompt_backfills(&mut self) -> bool {
@@ -21848,6 +21995,70 @@ mod tests {
 
     fn app() -> App {
         App::new("test-session".to_string(), std::env::temp_dir())
+    }
+
+    fn agent_pane(app: &mut App, session_id: &str) -> NodeId {
+        let group = app.tree.add_group(ilium_core::ROOT_ID, "work").unwrap();
+        let pane_id = app
+            .tree
+            .add_pane(group, "claude", PaneContentKind::Terminal)
+            .unwrap();
+        app.tree
+            .set_pane_status(
+                pane_id,
+                PaneStatus::from_activity(
+                    AgentClass::Claude,
+                    ilium_core::AgentActivity::Working,
+                    None,
+                ),
+            )
+            .unwrap();
+        app.agent_session_ids.insert(pane_id, session_id.into());
+        pane_id
+    }
+
+    #[test]
+    fn last_prompt_reads_only_displayed_panes_and_reads_a_newly_displayed_pane_at_once() {
+        let mut app = app();
+        app.ui_settings.last_prompt_enabled = true;
+        let shown = agent_pane(&mut app, "shown-session");
+        let hidden = agent_pane(&mut app, "hidden-session");
+        app.right_panel_target = RightPanelTarget::Pane { pane_id: shown };
+
+        app.request_last_prompt_backfills();
+        assert!(app.last_prompt_tails.contains_key(&shown));
+        assert!(
+            !app.last_prompt_tails.contains_key(&hidden),
+            "a hidden pane's transcript is not tracked"
+        );
+        assert!(app.last_prompt_tails[&shown].in_flight);
+
+        // The hidden pane is displayed: it is read in the same tick even
+        // though a fresh tail would otherwise wait for its interval.
+        app.right_panel_target = RightPanelTarget::Pane { pane_id: hidden };
+        app.request_last_prompt_backfills();
+        assert!(!app.last_prompt_tails[&shown].displayed);
+        assert!(app.last_prompt_tails[&hidden].displayed);
+        assert!(app.last_prompt_tails[&hidden].in_flight);
+
+        // Showing the first pane again re-arms its read once nothing is in
+        // flight, without waiting for the interval.
+        app.last_prompt_tails.get_mut(&shown).unwrap().in_flight = false;
+        app.last_prompt_tails.get_mut(&shown).unwrap().next_read_at =
+            Instant::now() + Duration::from_secs(3600);
+        app.right_panel_target = RightPanelTarget::Pane { pane_id: shown };
+        app.request_last_prompt_backfills();
+        assert!(app.last_prompt_tails[&shown].in_flight);
+    }
+
+    #[test]
+    fn last_prompt_disabled_setting_starts_no_reads() {
+        let mut app = app();
+        app.ui_settings.last_prompt_enabled = false;
+        let shown = agent_pane(&mut app, "shown-session");
+        app.right_panel_target = RightPanelTarget::Pane { pane_id: shown };
+        app.request_last_prompt_backfills();
+        assert!(app.last_prompt_tails.is_empty());
     }
 
     #[test]

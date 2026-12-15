@@ -1,0 +1,4 @@
+### Changed
+- The server no longer re-reads `config.toml` every two seconds for each polling subsystem: an unchanged file (same modification time, size and inode) is answered from memory after a single stat. The Text Trigger refresh now uses the same cached reader (and the shared 256 KiB config size limit), and a changed file is read in one call instead of 32-byte pieces.
+- Session-statistics cache slots are written with one buffered write, remembered in memory instead of re-read (a slot still exactly as this client left it is not re-read before the next rewrite, and a slot that is read is read in one call), their directory is created once per process, and a slot is rewritten at most once every 10 seconds.
+- Agent instruction-file checks skip files whose stamp has not changed and read changed files with a single sized read.

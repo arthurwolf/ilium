@@ -147,9 +147,9 @@ accepted the mechanism but the implementation/result has not yet landed.
 | P04 | Chatroom adapter: reconcile integrations on an explicit one-second deadline and immediately after structural snapshots, not every animation frame. | Chatroom-present and absent microbenchmarks | Medium; external file changes | Implemented. Existing-room skipped turn 24,043 ns -> 1 ns (>99.99%); no-room 901 ns -> below 1 ns. Filesystem work is capped at 1 Hz. |
 | P05 | Client damage tracking: hidden-pane `ScreenUpdate`s update their cache without forcing a full frame. | Hidden-output boundary benchmark and many-pane process workload | Medium; visibility transitions | Implemented. Hidden known-agent batch 862,674 ns estimated baseline (484 ns output + 862,190 ns draw) -> 237 ns (-99.97%, 862.4 us avoided per hidden-only batch). Cumulative selected 49-pane CPU after P02-P05: 11.03% -> 10.40% (-5.7%). |
 | P06 | Client terminal renderer: cache converted terminal cells by visible-screen revision and geometry, so sidebar-only animation does not reinterpret the vt100 grid. | Full-draw microbenchmark | Medium; stale-cell prevention | Implemented. Selected 49-pane full draw median 788,601 ns -> 449,403 ns (-43.0%). Output, replay, resize, history movement, and geometry invalidate; frozen history ignores hidden live changes. |
-| P07 | Tree renderer: cache the semantic `TreeItem` hierarchy by tree/order/settings revision and refresh only animation-dependent row spans. | Tree/full-draw microbenchmark | Medium | Pending |
+| P07 | Tree renderer: cache the semantic `TreeItem` hierarchy by tree/order/settings revision and refresh only animation-dependent row spans. | Tree/full-draw microbenchmark | Medium | Implemented as a per-row label cache, unmeasured (2026-12-14). `tree_row_cache.rs` keeps each drawn pane row's four-span label (identity, long-term slot, right-now slot, title) and reuses it when its inputs are equal by value, not by revision: title text for the current width, inferred icon, bookmark, status, progress, queue length, scheduled countdown in whole seconds, custom label, resource wait, frozen, editor filename, agent model, unread and viewed state, terminal-activity phase, Done-pulse parity, title-inference frame and freshness warning, plus frame-wide icons and presentation settings (a change empties the cache). The right-now slot is recomputed every frame (custom rules are still evaluated) and patched in; a fresh label whose slot differs from that helper is not cached. Row layout, density, flash and branch line still run every frame, as does the tree skeleton and ordering (no tree revision reaches `render`). Rows not drawn are evicted. Gain is bounded by drawn-row label composition, a small share of the ~500 us drawn-row cost (P09: composing 93 extra labels cost ~46 us). Benchmarks: `benchmark_tree_render_153_panes_row_cache` (tree panel) and `benchmark_tree_row_cache_animation_frames_with_153_working_panes` (full UI), both advancing the clock one spinner frame per draw. |
 | P08 | Vendored tree widget: expose and reuse the identifier order from its render flatten instead of recursively cloning every path again in Ilium. | Isolated 49-row flatten benchmark | Low | Implemented. Removed second flatten 2,271 ns -> below 1 ns (>99.9%); full-draw impact is below run-to-run noise. |
-| P09 | Tree renderer: cache presentation ordering and visible row metadata until tree/open/order state changes. | Tree/full-draw microbenchmark | Medium | Pending |
+| P09 | Tree renderer: cache presentation ordering and visible row metadata until tree/open/order state changes. | Tree/full-draw microbenchmark | Medium | Implemented as stateless window composition (2026-12-13), nothing cached between frames. Pane rows outside the drawn window become blank placeholders of their exact height, predicted by the widget's own fitting policy (`TreeState::next_render_window`). An equivalence test and a debug assertion check that the composed frame is unchanged. 153 working panes, in-binary A/B: tree panel 830 -> 784 us (fastest samples), full draw on a selection change 1,819 -> 1,780 us median (-2%). Animation-only medians were noisy because the three ignored benchmarks ran concurrently. |
 | P10 | Plain terminal tracking: replace SipHash cell hashing with a dimension- and cell-delimited FNV-1a text fingerprint. | Plain-terminal output benchmark | Low; visible-change tests | Implemented. Median 250,544 ns -> 195,507 ns (-22.0%). UTF-8-impossible 0xff delimiters preserve cell boundaries; style/cursor-only changes remain ignored. |
 | P11 | Client history: retain a logical start offset and compact geometrically instead of moving the complete bounded history on every over-budget append. | Full-history append benchmark | Medium; byte offsets | Implemented. 1 KiB append at a full 1 MiB cap 24,053 ns -> 175 ns (-99.3%, amortized). Exact retained-tail and compaction regression test added. |
 | P12 | Client search history: use immutable shared segments so an active search makes the next output append rotate to an empty segment instead of cloning retained history. | Concurrent-search append benchmark | Medium | Implemented. First 1 KiB append with a live 1 MiB snapshot 86,339 ns -> 263 ns (-99.7%). Search concatenation moved to the background worker; snapshot stability is tested. |
@@ -422,6 +422,8 @@ per-read path; their CPU effects overlap and must not be added together.
 | P75 | Stable negative identities are reused between scans, preventing a focused ordinary shell from rescanning the host every second. | Plain-shell process discovery is bounded by the same cache ceiling or a user trigger. |
 | P76 | Agent-debug capture bypasses process-snapshot reuse. | Diagnostic mode retains fresh per-tick process evidence. |
 | P77 | An unconditional five-second age ceiling refreshes even a live cached PID. | In-place `exec`, PID reuse, and unusual child-tree changes are bounded rather than trusted indefinitely. |
+| P78 | Pane-local refresh needs (new pane, Enter/focus request, exited agent, five-second age, agent-debug capture) re-read only those panes' process subtrees plus the host's new, exited and reused PIDs, found by one `/proc` directory listing whose inode tokens reveal PID reuse. Identity caches are keyed to each pane's own table generation. | Real refresh on ni-vm (894 processes, one 32-pane batch of 73 subtree processes): 4,269 read syscalls / 1.24 MB -> 304 / 0.13 MB. Simulated minute with 150 panes at default cadences: 58,200 -> 5,327 estimated `/proc` reads (194,970 -> 5,522 with one pane whose pending request is never written back). |
+| P79 | The whole-host process refresh is a once-a-minute safety net (`FULL_HOST_REFRESH_INTERVAL`), and only when some due pane needs fresh facts; non-Linux platforms keep the whole-host refresh. | Whole-host scans: about one per second live (inferred) -> at most one per minute. Enter/focus discovery latency and the five-second per-pane staleness bound are unchanged. |
 
 ### Fourth-pass aggregate result
 
@@ -531,6 +533,7 @@ re-measured in this run.
 | Target | Outcome | Reason |
 |---|---|---|
 | Sidebar row cache | Not done | Client CPU was 7 to 24 percent in this run, with no measured client hotspot to cache. |
+| Sidebar row cache (2026-12-13 follow-up) | Partly done | Labels are composed only for drawn rows (P09). Drawn pane-row labels are reused across animation frames (P07, 2026-12-14); see the ledger. |
 | Chatroom maintenance gated on file change | Done, unmeasured | Implemented with a unit test. The bench does not run a chatroom. |
 | Pane-only broadcasts for single-pane mutations | Partly done | Queued-prompt acknowledgement and scheduled-input countdown send one pane update. Structural changes (add, close, move, rename) keep the full snapshot. |
 | Codex transcript path caching | Not done | The bench does not exercise the transcript path, so there is no measured cost. |
@@ -574,3 +577,157 @@ service as the bottleneck, so parser worker count remains unchanged. The
 keyboard shortcut exercises the same New Terminal action as its toolbar
 button; this is not a mouse-menu timing or a real-agent CLI startup measurement,
 and it does not establish the cause or resolution of the user's live incident.
+
+## Git status: change-driven cheap probes (CPU reduction round 2, S7)
+
+`ilium-server/src/git_status.rs` no longer runs the cheap HEAD probe of every worktree pane every 10 s.
+A shared `ilium_platform::dir_watch::DirWatcher` (one inotify handle and one reader thread, owned by the
+coordinator and joined when it is dropped) watches, non-recursively, each worktree's root, per-worktree
+git dir and its `logs`, the common dir, and `refs/heads`/`refs/remotes` with their first-level
+subdirectories. A notification schedules one cheap probe 400 ms later (bursts coalesce); the fallback
+period of a watched pane is 60 s. Staleness trade-off: the full dirty counts were already request-driven;
+branch/ahead-behind after an event now lag about 0.4 s, and changes the watches cannot see (deeply nested
+refs, unusual git layouts) lag up to 60 s. The coordinator does not know which pane is displayed, so no
+pane keeps the 10 s cadence. Panes whose registration fails (inotify limit, non-Linux) keep the 10 s timer.
+Not yet measured end to end.
+
+## PTY threads per pane: shared reaper and deadline worker (CPU reduction round 2, S6)
+
+Each pane used to own five OS threads (`pty-read`, `pty-write`, `pty-owner`, `pty-queue`,
+`pty-child`; six on Windows). Two of them are now process-wide: one `ilium-pty-reaper` thread
+watches every PTY child (one `poll(2)` over all pidfds plus a wake eventfd, via
+`ilium_platform::child_exit_watch::ExitPoller`; children without a pidfd keep the bounded
+50 ms -> 1 s polling on the same thread), and one `ilium-pty-deadlines` thread settles queued
+commands of every owner queue by deadline or cancellation (it holds queues weakly and is poked only on
+admission, cancellation and close, never on writer completions). Both threads retire when they own no
+work and restart on the next spawn. Per pane: 5 -> 3 threads on Unix (6 -> 4 on Windows), so
+`PTY_WORKERS_PER_SESSION` and each session's quota debit drop accordingly; at 153 panes about 300
+fewer threads. The shared reaper never blocks on one pane (it only `try_lock`s a child, retrying a
+held mutex on a 2-50 ms backoff) and contains a panicking child implementation to that pane. The
+blocking reader, the transport writer and the state owner stay per pane: the owner can legitimately
+block up to its 2 s parser-lock budget or in a native resize, so sharing it would let one pane stall
+others, and the writer lives in `ilium-platform/src/pty_io`. Not yet measured end to end.
+
+## Codex goal reads: persistent sandbox worker, vfork launch, memoized contexts (CPU reduction round 2, C2/C10)
+
+After the round-1 change gate, a Codex goal read still started a fresh `bwrap` + `python3` sandbox for
+every query whose database had changed, through a real `fork` of the client. Now
+`ilium_platform::codex_goal_reader::CodexGoalReader` (one thread per goal service, so it lives exactly
+while Codex panes exist) keeps one persistent sandboxed worker per provider home and sends it one
+request line per query (`codex_goal_query.py --serve`). The worker opens a fresh read-only SQLite
+connection per request, so no snapshot or lock is held between queries; it recycles itself after 512
+queries or 2.5 s of its 5 s CPU limit. Every reply is accepted only if the pinned database, WAL and
+shared-memory files are still the ones the worker was started on; otherwise the worker is discarded and
+the query retried once on a new one. A timeout, an oversized or out-of-step reply, or an exited worker
+also discards it; idle workers stop after 10 minutes. The thread is required because
+`bwrap --die-with-parent` follows the starting *thread*. Every sandbox (persistent or one-shot) is now
+launched with `clone(CLONE_VM | CLONE_VFORK)` on a private stack instead of `fork`, so the large client's
+page tables are never copied; the child applies the same rlimits, `no_new_privs`, three inherited
+read-only descriptors and close-on-exec sweep as before. The goal store's per-tick context map is rebuilt
+only when a Codex pane's identity changes (borrowed comparison, screen phases refreshed in place), and the
+render-time goal lookup no longer clones four strings and paths per call. Unit measurements: 100 pool
+queries -> 1 worker spawn (was 100 sandboxes); 6 reads through the reader -> 1 sandbox; 1,000 store ticks
+-> 1 context rebuild (was 1,000). Not yet measured end to end.
+
+## Transcript readers: one shared change watcher (CPU reduction round 2, B1)
+
+The client's transcript readers used to re-check their files on timers whether or not anything had
+been written: the last-prompt toolbar (a read job plus `stat`s every 3 s per agent pane), Claude goal
+reading (open plus `fstat` per tick), the model icons (two `lstat`s per Claude pane, an open plus
+`fstat` per Codex pane, every 3 s for displayed panes) and background Claude statistics passes. One
+process-wide `ilium_platform::file_watch::FileWatcher` (one inotify handle, one thread owned by
+`ilium-client`'s run loop and joined when it ends) now watches each transcript folder once, never each
+file. A reader takes a token before it stats or reads a file. On its next timer it asks the watcher,
+without a system call, whether that file changed since the token; if not, the job and its `stat`s are
+skipped and the timer cadence stays the same. The watcher thread coalesces events over 200 ms, but
+every query first applies events still queued in the kernel (one non-blocking `read(2)`, shared by
+queries less than 2 ms apart), so a reader sees a write as soon as its old `stat` would have. Any doubt answers "unknown" and the old checks
+run: no watcher, a failed watch or watch limit, a network or FUSE filesystem, a queue overflow, a
+sub-agent tree over 64 folders, and Codex statistics (whose child rollouts span every day folder).
+A 60-second safety pass re-stats every watched file and sends a folder whose changes arrived without
+events back to timed checks. Expected effect: an idle agent pane no longer submits a read job or
+touches its transcript each tick. Not yet measured end to end.
+
+## Goal identity proofs: reuse per process identity (file-access reduction, items 4-6)
+
+A strace of the client with 39 panes (24 Claude, 10 Codex) counted about 1,200 file system calls per
+second, most of them from goal identity proofs. Each Codex goal request (one per pane every 3 s) ran its
+full thread-binding proof twice, about 169 calls each time: `/proc/N/environ` twice, two `/proc/N/fd`
+scans, `/proc/N/stat`, `canonicalize`, the rollout metadata parse and the database fingerprint. A busy
+Claude pane ran a similar chain of about 196 calls per read, including two session-record proofs that
+each read `/proc/N/net/unix`. A successful proof is now kept per `ProofKey` (pid, pidfs inode, identity
+generation, session, project, transcript path) and reused for at most 60 s
+(`session_goal_custody::REPROVE_INTERVAL`). Each reuse still checks:
+
+- that the same process is alive (pidfd plus pidfs inode);
+- that the transcript path still opens the same file (device and inode). For Codex an unchanged
+  shared-watcher stamp vouches for the rollout without any system call.
+- Codex: the cached goal answer stays valid while the goal database fingerprint is unchanged (two
+  `lstat`s).
+- Claude in record mode: an unchanged session-record stamp (one open plus `fstat`). Claude in
+  descriptor mode: one exclusive descriptor pass.
+
+The two descriptor scans (`only_transcript_open` and `process_has_open_file`) were merged into one
+pass, `process_info::transcript_descriptor_ownership`. It does one `readlink` per descriptor and a
+`stat` only for `.jsonl` candidates, comparing device and inode. Canonical paths are remembered per
+identity through `ilium_agent_session::CanonicalPathMemo`, held by the goal proofs and by each model-icon
+entry. Claude model reads no longer build a transcript locator they never used.
+
+Expected effect, estimated rather than measured:
+- an idle or busy Codex pane drops from about 340 to about 10 calls per 3 s tick;
+- a busy Claude pane drops from about 196 to about 15 calls per read;
+- about 300 readlink calls per second from repeated `canonicalize` mostly disappear.
+
+Not yet measured end to end.
+
+## Server process reads: parent-only host scan, procfs identity guard, pidfd re-check (file-access round)
+
+An strace of a 39-pane release server showed three process-reading hot spots. All three are now
+cheaper. The answers callers get are unchanged, except for the cases listed under "Semantic notes".
+
+- **Detection's process table** (`ilium-server/src/detection.rs` `refresh_process_table`, new
+  `ilium-server/src/host_process_index.rs`). The table used to read `stat`, `status` and
+  `cmdline` for every new or reused host process (about 1,985 distinct processes in 35 s, only 39
+  of them pane processes). It also ran a whole-host sysinfo pass every 60 s, about 28,500 calls
+  in 3 s. Now a host process costs one `stat` read for its parent PID when it is first listed
+  (`ilium_platform::process_facts::read_process_parent`: open, one `read`, close). sysinfo only
+  reads the processes that some terminal pane's root reaches through parent links, recomputed on
+  every refresh. It also reads what keeps the table correct: exited and reused table PIDs, the
+  scoped subtrees, and processes whose parent could not be read. The 60 s full refresh re-reads
+  parents for every PID, with `stat` only, then sysinfo re-reads the table and the pane trees.
+  Identification only walks down parent links from pane roots, so the dropped processes could
+  never have been selected. Session id and tty matching would add nothing for the same reason.
+- **Agent identity guard** (`ilium-server/src/agent_identity_guard.rs`). The guard no longer
+  builds a fresh sysinfo `System` per check, which re-read `/proc/stat` and `/proc/uptime` each
+  time. It now opens `/proc/<pid>` once and reads `stat` and `cmdline` relative to that handle,
+  so both reads come from one process instance (`process_facts::observe_process_identity`). It
+  computes the birth second as sysinfo does, using a boot time cached next to the detection
+  table's own reading. When the birth does not match, or on non-Linux platforms, it falls back
+  to the old fresh-`System` check.
+- **Captured-process re-check** (`ilium-platform/src/process_control.rs`
+  `captured_process_is_current`). This used signal 0 plus a `read_to_string` of `stat`, about ten
+  reads each time. It is now one `poll(POLLIN, 0)` on the held pidfd. A live pidfd means the
+  process is not reaped, so its PID cannot belong to another process. Every remaining `stat`
+  read in that module uses one `read` into a 4 KiB stack buffer (`ilium-platform/src/proc_stat.rs`).
+
+**Expected effect** (estimated from the strace counts, not yet re-measured):
+
+| Hot spot | Before | After |
+|---|---|---|
+| Identity guard | about 190 calls/s | about 8 calls per check (2 opens, 2 reads, 3 closes, plus the directory open) |
+| Captured-process re-check, server | about 160 calls/s | 1 `poll` per check |
+| Captured-process re-check, client | about 100 calls/s | 1 `poll` per check |
+| Scoped refresh | `stat`, `status` and `cmdline` of every new host process | 3 calls per new host process, plus full reads of new pane processes only |
+| Full refresh every 60 s | about 28,500 calls | about 3 calls per host process, plus sysinfo reads of pane trees |
+
+**Semantic notes.**
+
+- If a thread-group leader exits while its other threads keep running, `stat` shows `Z`, but
+  the pidfd is not readable. The re-check now reports such a process as current. The process
+  is still running and still owns its PID.
+- A process whose command name is not valid UTF-8 no longer makes `stat` parsing fail.
+- A process that a subreaper reparents into a pane is still found only at the next full
+  refresh, as before.
+
+**Not verified in this round:** compilation, tests, Clippy and an end-to-end strace. The
+coordinator builds and tests the combined change on the remote host.

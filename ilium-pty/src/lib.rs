@@ -27,6 +27,7 @@ mod admission;
 mod attach_measurement_tests;
 mod delivery;
 mod error;
+mod expiry_hub;
 mod mouse;
 mod owner;
 mod owner_queue;

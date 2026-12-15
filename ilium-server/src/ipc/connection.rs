@@ -213,6 +213,21 @@ enum AttachPhase {
     Monitoring,
 }
 
+/// Requests whose every reply travels on the requesting connection's direct
+/// channel. A connection that opens with one of them is a CLI command, not a
+/// renderer, so it stops receiving session broadcasts (see `AttachPhase`).
+fn is_direct_reply_only_request(request: &ClientRequest) -> bool {
+    matches!(
+        request,
+        ClientRequest::WaitPaneProgressMonitor { .. }
+            | ClientRequest::GetPaneProgressMonitorStatus { .. }
+            | ClientRequest::SetPaneProgressMonitor { .. }
+            | ClientRequest::CheckPaneProgressMonitor { .. }
+            | ClientRequest::ClearPaneProgressMonitor { .. }
+            | ClientRequest::Resource { .. }
+    )
+}
+
 /// Normal disconnects drain final replies. A failed attach seed must instead
 /// drop its writer immediately, releasing the journal cursor that can retain
 /// the very General storage the seed could not admit.
@@ -405,6 +420,13 @@ where
         };
 
         let request = decoded.view();
+        // `ilium progress ...` and `ilium resource ...` connections never
+        // attach and read only their direct replies. Without this fence each
+        // long-lived wait was sent, and had to decode, the whole session
+        // metadata stream. An attached client is already past `Open`.
+        if *attach_phase_tx.borrow() == AttachPhase::Open && is_direct_reply_only_request(request) {
+            attach_phase_tx.send_replace(AttachPhase::Monitoring);
+        }
         if let ClientRequest::SubscribePollingEvidence {
             request_id,
             subscription,
@@ -1789,6 +1811,7 @@ async fn decode_client_request<R: AsyncRead + Unpin>(
         )))
     })?;
     let mut decoded = decoded.map(|(request, _)| request);
+    super::traffic::record_request(decoded.view().variant_name(), length);
     // A complete request needs backing storage, not a decoder job for the
     // duration of a slow handler or attachment barrier. This only subtracts
     // the existing charge; no fresh admission can form a handoff cycle.
@@ -2107,14 +2130,12 @@ where
     // retirement admission can occur between releasing encoder credit and
     // the actual flush, so the two finite encoder slots cannot be hostages.
     stored.clear_retention();
-    frame_writer
-        .write_encoded(
-            stored
-                .frame
-                .as_ref()
-                .expect("successful encoder populated its frame"),
-        )
-        .await?;
+    let frame = stored
+        .frame
+        .as_ref()
+        .expect("successful encoder populated its frame");
+    frame_writer.write_encoded(frame).await?;
+    super::traffic::record(stored.event.variant_name(), frame.payload_len());
     record_delivered_terminal_sequence(delivered_terminal_sequences, &stored.event);
     Ok(())
 }
@@ -2403,6 +2424,86 @@ mod tests {
             "private polling must suppress ordinary session broadcasts before replying, including rejected admission");
         drop(client);
         task.join().await.unwrap();
+    }
+
+    async fn phase_after_progress_status_request(initial: AttachPhase) -> AttachPhase {
+        let directory = tempfile::tempdir().unwrap();
+        let state = Arc::new(crate::state::test_server_state(&directory));
+        initialize_fixture_execution(&state);
+        let (mut client, server) = tokio::io::duplex(8192);
+        let (direct, mut replies) = DirectEventSender::channel(1);
+        let (phase, observed_phase) = watch::channel(initial);
+        let (control, mut controls) = mpsc::channel::<StreamControlCommand>(1);
+        // Stand in for the writer: the first request's stream selection is a
+        // barrier the reader waits on before dispatching the handler.
+        let writer = crate::task_guard::AbortOnDropHandle::new(tokio::spawn(async move {
+            while let Some(command) = controls.recv().await {
+                let _ = command.applied.send(());
+            }
+        }));
+        let task =
+            crate::task_guard::AbortOnDropHandle::new(tokio::spawn(read_requests_with_peer(
+                state,
+                server,
+                direct,
+                phase,
+                control,
+                Some(std::process::id()),
+            )));
+        ilium_ipc::write_frame(
+            &mut client,
+            &ClientRequest::GetPaneProgressMonitorStatus {
+                request_id: 17,
+                pane_id: NodeId(4242),
+            },
+        )
+        .await
+        .unwrap();
+        let reply = tokio::time::timeout(std::time::Duration::from_secs(5), replies.recv())
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(matches!(
+            reply,
+            ServerEvent::ProgressMonitorStatusReported { request_id: 17, .. }
+        ));
+        let observed = *observed_phase.borrow();
+        drop(client);
+        task.join().await.unwrap();
+        drop(writer);
+        observed
+    }
+
+    #[tokio::test]
+    async fn progress_cli_connection_stops_receiving_session_broadcasts() {
+        assert_eq!(
+            phase_after_progress_status_request(AttachPhase::Open).await,
+            AttachPhase::Monitoring,
+            "a never-attached progress CLI must not be sent the session stream"
+        );
+        assert_eq!(
+            phase_after_progress_status_request(AttachPhase::Ready).await,
+            AttachPhase::Ready,
+            "an attached client keeps its broadcasts when it asks for progress status"
+        );
+    }
+
+    #[test]
+    fn only_cli_direct_reply_requests_fence_session_broadcasts() {
+        let pane_id = NodeId(7);
+        assert!(is_direct_reply_only_request(
+            &ClientRequest::WaitPaneProgressMonitor {
+                request_id: 1,
+                pane_id,
+                monitor_id: 2,
+            }
+        ));
+        assert!(!is_direct_reply_only_request(&ClientRequest::Detach));
+        assert!(!is_direct_reply_only_request(
+            &ClientRequest::SetVisiblePanes {
+                pane_ids: Vec::new()
+            }
+        ));
     }
 
     #[tokio::test]

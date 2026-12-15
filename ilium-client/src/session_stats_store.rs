@@ -79,6 +79,9 @@ pub struct StatsEntry {
     generation: u64,
     in_flight: bool,
     last_started: Option<Instant>,
+    /// Shared-watcher tokens taken before the last finished pass read its
+    /// inputs (Claude only); see `request_refresh_with_priority`.
+    watch: crate::transcript_watch::WatchStamp,
     // Request and resolved path outlive every finite read envelope.
     _context_storage: Option<Arc<ilium_execution::StorageAdmission>>,
 }
@@ -99,6 +102,7 @@ enum StatsEvent {
         path: PathBuf,
         accumulator: Box<StatsAccumulator>,
         stats: SessionStats,
+        watch: crate::transcript_watch::WatchStamp,
     },
     Failed {
         pane_id: NodeId,
@@ -121,6 +125,9 @@ pub struct SessionStatsStore {
     diagnostic: Option<String>,
     cache_pressure: Option<CachePressure>,
     storage_quota: ilium_execution::QuotaGroup,
+    /// A private transcript watcher instead of the client-wide one.
+    #[cfg(test)]
+    watch_for_test: Option<ilium_platform::file_watch::FileWatchHandle>,
 }
 
 /// A capacity observation remains relevant only while its pane lacks a slot.
@@ -163,6 +170,8 @@ impl Default for SessionStatsStore {
             diagnostic: None,
             cache_pressure: None,
             storage_quota: crate::execution::process_quota(),
+            #[cfg(test)]
+            watch_for_test: None,
         }
     }
 }
@@ -183,6 +192,8 @@ struct StatsPass {
     progress: Arc<Mutex<Option<StatsEvent>>>,
     storage: crate::session_stats::StatsRetention,
     storage_quota: ilium_execution::QuotaGroup,
+    /// Watcher tokens the pass extends before reading each input.
+    watch: crate::transcript_watch::WatchStamp,
 }
 impl Job for StatsPass {
     type Output = StatsEvent;
@@ -284,6 +295,7 @@ impl SessionStatsStore {
                 generation: 0,
                 in_flight: false,
                 last_started: None,
+                watch: Default::default(),
                 _context_storage: None,
             },
         );
@@ -330,6 +342,15 @@ impl SessionStatsStore {
     /// Starts a background pass for `pane_id` unless one is already running or
     /// the last one started less than [`REFRESH_INTERVAL`] ago. Returns
     /// whether a worker was launched.
+    /// A stamp against the client-wide transcript watcher.
+    fn begin_watch(&self) -> crate::transcript_watch::WatchStamp {
+        #[cfg(test)]
+        if let Some(handle) = &self.watch_for_test {
+            return crate::transcript_watch::WatchStamp::with_handle(Some(handle.clone()));
+        }
+        crate::transcript_watch::WatchStamp::begin()
+    }
+
     pub fn request_refresh(
         &mut self,
         pane_id: NodeId,
@@ -438,6 +459,7 @@ impl SessionStatsStore {
                         generation: 0,
                         in_flight: false,
                         last_started: None,
+                        watch: Default::default(),
                         _context_storage: None,
                     });
                     if entry.stats.is_none() && entry.request == request {
@@ -447,6 +469,7 @@ impl SessionStatsStore {
                 return false;
             }
         };
+        let watch = self.begin_watch();
         let entry = self.entries.entry(pane_id).or_insert_with(|| StatsEntry {
             stats: None,
             state: LoadState::Idle,
@@ -456,6 +479,7 @@ impl SessionStatsStore {
             generation: 0,
             in_flight: false,
             last_started: None,
+            watch: Default::default(),
             _context_storage: Some(Arc::clone(&context_storage)),
         });
         // Provider, session and transcript-store ownership all fence the cache,
@@ -470,6 +494,7 @@ impl SessionStatsStore {
                 generation: 0,
                 in_flight: false,
                 last_started: None,
+                watch: Default::default(),
                 _context_storage: Some(Arc::clone(&context_storage)),
             };
         }
@@ -479,6 +504,17 @@ impl SessionStatsStore {
         if entry
             .last_started
             .is_some_and(|started| now.duration_since(started) < REFRESH_INTERVAL)
+        {
+            return false;
+        }
+        // Shared transcript watcher (B1): the transcript, its session
+        // directory and every sub-agent directory are unchanged since the
+        // last finished pass, so a background pass would read nothing new.
+        // Interactive refreshes (an open dialog, weekly usage) always run.
+        if !is_interactive
+            && entry.state == LoadState::Ready
+            && entry.accumulator.is_some()
+            && entry.watch.unchanged()
         {
             return false;
         }
@@ -516,6 +552,7 @@ impl SessionStatsStore {
             progress: Arc::clone(&progress),
             storage,
             storage_quota: self.storage_quota.clone(),
+            watch,
         };
         match client.try_submit(
             Lane::Io,
@@ -633,11 +670,13 @@ impl SessionStatsStore {
                 path,
                 accumulator,
                 stats,
+                watch,
             } => {
                 let Some(entry) = self.live_entry(pane_id, &request, generation) else {
                     return false;
                 };
                 entry.in_flight = false;
+                entry.watch = watch;
                 entry.transcript_path = Some(path);
                 entry.accumulator = Some(accumulator);
                 entry.stats = Some(Arc::new(stats));
@@ -654,6 +693,7 @@ impl SessionStatsStore {
                     return false;
                 };
                 entry.in_flight = false;
+                entry.watch = Default::default();
                 entry.state = LoadState::Unavailable(message);
                 true
             }
@@ -678,11 +718,50 @@ impl SessionStatsStore {
 /// tree or every transcript path at once.
 pub(crate) struct ClaudeSubagentFiles {
     pending: Vec<(PathBuf, std::fs::ReadDir)>,
+    /// Watcher tokens for the session directory name and every directory
+    /// listed, each taken before its listing, when a watched walk was asked.
+    watch: Option<crate::transcript_watch::WatchStamp>,
 }
+
+/// A deeper sub-agent tree is not covered by the watcher (its stamp gives
+/// up), so its statistics keep refreshing on their timer.
+const MAX_WATCHED_SUBAGENT_DIRECTORIES: usize = 64;
 
 impl ClaudeSubagentFiles {
     pub(crate) fn new(main_transcript: &std::path::Path) -> Result<Self, String> {
-        let directory = main_transcript.with_extension("").join("subagents");
+        Self::open(main_transcript, None)
+    }
+
+    /// Like [`Self::new`], extending `watch` with every directory it lists so
+    /// a later sub-agent write, creation or removal shows as a change.
+    pub(crate) fn new_watched(
+        main_transcript: &std::path::Path,
+        watch: crate::transcript_watch::WatchStamp,
+    ) -> Result<Self, String> {
+        Self::open(main_transcript, Some(watch))
+    }
+
+    /// The tokens a watched walk collected (empty for an unwatched one).
+    pub(crate) fn into_watch(self) -> crate::transcript_watch::WatchStamp {
+        self.watch.unwrap_or_default()
+    }
+
+    fn open(
+        main_transcript: &std::path::Path,
+        mut watch: Option<crate::transcript_watch::WatchStamp>,
+    ) -> Result<Self, String> {
+        let session = main_transcript.with_extension("");
+        let directory = session.join("subagents");
+        if let Some(watch) = watch.as_mut() {
+            // Creating the session or sub-agent directory later is a change.
+            watch.file(&session);
+            if session.is_dir() {
+                watch.file(&directory);
+            }
+            if directory.is_dir() {
+                watch.directory(&directory);
+            }
+        }
         let pending = match std::fs::read_dir(&directory) {
             Ok(children) => vec![(directory.clone(), children)],
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Vec::new(),
@@ -693,7 +772,7 @@ impl ClaudeSubagentFiles {
                 ));
             }
         };
-        Ok(Self { pending })
+        Ok(Self { pending, watch })
     }
 }
 
@@ -729,6 +808,13 @@ impl Iterator for ClaudeSubagentFiles {
                 }
             };
             if kind.is_dir() {
+                if let Some(watch) = self.watch.as_mut() {
+                    if watch.token_count() >= MAX_WATCHED_SUBAGENT_DIRECTORIES {
+                        watch.invalidate();
+                    } else {
+                        watch.directory(&path);
+                    }
+                }
                 match std::fs::read_dir(&path) {
                     Ok(children) => self.pending.push((path.clone(), children)),
                     Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
@@ -760,6 +846,7 @@ fn run_pass(pass: StatsPass, context: JobContext) -> Result<StatsEvent, String> 
         progress,
         storage,
         storage_quota,
+        mut watch,
     } = pass;
     let (locator, verified_hint) = source::locator(&request)?;
     // A validated saved path avoids repeating potentially expensive discovery.
@@ -808,6 +895,13 @@ fn run_pass(pass: StatsPass, context: JobContext) -> Result<StatsEvent, String> 
             "Statistics transcript path capacity limit reached: path uses {observed} bytes, limit {limit}, {} over; statistics incomplete.",
             observed.saturating_sub(limit)
         ));
+    }
+    // Watch before reading. Codex child rollouts can appear in any later day
+    // directory, which the watcher does not cover: Codex keeps its timer.
+    if request.class == AgentClass::Claude {
+        watch.file(&path);
+    } else {
+        watch.invalidate();
     }
     let was_restored = restored_accumulator.is_some();
     let source_identity = persistent_cache::source_identity(&path).ok();
@@ -892,7 +986,8 @@ fn run_pass(pass: StatsPass, context: JobContext) -> Result<StatsEvent, String> 
         }
     }
     if request.class == AgentClass::Claude {
-        for extra in ClaudeSubagentFiles::new(&path)? {
+        let mut files = ClaudeSubagentFiles::new_watched(&path, std::mem::take(&mut watch))?;
+        for extra in files.by_ref() {
             let extra = extra?;
             if context.stop_requested() {
                 return Err("Statistics cancelled; totals incomplete".into());
@@ -906,6 +1001,7 @@ fn run_pass(pass: StatsPass, context: JobContext) -> Result<StatsEvent, String> 
                     )
                 })?;
         }
+        watch = files.into_watch();
     }
     if context.stop_requested() {
         return Err("Statistics cancelled; totals incomplete".into());
@@ -942,6 +1038,7 @@ fn run_pass(pass: StatsPass, context: JobContext) -> Result<StatsEvent, String> 
         path,
         accumulator,
         stats,
+        watch,
     })
 }
 impl Drop for SessionStatsStore {
@@ -1366,6 +1463,82 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "linux")]
+    fn watched_claude_statistics_skip_background_passes_until_the_transcript_changes() {
+        use ilium_platform::file_watch::{FileWatchConfig, FileWatcher};
+        let home = tempfile::tempdir().unwrap();
+        let project = tempfile::tempdir().unwrap();
+        let project_path = ilium_platform::paths::canonicalize(project.path()).unwrap();
+        let id = "77777777-7777-4777-8777-777777777777";
+        write_claude_transcript(home.path(), &project_path, id);
+        let watcher = FileWatcher::start(FileWatchConfig {
+            coalesce: Duration::from_millis(5),
+            ..FileWatchConfig::default()
+        })
+        .unwrap();
+        let changes = watcher.handle().subscribe();
+        let request = StatsRequest {
+            transcript_hint: None,
+            class: AgentClass::Claude,
+            session_id: id.to_string(),
+            project_path,
+            home: home.path().to_path_buf(),
+        };
+        let (_owner, mut store) = isolated_stats_store();
+        store.watch_for_test = Some(watcher.handle());
+        let pane_id = NodeId(17);
+        // `wait_for` returns at once for an entry that already has stats.
+        let settle = |store: &mut SessionStatsStore| {
+            for _ in 0..500 {
+                store.drain_events();
+                if store.entry(pane_id).is_some_and(|entry| !entry.in_flight) {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            panic!("statistics pass did not finish");
+        };
+        let started = Instant::now();
+        assert!(store.request_refresh(pane_id, request.clone(), started));
+        wait_for(&mut store, pane_id);
+        assert_eq!(store.entry(pane_id).unwrap().state, LoadState::Ready);
+        let transcript = store
+            .entry(pane_id)
+            .unwrap()
+            .transcript_path
+            .clone()
+            .unwrap();
+
+        assert!(
+            !store.request_refresh(pane_id, request.clone(), started + REFRESH_INTERVAL),
+            "nothing was written, so the background pass is skipped"
+        );
+        assert!(
+            store.request_refresh_interactive(pane_id, request.clone(), started + REFRESH_INTERVAL),
+            "an interactive refresh still runs"
+        );
+        settle(&mut store);
+
+        use std::io::Write as _;
+        std::fs::OpenOptions::new()
+            .append(true)
+            .open(&transcript)
+            .unwrap()
+            .write_all(b"\n")
+            .unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while changes
+            .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+            .expect("transcript change")
+            .path
+            != transcript
+        {}
+        assert!(store.request_refresh(pane_id, request, started + REFRESH_INTERVAL * 2));
+        settle(&mut store);
+        assert_eq!(store.entry(pane_id).unwrap().state, LoadState::Ready);
+    }
+
+    #[test]
     fn codex_session_lookup_succeeds_after_more_than_4096_unrelated_files() {
         let home = tempfile::tempdir().unwrap();
         let project = tempfile::tempdir().unwrap();
@@ -1637,6 +1810,7 @@ mod independent_identity_tests {
                 path: PathBuf::from("old"),
                 accumulator: Box::new(StatsAccumulator::new(AgentClass::Claude)),
                 stats: SessionStats::default(),
+                watch: Default::default(),
             },
         ];
         for event in events {
@@ -1690,7 +1864,8 @@ mod independent_identity_tests {
             generation: 31,
             path: PathBuf::from("old"),
             accumulator: Box::new(StatsAccumulator::new(AgentClass::Claude)),
-            stats: SessionStats::default()
+            stats: SessionStats::default(),
+            watch: Default::default(),
         }));
         assert!(Arc::ptr_eq(
             &stats,

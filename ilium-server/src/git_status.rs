@@ -3,6 +3,15 @@
 //! The coordinator owns every short-lived probe through its `JoinSet`. Dropping
 //! the coordinator aborts those probes as well, including on a cancelled
 //! server run. Only two probes may run concurrently, independent of pane count.
+//!
+//! Cheap probes are change-driven when a directory watcher is available: each
+//! worktree's Git metadata directories (per-worktree git dir, common dir,
+//! `refs/heads`, `refs/remotes` and their first-level subdirectories, `logs`)
+//! and the worktree root's top level are watched, a change schedules one cheap
+//! probe after a short debounce, and a 60 s fallback timer covers edits the
+//! watches cannot see. A pane whose watches could not be registered keeps the
+//! plain 10 s timer. The coordinator does not know which pane is displayed, so
+//! no pane gets a faster cadence than the others.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -12,12 +21,17 @@ use std::time::{Duration, Instant, SystemTime};
 use ilium_core::{NodeId, PaneWorkspace};
 use ilium_git::{HeadPaths, HeadProbe};
 use ilium_ipc::WorkspaceGitStatus;
+use ilium_platform::dir_watch::DirWatcher;
 use tokio::sync::mpsc;
 use tokio::task::{Id, JoinHandle, JoinSet};
 
 use crate::state::ServerState;
 
 const CHEAP_INTERVAL: Duration = Duration::from_secs(10);
+/// Cheap-probe period for a pane whose watches are registered.
+const WATCHED_FALLBACK_INTERVAL: Duration = Duration::from_secs(60);
+/// Delay between the first change notification and the probe it triggers.
+const CHANGE_DEBOUNCE: Duration = Duration::from_millis(400);
 const MAXIMUM_CONCURRENT_PROBES: usize = 2;
 const CHEAP_TIMEOUT: Duration = Duration::from_secs(20);
 const FULL_TIMEOUT: Duration = Duration::from_secs(40);
@@ -33,6 +47,8 @@ struct PaneProbe {
     next_cheap_at: Instant,
     retry_after: Instant,
     failures: u32,
+    /// Directory watches are registered for this pane.
+    watched: bool,
 }
 
 impl PaneProbe {
@@ -46,7 +62,26 @@ impl PaneProbe {
             next_cheap_at: now,
             retry_after: now,
             failures: 0,
+            watched: false,
         }
+    }
+
+    fn cheap_interval(&self) -> Duration {
+        if self.watched {
+            WATCHED_FALLBACK_INTERVAL
+        } else {
+            CHEAP_INTERVAL
+        }
+    }
+
+    /// Pull the next cheap probe forward to the debounce deadline. Further
+    /// notifications inside the window coalesce into the same probe.
+    fn note_change(&mut self, now: Instant) -> Instant {
+        let deadline = now + CHANGE_DEBOUNCE;
+        if self.next_cheap_at > deadline {
+            self.next_cheap_at = deadline;
+        }
+        self.next_cheap_at
     }
 
     fn failed(&mut self, now: Instant) -> Duration {
@@ -111,11 +146,36 @@ async fn run(state: Arc<ServerState>, mut full_requests: mpsc::Receiver<NodeId>)
     let mut task_panes = HashMap::<Id, NodeId>::new();
     let mut jobs = JoinSet::<ProbeResult>::new();
     let mut requests_open = true;
+    let (change_sender, mut changes) = mpsc::unbounded_channel::<u64>();
+    // Dropping the watcher stops and joins its reader thread, so it dies with
+    // this coordinator. `None` keeps today's plain timer for every pane.
+    let watcher = match DirWatcher::new(move |token| {
+        let _ = change_sender.send(token);
+    }) {
+        Ok(watcher) => Some(watcher),
+        Err(error) => {
+            tracing::info!(%error, "Git directory watching unavailable; polling every 10 s");
+            None
+        }
+    };
+    let mut wake_at: Option<Instant> = None;
 
     loop {
         tokio::select! {
             _ = interval.tick() => {
-                reconcile_panes(&state, &mut probes, &mut full_pending).await;
+                reconcile_panes(&state, &mut probes, &mut full_pending, watcher.as_ref()).await;
+            }
+            token = changes.recv(), if watcher.is_some() => {
+                if let Some(token) = token {
+                    let now = Instant::now();
+                    if let Some(probe) = probes.get_mut(&NodeId(token)) {
+                        let deadline = probe.note_change(now);
+                        wake_at = Some(wake_at.map_or(deadline, |at| at.min(deadline)));
+                    }
+                }
+            }
+            _ = tokio::time::sleep_until(wake_at.unwrap_or_else(Instant::now).into()), if wake_at.is_some() => {
+                wake_at = None;
             }
             request = full_requests.recv(), if requests_open => {
                 match request {
@@ -123,7 +183,7 @@ async fn run(state: Arc<ServerState>, mut full_requests: mpsc::Receiver<NodeId>)
                         // A newly created pane can request full status before
                         // the next ten-second discovery tick.
                         if !probes.contains_key(&pane_id) {
-                            reconcile_panes(&state, &mut probes, &mut full_pending).await;
+                            reconcile_panes(&state, &mut probes, &mut full_pending, watcher.as_ref()).await;
                         }
                         if probes.contains_key(&pane_id) {
                             full_pending.insert(pane_id);
@@ -155,6 +215,9 @@ async fn run(state: Arc<ServerState>, mut full_requests: mpsc::Receiver<NodeId>)
             }
         }
 
+        if let Some(watcher) = &watcher {
+            ensure_watches(watcher, &mut probes).await;
+        }
         schedule_jobs(
             &state,
             &mut probes,
@@ -170,6 +233,7 @@ async fn reconcile_panes(
     state: &ServerState,
     probes: &mut HashMap<NodeId, PaneProbe>,
     full_pending: &mut HashSet<NodeId>,
+    watcher: Option<&DirWatcher>,
 ) {
     let workspaces = {
         let tree = state.tree.read().await;
@@ -187,17 +251,113 @@ async fn reconcile_panes(
         .iter()
         .map(|(id, _, _)| *id)
         .collect::<HashSet<_>>();
-    probes.retain(|id, _| active.contains(id));
+    probes.retain(|id, probe| {
+        let keep = active.contains(id);
+        if !keep && probe.watched {
+            if let Some(watcher) = watcher {
+                watcher.remove_token(id.0);
+            }
+        }
+        keep
+    });
     full_pending.retain(|id| active.contains(id));
     let now = Instant::now();
     for (pane_id, workspace, cwd) in workspaces {
         match probes.get_mut(&pane_id) {
             Some(probe) if probe.workspace == workspace && probe.cwd == cwd => {}
             _ => {
+                if let Some(watcher) = watcher {
+                    watcher.remove_token(pane_id.0);
+                }
                 probes.insert(pane_id, PaneProbe::new(workspace, cwd, now));
             }
         }
     }
+}
+
+/// Register watches for panes whose Git directories are now known, and drop
+/// them for panes whose metadata disappeared. A pane with any failed
+/// registration (watch limit, vanished path) is left unwatched on the timer.
+async fn ensure_watches(watcher: &DirWatcher, probes: &mut HashMap<NodeId, PaneProbe>) {
+    for (pane_id, probe) in probes.iter_mut() {
+        match (&probe.head_paths, probe.watched) {
+            (None, true) => {
+                watcher.remove_token(pane_id.0);
+                probe.watched = false;
+            }
+            (Some(paths), false) => {
+                let directories = watch_directories(&probe.cwd, &paths.head).await;
+                let registered = directories
+                    .iter()
+                    .all(|directory| watcher.add(directory, pane_id.0).is_ok());
+                if registered && !directories.is_empty() {
+                    probe.watched = true;
+                    // Close the gap between the baseline probe and the watch.
+                    probe.note_change(Instant::now());
+                } else {
+                    watcher.remove_token(pane_id.0);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// `commondir` is usually relative (`../..`): fold `.` and `..` so the watched
+/// paths are the plain directory names, without touching the file system.
+fn lexically_normal(path: &Path) -> PathBuf {
+    let mut normal = PathBuf::new();
+    for component in path.components() {
+        match component {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                if !normal.pop() {
+                    normal.push("..");
+                }
+            }
+            other => normal.push(other.as_os_str()),
+        }
+    }
+    normal
+}
+
+/// Directories whose entries change on commit, stage, checkout, fetch and
+/// reflog append, plus the worktree root's top level. `head_file` is the
+/// per-worktree `HEAD`; a linked worktree's `commondir` file points at the
+/// shared directory holding `refs/` and `packed-refs`.
+async fn watch_directories(worktree_root: &Path, head_file: &Path) -> Vec<PathBuf> {
+    let Some(git_dir) = head_file.parent() else {
+        return Vec::new();
+    };
+    let git_dir = git_dir.to_path_buf();
+    let worktree_root = worktree_root.to_path_buf();
+    tokio::task::spawn_blocking(move || {
+        let common_dir = std::fs::read_to_string(git_dir.join("commondir"))
+            .ok()
+            .map(|text| lexically_normal(&git_dir.join(text.trim())))
+            .unwrap_or_else(|| git_dir.clone());
+        let mut directories = vec![worktree_root, git_dir.clone(), git_dir.join("logs")];
+        if common_dir != git_dir {
+            directories.push(common_dir.clone());
+        }
+        for parent in ["refs/heads", "refs/remotes"] {
+            let parent = common_dir.join(parent);
+            if let Ok(entries) = std::fs::read_dir(&parent) {
+                for entry in entries.flatten().take(64) {
+                    if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                        directories.push(entry.path());
+                    }
+                }
+            }
+            directories.push(parent);
+        }
+        directories.retain(|directory| directory.is_dir());
+        directories.sort();
+        directories.dedup();
+        directories
+    })
+    .await
+    .unwrap_or_default()
 }
 
 fn schedule_jobs(
@@ -230,7 +390,7 @@ fn schedule_jobs(
             break;
         };
         if kind == ProbeKind::Cheap {
-            probe.next_cheap_at = now + CHEAP_INTERVAL;
+            probe.next_cheap_at = now + probe.cheap_interval();
         }
         let task = run_probe(Arc::clone(state), pane_id, probe.clone(), kind);
         let handle = jobs.spawn(task);
@@ -485,6 +645,102 @@ mod tests {
             created_by_ilium: true,
             created_at_unix: 0,
         }
+    }
+
+    #[test]
+    fn change_pulls_next_cheap_probe_to_debounce_and_coalesces() {
+        let start = Instant::now();
+        let mut probe = PaneProbe::new(workspace(), PathBuf::from("/tmp/worktree"), start);
+        probe.watched = true;
+        probe.next_cheap_at = start + WATCHED_FALLBACK_INTERVAL;
+        assert_eq!(probe.cheap_interval(), WATCHED_FALLBACK_INTERVAL);
+        let first = probe.note_change(start);
+        assert_eq!(first, start + CHANGE_DEBOUNCE);
+        // A later notification inside the window does not push the deadline.
+        let later = probe.note_change(start + Duration::from_millis(100));
+        assert_eq!(later, first);
+        probe.watched = false;
+        assert_eq!(probe.cheap_interval(), CHEAP_INTERVAL);
+    }
+
+    fn git(dir: &Path, args: &[&str]) {
+        let status = std::process::Command::new("git")
+            .args([
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args)
+            .current_dir(dir)
+            .status()
+            .expect("git runs");
+        assert!(status.success(), "git {args:?}");
+    }
+
+    #[tokio::test]
+    async fn commit_triggers_watch_event_and_idle_repo_does_not() {
+        let root = tempfile::tempdir().expect("tempdir");
+        git(root.path(), &["init", "-q", "-b", "main"]);
+        std::fs::write(root.path().join("a"), "1").expect("write");
+        git(root.path(), &["add", "a"]);
+        git(root.path(), &["commit", "-q", "-m", "one"]);
+        let head = root.path().join(".git/HEAD");
+        let directories = watch_directories(root.path(), &head).await;
+        assert!(directories.contains(&root.path().join(".git")));
+        assert!(directories.contains(&root.path().join(".git/refs/heads")));
+
+        let (sender, mut receiver) = mpsc::unbounded_channel::<u64>();
+        let watcher = DirWatcher::new(move |token| {
+            let _ = sender.send(token);
+        })
+        .expect("watcher");
+        for directory in &directories {
+            watcher.add(directory, 5).expect("add");
+        }
+        // Quiet repository: no notification, so no probe before the fallback.
+        assert!(
+            tokio::time::timeout(Duration::from_millis(500), receiver.recv())
+                .await
+                .is_err()
+        );
+        std::fs::write(root.path().join("a"), "2").expect("write");
+        git(root.path(), &["commit", "-q", "-am", "two"]);
+        let token = tokio::time::timeout(Duration::from_secs(5), receiver.recv())
+            .await
+            .expect("commit notifies")
+            .expect("open");
+        assert_eq!(token, 5);
+        watcher.remove_token(5);
+    }
+
+    #[tokio::test]
+    async fn linked_worktree_watches_common_dir() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let main = root.path().join("main");
+        std::fs::create_dir(&main).expect("mkdir");
+        git(&main, &["init", "-q", "-b", "main"]);
+        git(&main, &["commit", "-q", "--allow-empty", "-m", "one"]);
+        let linked = root.path().join("linked");
+        git(
+            &main,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "-b",
+                "feature/x",
+                linked.to_str().expect("utf8"),
+            ],
+        );
+        let git_dir = main.join(".git/worktrees/linked");
+        let directories = watch_directories(&linked, &git_dir.join("HEAD")).await;
+        assert!(directories.contains(&linked));
+        assert!(directories.contains(&git_dir));
+        assert!(directories.contains(&main.join(".git/refs/heads")));
+        assert!(directories.contains(&main.join(".git/refs/heads/feature")));
     }
 
     #[test]

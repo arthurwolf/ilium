@@ -47,6 +47,7 @@ mod execution;
 pub mod external_tasks;
 mod foreground_observation;
 mod git_status;
+mod host_process_index;
 mod http_api;
 mod http_control;
 mod initial_prompt;

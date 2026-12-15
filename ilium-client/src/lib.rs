@@ -241,8 +241,10 @@ pub mod theme;
 pub mod tick;
 pub mod title_inference;
 pub mod transcript_context;
+mod transcript_watch;
 mod tree_activity_projection;
 pub mod tree_ordering;
+mod tree_row_cache;
 pub mod tree_toolbar_layout;
 mod tree_toolbar_settings;
 pub mod tree_transitions;
@@ -971,12 +973,16 @@ async fn run_inner(
     let statistics_wake = std::sync::Arc::clone(&statistics_notification);
     let statistics_client =
         statistics_client.with_completion_wake(move || statistics_wake.notify_one());
+    // Shared transcript-change watcher (B1): lets the transcript readers below
+    // skip timer-driven reads of unchanged files. Stopped when this run ends.
+    let _transcript_watch = crate::transcript_watch::TranscriptWatchOwner::start();
     app.session_stats
         .configure_execution(statistics_client.clone());
     app.session_models
         .configure_execution(statistics_client.clone());
     app.claude_goals
         .configure_execution(statistics_client.clone());
+    app.configure_last_prompt_execution(statistics_client.clone());
     app.compaction_optimizer
         .configure_execution(statistics_client.clone());
     app.cost_tracker.configure_execution(statistics_client);

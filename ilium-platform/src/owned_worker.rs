@@ -5,6 +5,7 @@
 //! kill an OS thread. A bounded process-lifetime supervisor keeps retrying
 //! Windows cancellation and joins only handles whose `is_finished()` is true.
 
+use std::collections::HashMap;
 use std::io;
 use std::mem::size_of; // Describe requested Rust metadata without claiming native allocation bounds.
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -16,7 +17,31 @@ use std::time::{Duration, Instant};
 /// execution banks; the registry is preallocated, so this is a fixed, small
 /// table. This slot count is the only ceiling on the number of PTY panes.
 pub const MAX_OWNED_WORKERS: usize = 8192;
-const SUPERVISOR_INTERVAL: Duration = Duration::from_millis(10);
+/// Retry period while a synchronous-I/O cancellation (Windows only) is outstanding.
+const SYNC_IO_RETRY_INTERVAL: Duration = Duration::from_millis(10);
+/// Retry period while a body has returned but its native thread has not finished yet.
+const THREAD_EXIT_RETRY_INTERVAL: Duration = Duration::from_millis(1);
+/// Defensive wake-up only; every state change notifies the supervisor explicitly.
+const SUPERVISOR_SAFETY_INTERVAL: Duration = Duration::from_secs(5);
+/// Whether `cancel_synchronous_io` does anything and so must be re-attempted.
+const RETRY_SYNC_IO: bool = cfg!(windows);
+
+/// The supervisor, once started, so `StopToken::stop` can wake it without a handle.
+static STOP_NOTIFY: std::sync::OnceLock<Arc<SupervisorState>> = std::sync::OnceLock::new();
+static SUPERVISOR_PASSES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static SUPERVISOR_VISITS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Number of registry entries the supervisor has inspected (test and qualification hook).
+#[doc(hidden)]
+pub fn supervisor_visit_count() -> u64 {
+    SUPERVISOR_VISITS.load(Ordering::Relaxed)
+}
+
+/// Number of registry scans the supervisor has run (test and qualification hook).
+#[doc(hidden)]
+pub fn supervisor_pass_count() -> u64 {
+    SUPERVISOR_PASSES.load(Ordering::Relaxed)
+}
 
 #[derive(Clone, Default)]
 pub struct StopToken(Arc<StopState>);
@@ -37,6 +62,10 @@ impl StopToken {
 
     pub fn stop(&self) {
         self.0.stopped.store(true, Ordering::Release);
+        if let Some(state) = STOP_NOTIFY.get() {
+            // A parent token may reach children of unknown ids: request a full sweep.
+            state.poke(Wake::Full);
+        }
     }
 
     pub fn is_stopped(&self) -> bool {
@@ -107,6 +136,21 @@ struct WorkerState {
     wake: Arc<dyn Fn() + Send + Sync>,
     completion: Arc<WorkerCompletion>, // Observation does not own the physical custody.
     metadata: WorkerMetadata, // Preserve explicit/default stack provenance on surviving tickets.
+    body_done: AtomicBool, // Set when the body returned or unwound; the thread may still be exiting.
+}
+
+/// Marks the body finished and wakes the supervisor, also while unwinding.
+struct BodyExitGuard {
+    state: Arc<WorkerState>,
+    notify: Arc<SupervisorState>,
+}
+
+impl Drop for BodyExitGuard {
+    fn drop(&mut self) {
+        self.state.body_done.store(true, Ordering::Release);
+        self.notify
+            .poke(Wake::Worker(self.state.metadata.worker_id));
+    }
 }
 
 #[derive(Clone)]
@@ -124,7 +168,7 @@ impl WorkerTicket {
     pub fn cancel(&self) {
         self.state.stop.stop();
         (self.state.wake)();
-        self.supervisor.changed.notify_all();
+        self.supervisor.poke(Wake::Worker(self.id));
     }
 
     pub fn metadata(&self) -> WorkerMetadata {
@@ -200,11 +244,43 @@ struct Registry {
     records: Vec<Record>,
     reserved: usize, // Unspawned reservations compete with every live or retiring native owner.
     joining: Option<WorkerMetadata>, // A handle being joined outside the lock still occupies its slot.
+    index: HashMap<u64, usize>, // Worker id to position in `records`, kept through swap_remove.
+    dirty: Vec<u64>,            // Worker ids whose state changed since the supervisor last looked.
+    full_sweep: bool,           // Set when a change cannot be attributed to specific ids.
+}
+
+/// What changed, so the supervisor can visit only the affected entry.
+#[derive(Clone, Copy)]
+enum Wake {
+    Worker(u64),
+    Full,
+}
+
+impl Registry {
+    fn mark(&mut self, wake: Wake) {
+        match wake {
+            Wake::Worker(id) if self.dirty.len() < MAX_OWNED_WORKERS => self.dirty.push(id),
+            _ => self.full_sweep = true, // Unattributed or overflowing: fall back to a sweep.
+        }
+    }
 }
 
 struct SupervisorState {
     registry: Mutex<Registry>,
     changed: Condvar,
+}
+
+impl SupervisorState {
+    /// Wake the supervisor after a state change made outside the registry lock.
+    /// Taking the lock first closes the check-then-wait window, so the wake is
+    /// never lost.
+    fn poke(&self, wake: Wake) {
+        self.registry
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .mark(wake);
+        self.changed.notify_all();
+    }
 }
 
 struct Supervisor {
@@ -317,9 +393,13 @@ fn supervisor() -> io::Result<(Arc<Supervisor>, bool)> {
             records,    // Transfer the preallocated native-handle storage.
             reserved: 0, // No caller has a pre-capture reservation yet.
             joining: None, // No native join is in progress during construction.
+            index: HashMap::new(),
+            dirty: Vec::new(),
+            full_sweep: false,
         }), // Finish registry construction before native spawn.
-        changed: Condvar::new(), // Preserve the original bounded polling and wake mechanism.
+        changed: Condvar::new(), // Event-driven wake; see `supervise`.
     }); // Finish the process-lifetime registry allocation.
+    let _ = STOP_NOTIFY.set(Arc::clone(&state)); // Lets StopToken::stop wake the supervisor.
     let worker_state = Arc::clone(&state); // Give the supervisor its stable registry ownership.
     let join = std::thread::Builder::new() // Create only the original single supervisor service.
         .name("ilium-pty-joins".into()) // Preserve the existing native thread name.
@@ -443,7 +523,9 @@ impl<C: Send + 'static> WorkerReservation<C> {
                 kind,               // Preserve its cancellation policy.
                 requested_stack_bytes: self.stack_bytes, // Never label a default stack as zero.
             }, // Finish immutable worker metadata.
+            body_done: AtomicBool::new(false),
         }); // Finish pre-spawn allocations for the worker record.
+        let exit_guard_state = Arc::clone(&state);
         let notify = Arc::clone(&self.supervisor); // Keep completion wake ownership without a second service.
         let mut builder = std::thread::Builder::new().name(name.into()); // Preserve native naming.
         if let Some(bytes) = self.stack_bytes {
@@ -452,14 +534,21 @@ impl<C: Send + 'static> WorkerReservation<C> {
         } // Finish builder configuration.
         let handle = builder.spawn(move || {
             // Spawn outside the global registry lock with a reserved slot.
+            let _exit_guard = BodyExitGuard {
+                state: exit_guard_state,
+                notify,
+            }; // Notifies the supervisor on return and on panic.
             body(stop); // Run the original body with its original cancellation token.
-            notify.changed.notify_all(); // Prompt ordinary retirement; panic retirement still uses the interval.
         })?; // On native error, local custody and the still-pending reservation are both released.
         let mut registry = self
             .supervisor
             .registry
             .lock()
             .unwrap_or_else(|error| error.into_inner()); // Publish handle.
+        let position = registry.records.len();
+        registry.index.insert(self.id, position);
+        // A token already stopped at registration needs its first wake.
+        registry.mark(Wake::Worker(self.id));
         registry.records.push(Record {
             // Preallocated capacity makes this publication allocation-free.
             handle,                    // Transfer the sole JoinHandle into supervisor custody.
@@ -537,65 +626,105 @@ pub fn registered_worker_count() -> usize {
     supervisor_status().map_or(0, |snapshot| snapshot.registered_workers) // Count a handle even during native join.
 }
 
+/// Inspect one record: pick it for joining, request its retry, or queue its wake.
+fn inspect_record(
+    record: &mut Record,
+    index: usize,
+    ready: &mut Option<usize>,
+    retry_after: &mut Option<Duration>,
+    wakes: &mut Vec<Arc<dyn Fn() + Send + Sync>>,
+) {
+    SUPERVISOR_VISITS.fetch_add(1, Ordering::Relaxed);
+    if record.handle.is_finished() {
+        // Main-body completion is a hint, not proof of finished native TLS.
+        if ready.is_none() {
+            *ready = Some(index); // Preserve one sole native join owner.
+        }
+        return; // Never retain this finished record's wake in the reusable batch.
+    }
+    if record.state.body_done.load(Ordering::Acquire) {
+        // The body returned but the OS thread is still exiting: look again shortly.
+        *retry_after = Some(THREAD_EXIT_RETRY_INTERVAL);
+    }
+    if !record.state.stop.is_stopped() {
+        return; // Running uncancelled workers require no callback.
+    }
+    if !record.wake_sent {
+        record.wake_sent = true; // Mark before invoking the callback outside the lock.
+        wakes.push(Arc::clone(&record.state.wake)); // The preallocated vector cannot grow past the cap.
+    }
+    if record.kind == WorkerKind::SynchronousIo {
+        cancel_synchronous_io(&record.handle); // Retry while the worker is still alive.
+        if RETRY_SYNC_IO {
+            *retry_after = Some(retry_after.map_or(SYNC_IO_RETRY_INTERVAL, |current| {
+                current.min(SYNC_IO_RETRY_INTERVAL)
+            }));
+        }
+    }
+}
+
 fn supervise(state: Arc<SupervisorState>, mut wakes: Vec<Arc<dyn Fn() + Send + Sync>>) {
-    // One reused wake batch.
+    // One reused wake batch and one reused dirty-id batch.
+    let mut changed: Vec<u64> = Vec::new();
+    let mut full = true; // The first pass and every unattributed wake sweep the registry.
     loop {
-        // Keep the original single process-lifetime retirement owner.
         let mut registry = state
             .registry
             .lock()
-            .unwrap_or_else(|error| error.into_inner()); // Inspect bounded records.
+            .unwrap_or_else(|error| error.into_inner());
+        SUPERVISOR_PASSES.fetch_add(1, Ordering::Relaxed);
+        full |= std::mem::take(&mut registry.full_sweep);
+        changed.clear();
+        changed.append(&mut registry.dirty); // Ids marked by body exits, cancels and registrations.
         let mut ready = None; // Select at most one native join without allocating a retirement queue.
-        for (index, record) in registry.records.iter_mut().enumerate() {
-            // Scan only the admitted records.
-            if record.handle.is_finished() {
-                // Main-body completion is a hint, not proof of finished native TLS.
-                if ready.is_none() {
-                    // Preserve one sole native join owner.
-                    ready = Some(index); // Retain this exact original record for retirement.
-                } // Finish first-candidate selection.
-                continue; // Never retain this finished record's wake in the reusable batch.
-            } // Finish the body-completion branch.
-            if !record.state.stop.is_stopped() {
-                // Running uncancelled workers require no callback.
-                continue; // Keep cancellation bookkeeping bounded by the admitted record count.
-            } // Finish the live-worker guard.
-            if !record.wake_sent {
-                // Parent cancellation sends one cooperative wake.
-                record.wake_sent = true; // Mark before invoking the callback outside the lock.
-                wakes.push(Arc::clone(&record.state.wake)); // The preallocated vector cannot grow past the cap.
-            } // Finish one-time cooperative notification.
-            if record.kind == WorkerKind::SynchronousIo {
-                // Preserve the existing native cancellation category.
-                cancel_synchronous_io(&record.handle); // Retry while this supervisor is making progress.
-            } // Finish synchronous-I/O cancellation for this scan.
-        } // Finish the bounded registry pass.
+        let mut retry_after = None::<Duration>; // Shortest retry owed to an unfinished case.
+        if full {
+            for (index, record) in registry.records.iter_mut().enumerate() {
+                inspect_record(record, index, &mut ready, &mut retry_after, &mut wakes);
+            }
+        } else {
+            for id in changed.iter() {
+                let Some(&index) = registry.index.get(id) else {
+                    continue; // Already retired.
+                };
+                let record = &mut registry.records[index];
+                inspect_record(record, index, &mut ready, &mut retry_after, &mut wakes);
+            }
+        }
+        // A retirement or an outstanding retry may leave unvisited work: sweep next time.
+        full = ready.is_some() || retry_after.is_some();
         let joining = ready.map(|index| {
             // Remove one handle while preserving its occupied slot.
             let record = registry.records.swap_remove(index); // No allocation or native join occurs here.
+            registry.index.remove(&record.state.metadata.worker_id);
+            if let Some(moved) = registry.records.get(index) {
+                let moved_id = moved.state.metadata.worker_id;
+                registry.index.insert(moved_id, index); // swap_remove relocated the last record.
+            }
             registry.joining = Some(record.state.metadata); // Continue counting this original native owner.
             record // Transfer the sole JoinHandle into this supervisor's local custody.
         }); // Finish selection without releasing physical admission.
         if joining.is_none() && wakes.is_empty() {
             // Preserve the original idle/active wait distinction.
-            if registry.records.is_empty() {
-                // Unspawned reservations do not require native polling.
-                drop(
-                    state
+            if registry.dirty.is_empty() && !registry.full_sweep {
+                if registry.records.is_empty() {
+                    // Unspawned reservations do not require native polling.
+                    drop(
+                        state
+                            .changed
+                            .wait(registry)
+                            .unwrap_or_else(|error| error.into_inner()),
+                    ); // Wait for publication.
+                } else {
+                    // Live bodies: the timeout is the slow full-sweep safety net.
+                    let (guard, result) = state
                         .changed
-                        .wait(registry)
-                        .unwrap_or_else(|error| error.into_inner()),
-                ); // Wait for publication.
-            } else {
-                // Live native bodies still require bounded cancellation/retirement checks.
-                drop(
-                    state
-                        .changed
-                        .wait_timeout(registry, SUPERVISOR_INTERVAL)
-                        .unwrap_or_else(|error| error.into_inner())
-                        .0,
-                ); // Retry.
-            } // Finish the idle branch without retaining any wake capture.
+                        .wait_timeout(registry, retry_after.unwrap_or(SUPERVISOR_SAFETY_INTERVAL))
+                        .unwrap_or_else(|error| error.into_inner());
+                    drop(guard);
+                    full |= result.timed_out();
+                }
+            }
             continue; // Rescan only after notification or the existing interval.
         } // Finish the no-work guard.
         drop(registry); // No caller wake, native join, or resource destructor runs under the registry lock.
