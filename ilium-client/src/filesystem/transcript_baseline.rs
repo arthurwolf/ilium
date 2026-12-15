@@ -11,7 +11,14 @@ use std::{
     collections::{HashMap, VecDeque},
     path::PathBuf,
     sync::Arc,
+    time::{Duration, Instant},
 };
+
+/// Longest time evidence collection may hold terminal input. Everything typed
+/// behind a held Enter keeps an outbound credit, so an unbounded hold exhausts
+/// them and freezes the whole client. Delivery outranks transcript evidence.
+const BASELINE_WAIT: Duration = Duration::from_secs(2);
+const BASELINE_RETRY: Duration = Duration::from_millis(50);
 
 #[derive(Clone)]
 struct Context {
@@ -85,6 +92,7 @@ struct Envelope {
     identity: Arc<()>,
     context: Option<Arc<Context>>,
     state: State,
+    deadline: Instant,
     _result_hold: Option<ilium_execution::Retained<()>>,
 }
 pub(crate) struct BaselineFiles {
@@ -115,6 +123,19 @@ impl BaselineFiles {
                     .is_some_and(|head| matches!(head.state, State::Wanted))
             })
     }
+    /// How soon the event loop must poll again for a held input, even if no
+    /// worker or quota notification arrives.
+    pub(crate) fn retry_delay(&self) -> Option<Duration> {
+        let now = Instant::now();
+        self.panes
+            .values()
+            .filter_map(|queue| queue.front())
+            .map(|head| match head.state {
+                State::Wanted => BASELINE_RETRY,
+                _ => head.deadline.saturating_duration_since(now),
+            })
+            .min()
+    }
     fn capture(&mut self, context: Context) -> Result<(), String> {
         if self.captured.contains_key(&context.prompt_epoch) {
             return Err("Transcript baseline epoch already admitted".into());
@@ -127,6 +148,19 @@ impl BaselineFiles {
                 .sum::<usize>()
             >= 32
         {
+            // A capture whose Enter was refused before it reached `hold` is
+            // never consumed; evict the oldest instead of refusing forever.
+            let oldest = self
+                .captured
+                .iter()
+                .min_by_key(|(_, context)| context.submitted_after)
+                .map(|(epoch, _)| epoch.clone());
+            if let Some(epoch) = oldest {
+                self.captured.remove(&epoch);
+                self.captured
+                    .insert(context.prompt_epoch.clone(), Arc::new(context));
+                return Ok(());
+            }
             return Err(
                 "Transcript baseline intent capacity reached; Enter was not admitted".into(),
             );
@@ -175,6 +209,7 @@ impl BaselineFiles {
             identity,
             context,
             state,
+            deadline: Instant::now() + BASELINE_WAIT,
             _result_hold: None,
         });
         Ok(())
@@ -278,6 +313,23 @@ impl BaselineFiles {
                         head.state = State::Ready(Err("Transcript baseline receipt lost".into()));
                     }
                 }
+            }
+            if !matches!(head.state, State::Ready(_)) && Instant::now() >= head.deadline {
+                let waiting = std::mem::replace(
+                    &mut head.state,
+                    State::Ready(Err(format!(
+                        "Transcript baseline not ready after {} s",
+                        BASELINE_WAIT.as_secs()
+                    ))),
+                );
+                if let State::Reading(receipt) = waiting {
+                    receipt.cancel();
+                    self.retiring.push(receipt);
+                }
+                tracing::warn!(
+                    pane_id = pane.0,
+                    "transcript baseline timed out; forwarding held input"
+                );
             }
             if matches!(head.state, State::Ready(_)) {
                 let entry = queue.pop_front()?;
@@ -589,6 +641,71 @@ mod tests {
             0
         );
     }
+    /// A hand-typed Enter must never wait without limit: while it is held,
+    /// later input queues behind it and consumes every outbound credit, which
+    /// froze the whole client.
+    #[test]
+    fn refused_baseline_releases_enter_and_later_input_after_a_bounded_wait() {
+        let (mut execution, client, outbound) = execution();
+        let directory = tempfile::tempdir().unwrap();
+        let identity = Arc::new(());
+        let blocker = client
+            .try_reserve(
+                Lane::Io,
+                JobCost {
+                    input_bytes: 1,
+                    result_bytes: 1,
+                },
+            )
+            .unwrap();
+        let mut files = BaselineFiles::new(client, Arc::new(tokio::sync::Notify::new()));
+        files
+            .capture(context(
+                directory.path(),
+                directory.path(),
+                Arc::clone(&identity),
+            ))
+            .unwrap();
+        hold_enter(&mut files, &outbound, &identity);
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let entry = loop {
+            if let Some((_, entry)) = files.poll() {
+                break entry;
+            }
+            assert!(Instant::now() < deadline, "Enter was held without limit");
+            std::thread::sleep(Duration::from_millis(5));
+        };
+        assert!(matches!(entry.state, State::Ready(Err(_))));
+        assert!(!files.pending());
+        drop((entry, blocker, files, outbound));
+        shut_down(&mut execution);
+    }
+
+    fn hold_enter(files: &mut BaselineFiles, outbound: &Client, identity: &Arc<()>) {
+        let request = crate::ipc_preparation::admit_request(
+            outbound,
+            ClientRequest::UserKeyInput {
+                pane_id: NodeId(71),
+                bytes: vec![b'\r'],
+                submission: Some(ilium_ipc::PromptSubmissionSource::Keyboard),
+                prompt_epoch: Some("synthetic-enter-epoch".into()),
+            },
+        )
+        .unwrap();
+        assert!(files.hold(request, Arc::clone(identity)).is_ok());
+    }
+
+    fn shut_down(execution: &mut Execution) {
+        execution.request_shutdown(ShutdownMode::Drain);
+        assert_eq!(
+            execution
+                .join_until_background(Instant::now() + Duration::from_secs(3))
+                .unwrap()
+                .remaining_workers,
+            0
+        );
+    }
+
     #[test]
     fn replaced_identity_cancels_exact_accepted_input_without_crediting_a_new_pane() {
         let (mut execution, client, outbound) = execution();

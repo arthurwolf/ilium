@@ -9,6 +9,10 @@ use std::{
 };
 const MIB: usize = 1024 * 1024;
 const GENERAL_RESULT_BYTES: usize = 768 * MIB;
+/// Input declarations shared by every general child client. This is an
+/// accounting ceiling, not an allocation. It must stay far above what the
+/// long-lived holds (terminal parser, background animation) keep charged.
+const GENERAL_INPUT_BYTES: usize = 4096 * MIB;
 const AMBIENT_RESULT_BYTES: usize = 640 * MIB;
 const CPU_THREADS: usize = 2;
 const IO_THREADS: usize = 4;
@@ -75,9 +79,9 @@ fn create_process_quota() -> QuotaGroup {
             clients: 32,
             jobs: 64,
             service_jobs: 1,
-            // General children collectively 528 MiB; independent
-            // decoder128 + encoder128 MiB retain dedicated headroom.
-            input_bytes: CONVERSION_INPUT_BYTES + 784 * MIB,
+            // General children collectively; independent decoder128 +
+            // encoder128 MiB retain dedicated headroom.
+            input_bytes: CONVERSION_INPUT_BYTES + GENERAL_INPUT_BYTES + 256 * MIB,
             // General result capacity grew for ambient replacement overlap;
             // retain both codec directions' dedicated 128 MiB headroom too.
             result_bytes: GENERAL_RESULT_BYTES + 2 * 128 * MIB + 2 * MIB,
@@ -206,7 +210,7 @@ pub(crate) fn general_admission_group() -> Result<ilium_execution::AdmissionGrou
     let limits = ClientLimits {
         jobs: 60,
         service_jobs: 1,
-        input_bytes: 528 * MIB,
+        input_bytes: GENERAL_INPUT_BYTES,
         result_bytes: GENERAL_RESULT_BYTES,
     };
     #[cfg(test)]
@@ -352,7 +356,7 @@ impl ClientStartupState {
                     ClientLimits {
                         jobs: 60,
                         service_jobs: 1,
-                        input_bytes: 528 * MIB,
+                        input_bytes: GENERAL_INPUT_BYTES,
                         result_bytes: GENERAL_RESULT_BYTES,
                     },
                 )
@@ -653,7 +657,7 @@ impl ClientExecution {
     }
     /// Codec jobs share the existing CPU queue but retain their independent
     /// process-wide decoder/encoder envelopes. Do not nest either under the
-    /// general client's 512 MiB aggregate or create another physical bank.
+    /// general client's aggregate or create another physical bank.
     pub(crate) fn ipc_preparation(
         &self,
         outbound: Client,
@@ -835,7 +839,7 @@ mod composition_tests {
             .usage()
             .limits;
         assert!(root.input_bytes >= (4096 + 784) * MIB);
-        assert_eq!(general.input_bytes, 528 * MIB);
+        assert_eq!(general.input_bytes, GENERAL_INPUT_BYTES);
     }
 
     #[test]
@@ -844,7 +848,7 @@ mod composition_tests {
         let general_limits = ClientLimits {
             jobs: 4,
             service_jobs: 1,
-            input_bytes: 528 * MIB,
+            input_bytes: GENERAL_INPUT_BYTES,
             result_bytes: GENERAL_RESULT_BYTES,
         };
         let group = quota.admission_group(general_limits).unwrap();
