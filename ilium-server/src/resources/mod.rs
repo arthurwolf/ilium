@@ -1521,8 +1521,8 @@ pub(crate) fn spawn(state: Arc<ServerState>) -> tokio::task::JoinHandle<()> {
         let mut notified: BTreeMap<(NodeId, u64), Vec<(ResourceId, u64)>> = BTreeMap::new();
         let mut active = true;
         let mut busy_cycles = 0u32;
+        let mut projection_failed = false;
         loop {
-            let mut projection_failed = false;
             let _metadata_owner = &observer_charge;
             interval.tick().await;
             let has_waits = service(&state)
@@ -1584,7 +1584,32 @@ pub(crate) fn spawn(state: Arc<ServerState>) -> tokio::task::JoinHandle<()> {
  active=catalog.links.iter().any(|l|paths.contains(&l.project_path));
  let signature:Vec<_>=catalog.links.iter().filter(|l|paths.contains(&l.project_path)).map(|l|(l.project_id.clone(),l.resource_id.clone(),l.desired_instruction_revision)).collect();
  let mut projections_ready = true;
- if projected_paths.as_ref().map(|previous|&previous.value)!=Some(&paths.value)||projected.as_ref()!=Some(&signature)||catalog.links.iter().any(|l|paths.contains(&l.project_path)&&l.sync_debt.is_some()) {match repair_local_projections(&state,&mut catalog,&paths).await{Ok(())=>{projected=Some(signature);projected_paths=Some(paths)},Err(error)=>{projections_ready=false;projection_failed=true;active=true;if error.code!="busy"{state.events.publish(ServerEvent::ResourceObservationFailed{message:error.to_string()})}}}if let Ok(now)=clock(){observed_clock=now;}}
+            // Syncing instruction files is independent of observing the catalog.
+            // A failed sync must not invalidate a successfully read snapshot.
+            if projection_failed
+                || projected_paths.as_ref().map(|previous| &previous.value) != Some(&paths.value)
+                || projected.as_ref() != Some(&signature)
+                || catalog.links.iter().any(|link| paths.contains(&link.project_path) && link.sync_debt.is_some())
+            {
+                match repair_local_projections(&state, &mut catalog, &paths).await {
+                    Ok(()) => {
+                        projected = Some(signature);
+                        projected_paths = Some(paths);
+                        projection_failed = false;
+                    }
+                    Err(error) => {
+                        if !projection_failed && error.code != "busy" {
+                            tracing::warn!(%error, "Resource instruction sync failed, retrying independently of catalog observation");
+                        }
+                        projection_failed = true;
+                        projections_ready = false;
+                        active = true;
+                    }
+                }
+                if let Ok(now) = clock() {
+                    observed_clock = now;
+                }
+            }
             // A first observation cannot prove whether a running invocation
             // read its current instructions. Queue a neutral reminder, not a
             // false claim that they changed. Later changes replace it.
@@ -1644,10 +1669,6 @@ pub(crate) fn spawn(state: Arc<ServerState>) -> tokio::task::JoinHandle<()> {
                                 tracing::warn!(%error,"Resource event publication refused")
                             }
                         }
-                    }
-                    if projection_failed {
-                        // Republish next cycle so clients clear the notice once repair succeeds.
-                        last = None;
                     }
                     if active {
                         if let (Ok(service), Some((revision, _))) = (service(&state), signature) {

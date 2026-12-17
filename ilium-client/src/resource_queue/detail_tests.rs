@@ -283,10 +283,10 @@ fn split_geometry_and_real_parents_survive_wait_attach_grouping_and_detach() {
             &[first, second],
         )
         .unwrap();
+    app.resources.waits.clear();
     app.focus_pane(first);
     app.layout.pane_area = Rect::new(30, 1, 90, 39);
     app.ui_settings.progress_monitor_enabled = true;
-    app.resources.waits.clear();
     let before = app.pane_viewports();
     let tree = serde_json::to_vec(&app.tree).unwrap();
     assert_eq!(before.len(), 2);
@@ -305,7 +305,7 @@ fn split_geometry_and_real_parents_survive_wait_attach_grouping_and_detach() {
     }
     // The native wait footer uses space inside its pane, never a sibling's split.
     assert!(waiting[0].progress_area.is_some());
-    assert_eq!(waiting[0].content_area, before[0].content_area);
+    assert!(waiting[0].content_area.height < before[0].content_area.height);
     assert_eq!(waiting[1], before[1]);
     app.ui_settings.resource_queue_grouping = true;
     assert_eq!(waiting, app.pane_viewports());
@@ -439,6 +439,75 @@ fn untrusted_terminal_text_is_sanitized_without_mutating_authoritative_utf8() {
 }
 
 #[test]
+fn empty_resource_omits_queue_and_graph_and_never_advertises_stale_availability() {
+    let (mut app, _, _) = fixture();
+    let id = ResourceId::from("gpu");
+    app.resources
+        .catalog
+        .as_mut()
+        .unwrap()
+        .resources
+        .get_mut(&id)
+        .unwrap()
+        .reservations
+        .clear();
+    let area = Rect::new(0, 0, 100, 36);
+    let panel = super::super::panel::layout(&app, app.resources.record(&id).unwrap(), area);
+    assert_eq!(panel.queue.height, 0);
+    assert!(panel.trend.is_none());
+    let live = text(&capture(&app, area.width, area.height, None));
+    assert_eq!(live.matches("Free").count(), 1);
+    app.resources.observation_error = Some("Disconnected".into());
+    let stale = text(&capture(&app, area.width, area.height, None));
+    assert!(stale.contains("State unknown"));
+    assert!(!stale.contains("Free"));
+}
+
+#[test]
+fn long_queue_selection_stays_visible_and_hit_testing_follows_the_scrolled_rows() {
+    let (mut app, _, _) = fixture();
+    let id = ResourceId::from("gpu");
+    let record = app
+        .resources
+        .catalog
+        .as_mut()
+        .unwrap()
+        .resources
+        .get_mut(&id)
+        .unwrap();
+    let base = record.reservations[1].clone();
+    for ticket in 3..=12 {
+        let mut entry = base.clone();
+        entry.id = ReservationId(format!("request-{ticket}"));
+        entry.agent.label = format!("worker-{ticket}");
+        entry.ticket = ticket;
+        record.reservations.push(entry);
+    }
+    app.resources.selected_reservation = Some(ReservationId::from("request-12"));
+    let area = Rect::new(0, 0, 100, 40);
+    app.layout.pane_area = area;
+    let panel = super::super::panel::layout(&app, app.resources.record(&id).unwrap(), area);
+    assert!(panel.queue_row(0).is_none());
+    assert!(panel.queue_row(11).is_some());
+    let previous = panel.queue_row(10).unwrap();
+    let rendered = capture(&app, area.width, area.height, None);
+    assert!(text(&rendered).contains("worker-12"));
+    assert!(handle_event(
+        &mut app,
+        &Event::Mouse(crossterm::event::MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: previous.x + 1,
+            row: previous.y,
+            modifiers: KeyModifiers::NONE,
+        })
+    ));
+    assert_eq!(
+        app.resources.selected_reservation,
+        Some(ReservationId::from("request-11"))
+    );
+}
+
+#[test]
 fn clicking_a_queue_row_selects_that_request() {
     let (mut app, _, _) = fixture();
     let area = Rect::new(3, 2, 120, 50);
@@ -521,7 +590,7 @@ fn panel_breathing_grows_with_space_and_stays_dense_when_small() {
         let sections = [
             Some(panel.header),
             panel.warning,
-            Some(panel.cards),
+            Some(panel.summary),
             Some(panel.queue),
             panel.trend,
             Some(panel.detail),
@@ -545,5 +614,5 @@ fn panel_breathing_grows_with_space_and_stays_dense_when_small() {
     let small_panel = layout(&app, &record, small);
     assert!(large_panel.header.x > inner(large).x);
     assert_eq!(small_panel.header.x, inner(small).x);
-    assert!(large_panel.cards.height > 0 && large_panel.detail.height > 0);
+    assert!(large_panel.summary.height > 0 && large_panel.detail.height > 0);
 }

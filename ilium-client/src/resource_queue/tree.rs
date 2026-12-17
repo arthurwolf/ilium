@@ -1,11 +1,13 @@
 use ilium_core::{resource_queue::*, NodeId, Tree};
-use ratatui::text::Line;
+use ratatui::style::{Color, Modifier, Style};
+use ratatui::text::{Line, Span};
 use std::collections::{HashMap, HashSet};
 use tui_tree_widget::TreeItem;
+use unicode_width::UnicodeWidthStr;
 fn single_line(text: &str) -> String {
     super::terminal_text(text)
 }
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ResourceRowTarget {
     Resource {
         project_id: NodeId,
@@ -18,12 +20,24 @@ pub enum ResourceRowTarget {
         pane_id: Option<NodeId>,
     },
 }
+impl ResourceRowTarget {
+    // Attachment can change without changing the identity of a queue entry.
+    fn identity(mut self) -> Self {
+        if let Self::Participant { pane_id, .. } = &mut self {
+            *pane_id = None;
+        }
+        self
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct ResourceRows {
     pub targets: HashMap<NodeId, ResourceRowTarget>,
     pub projects: HashMap<NodeId, Vec<NodeId>>,
     /// Resource rows already expanded once; a later user collapse sticks.
     auto_opened: HashSet<NodeId>,
+    participants: HashMap<NodeId, Vec<NodeId>>,
+    pub(crate) positions: HashMap<NodeId, usize>,
     next: u64,
 }
 impl ResourceRows {
@@ -35,7 +49,13 @@ impl ResourceRows {
         local_invocations: &[AgentIdentity],
         navigable_reservations: &[ReservationId],
     ) {
-        let previous = std::mem::take(&mut self.targets);
+        let previous = self
+            .targets
+            .drain()
+            .map(|(id, target)| (target.identity(), id))
+            .collect();
+        self.participants.clear();
+        self.positions.clear();
         let navigable: HashSet<_> = navigable_reservations.iter().collect();
         self.projects.clear();
         for project_id in tree.all_ids() {
@@ -74,6 +94,7 @@ impl ResourceRows {
                 };
                 let id = self.allocate(tree, &previous, target);
                 self.projects.entry(project_id).or_default().push(id);
+                let mut position = 0;
                 for reservation in ordered(record) {
                     let local = local_invocations
                         .iter()
@@ -111,7 +132,7 @@ impl ResourceRows {
                     let pane_id = (local || historical)
                         .then_some(reservation.agent.pane_id)
                         .filter(|pane| tree.get(*pane).is_some_and(|node| node.is_pane()));
-                    self.allocate(
+                    let child = self.allocate(
                         tree,
                         &previous,
                         ResourceRowTarget::Participant {
@@ -121,6 +142,11 @@ impl ResourceRows {
                             pane_id,
                         },
                     );
+                    self.participants.entry(id).or_default().push(child);
+                    if matches!(reservation.state, ReservationState::Queued) {
+                        position += 1;
+                        self.positions.insert(child, position);
+                    }
                 }
             }
         }
@@ -144,30 +170,10 @@ impl ResourceRows {
     fn allocate(
         &mut self,
         tree: &Tree,
-        previous: &HashMap<NodeId, ResourceRowTarget>,
+        previous: &HashMap<ResourceRowTarget, NodeId>,
         target: ResourceRowTarget,
     ) -> NodeId {
-        if let Some((id, _)) = previous.iter().find(|(_, old)| match (*old, &target) {
-            (
-                ResourceRowTarget::Participant {
-                    project_id: left_project,
-                    resource_id: left_resource,
-                    reservation_id: left_reservation,
-                    ..
-                },
-                ResourceRowTarget::Participant {
-                    project_id: right_project,
-                    resource_id: right_resource,
-                    reservation_id: right_reservation,
-                    ..
-                },
-            ) => {
-                left_project == right_project
-                    && left_resource == right_resource
-                    && left_reservation == right_reservation
-            }
-            _ => **old == target,
-        }) {
+        if let Some(id) = previous.get(&target.clone().identity()) {
             self.targets.insert(*id, target);
             return *id;
         }
@@ -180,36 +186,167 @@ impl ResourceRows {
             }
         }
     }
-    pub fn items(
+    pub(crate) fn items(
         &self,
         project: NodeId,
         catalog: &ResourceCatalog,
         group: bool,
-        icons: &crate::icon_settings::IconSettings,
-        stable: bool,
+        display: &ResourceDisplay<'_>,
         visible_nodes: Option<&HashSet<NodeId>>,
     ) -> Vec<TreeItem<'static, NodeId>> {
-        self.projects.get(&project).into_iter().flatten().filter_map(|id|{
-   let ResourceRowTarget::Resource{resource_id,..}=self.targets.get(id)? else {return None;};
-   let record=catalog.resources.get(resource_id)?;
-   let queue=ordered(record);
-   let waiters=queue.iter().filter(|reservation|matches!(reservation.state,ReservationState::Queued)).count();
-   let state=configured_state_label(record,icons,stable);
-   let mut children=Vec::new();
-   if group {
-    for reservation in queue {
-     let row_id=self.targets.iter().find_map(|(id,target)|matches!(target,ResourceRowTarget::Participant{project_id,resource_id:resource,reservation_id,..} if *project_id==project&&resource==&record.definition.id&&reservation_id==&reservation.id).then_some(*id))?;
-     if matches!(self.targets.get(&row_id), Some(ResourceRowTarget::Participant { pane_id: Some(pane_id), .. }) if visible_nodes.is_some_and(|visible| !visible.contains(pane_id))) { continue; }
-     let prefix=if matches!(reservation.state,ReservationState::Queued) {let position=record.reservations.iter().filter(|other|matches!(other.state,ReservationState::Queued)&&other.ticket<=reservation.ticket).count(); if waiters>1 {format!("{} {position}. ",icons.glyph_for_display(crate::icon_settings::IconTarget::ResourceQueued,stable))}else{format!("{} ",icons.glyph_for_display(crate::icon_settings::IconTarget::ResourceQueued,stable))}}else{format!("{} ",icons.glyph_for_display(crate::icon_settings::IconTarget::ResourceOwner,stable))};
-     let local=matches!(self.targets.get(&row_id),Some(ResourceRowTarget::Participant{pane_id:Some(_),..}));
-     children.push(TreeItem::new_leaf(row_id,Line::from(format!("{prefix}{}{}",single_line(&reservation.agent.label),if local {""}else{" ↗ referenced invocation"}))));
-    }
-   }
-   let label=Line::from(format!("{state} {}  {} {waiters}",single_line(&record.definition.title),icons.glyph_for_display(crate::icon_settings::IconTarget::ResourceQueue,stable)));
-   TreeItem::new(*id,label,children).ok()
-  }).collect()
+        let mut items = Vec::new();
+        for id in self.projects.get(&project).into_iter().flatten() {
+            let Some(ResourceRowTarget::Resource { resource_id, .. }) = self.targets.get(id) else {
+                continue;
+            };
+            let Some(record) = catalog.resources.get(resource_id) else {
+                continue;
+            };
+            let mut children = Vec::new();
+            let waiters = record
+                .reservations
+                .iter()
+                .filter(|claim| matches!(claim.state, ReservationState::Queued))
+                .count();
+            if group {
+                let labels: HashMap<_, _> = record
+                    .reservations
+                    .iter()
+                    .filter(|claim| claim.state.active())
+                    .map(|claim| (&claim.id, claim.agent.label.as_str()))
+                    .collect();
+                for &row_id in self.participants.get(id).into_iter().flatten() {
+                    let Some(ResourceRowTarget::Participant {
+                        pane_id,
+                        reservation_id,
+                        ..
+                    }) = self.targets.get(&row_id)
+                    else {
+                        continue;
+                    };
+                    if pane_id.is_some_and(|pane| {
+                        visible_nodes.is_some_and(|nodes| !nodes.contains(&pane))
+                    }) {
+                        continue;
+                    }
+                    // Local rows are filled from their live pane in the tree renderer.
+                    let line = if pane_id.is_some() {
+                        Line::default()
+                    } else {
+                        let Some(label) = labels.get(reservation_id) else {
+                            continue;
+                        };
+                        let prefix =
+                            display.participant_prefix(self.positions.get(&row_id).copied());
+                        Line::from(format!(
+                            "{prefix}{} ↗ referenced invocation",
+                            single_line(label)
+                        ))
+                    };
+                    children.push(TreeItem::new_leaf(row_id, line));
+                }
+            }
+            if let Ok(item) = TreeItem::new(*id, display.label(record, waiters), children) {
+                items.push(item);
+            }
+        }
+        items
     }
 }
+
+pub(crate) struct ResourceDisplay<'a> {
+    pub icons: &'a crate::icon_settings::IconSettings,
+    pub stable: bool,
+    pub stale: bool,
+    pub width: usize,
+    pub indent: usize,
+    pub title_offset: usize,
+}
+
+pub(super) fn availability(
+    record: &ResourceRecord,
+    icons: &crate::icon_settings::IconSettings,
+    stable: bool,
+    stale: bool,
+) -> (String, Color) {
+    let tones = crate::theme::status_tones();
+    if stale {
+        return ("⚠ State unknown".to_owned(), tones.danger);
+    }
+    let color = if record.clearance_required
+        || !matches!(record.gate, ResourceGate::Open)
+        || record
+            .reservations
+            .iter()
+            .any(|r| matches!(r.state, ReservationState::NeedsAttention { .. }))
+    {
+        tones.danger
+    } else if record.reservations.iter().any(|r| r.state.occupied()) {
+        tones.warning
+    } else {
+        tones.success
+    };
+    (configured_state_label(record, icons, stable), color)
+}
+
+impl ResourceDisplay<'_> {
+    pub(crate) fn participant_prefix(&self, position: Option<usize>) -> String {
+        use crate::icon_settings::IconTarget;
+        let target = if position.is_some() {
+            IconTarget::ResourceQueued
+        } else {
+            IconTarget::ResourceOwner
+        };
+        let icon = self.icons.glyph_for_display(target, self.stable);
+        let number = position.map_or_else(String::new, |value| value.to_string());
+        format!(
+            "{icon}{}{number:>2} ",
+            " ".repeat(3usize.saturating_sub(icon.width()))
+        )
+    }
+
+    fn label(&self, record: &ResourceRecord, waiters: usize) -> Line<'static> {
+        use crate::icon_settings::IconTarget;
+        let (state, color) = availability(record, self.icons, self.stable, self.stale);
+        let (icon, status) = state.split_once(' ').unwrap_or(("", &state));
+        let queue = if self.stale || waiters == 0 {
+            String::new()
+        } else {
+            format!(
+                "  {} {waiters}",
+                self.icons
+                    .glyph_for_display(IconTarget::ResourceQueue, self.stable)
+            )
+        };
+        let room = self.width.saturating_sub(self.indent);
+        // Trade padding for the name first. On a narrow sidebar, eliding
+        // both "3060 GPU" and "3090 GPU" to "30…PU" loses their identity.
+        let name = single_line(&record.definition.title);
+        let offset = self
+            .title_offset
+            .min(room.saturating_sub(status.width() + queue.width() + 2 + name.width().min(12)))
+            .max(icon.width() + 1);
+        let title_width = room
+            .saturating_sub(offset + status.width() + queue.width() + 2)
+            .max(3);
+        let title = crate::tree_ui::elide_middle(&name, title_width);
+        let accent = Style::default().fg(color);
+        let gap = title_width.saturating_sub(title.width()) + 2;
+        Line::from(vec![
+            Span::raw(" ".repeat(self.indent)),
+            Span::styled(icon.to_owned(), accent),
+            Span::raw(" ".repeat(offset.saturating_sub(icon.width()))),
+            Span::raw(title),
+            Span::raw(" ".repeat(gap)),
+            Span::styled(status.to_owned(), accent.add_modifier(Modifier::BOLD)),
+            Span::styled(
+                queue,
+                Style::default().fg(crate::theme::status_tones().info),
+            ),
+        ])
+    }
+}
+
 pub fn ordered(record: &ResourceRecord) -> Vec<&Reservation> {
     let mut reservations: Vec<_> = record
         .reservations
@@ -415,21 +552,72 @@ pub(crate) mod tests {
         rows.rebuild(&tree, &catalog, "test", &live(&catalog), &[]);
         assert!(rows.take_unopened_resource_rows().is_empty());
     }
+    fn display() -> ResourceDisplay<'static> {
+        static ICONS: std::sync::LazyLock<crate::icon_settings::IconSettings> =
+            std::sync::LazyLock::new(Default::default);
+        ResourceDisplay {
+            icons: &ICONS,
+            stable: false,
+            stale: false,
+            width: 32,
+            indent: 1,
+            title_offset: 8,
+        }
+    }
+
+    #[test]
+    fn state_labels_align_unicode_titles_and_omit_empty_queue_counts() {
+        let (_, mut catalog, _, _) = fixture();
+        let record = catalog.resources.values_mut().next().unwrap();
+        record.reservations.clear();
+        record.definition.title = "GPU 界".into();
+        let display = display();
+        let free = display.label(record, 0);
+        assert_eq!(free.width(), display.width);
+        assert_eq!(
+            free.spans.iter().take(3).map(Span::width).sum::<usize>(),
+            display.indent + display.title_offset
+        );
+        assert!(free.spans.last().unwrap().content.is_empty());
+        record.gate = ResourceGate::Paused {
+            reason: "maintenance".into(),
+        };
+        let paused = display.label(record, 2);
+        assert_eq!(paused.width(), display.width);
+        assert_eq!(paused.spans[3], free.spans[3]);
+        assert!(paused.spans.last().unwrap().content.ends_with('2'));
+    }
+
+    #[test]
+    fn narrow_sidebar_spends_indent_before_losing_device_numbers() {
+        let (_, mut catalog, _, _) = fixture();
+        let record = catalog.resources.values_mut().next().unwrap();
+        record.reservations.clear();
+        let display = ResourceDisplay {
+            width: 18,
+            ..display()
+        };
+        for name in ["3060 GPU", "3090 GPU"] {
+            record.definition.title = name.into();
+            let line = display.label(record, 0);
+            assert_eq!(line.spans[3].content, name);
+            assert_eq!(line.width(), display.width);
+        }
+    }
+
     #[test]
     fn grouping_is_projection_and_does_not_change_core_tree() {
         let (tree, catalog, project, pane) = fixture();
         let before = serde_json::to_vec(&tree).unwrap();
         let mut rows = ResourceRows::default();
         rows.rebuild(&tree, &catalog, "test", &live(&catalog), &[]);
-        let grouped = rows.items(project, &catalog, true, &Default::default(), false, None);
+        let grouped = rows.items(project, &catalog, true, &display(), None);
         assert_eq!(grouped.len(), 1);
         assert_eq!(grouped[0].children().len(), 1);
         assert!(grouped_local_panes(&rows, &tree, project).contains(&pane));
-        assert!(
-            rows.items(project, &catalog, false, &Default::default(), false, None)[0]
-                .children()
-                .is_empty()
-        );
+        assert!(rows.items(project, &catalog, false, &display(), None)[0]
+            .children()
+            .is_empty());
         assert_eq!(before, serde_json::to_vec(&tree).unwrap());
     }
     #[test]
@@ -437,22 +625,14 @@ pub(crate) mod tests {
         let (tree, catalog, project, pane) = fixture();
         let mut rows = ResourceRows::default();
         rows.rebuild(&tree, &catalog, "test", &live(&catalog), &[]);
-        let hidden = rows.items(
-            project,
-            &catalog,
-            true,
-            &Default::default(),
-            false,
-            Some(&HashSet::new()),
-        );
+        let hidden = rows.items(project, &catalog, true, &display(), Some(&HashSet::new()));
         assert_eq!(hidden.len(), 1);
         assert!(hidden[0].children().is_empty());
         let visible = rows.items(
             project,
             &catalog,
             true,
-            &Default::default(),
-            false,
+            &display(),
             Some(&HashSet::from([pane])),
         );
         assert_eq!(visible[0].children().len(), 1);

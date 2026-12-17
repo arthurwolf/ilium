@@ -1793,6 +1793,9 @@ mod tests {
         let mut app = App::new("choice-catalog".into(), std::env::temp_dir());
         let config_directory = std::env::temp_dir().join("ilium-choice-catalog-test");
         app.config_dir = Some(config_directory);
+        // The manual model row is intentionally absent in scanner mode.
+        app.inference_settings.kilo_gateway.model_selection =
+            ilium_inference::KiloModelSelection::Manual;
         app.inference_settings.ollama.model = "synthetic-authored-ollama".into();
         app.inference_settings.openai.model = "synthetic-authored-openai".into();
         let expected = [

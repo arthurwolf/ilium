@@ -58,7 +58,7 @@ The name is a cooperative identity, not a password: another process using the sa
 
 ## Tree, detail and progress displays
 
-Linked resources appear at the top of their projects, after the chatroom. UTF-8 indicators show free, taken, attention and queue state. Select a resource to open its right-side detail view with description, rules, owner, ordered waiting list, estimates and management actions.
+Linked resources appear at the top of their projects, after the chatroom. The state icon and label show availability. A queue count appears only when someone is waiting. If observation fails, the row shows **State unknown**. Select a resource to open its right-side detail view with description, rules, owner, ordered waiting list, estimates and management actions.
 
 **Group agents under resources** defaults on and can be disabled in settings. This temporarily displays owners and waiting agents below the resource. Owners appear first; multiple waiters have global queue position numbers. Participants from other projects are marked references. Grouping changes display only: pane identities, real parents, split membership, terminal sizes and input routing remain intact. Disabling grouping retains resource rows and waiting badges.
 
@@ -78,7 +78,11 @@ Rebinding updates linked paths and repairs instructions while preserving reserva
 
 ## The resource control panel
 
-Click a resource in the tree to open its control panel, or right-click it for a section of resource actions (open the panel, edit, pause or resume the queue, mark the hardware offline, remove from this project, delete). The panel shows a status badge, summary cards (status, who holds it, how many wait, how busy it was in the last 24 hours), the queue table, a graph of recent hold times, the details of every request, the projects using the resource and an activity log. Buttons are grouped as Resource, Queue, Recovery and Remove. Hover a button for a plain explanation; a greyed button explains why it cannot be used now, and clicking it shows the same reason. Each button also has a keyboard key, listed in the help (`?`).
+Click a resource in the tree to open its control panel, or right-click it for a section of resource actions (open the panel, edit, pause or resume the queue, mark the hardware offline, remove from this project, delete). The header shows availability, the owner and the waiting count. Wider panels also show usage over the last 24 hours. An empty queue takes no space. When there is finished usage and room to show it, a graph summarizes hold times.
+
+Click a request or use the arrow keys to select it. The queue follows the selection and shows that request’s details first. Scroll down for linked projects, recent activity, finished requests and technical identifiers.
+
+Buttons are grouped as Resource, Queue, Recovery and Remove. Hover a button for a plain explanation; a greyed button explains why it cannot be used now, and clicking it shows the same reason. Each button also has a keyboard key, listed in the help (`?`).
 
 In plain words: "Take back" removes a stuck owner and pauses the queue, "Confirm safe" says the hardware is safe so the next agent can start, "Pause queue" stops new grants without taking the hardware from its holder, and "Mark offline" means the hardware is unavailable. "Delete" removes the resource from this project and then deletes it; it is refused while agents still use or wait for it, or while another project shares it.
 

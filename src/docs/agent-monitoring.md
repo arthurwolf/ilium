@@ -276,11 +276,11 @@ All under **Settings -> Agent Monitoring**.
 | Hide completed progress after | `[ui].completed_progress_hide_after_seconds` | 60 | Steps of 30 seconds; `0` = Never |
 | Progress fill style | `[ui].task_progress_frames` | Braille | Braille, Blocks, Moons, Quarters or custom |
 
-Hide-after behaviour: the delay starts from the server's final observation and does not restart when a client reconnects. Hiding leaves the footer space reserved and does not resize the child terminal; error details, unread indicators, retained results and queued notifications are untouched.
+The completion timer starts at the server’s final observation. Reconnecting does not reset it. Hiding a result leaves error details, unread indicators, retained results and queued notifications untouched.
 
-## Reserved terminal space
+## Terminal space
 
-The prompt banner and progress footer reserve their configured rows while enabled, even when empty. Showing or hiding their content therefore does not resize the child terminal. The agent toolbar has its own reserved row when enabled.
+An empty prompt banner or progress footer takes no rows when you open a pane. A prompt or active goal opens the banner immediately. A monitor or a resource wait opens the footer immediately. Each strip keeps its space for 30 seconds after its last content disappears, so a short gap between tasks does not resize the terminal twice. New content cancels the pending collapse. Closing the banner yourself or switching a display off frees the space immediately. The agent toolbar has its own row.
 
 To reclaim or change the space, turn a display off or lower its row limit in Settings. The child can still be resized by explicit settings changes, split changes and resizing the outer terminal. Editors and boards reserve no terminal metadata space, and tiny panes keep at least one terminal cell where physically possible.
 

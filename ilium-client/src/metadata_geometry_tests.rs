@@ -22,6 +22,7 @@ fn terminal_app() -> (App, NodeId) {
 }
 
 fn show_prompt(app: &mut App, pane_id: NodeId) {
+    let before = app.pane_viewport(pane_id).unwrap().content_area;
     app.tree
         .set_pane_status(
             pane_id,
@@ -39,12 +40,15 @@ fn show_prompt(app: &mut App, pane_id: NodeId) {
             last_prompt: Some("a prompt".into()),
         },
     );
-    assert!(!app.take_outbound_requests().iter().any(|request| matches!(
-        request, ClientRequest::ResizePane { pane_id: id, .. } if *id == pane_id
-    )));
+    let after = app.pane_viewport(pane_id).unwrap().content_area;
+    let resized = app.take_outbound_requests().iter().any(|request| matches!(
+        request, ClientRequest::ResizePane { pane_id: id, rows, .. } if *id == pane_id && *rows == after.height
+    ));
+    assert_eq!(resized, before.height != after.height);
 }
 
 fn show_progress(app: &mut App, pane_id: NodeId) {
+    let before = app.pane_viewport(pane_id).unwrap().content_area;
     let progress = PaneProgress::new(
         1,
         ProgressTaskReport {
@@ -67,9 +71,11 @@ fn show_progress(app: &mut App, pane_id: NodeId) {
             progress_monitors: vec![progress],
         },
     );
-    assert!(!app.take_outbound_requests().iter().any(|request| matches!(
-        request, ClientRequest::ResizePane { pane_id: id, .. } if *id == pane_id
-    )));
+    let after = app.pane_viewport(pane_id).unwrap().content_area;
+    let resized = app.take_outbound_requests().iter().any(|request| matches!(
+        request, ClientRequest::ResizePane { pane_id: id, rows, .. } if *id == pane_id && *rows == after.height
+    ));
+    assert_eq!(resized, before.height != after.height);
 }
 
 #[test]
@@ -106,6 +112,8 @@ fn whitespace_only_prompt_has_no_interactive_area() {
 #[test]
 fn disabling_metadata_reclaims_reserved_rows() {
     let (mut app, pane_id) = terminal_app();
+    show_prompt(&mut app, pane_id);
+    show_progress(&mut app, pane_id);
     let reserved = app.pane_viewport(pane_id).unwrap().content_area.height;
     app.ui_settings.last_prompt_enabled = false;
     app.ui_settings.progress_monitor_enabled = false;
@@ -118,7 +126,7 @@ fn disabling_metadata_reclaims_reserved_rows() {
 }
 
 #[test]
-fn resource_wait_alone_uses_reserved_footer_without_resizing() {
+fn resource_wait_resizes_once_then_holds_its_space() {
     let (mut app, pane_id) = terminal_app();
     let baseline = app.pane_viewport(pane_id).unwrap().content_area;
     for (reservation_id, wait_revision) in [
@@ -136,11 +144,15 @@ fn resource_wait_alone_uses_reserved_footer_without_resizing() {
                 wait_revision,
             },
         );
-        assert_eq!(app.pane_viewport(pane_id).unwrap().content_area, baseline);
-        assert!(!app
-            .take_outbound_requests()
-            .iter()
-            .any(|request| matches!(request, ClientRequest::ResizePane { .. })));
+        let viewport = app.pane_viewport(pane_id).unwrap();
+        assert!(viewport.content_area.height < baseline.height);
+        assert_eq!(viewport.progress_area.is_some(), wait_revision == 1);
+        assert_eq!(
+            app.take_outbound_requests()
+                .iter()
+                .any(|request| matches!(request, ClientRequest::ResizePane { .. })),
+            wait_revision == 1
+        );
     }
 }
 
@@ -264,13 +276,15 @@ fn native_wait_shares_existing_footer_without_resizing_and_retains_saturated_mon
 }
 
 #[test]
-fn metadata_appearance_and_removal_preserve_terminal_geometry() {
+fn new_metadata_resizes_then_holds_geometry_until_expiry() {
     let (mut app, pane_id) = terminal_app();
     let baseline = app.pane_viewport(pane_id).unwrap().content_area;
     show_prompt(&mut app, pane_id);
-    assert_eq!(app.pane_viewport(pane_id).unwrap().content_area, baseline);
+    let with_prompt = app.pane_viewport(pane_id).unwrap().content_area;
+    assert!(with_prompt.height < baseline.height);
     show_progress(&mut app, pane_id);
-    assert_eq!(app.pane_viewport(pane_id).unwrap().content_area, baseline);
+    let baseline = app.pane_viewport(pane_id).unwrap().content_area;
+    assert!(baseline.height <= with_prompt.height);
     crate::render_cache::apply(
         &mut app,
         ServerEvent::PaneProgressChanged {
@@ -741,16 +755,18 @@ fn losing_a_goal_only_banner_preserves_terminal_geometry() {
 }
 
 #[test]
-fn metadata_transitions_keep_terminal_geometry_stable() {
+fn metadata_removal_keeps_small_and_large_terminals_stable_during_grace() {
     for height in [9, 40] {
         let (mut app, pane_id) = terminal_app();
         app.set_screen_area(Rect::new(0, 0, 120, height));
         app.take_outbound_requests();
         let baseline = app.pane_viewport(pane_id).unwrap().content_area;
         show_prompt(&mut app, pane_id);
-        assert_eq!(app.pane_viewport(pane_id).unwrap().content_area, baseline);
+        let with_prompt = app.pane_viewport(pane_id).unwrap().content_area;
+        assert!(with_prompt.height < baseline.height);
         show_progress(&mut app, pane_id);
-        assert_eq!(app.pane_viewport(pane_id).unwrap().content_area, baseline);
+        let baseline = app.pane_viewport(pane_id).unwrap().content_area;
+        assert!(baseline.height <= with_prompt.height);
         crate::render_cache::apply(
             &mut app,
             ServerEvent::PaneProgressChanged {

@@ -48,37 +48,30 @@ pub fn handle_event(app: &mut App, event: &Event) -> bool {
                 app.resources.scroll = app.resources.scroll.saturating_add(3)
             }
             MouseEventKind::Down(MouseButton::Left) => {
-                let hit = match app.right_panel_target.clone() {
-                    RightPanelTarget::Resource { resource_id, .. } => {
-                        app.resources.record(&resource_id).and_then(|record| {
-                            super::panel::layout(app, record, area)
-                                .button_at(mouse.column, mouse.row)
-                                .cloned()
-                        })
-                    }
-                    _ => None,
+                let Some(record) = app.resources.record(resource_id) else {
+                    return false;
                 };
-                if hit.is_none() {
-                    let clicked = match app.right_panel_target.clone() {
-                        RightPanelTarget::Resource { resource_id, .. } => {
-                            app.resources.record(&resource_id).and_then(|record| {
-                                let panel = super::panel::layout(app, record, area);
-                                ordered(record).into_iter().enumerate().find_map(
-                                    |(index, reservation)| {
-                                        let rect = panel.queue_row(index)?;
-                                        rect.contains(ratatui::layout::Position::new(
-                                            mouse.column,
-                                            mouse.row,
-                                        ))
-                                        .then(|| reservation.id.clone())
-                                    },
-                                )
-                            })
-                        }
-                        _ => None,
-                    };
-                    if clicked.is_some() {
-                        app.resources.selected_reservation = clicked;
+                let panel = super::panel::layout(app, record, area);
+                let hit = panel.button_at(mouse.column, mouse.row).cloned();
+                if hit.is_none()
+                    && panel
+                        .queue
+                        .contains(ratatui::layout::Position::new(mouse.column, mouse.row))
+                {
+                    let entries = ordered(record);
+                    let clicked = entries
+                        .iter()
+                        .enumerate()
+                        .skip(panel.first_visible)
+                        .take(usize::from(panel.queue.height))
+                        .find_map(|(index, reservation)| {
+                            let rect = panel.queue_row(index)?;
+                            rect.contains(ratatui::layout::Position::new(mouse.column, mouse.row))
+                                .then(|| reservation.id.clone())
+                        });
+                    if let Some(id) = clicked {
+                        app.resources.selected_reservation = Some(id);
+                        app.resources.scroll = 0;
                     }
                 }
                 if let Some(button) = hit {
@@ -177,6 +170,7 @@ pub(super) fn perform_key(
                 };
                 app.resources.selected_reservation =
                     entries.get(next).map(|reservation| reservation.id.clone());
+                app.resources.scroll = 0;
             }
         }
         KeyCode::PageUp => app.resources.scroll = app.resources.scroll.saturating_sub(10),

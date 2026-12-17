@@ -14,7 +14,7 @@ use ratatui::{
     layout::{Constraint, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{Block, Cell, Gauge, Paragraph, Row, Sparkline, Table, Wrap},
+    widgets::{Block, Borders, Cell, Paragraph, Row, Sparkline, Table, Wrap},
     Frame,
 };
 use unicode_width::UnicodeWidthStr;
@@ -69,11 +69,13 @@ impl Breathing {
 
 #[derive(Debug, Clone)]
 pub(super) struct PanelLayout {
+    #[cfg(test)]
     pub breathing: Breathing,
     pub header: Rect,
     pub warning: Option<Rect>,
-    pub cards: Rect,
+    pub summary: Rect,
     pub queue: Rect,
+    pub first_visible: usize,
     pub trend: Option<Rect>,
     pub detail: Rect,
     pub message: Option<Rect>,
@@ -84,7 +86,8 @@ pub(super) struct PanelLayout {
 impl PanelLayout {
     /// Rectangle of the `index`-th queue table row (after bar and header).
     pub fn queue_row(&self, index: usize) -> Option<Rect> {
-        let inner = Block::bordered().inner(self.queue);
+        let index = index.checked_sub(self.first_visible)?;
+        let inner = queue_block().inner(self.queue);
         let y = inner
             .y
             .checked_add(2)?
@@ -109,6 +112,7 @@ fn flow(
     app: &App,
     record: &ResourceRecord,
     origin: Rect,
+    aligned: bool,
 ) -> (Vec<(Rect, &'static str)>, Vec<Button>, u16) {
     let mut captions = Vec::new();
     let mut buttons = Vec::new();
@@ -121,7 +125,11 @@ fn flow(
         ActionGroup::Remove,
     ] {
         let caption = group.caption();
-        let caption_width = u16::try_from(caption.width() + 1).unwrap_or(u16::MAX);
+        let caption_width = if aligned {
+            11
+        } else {
+            u16::try_from(caption.width() + 1).unwrap_or(u16::MAX)
+        };
         let members: Vec<_> = ResourceAction::ALL
             .into_iter()
             .filter(|action| action.group() == group)
@@ -129,7 +137,7 @@ fn flow(
         let first_width = members
             .first()
             .map_or(0, |action| button_text(*action, record).width() as u16);
-        if x > origin.x && x.saturating_add(caption_width + first_width) > right {
+        if x > origin.x && (aligned || x.saturating_add(caption_width + first_width) > right) {
             x = origin.x;
             y = y.saturating_add(1);
         }
@@ -143,7 +151,7 @@ fn flow(
                 .unwrap_or(u16::MAX)
                 .min(origin.width);
             if x > origin.x && x.saturating_add(width) > right {
-                x = origin.x;
+                x = origin.x + if aligned { caption_width } else { 0 };
                 y = y.saturating_add(1);
             }
             if y < origin.bottom() {
@@ -160,7 +168,27 @@ fn flow(
     (captions, buttons, y.saturating_sub(origin.y) + 1)
 }
 
+fn projection(app: &App, record: &ResourceRecord) -> presentation::QueuePresentation {
+    presentation::project(
+        record,
+        app.resources.clock_now().as_ref(),
+        app.resources.observation_error.as_deref(),
+    )
+}
+
 pub(super) fn layout(app: &App, record: &ResourceRecord, area: Rect) -> PanelLayout {
+    let presentation = projection(app, record);
+    let warning = warning_text(app, record, &presentation);
+    panel_layout(app, record, area, &ordered(record), warning.is_some())
+}
+
+fn panel_layout(
+    app: &App,
+    record: &ResourceRecord,
+    area: Rect,
+    entries: &[&Reservation],
+    has_warning: bool,
+) -> PanelLayout {
     let inner = Block::bordered().inner(area);
     let breathing = Breathing::for_inner(inner);
     let body = Rect {
@@ -169,33 +197,39 @@ pub(super) fn layout(app: &App, record: &ResourceRecord, area: Rect) -> PanelLay
         width: inner.width.saturating_sub(breathing.side * 2),
         height: inner.height.saturating_sub(breathing.top),
     };
+    let aligned = body.width >= 76 && body.height >= 28;
     let (_, _, rows) = flow(
         app,
         record,
         Rect::new(body.x, body.y, body.width, u16::MAX / 2),
+        aligned,
     );
-    let has_warning = warning_text(app, record).is_some();
-    let queue_len = ordered(record).len();
+    let queue_len = entries.len();
     let queue_height = if queue_len == 0 {
-        3
+        0
     } else {
         4 + u16::try_from(queue_len.min(6)).unwrap_or(6)
     };
-    let show_trend = inner.height >= 30 && inner.width >= NARROW;
+    let show_trend = inner.height >= 34
+        && body.width >= NARROW
+        && record
+            .reservations
+            .iter()
+            .any(|claim| claim.acquired_at.is_some() && claim.terminal_at.is_some());
     let has_message = app.resources.error.is_some() || app.resources.pending.is_some();
     let gap = breathing.gap;
     // Spacer rows are zero-length when the gap is off or the section below is
     // hidden, so a compact panel keeps exactly the dense layout.
-    let [header, warning, _, cards, _, queue, _, trend, detail, _, message, _, buttons] =
+    let [header, warning, _, summary, _, queue, _, trend, detail, _, message, _, buttons] =
         Layout::vertical([
             Constraint::Length(2),
             Constraint::Length(u16::from(has_warning)),
             Constraint::Length(gap),
-            Constraint::Length(if inner.width >= NARROW { 3 } else { 1 }),
+            Constraint::Length(1),
             Constraint::Length(gap),
             Constraint::Length(queue_height),
             Constraint::Length(if show_trend { gap } else { 0 }),
-            Constraint::Length(if show_trend { 4 } else { 0 }),
+            Constraint::Length(if show_trend { 3 } else { 0 }),
             Constraint::Fill(1),
             Constraint::Length(if has_message { gap } else { 0 }),
             Constraint::Length(u16::from(has_message)),
@@ -203,12 +237,22 @@ pub(super) fn layout(app: &App, record: &ResourceRecord, area: Rect) -> PanelLay
             Constraint::Length(rows),
         ])
         .areas(body);
-    let (captions, flowed, _) = flow(app, record, buttons);
+    let (captions, flowed, _) = flow(app, record, buttons, aligned);
+    let capacity = usize::from(queue_block().inner(queue).height.saturating_sub(2));
+    let selected = app
+        .resources
+        .selected_reservation
+        .as_ref()
+        .and_then(|id| entries.iter().position(|claim| &claim.id == id))
+        .unwrap_or(0);
+    let first_visible = (selected + 1).saturating_sub(capacity.max(1));
     PanelLayout {
+        first_visible,
+        #[cfg(test)]
         breathing,
         header,
         warning: has_warning.then_some(warning),
-        cards,
+        summary,
         queue,
         trend: show_trend.then_some(trend),
         detail,
@@ -218,20 +262,18 @@ pub(super) fn layout(app: &App, record: &ResourceRecord, area: Rect) -> PanelLay
     }
 }
 
-fn warning_text(app: &App, record: &ResourceRecord) -> Option<String> {
+fn warning_text(
+    app: &App,
+    record: &ResourceRecord,
+    presentation: &presentation::QueuePresentation,
+) -> Option<String> {
     let debt = app.resources.catalog.as_ref().is_some_and(|catalog| {
         catalog
             .links
             .iter()
             .any(|link| link.resource_id == record.definition.id && link.sync_debt.is_some())
     });
-    let clock = app.resources.clock_now();
-    let presentation = presentation::project(
-        record,
-        clock.as_ref(),
-        app.resources.observation_error.as_deref(),
-    );
-    if let Some(error) = &app.resources.observation_error {
+    if let Some(error) = app.resources.visible_observation_error() {
         Some(format!(
             "⚠ Observation failed · ETA unknown · {}",
             safe(error)
@@ -240,6 +282,8 @@ fn warning_text(app: &App, record: &ResourceRecord) -> Option<String> {
         Some(
             "⚠ Physical clearance required · press [Confirm safe] once the hardware is safe".into(),
         )
+    } else if app.resources.observation_error.is_some() {
+        None
     } else if let Some(reason) = presentation.uncertainty.as_ref() {
         Some(format!("⚠ ETA unknown · {}", safe(reason)))
     } else if debt {
@@ -326,9 +370,13 @@ fn kind_color(kind: &ResourceLifecycleKind) -> Color {
         ResourceLifecycleKind::Revoked
         | ResourceLifecycleKind::NeedsAttention
         | ResourceLifecycleKind::BootFenced
-        | ResourceLifecycleKind::Archived => Color::Yellow,
-        ResourceLifecycleKind::Acquired | ResourceLifecycleKind::RecoveryConfirmed => Color::Green,
-        ResourceLifecycleKind::Reserved | ResourceLifecycleKind::GateChanged => Color::Cyan,
+        | ResourceLifecycleKind::Archived => crate::theme::status_tones().warning,
+        ResourceLifecycleKind::Acquired | ResourceLifecycleKind::RecoveryConfirmed => {
+            crate::theme::status_tones().success
+        }
+        ResourceLifecycleKind::Reserved | ResourceLifecycleKind::GateChanged => {
+            crate::theme::status_tones().info
+        }
         _ => Color::Gray,
     }
 }
@@ -337,8 +385,8 @@ fn heading(text: &str) -> Line<'static> {
     Line::from(Span::styled(
         text.to_owned(),
         Style::default()
-            .fg(Color::Cyan)
-            .add_modifier(Modifier::BOLD | Modifier::UNDERLINED),
+            .fg(crate::theme::status_tones().info)
+            .add_modifier(Modifier::BOLD),
     ))
 }
 
@@ -349,83 +397,65 @@ fn row(label: &str, value: String, width: u16) -> Line<'static> {
         return Line::from(format!("{label}: {value}"));
     }
     Line::from(vec![
-        Span::styled(label.to_owned(), Style::default().fg(Color::Gray)),
+        Span::styled(label.to_owned(), Style::default()),
         crate::value_control::leader_span(gap),
         Span::raw(value),
     ])
 }
 
-fn detail_lines(app: &App, record: &ResourceRecord, width: u16) -> Vec<Line<'static>> {
+fn detail_lines(
+    app: &App,
+    record: &ResourceRecord,
+    inner: Rect,
+    queue: &[&Reservation],
+    presentation: &presentation::QueuePresentation,
+) -> Vec<Line<'static>> {
+    let width = inner.width;
+    // Each logical line occupies at least one row. Skip formatting the
+    // unobservable tail, which can contain thousands of historical fields.
+    let limit = usize::from(app.resources.scroll) + usize::from(inner.height);
     let definition = &record.definition;
     let revision = app
         .resources
         .catalog
         .as_ref()
         .map_or(0, |catalog| catalog.revision);
-    let mut lines = vec![heading("About this resource")];
-    lines.push(row("Resource", definition.id.to_string(), width));
-    lines.push(row("Kind", safe(&definition.kind), width));
-    lines.push(row(
-        "Hardware identity",
-        definition
-            .physical_identity
-            .as_deref()
-            .map(safe)
-            .unwrap_or("Unspecified — identity is user managed".into()),
-        width,
-    ));
-    lines.push(row("Catalog revision", revision.to_string(), width));
-    lines.push(row(
-        "Created",
-        timestamp(definition.created_at_unix_millis),
-        width,
-    ));
-    lines.push(row(
-        "Updated",
-        timestamp(definition.updated_at_unix_millis),
-        width,
-    ));
-    lines.push(Line::from(safe(&definition.description)));
-    lines.push(Line::from(format!(
-        "Advisory rules: {}",
-        safe(&definition.rules)
-    )));
-    lines.push(Line::from(
-        "Enforced policy: exclusive, first in first out; estimates never release hardware.",
-    ));
+    let mut lines = Vec::new();
     match &record.gate {
         ResourceGate::Open => {}
         ResourceGate::Paused { reason } | ResourceGate::Unavailable { reason } => {
             lines.push(Line::from(Span::styled(
                 safe(reason),
-                Style::default().fg(Color::Yellow),
+                Style::default().fg(crate::theme::status_tones().warning),
             )));
         }
     }
-    lines.push(Line::default());
-    lines.push(heading("Requests in detail"));
-    let queue = ordered(record);
-    let clock = app.resources.clock_now();
-    let presentation = presentation::project(
-        record,
-        clock.as_ref(),
-        app.resources.observation_error.as_deref(),
-    );
-    let snapshot = presentation.snapshot.as_ref();
-    if queue.is_empty() {
-        lines.push(Line::from("No current owner or waiting requests."));
+    if !definition.rules.trim().is_empty() {
+        lines.push(heading("Usage rules"));
+        lines.push(Line::from(safe(&definition.rules)));
+        lines.push(Line::default());
     }
-    for reservation in &queue {
-        let entry = snapshot.and_then(|snapshot| {
-            snapshot
-                .queue
-                .iter()
-                .find(|entry| entry.reservation.id == reservation.id)
-        });
-        let elapsed = elapsed_seconds(app, reservation)
-            .map_or("unknown".into(), |seconds| format!("{seconds}s"));
+    if !queue.is_empty() {
+        lines.push(heading("Request details"));
+    }
+    let estimates: std::collections::HashMap<_, _> = presentation
+        .snapshot
+        .iter()
+        .flat_map(|snapshot| &snapshot.queue)
+        .map(|entry| (&entry.reservation.id, &entry.estimate))
+        .collect();
+    // Keep the selected request at the start of the scrollable details.
+    let selected = app.resources.selected_reservation.as_ref();
+    let focused = queue.iter().filter(|claim| Some(&claim.id) == selected);
+    let remaining = queue.iter().filter(|claim| Some(&claim.id) != selected);
+    for reservation in focused.chain(remaining) {
+        if lines.len() >= limit {
+            return lines;
+        }
+        let entry = estimates.get(&reservation.id);
+        let elapsed = elapsed_seconds(app, reservation).map_or("unknown".into(), duration_label);
         let start = entry
-            .and_then(|entry| entry.estimate.estimated_start_unix_millis)
+            .and_then(|estimate| estimate.estimated_start_unix_millis)
             .or_else(|| {
                 reservation
                     .acquired_at
@@ -434,50 +464,55 @@ fn detail_lines(app: &App, record: &ResourceRecord, width: u16) -> Vec<Line<'sta
             });
         lines.push(Line::from(Span::styled(
             format!(
-                "{} {} · {}s estimate",
+                "{} {} · {} estimate",
                 if app.resources.selected_reservation.as_ref() == Some(&reservation.id) {
                     "▸"
                 } else {
                     " "
                 },
                 safe(&reservation.agent.label),
-                reservation.estimate_seconds
+                duration_label(reservation.estimate_seconds)
             ),
             Style::default().fg(participant_color(&reservation.id)),
         )));
-        lines.push(Line::from(format!(
-            "  {} · project {} · pane {} · generation {}",
-            reservation.id,
-            reservation.agent.project_id,
-            reservation.agent.pane_id.0,
-            reservation.ownership_generation
+        let timing = if let Some(acquired) = reservation.acquired_at.as_ref() {
+            format!(
+                "In use since {} · elapsed {elapsed}",
+                timestamp(acquired.unix_millis)
+            )
+        } else {
+            format!(
+                "Requested {} · estimated start {}",
+                timestamp(reservation.requested_at.unix_millis),
+                start.map_or("unknown".into(), timestamp)
+            )
+        };
+        lines.push(Line::from(Span::styled(
+            format!("  {timing}"),
+            Style::default(),
         )));
-        lines.push(Line::from(format!(
-            "  Requested {} · acquired {} · elapsed {elapsed} · estimated start {}",
-            timestamp(reservation.requested_at.unix_millis),
-            reservation
-                .acquired_at
-                .as_ref()
-                .map_or("pending".into(), |clock| timestamp(clock.unix_millis)),
-            start.map_or("unknown".into(), timestamp)
-        )));
-        lines.push(Line::from(format!(
-            "  Origin session {} · runtime {} · invocation {} · local attached wait {} · handoff pending {}",
-            safe(&reservation.agent.session_id),
-            safe(&reservation.agent.runtime_generation),
-            reservation.agent.invocation_id,
-            app.resources.waits.values().any(|id| id == &reservation.id),
-            reservation.acquisition_pending
-        )));
+        if reservation.acquisition_pending {
+            lines.push(Line::from("  Handoff pending"));
+        }
         if let ReservationState::NeedsAttention { reason } = &reservation.state {
             lines.push(Line::from(Span::styled(
                 format!("  {}", safe(reason)),
-                Style::default().fg(Color::Yellow),
+                Style::default().fg(crate::theme::status_tones().warning),
             )));
         }
     }
+    if !lines.is_empty() {
+        lines.push(Line::default());
+    }
+    lines.push(heading("About this resource"));
+    if !definition.description.trim().is_empty() {
+        lines.push(Line::from(safe(&definition.description)));
+    }
+    lines.push(Line::from(
+        "One owner at a time, in request order. Estimates never release hardware.",
+    ));
     lines.push(Line::default());
-    lines.push(heading("Projects using it"));
+    lines.push(heading("Linked projects"));
     let mut any_link = false;
     if let Some(catalog) = &app.resources.catalog {
         for link in catalog
@@ -498,7 +533,7 @@ fn detail_lines(app: &App, record: &ResourceRecord, width: u16) -> Vec<Line<'sta
             if let Some(debt) = &link.sync_debt {
                 lines.push(Line::from(Span::styled(
                     format!("  Instruction/settings sync pending: {}", safe(debt)),
-                    Style::default().fg(Color::Yellow),
+                    Style::default().fg(crate::theme::status_tones().warning),
                 )));
             }
         }
@@ -507,7 +542,7 @@ fn detail_lines(app: &App, record: &ResourceRecord, width: u16) -> Vec<Line<'sta
         lines.push(Line::from("No project uses this resource."));
     }
     lines.push(Line::default());
-    lines.push(heading("Activity log · recent durable events"));
+    lines.push(heading("Recent activity"));
     let mut events = 0;
     if let Some(catalog) = &app.resources.catalog {
         for event in catalog
@@ -521,7 +556,7 @@ fn detail_lines(app: &App, record: &ResourceRecord, width: u16) -> Vec<Line<'sta
             lines.push(Line::from(vec![
                 Span::styled(
                     format!("{} ", timestamp(event.unix_millis)),
-                    Style::default().fg(Color::DarkGray),
+                    Style::default().fg(crate::theme::status_tones().muted),
                 ),
                 Span::styled(
                     format!("{} ", plain_kind(&event.kind)),
@@ -560,6 +595,76 @@ fn detail_lines(app: &App, record: &ResourceRecord, width: u16) -> Vec<Line<'sta
             )));
         }
     }
+    lines.push(Line::default());
+    lines.push(heading("Technical details"));
+    lines.push(row("Resource", definition.id.to_string(), width));
+    lines.push(row("Kind", safe(&definition.kind), width));
+    lines.push(row(
+        "Hardware identity",
+        definition
+            .physical_identity
+            .as_deref()
+            .map(safe)
+            .unwrap_or("Unspecified — identity is user managed".into()),
+        width,
+    ));
+    lines.push(row("Catalog revision", revision.to_string(), width));
+    lines.push(row(
+        "Created",
+        timestamp(definition.created_at_unix_millis),
+        width,
+    ));
+    lines.push(row(
+        "Updated",
+        timestamp(definition.updated_at_unix_millis),
+        width,
+    ));
+    let attached: std::collections::HashSet<_> = app.resources.waits.values().collect();
+    for reservation in queue {
+        if lines.len() >= limit {
+            break;
+        }
+        lines.push(Line::default());
+        lines.push(heading(&safe(&reservation.agent.label)));
+        lines.push(row("Request", reservation.id.to_string(), width));
+        lines.push(row(
+            "Requested",
+            timestamp(reservation.requested_at.unix_millis),
+            width,
+        ));
+        lines.push(row(
+            "Project",
+            reservation.agent.project_id.to_string(),
+            width,
+        ));
+        lines.push(row("Pane", reservation.agent.pane_id.0.to_string(), width));
+        lines.push(row(
+            "Generation",
+            reservation.ownership_generation.to_string(),
+            width,
+        ));
+        lines.push(row("Session", safe(&reservation.agent.session_id), width));
+        lines.push(row(
+            "Runtime",
+            safe(&reservation.agent.runtime_generation),
+            width,
+        ));
+        lines.push(row(
+            "Invocation",
+            reservation.agent.invocation_id.to_string(),
+            width,
+        ));
+        lines.push(row(
+            "Local wait attached",
+            if attached.contains(&reservation.id) {
+                "Yes"
+            } else {
+                "No"
+            }
+            .into(),
+            width,
+        ));
+    }
     lines
 }
 
@@ -572,8 +677,9 @@ fn queue_state_text(
         return ("Needs attention".into(), "—".into());
     }
     if reservation.state.occupied() {
-        let held = elapsed_seconds(app, reservation)
-            .map_or("held ?".into(), |seconds| format!("held {seconds}s"));
+        let held = elapsed_seconds(app, reservation).map_or("held ?".into(), |seconds| {
+            format!("held {}", duration_label(seconds))
+        });
         return ("Using now".into(), held);
     }
     let entry = snapshot.and_then(|snapshot| {
@@ -588,7 +694,9 @@ fn queue_state_text(
             entry
                 .estimate
                 .wait_seconds
-                .map_or("ETA unknown".into(), |seconds| format!("about {seconds}s")),
+                .map_or("ETA unknown".into(), |seconds| {
+                    format!("~{}", duration_label(seconds))
+                }),
         ),
         None => ("Waiting".into(), "ETA unknown".into()),
     }
@@ -614,40 +722,52 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
         crate::theme::block(focused).title("Resource control panel"),
         area,
     );
-    let panel = layout(app, record, area);
+    let queue = ordered(record);
+    let presentation = projection(app, record);
+    let warning = warning_text(app, record, &presentation);
+    let panel = panel_layout(app, record, area, &queue, warning.is_some());
     render_header(app, frame, record, &panel);
     if let Some(rect) = panel.warning {
-        if let Some(text) = warning_text(app, record) {
+        if let Some(text) = warning {
             frame.render_widget(
-                Paragraph::new(text).style(Style::default().fg(Color::Yellow)),
+                Paragraph::new(text)
+                    .style(Style::default().fg(crate::theme::status_tones().warning)),
                 rect,
             );
         }
     }
-    render_cards(app, frame, record, &panel);
-    render_queue(app, frame, record, &panel);
+    render_summary(app, frame, record, &panel);
+    render_queue(app, frame, &queue, &presentation, &panel);
     if let Some(rect) = panel.trend {
         render_trend(app, frame, record, rect);
     }
-    let width = panel.detail.width.saturating_sub(2);
-    let lines = detail_lines(app, record, width);
-    let max_scroll = u16::try_from(lines.len())
-        .unwrap_or(u16::MAX)
-        .saturating_sub(panel.detail.height.saturating_sub(2));
-    frame.render_widget(
-        Paragraph::new(super::sanitized_lines(lines))
-            .wrap(Wrap { trim: false })
-            .scroll((app.resources.scroll.min(max_scroll), 0))
-            .block(Block::bordered().title("Details and activity log · scroll with the wheel")),
-        panel.detail,
-    );
+    if panel.detail.height > 1 && panel.detail.width > 0 {
+        let block = Block::default()
+            .borders(Borders::TOP)
+            .border_style(Style::default().fg(crate::theme::status_tones().muted))
+            .title(" Details · scroll for history ");
+        let inner = block.inner(panel.detail);
+        let lines = detail_lines(app, record, inner, &queue, &presentation);
+        let paragraph = Paragraph::new(super::sanitized_lines(lines)).wrap(Wrap { trim: false });
+        // Counting source lines cut off the end of wrapped descriptions.
+        let scroll = if app.resources.scroll == 0 {
+            0
+        } else {
+            let rows = paragraph.line_count(inner.width.max(1));
+            app.resources.scroll.min(
+                u16::try_from(rows.saturating_sub(usize::from(inner.height))).unwrap_or(u16::MAX),
+            )
+        };
+        frame.render_widget(block, panel.detail);
+        frame.render_widget(paragraph.scroll((scroll, 0)), inner);
+    }
     if let Some(rect) = panel.message {
         let (text, color) = if let Some(error) = &app.resources.error {
             (safe(error), Color::Red)
         } else {
             (
                 "Saving / loading authoritative resource state…".into(),
-                Color::DarkGray,
+                crate::theme::status_tones().muted,
             )
         };
         frame.render_widget(Paragraph::new(text).style(Style::default().fg(color)), rect);
@@ -656,7 +776,7 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
         frame.render_widget(
             Paragraph::new(format!("{caption} ")).style(
                 Style::default()
-                    .fg(Color::DarkGray)
+                    .fg(crate::theme::status_tones().muted)
                     .add_modifier(Modifier::BOLD),
             ),
             *rect,
@@ -668,14 +788,14 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
             .hovered_action
             .is_some_and(|(action, _)| action == button.action);
         let style = if button.enabled.is_err() {
-            Style::default().fg(Color::DarkGray)
+            Style::default().fg(crate::theme::status_tones().muted)
         } else if matches!(
             button.action,
             ResourceAction::Delete | ResourceAction::TakeBack
         ) {
-            Style::default().fg(Color::LightRed)
+            Style::default().fg(crate::theme::status_tones().danger)
         } else {
-            Style::default().fg(Color::Cyan)
+            Style::default().fg(crate::theme::status_tones().info)
         };
         let style = if hovered {
             style.add_modifier(Modifier::REVERSED)
@@ -690,121 +810,111 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
 }
 
 fn render_header(app: &App, frame: &mut Frame, record: &ResourceRecord, panel: &PanelLayout) {
-    let badge_color = match record.gate {
-        ResourceGate::Open if record.reservations.iter().any(|c| c.state.occupied()) => {
-            Color::Yellow
-        }
-        ResourceGate::Open => Color::Green,
-        _ => Color::LightRed,
-    };
-    let state = super::tree::configured_state_label(
+    let (state, color) = super::tree::availability(
         record,
         &app.ui_settings.icons,
         app.ui_settings.use_stable_glyphs,
+        app.resources.visible_observation_error().is_some(),
     );
+    let title = crate::tree_ui::elide_middle(
+        &safe(&record.definition.title),
+        usize::from(panel.header.width).saturating_sub(state.width() + 2),
+    );
+    let mut subtitle = if title.is_empty() {
+        safe(&record.definition.title)
+    } else {
+        safe(&record.definition.kind)
+    };
+    if let Some(identity) = &record.definition.physical_identity {
+        subtitle.push_str(" · ");
+        subtitle.push_str(&safe(identity));
+    }
     frame.render_widget(
         Paragraph::new(vec![
             Line::from(vec![
                 Span::styled(
-                    safe(&record.definition.title),
-                    Style::default().add_modifier(Modifier::BOLD),
+                    state,
+                    Style::default().fg(color).add_modifier(Modifier::BOLD),
                 ),
                 Span::raw("  "),
-                Span::styled(
-                    format!(" {state} "),
-                    Style::default().fg(Color::Black).bg(badge_color),
-                ),
+                Span::styled(title, Style::default().add_modifier(Modifier::BOLD)),
             ]),
-            Line::from(Span::styled(
-                format!(
-                    "{} · {}",
-                    safe(&record.definition.kind),
-                    record
-                        .definition
-                        .physical_identity
-                        .as_deref()
-                        .map(safe)
-                        .unwrap_or("hardware identity unspecified".into())
-                ),
-                Style::default().fg(Color::Gray),
-            )),
+            Line::from(Span::styled(subtitle, Style::default())),
         ]),
         panel.header,
     );
 }
 
-fn render_cards(app: &App, frame: &mut Frame, record: &ResourceRecord, panel: &PanelLayout) {
+fn duration_label(seconds: u64) -> String {
+    match seconds {
+        0..=59 => format!("{seconds}s"),
+        60..=3599 => format!("{}m {:02}s", seconds / 60, seconds % 60),
+        _ => format!("{}h {:02}m", seconds / 3600, seconds / 60 % 60),
+    }
+}
+
+fn render_summary(app: &App, frame: &mut Frame, record: &ResourceRecord, panel: &PanelLayout) {
+    if app.resources.visible_observation_error().is_some() {
+        frame.render_widget(Paragraph::new("Last known details below"), panel.summary);
+        return;
+    }
     let owner = record.reservations.iter().find(|c| c.state.occupied());
     let waiting = record
         .reservations
         .iter()
         .filter(|c| matches!(c.state, ReservationState::Queued))
         .count();
-    let state = super::tree::configured_state_label(
-        record,
-        &app.ui_settings.icons,
-        app.ui_settings.use_stable_glyphs,
+    let owner_text = owner.map_or_else(
+        || "No owner".to_owned(),
+        |claim| {
+            let held = elapsed_seconds(app, claim)
+                .map_or(String::new(), |s| format!(" · {}", duration_label(s)));
+            format!("Held by {}{held}", safe(&claim.agent.label))
+        },
     );
-    let owner_text = owner.map_or("nobody".to_owned(), |claim| {
-        let held = elapsed_seconds(app, claim).map_or(String::new(), |s| format!(" · {s}s"));
-        format!("{}{held}", safe(&claim.agent.label))
+    let usage = app.resources.clock_now().map_or_else(String::new, |clock| {
+        format!(
+            "   {:.0}% busy in 24 h",
+            100.0 * busy_ratio(record, clock.unix_millis)
+        )
     });
-    let now = app.resources.clock_now().map(|clock| clock.unix_millis);
-    if panel.cards.height < 3 {
-        frame.render_widget(
-            Paragraph::new(format!("{state} · owner {owner_text} · {waiting} waiting")),
-            panel.cards,
-        );
-        return;
+    let mut summary = format!("   {waiting} waiting");
+    let width = usize::from(panel.summary.width);
+    if owner_text.width() + summary.width() + usage.width() <= width {
+        summary.push_str(&usage);
     }
-    let cells = Layout::horizontal([Constraint::Fill(1); 4])
-        .spacing(panel.breathing.gap)
-        .split(panel.cards);
-    let card = |title: &'static str| Block::bordered().title(title);
     frame.render_widget(
-        Paragraph::new(state.clone()).block(card("Status")),
-        cells[0],
+        Paragraph::new(Line::from(vec![
+            Span::raw(crate::tree_ui::elide_middle(
+                &owner_text,
+                width.saturating_sub(summary.width()),
+            )),
+            Span::styled(summary, Style::default()),
+        ])),
+        panel.summary,
     );
-    frame.render_widget(Paragraph::new(owner_text).block(card("Held by")), cells[1]);
-    frame.render_widget(
-        Paragraph::new(format!("{waiting} in line")).block(card("Waiting")),
-        cells[2],
-    );
-    let busy = card("Busy, last 24 h");
-    match now {
-        Some(now) => {
-            let ratio = busy_ratio(record, now);
-            frame.render_widget(
-                Gauge::default()
-                    .ratio(ratio)
-                    .label(format!("{:.0}%", ratio * 100.0))
-                    .gauge_style(Style::default().fg(Color::Cyan))
-                    .block(busy),
-                cells[3],
-            );
-        }
-        None => frame.render_widget(Paragraph::new("unknown").block(busy), cells[3]),
-    }
 }
 
-fn render_queue(app: &App, frame: &mut Frame, record: &ResourceRecord, panel: &PanelLayout) {
-    let block = Block::bordered().title("Queue · first in first out");
-    let inner = block.inner(panel.queue);
-    frame.render_widget(block, panel.queue);
-    let queue = ordered(record);
-    if queue.is_empty() {
-        frame.render_widget(
-            Paragraph::new("Nobody holds this resource and nobody is waiting."),
-            inner,
-        );
+fn queue_block() -> Block<'static> {
+    Block::default()
+        .borders(Borders::TOP | Borders::BOTTOM)
+        .border_style(Style::default().fg(crate::theme::status_tones().muted))
+        .title(" Queue · first in, first out ")
+}
+
+fn render_queue(
+    app: &App,
+    frame: &mut Frame,
+    queue: &[&Reservation],
+    presentation: &presentation::QueuePresentation,
+    panel: &PanelLayout,
+) {
+    if panel.queue.height == 0 {
         return;
     }
-    let clock = app.resources.clock_now();
-    let presentation = presentation::project(
-        record,
-        clock.as_ref(),
-        app.resources.observation_error.as_deref(),
-    );
+    let block = queue_block();
+    let inner = block.inner(panel.queue);
+    frame.render_widget(block, panel.queue);
     let selected = app
         .resources
         .selected_reservation
@@ -815,8 +925,8 @@ fn render_queue(app: &App, frame: &mut Frame, record: &ResourceRecord, panel: &P
     }
     frame.render_widget(
         Paragraph::new(Line::from(segment_spans(
-            &queue,
-            &presentation,
+            queue,
+            presentation,
             selected,
             inner.width,
         ))),
@@ -831,33 +941,34 @@ fn render_queue(app: &App, frame: &mut Frame, record: &ResourceRecord, panel: &P
     } else {
         vec!["#", "Agent", "State", "Estimate", "Time"]
     })
-    .style(
-        Style::default()
-            .fg(Color::Gray)
-            .add_modifier(Modifier::BOLD),
-    );
-    let rows = queue.iter().enumerate().map(|(index, claim)| {
-        let (state, time) = queue_state_text(app, claim, presentation.snapshot.as_ref());
-        let color = participant_color(&claim.id);
-        let mut cells = vec![
-            Cell::from(Span::styled(
-                format!("{}", index + 1),
-                Style::default().fg(color),
-            )),
-            Cell::from(safe(&claim.agent.label)),
-            Cell::from(state),
-        ];
-        if !narrow {
-            cells.push(Cell::from(format!("{}s", claim.estimate_seconds)));
-            cells.push(Cell::from(time));
-        }
-        let row = Row::new(cells);
-        if Some(index) == selected {
-            row.style(Style::default().add_modifier(Modifier::REVERSED))
-        } else {
-            row
-        }
-    });
+    .style(Style::default().add_modifier(Modifier::BOLD));
+    let rows = queue
+        .iter()
+        .enumerate()
+        .skip(panel.first_visible)
+        .take(usize::from(inner.height.saturating_sub(2)))
+        .map(|(index, claim)| {
+            let (state, time) = queue_state_text(app, claim, presentation.snapshot.as_ref());
+            let color = participant_color(&claim.id);
+            let mut cells = vec![
+                Cell::from(Span::styled(
+                    format!("{}", index + 1),
+                    Style::default().fg(color),
+                )),
+                Cell::from(safe(&claim.agent.label)),
+                Cell::from(state),
+            ];
+            if !narrow {
+                cells.push(Cell::from(duration_label(claim.estimate_seconds)));
+                cells.push(Cell::from(time));
+            }
+            let row = Row::new(cells);
+            if Some(index) == selected {
+                row.style(Style::default().add_modifier(Modifier::REVERSED))
+            } else {
+                row
+            }
+        });
     let widths: Vec<Constraint> = if narrow {
         vec![
             Constraint::Length(3),
@@ -881,7 +992,10 @@ fn render_queue(app: &App, frame: &mut Frame, record: &ResourceRecord, panel: &P
 
 fn render_trend(app: &App, frame: &mut Frame, record: &ResourceRecord, rect: Rect) {
     let data = hold_seconds(app, record);
-    let block = Block::bordered().title("Recent hold times (seconds, oldest to newest)");
+    let block = Block::default()
+        .borders(Borders::TOP | Borders::BOTTOM)
+        .border_style(Style::default().fg(crate::theme::status_tones().muted))
+        .title(" Hold times · oldest to newest ");
     if data.is_empty() {
         frame.render_widget(
             Paragraph::new("No finished use yet — the graph fills as agents release the hardware.")
@@ -890,12 +1004,18 @@ fn render_trend(app: &App, frame: &mut Frame, record: &ResourceRecord, rect: Rec
         );
         return;
     }
+    // Keep the most recent measurements when the history exceeds the graph.
+    let data = &data[data.len().saturating_sub(usize::from(rect.width))..];
     let max = data.iter().copied().max().unwrap_or(0);
     frame.render_widget(
         Sparkline::default()
-            .data(&data)
-            .style(Style::default().fg(Color::Cyan))
-            .block(block.title_bottom(format!("longest {max}s · {} uses", data.len()))),
+            .data(data)
+            .style(Style::default().fg(crate::theme::status_tones().info))
+            .block(block.title_bottom(format!(
+                " peak {} · {} uses ",
+                duration_label(max),
+                data.len()
+            ))),
         rect,
     );
 }

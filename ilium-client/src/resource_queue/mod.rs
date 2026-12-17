@@ -66,6 +66,8 @@ pub struct ResourceUi {
     pub retry_request: Option<ilium_ipc::resource::ResourceRequest>,
     pub error: Option<String>,
     pub observation_error: Option<String>,
+    // Display only. Commands and wait estimates see failures immediately.
+    pub(crate) observation_warning_at: Option<std::time::Instant>,
     pub scroll: u16,
     pub previous_target: Option<RightPanelTarget>,
     pub recovery_intent: Option<(NodeId, ResourceCommand)>,
@@ -81,6 +83,20 @@ impl ResourceUi {
     pub fn record(&self, id: &ResourceId) -> Option<&ResourceRecord> {
         self.catalog.as_ref()?.resources.get(id)
     }
+    pub(crate) fn visible_observation_error(&self) -> Option<&str> {
+        self.observation_error.as_deref().filter(|_| self.observation_warning_at.is_none())
+    }
+
+    pub(crate) fn observation_failed(&mut self, message: String) {
+        // Repeated failures must never postpone an existing deadline.
+        if self.observation_error.is_none() && self.catalog.is_some() {
+            self.observation_warning_at = Some(
+                std::time::Instant::now() + std::time::Duration::from_millis(750),
+            );
+        }
+        self.observation_error = Some(message);
+    }
+
     pub fn clock_now(&self) -> Option<ResourceClock> {
         if self.observation_error.is_some() {
             return None;
@@ -154,6 +170,7 @@ impl App {
             .as_ref()
             .filter(|old| old.revision > catalog.revision)
         {
+            self.resources.observation_warning_at = None;
             self.resources.observation_error=Some(format!("Resource authority revision regressed from {} to {}; ETA unknown until fresh state arrives",old.revision,catalog.revision));
             self.bump_tree_version();
             return false;
@@ -169,6 +186,7 @@ impl App {
         self.resources.observation_error = None;
         self.resources.clock = Some(clock);
         self.resources.observed_at = Some(std::time::Instant::now());
+        self.resources.observation_warning_at = None;
         let previous_selection = self
             .tree_state
             .selected()
@@ -828,6 +846,13 @@ impl App {
         }
     }
     pub fn tick_resource_dialog(&mut self, now: std::time::Instant) -> bool {
+        if self.resources.observation_warning_at.is_some_and(|deadline| now >= deadline) {
+            self.resources.observation_warning_at = None;
+            if self.resources.observation_error.is_some() {
+                self.bump_tree_version();
+                return true;
+            }
+        }
         if self
             .resources
             .snapshot_retry_at

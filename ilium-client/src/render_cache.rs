@@ -80,7 +80,7 @@ pub fn apply(app: &mut App, event: ServerEvent) -> Option<TriggerOccurrence> {
             None
         }
         ServerEvent::ResourceObservationFailed { message } => {
-            app.resources.observation_error = Some(message);
+            app.resources.observation_failed(message);
             app.bump_tree_version();
             None
         }
@@ -2279,12 +2279,12 @@ mod tests {
         );
         assert!(app.shows_last_prompt_banner(pane_id));
         let with_prompt = app.pane_viewport(pane_id).unwrap();
-        assert_eq!(with_prompt.content_area, before.content_area);
+        assert!(with_prompt.content_area.height < before.content_area.height);
         assert_eq!(
             with_prompt.last_prompt_area.unwrap().height,
             u16::from(app.ui_settings.last_prompt_max_lines)
         );
-        assert!(!app
+        assert!(app
             .take_outbound_requests()
             .iter()
             .any(|request| matches!(request, ClientRequest::ResizePane { .. })));
@@ -2348,12 +2348,12 @@ mod tests {
             },
         );
         let with_prompt = app.pane_viewport(pane_id).unwrap();
-        assert_eq!(with_prompt.content_area, after_toolbar.content_area);
+        assert!(with_prompt.content_area.height < after_toolbar.content_area.height);
         assert_eq!(
             with_prompt.last_prompt_area.unwrap().height,
             u16::from(app.ui_settings.last_prompt_max_lines)
         );
-        assert!(!app
+        assert!(app
             .take_outbound_requests()
             .iter()
             .any(|request| matches!(request, ClientRequest::ResizePane { .. })));

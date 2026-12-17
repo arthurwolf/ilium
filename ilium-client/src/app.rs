@@ -2446,6 +2446,9 @@ pub struct App {
     pub custom_status_rules_write_error: Option<String>,
     /// One wall-clock sample per maintenance tick keeps footer layout and drawing consistent.
     progress_display_now_unix_millis: u64,
+    // Last populated frame for each independent strip. Layout reads this
+    // snapshot without advancing time during hit testing or drawing.
+    metadata_seen: HashMap<NodeId, [Option<Instant>; 2]>,
     /// This session's live shortcut-base setting. Input dispatch and every
     /// displayed shortcut label read this same value.
     pub keyboard_settings: KeyboardSettings,
@@ -3204,6 +3207,7 @@ impl App {
             custom_status_rules_editor: None,
             custom_status_rules_save_deadline: None,
             custom_status_rules_write_error: None,
+            metadata_seen: HashMap::new(),
             progress_display_now_unix_millis: crate::scheduled_input::unix_millis_now(),
             keyboard_settings: KeyboardSettings::default(),
             keybindings: keymap::LEADER_BINDINGS.to_vec(),
@@ -5052,12 +5056,19 @@ impl App {
                 } else {
                     viewport
                 };
-                // Keep enabled metadata slots allocated even while empty. A
-                // prompt or progress transition must not resize a running TUI.
-                let viewport = if self.ui_settings.last_prompt_enabled {
+                let [prompt, footer] = self.metadata_content(viewport.pane_id);
+                let held = self.metadata_seen.get(&viewport.pane_id);
+                let reserve_footer = footer
+                    || (self.ui_settings.progress_monitor_enabled
+                        && held.is_some_and(|seen| seen[1].is_some()));
+                let reserve_prompt = prompt
+                    || (self.ui_settings.last_prompt_enabled
+                        && !self.last_prompt_banner_closed.contains(&viewport.pane_id)
+                        && held.is_some_and(|seen| seen[0].is_some()));
+                let viewport = if reserve_prompt {
                     // In a physically clipped pane, leave room for the progress
                     // gauge and a detail row as well as the terminal itself.
-                    let minimum_progress_rows = if self.ui_settings.progress_monitor_enabled {
+                    let minimum_progress_rows = if reserve_footer {
                         2.min(viewport.content_area.height.saturating_sub(2))
                     } else {
                         0
@@ -5081,7 +5092,7 @@ impl App {
                         },
                         self.ui_settings.section_frames_enabled,
                     );
-                    if !self.shows_last_prompt_banner(viewport.pane_id) {
+                    if !prompt {
                         reserved.last_prompt_area = None;
                         reserved.last_prompt_bottom_rule = None;
                     }
@@ -5089,15 +5100,15 @@ impl App {
                 } else {
                     viewport
                 };
-                let viewport = self.with_briefing_slot(viewport);
-                if self.ui_settings.progress_monitor_enabled {
+                let viewport = self.with_briefing_slot(viewport, reserve_footer);
+                if reserve_footer {
                     let mut reserved = viewport.with_progress_reserved(
                         crate::progress_bar::reserved_height(
                             self.ui_settings.progress_max_lines.into(),
                         ),
                         self.ui_settings.section_frames_enabled,
                     );
-                    if !self.shows_progress_footer(viewport.pane_id) {
+                    if !footer {
                         reserved.progress_area = None;
                         reserved.progress_rule = None;
                     }
@@ -5121,8 +5132,8 @@ impl App {
     /// rows come from the same pure function the drawing uses, so the
     /// terminal's size and the box can never disagree. The box asks for what
     /// is left after the terminal's minimum height and the progress footer.
-    fn with_briefing_slot(&self, viewport: PaneViewport) -> PaneViewport {
-        let minimum_progress_rows = if self.ui_settings.progress_monitor_enabled {
+    fn with_briefing_slot(&self, viewport: PaneViewport, reserve_footer: bool) -> PaneViewport {
+        let minimum_progress_rows = if reserve_footer {
             2.min(viewport.content_area.height.saturating_sub(2))
         } else {
             0
@@ -5381,6 +5392,9 @@ impl App {
 
     pub(crate) fn close_last_prompt_banner(&mut self, pane_id: NodeId) {
         self.last_prompt_banner_closed.insert(pane_id);
+        if let Some(slots) = self.metadata_seen.get_mut(&pane_id) {
+            slots[0] = None;
+        }
         self.hovered_last_prompt_button = None;
         self.resize_displayed_panes(PaneResizeCause::RightPanelPresentation);
     }
@@ -5446,9 +5460,15 @@ impl App {
     /// immediately rather than lingering until the server's own clearing
     /// broadcast arrives.
     pub fn shows_progress_footer(&self, pane_id: NodeId) -> bool {
-        !self.visible_progress_monitors(pane_id).is_empty()
-            || (self.ui_settings.progress_monitor_enabled
-                && self.resources.waits.contains_key(&pane_id))
+        self.ui_settings.progress_monitor_enabled
+            && (self.resources.waits.contains_key(&pane_id)
+                || self.tree.pane_progress(pane_id).iter().any(|progress| {
+                    crate::progress_display::footer_is_visible(
+                        Some(progress),
+                        self.ui_settings.completed_progress_hide_after_seconds,
+                        self.progress_display_now_unix_millis,
+                    )
+                }))
     }
 
     /// The pane's monitors whose footer rows are shown now, in registration
@@ -5517,27 +5537,88 @@ impl App {
         Some(format!("{who} in pane \"{}\"", node.name))
     }
 
+    fn metadata_content(&self, pane_id: NodeId) -> [bool; 2] {
+        [
+            self.shows_last_prompt_banner(pane_id),
+            self.shows_progress_footer(pane_id),
+        ]
+    }
+
+    fn update_metadata_slots(&mut self, now: Instant, panes: &[Option<NodeId>]) -> bool {
+        const GRACE: Duration = Duration::from_secs(30);
+        let mut changed = false;
+        for pane_id in panes.iter().flatten().copied() {
+            let present = self.metadata_content(pane_id);
+            let enabled = [
+                self.ui_settings.last_prompt_enabled
+                    && !self.last_prompt_banner_closed.contains(&pane_id),
+                self.ui_settings.progress_monitor_enabled,
+            ];
+            if !present.contains(&true) && !self.metadata_seen.contains_key(&pane_id) {
+                continue;
+            }
+            let slots = self.metadata_seen.entry(pane_id).or_default();
+            for (index, slot) in slots.iter_mut().enumerate() {
+                let reserved = slot.is_some();
+                if present[index] {
+                    *slot = Some(now);
+                } else if !enabled[index] {
+                    *slot = None;
+                }
+                changed |= reserved != slot.is_some();
+            }
+        }
+        // Expire hidden panes too, without scheduling a resize for them.
+        self.metadata_seen.retain(|pane_id, slots| {
+            for slot in slots.iter_mut() {
+                if slot.is_some_and(|last| now.duration_since(last) >= GRACE) {
+                    *slot = None;
+                    changed |= panes.contains(&Some(*pane_id));
+                }
+            }
+            slots.iter().any(Option::is_some)
+        });
+        changed
+    }
+
     /// Advances the footer clock. Reports whether anything visible changed:
     /// a footer appearing or expiring, or (at most once a second) the
     /// relative times of a monitor that is still running.
     pub(crate) fn tick_completed_progress_display(&mut self, now_unix_millis: u64) -> bool {
-        let previous = self
-            .displayed_pane_ids()
-            .into_iter()
-            .map(|pane_id| (pane_id, self.shows_progress_footer(pane_id)))
-            .collect::<Vec<_>>();
+        let panes = self.displayed_pane_slots();
+        let now = Instant::now();
         let second_changed = now_unix_millis / 1000 != self.progress_display_now_unix_millis / 1000;
+        // Observe the last frame before advancing past a completion deadline.
+        let mut expired = false;
+        for &pane_id in panes.iter().flatten() {
+            if self.ui_settings.progress_monitor_enabled
+                && self.tree.pane_progress(pane_id).iter().any(|progress| {
+                    let visible = |time| {
+                        crate::progress_display::footer_is_visible(
+                            Some(progress),
+                            self.ui_settings.completed_progress_hide_after_seconds,
+                            time,
+                        )
+                    };
+                    visible(self.progress_display_now_unix_millis) && !visible(now_unix_millis)
+                })
+            {
+                self.metadata_seen.entry(pane_id).or_default()[1] = Some(now);
+                expired = true;
+            }
+        }
         self.progress_display_now_unix_millis = now_unix_millis;
-        let visibility_changed = previous
-            .iter()
-            .any(|(pane_id, was_visible)| *was_visible != self.shows_progress_footer(*pane_id));
-        if visibility_changed {
+        let changed = self.update_metadata_slots(now, &panes);
+        if changed {
             self.resize_displayed_panes(PaneResizeCause::RightPanelPresentation);
         }
-        visibility_changed
+        changed
+            || expired
             || (second_changed
-                && previous.iter().any(|(pane_id, _)| {
-                    self.visible_progress_monitors(*pane_id)
+                && self.ui_settings.progress_monitor_enabled
+                && panes.iter().flatten().any(|pane_id| {
+                    self.tree
+                        .pane_progress(*pane_id)
                         .iter()
                         .any(|progress| !progress.is_terminal())
                 }))
@@ -12533,6 +12614,9 @@ impl App {
     /// Resizes only the terminal panes currently visible in the right panel,
     /// using the exact content rectangle allocated to each slot.
     pub fn resize_displayed_panes(&mut self, cause: PaneResizeCause) {
+        // A report may arrive and clear between maintenance ticks. Record the
+        // strips we actually reserve before publishing a terminal size.
+        self.update_metadata_slots(Instant::now(), &self.displayed_pane_slots());
         let viewports = self.pane_viewports();
         if let Some(active_pane_id) = self.active_pane_id() {
             if let Some(active_viewport) = viewports
@@ -23436,6 +23520,78 @@ mod tests {
     }
 
     #[test]
+    fn empty_metadata_releases_only_the_expired_strip() {
+        let mut app = app();
+        let group = app.tree.add_group(ROOT_ID, "tasks").unwrap();
+        let pane_id = app
+            .tree
+            .add_pane(group, "task", PaneContentKind::Terminal)
+            .unwrap();
+        app.right_panel_target = RightPanelTarget::Pane { pane_id };
+        app.ui_settings.progress_monitor_enabled = true;
+        app.ui_settings.last_prompt_enabled = true;
+        app.set_screen_area(Rect::new(0, 0, 120, 40));
+        let height = |app: &App| app.pane_viewport(pane_id).unwrap().content_area.height;
+        let empty = height(&app);
+        let start = Instant::now();
+        app.metadata_seen
+            .insert(pane_id, [Some(start), Some(start + Duration::from_secs(5))]);
+        let both = height(&app);
+        assert!(both < empty);
+        assert!(!app.update_metadata_slots(start + Duration::from_secs(29), &[Some(pane_id)]));
+        assert!(app.update_metadata_slots(start + Duration::from_secs(30), &[Some(pane_id)]));
+        let footer_only = height(&app);
+        assert!(both < footer_only && footer_only < empty);
+        assert!(app.update_metadata_slots(start + Duration::from_secs(35), &[Some(pane_id)]));
+        assert_eq!(height(&app), empty);
+        assert!(!app.metadata_seen.contains_key(&pane_id));
+    }
+
+    #[test]
+    fn returning_prompt_cancels_collapse_and_manual_close_is_immediate() {
+        let mut app = app();
+        let group = app.tree.add_group(ROOT_ID, "tasks").unwrap();
+        let pane_id = app
+            .tree
+            .add_pane(group, "task", PaneContentKind::Terminal)
+            .unwrap();
+        app.tree
+            .set_pane_status(
+                pane_id,
+                PaneStatus::from_activity(
+                    AgentClass::Codex,
+                    ilium_core::AgentActivity::Working,
+                    None,
+                ),
+            )
+            .unwrap();
+        app.right_panel_target = RightPanelTarget::Pane { pane_id };
+        app.ui_settings.last_prompt_enabled = true;
+        app.set_screen_area(Rect::new(0, 0, 120, 40));
+        let height = |app: &App| app.pane_viewport(pane_id).unwrap().content_area.height;
+        let empty = height(&app);
+        let start = Instant::now();
+        app.tree
+            .set_last_prompt(pane_id, Some("first".into()))
+            .unwrap();
+        app.update_metadata_slots(start, &[Some(pane_id)]);
+        let active = height(&app);
+        assert!(active < empty);
+        app.tree.set_last_prompt(pane_id, None).unwrap();
+        app.update_metadata_slots(start + Duration::from_secs(20), &[Some(pane_id)]);
+        assert_eq!(height(&app), active);
+        app.tree
+            .set_last_prompt(pane_id, Some("next".into()))
+            .unwrap();
+        app.update_metadata_slots(start + Duration::from_secs(29), &[Some(pane_id)]);
+        app.tree.set_last_prompt(pane_id, None).unwrap();
+        app.update_metadata_slots(start + Duration::from_secs(31), &[Some(pane_id)]);
+        assert_eq!(height(&app), active);
+        app.close_last_prompt_banner(pane_id);
+        assert_eq!(height(&app), empty);
+    }
+
+    #[test]
     fn completed_progress_expiry_preserves_geometry_and_result() {
         use ilium_core::{PaneProgress, ProgressTaskReport, ProgressTaskStatus};
         use ratatui::{backend::TestBackend, Terminal};
@@ -27909,9 +28065,8 @@ mod tests {
                 _ => None,
             })
             .collect::<Vec<_>>();
-        // The toolbar, prompt and footer slots stay allocated while empty so
-        // a prompt or progress transition never resizes a running TUI.
-        let expected_rows = 27 - 3 * u16::from(crate::theme::section_frames_enabled());
+        // Empty terminals reserve only the agent toolbar and its optional rule.
+        let expected_rows = 36 - u16::from(crate::theme::section_frames_enabled());
         assert_eq!(resize_requests.len(), 2);
         assert!(
             resize_requests

@@ -1048,12 +1048,46 @@ struct RowLayoutBuild<'a> {
     slots: RefCell<TreeRowSlots>,
     reserved: HashMap<NodeId, usize>,
 }
+fn status_widths(context: &TreeItemBuildContext<'_>) -> (usize, usize) {
+    use crate::agent_monitoring::AgentMonitoringMode;
+    use crate::status_icons::{NOW_COLUMN_WIDTH, OBJECTIVE_COLUMN_WIDTH};
+    match context.agent_monitoring_mode {
+        AgentMonitoringMode::Normal => (OBJECTIVE_COLUMN_WIDTH, NOW_COLUMN_WIDTH),
+        AgentMonitoringMode::Attention => (0, OBJECTIVE_COLUMN_WIDTH),
+        AgentMonitoringMode::Custom => {
+            let second_icon = context.blocking_errors.is_some_and(|errors| {
+                errors.custom_display == crate::config::BlockingErrorDisplay::SecondIcon
+            });
+            (
+                0,
+                if second_icon {
+                    CUSTOM_SECOND_ICON_SLOT_WIDTH
+                } else {
+                    OBJECTIVE_COLUMN_WIDTH
+                },
+            )
+        }
+    }
+}
+
 fn layout_tree_row(
-    label: Line<'static>,
+    mut label: Line<'static>,
     node_id: NodeId,
     depth: usize,
     context: &TreeItemBuildContext<'_>,
 ) -> Line<'static> {
+    // An empty folder or group gets the same status budget as a pane,
+    // including the optional blocking-error cell in custom mode.
+    if label.spans.len() == 4
+        && label.spans[1].content.trim().is_empty()
+        && label.spans[2].content.trim().is_empty()
+    {
+        let (objective, activity) = status_widths(context);
+        if label.spans[1].width() != objective || label.spans[2].width() != activity {
+            label.spans[1] = Span::raw(" ".repeat(objective));
+            label.spans[2] = Span::raw(" ".repeat(activity));
+        }
+    }
     let Some(layout) = context
         .layout
         .filter(|layout| !layout.settings.is_default())
@@ -1074,17 +1108,8 @@ fn layout_tree_row(
     let [identity, objective, activity, title] = label.spans.as_slice() else {
         return label;
     };
-    let empty = Span::raw("");
-    let objective = if objective.content.trim().is_empty() {
-        &empty
-    } else {
-        objective
-    };
-    let activity = if activity.content.trim().is_empty() {
-        &empty
-    } else {
-        activity
-    };
+    // Preserve blank slots in reordered layouts. Otherwise every activity
+    // transition moves the title and its mouse targets by several cells.
     let placements =
         layout
             .settings
@@ -1377,49 +1402,29 @@ fn build_item(
                             );
                             children.retain(|child| !grouped.contains(child.identifier()));
                         }
+                        let (objective, activity) = status_widths(context);
+                        let display = crate::resource_queue::tree::ResourceDisplay {
+                            icons: context.icons,
+                            stable: context.use_stable_glyphs,
+                            stale: resources.visible_observation_error().is_some(),
+                            width: usize::from(context.panel_width).saturating_sub(
+                                3 + identifier_path.len() + usize::from(TREE_EXPAND_SYMBOL_WIDTH),
+                            ),
+                            indent: match context.sidebar_density {
+                                SidebarDensity::Compact => 0,
+                                SidebarDensity::Standard => 1,
+                                SidebarDensity::Comfortable => 2,
+                            },
+                            title_offset: NODE_ICON_COLUMN_WIDTH + objective + activity,
+                        };
                         let mut resource_items = resources.rows.items(
                             node.id,
                             catalog,
                             resources.grouping,
-                            context.icons,
-                            context.use_stable_glyphs,
+                            &display,
                             context.visibility,
                         );
                         for resource_item in &mut resource_items {
-                            if resources.observation_error.is_some() {
-                                let title = resources
-                                    .rows
-                                    .targets
-                                    .get(resource_item.identifier())
-                                    .and_then(|target| match target {
-                                        crate::resource_queue::ResourceRowTarget::Resource {
-                                            resource_id,
-                                            ..
-                                        } => catalog.resources.get(resource_id).map(|record| {
-                                            record
-                                                .definition
-                                                .title
-                                                .chars()
-                                                .map(|character| {
-                                                    if character.is_control() {
-                                                        '�'
-                                                    } else {
-                                                        character
-                                                    }
-                                                })
-                                                .collect::<String>()
-                                        }),
-                                        _ => None,
-                                    })
-                                    .unwrap_or_default();
-                                if let Ok(stale) = TreeItem::new(
-                                    *resource_item.identifier(),
-                                    Line::from(format!("⚠ State unknown · {title}")),
-                                    resource_item.children().to_vec(),
-                                ) {
-                                    *resource_item = stale;
-                                }
-                            }
                             for index in 0..resource_item.children().len() {
                                 let Some(child) = resource_item.child_mut(index) else {
                                     continue;
@@ -1428,45 +1433,13 @@ fn build_item(
                                 if let Some(
                                     crate::resource_queue::ResourceRowTarget::Participant {
                                         pane_id: Some(pane_id),
-                                        resource_id,
-                                        reservation_id,
                                         ..
                                     },
                                 ) = resources.rows.targets.get(&id)
                                 {
                                     if let Some(pane) = tree.get(*pane_id) {
-                                        let position=catalog.resources.get(resource_id).and_then(|record| {let queued=record.reservations.iter().filter(|reservation|matches!(reservation.state,ilium_core::resource_queue::ReservationState::Queued)).count();(queued>1).then(||crate::resource_queue::tree::ordered(record).into_iter().filter(|reservation|matches!(reservation.state,ilium_core::resource_queue::ReservationState::Queued)).position(|reservation|&reservation.id==reservation_id)).flatten()});
-                                        let owner = catalog.resources.get(resource_id).is_some_and(
-                                            |record| {
-                                                record.reservations.iter().any(|reservation| {
-                                                    &reservation.id == reservation_id
-                                                        && reservation.state.occupied()
-                                                })
-                                            },
-                                        );
-                                        let prefix = if owner {
-                                            format!(
-                                                "{} ",
-                                                context.icons.glyph_for_display(
-                                                    IconTarget::ResourceOwner,
-                                                    context.use_stable_glyphs
-                                                )
-                                            )
-                                        } else {
-                                            position.map_or_else(
-                                                || "↳ ".to_string(),
-                                                |position| {
-                                                    format!(
-                                                        "{} {}. ",
-                                                        context.icons.glyph_for_display(
-                                                            IconTarget::ResourceQueued,
-                                                            context.use_stable_glyphs
-                                                        ),
-                                                        position + 1
-                                                    )
-                                                },
-                                            )
-                                        };
+                                        let position = resources.rows.positions.get(&id).copied();
+                                        let prefix = display.participant_prefix(position);
                                         *child = build_item(tree, pane, context, identifier_path)
                                             .with_identifier(id)
                                             .with_prefix(prefix);
@@ -1529,7 +1502,7 @@ fn build_item(
             } else {
                 &node.name
             };
-            let label = node_label(
+            let mut label = node_label(
                 Span::raw(icon.to_string()),
                 None,
                 Span::raw(title_with_lock(
@@ -1546,6 +1519,11 @@ fn build_item(
                     context.icons,
                 )),
             );
+            if matches!(container.kind, ContainerKind::Project { .. }) {
+                if let Some(title) = label.spans.last_mut() {
+                    title.style = title.style.add_modifier(Modifier::BOLD);
+                }
+            }
             let label = layout_tree_row(
                 label,
                 node.id,
@@ -1752,36 +1730,25 @@ fn build_item(
                     title.style = title.style.fg(Color::DarkGray);
                 }
             }
-            let title_offset = context
-                .layout
-                .filter(|layout| !layout.settings.is_default())
-                .map_or_else(
-                    || label.spans.iter().take(3).map(Span::width).sum(),
-                    |layout| {
-                        let _ = layout_tree_row(
-                            label.clone(),
-                            node.id,
-                            identifier_path.len().saturating_sub(1),
-                            context,
-                        );
-                        layout
-                            .slots
-                            .borrow()
-                            .get(&node.id)
-                            .and_then(|slots| {
-                                slots
-                                    .iter()
-                                    .find(|(element, _, _)| *element == TreeRowElement::Title)
-                            })
-                            .map_or(0, |(_, start, _)| *start)
-                    },
-                );
+            let default_offset = label.spans.iter().take(3).map(Span::width).sum();
             let label = layout_tree_row(
                 label,
                 node.id,
                 identifier_path.len().saturating_sub(1),
                 context,
             );
+            let title_offset = context
+                .layout
+                .filter(|layout| !layout.settings.is_default())
+                .and_then(|layout| {
+                    let slots = layout.slots.borrow();
+                    slots
+                        .get(&node.id)?
+                        .iter()
+                        .find(|(element, _, _)| *element == TreeRowElement::Title)
+                        .map(|(_, start, _)| *start)
+                })
+                .unwrap_or(default_offset);
             let title =
                 apply_sidebar_density(apply_recent_pulse(label, flash_on), context.sidebar_density);
             let text = if let Some(workspace) = workspace.as_ref().filter(|_| {
@@ -2689,7 +2656,7 @@ fn worktree_branch_line(
     Line::from(spans)
 }
 
-fn elide_middle(text: &str, max_width: usize) -> String {
+pub(crate) fn elide_middle(text: &str, max_width: usize) -> String {
     if UnicodeWidthStr::width(text) <= max_width {
         return text.to_string();
     }
@@ -3496,7 +3463,7 @@ pub(crate) fn render(
         .expect("top-level items have unique identifiers")
         .highlight_style(theme::selected_style())
         .subtree_separators(options.show_project_separators)
-        .subtree_separator_style(theme::border_style(options.focused));
+        .subtree_separator_style(theme::border_style(false));
     frame.render_stateful_widget(widget, list, state);
     let visible_line_count = state.total_line_count();
     let rendered_rows: Vec<(NodeId, u16, u16)>;
@@ -3553,7 +3520,7 @@ pub(crate) fn render(
             .expect("top-level presentation items have unique identifiers")
             .highlight_style(theme::selected_style())
             .subtree_separators(options.show_project_separators)
-            .subtree_separator_style(theme::border_style(options.focused));
+            .subtree_separator_style(theme::border_style(false));
         frame.render_stateful_widget(presentation_widget, list, &mut presentation_state);
         apply_row_motions(
             frame,
