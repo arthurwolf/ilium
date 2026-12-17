@@ -90,15 +90,16 @@ impl ResourceUi {
         self.catalog.as_ref()?.resources.get(id)
     }
     pub(crate) fn visible_observation_error(&self) -> Option<&str> {
-        self.observation_error.as_deref().filter(|_| self.observation_warning_at.is_none())
+        self.observation_error
+            .as_deref()
+            .filter(|_| self.observation_warning_at.is_none())
     }
 
     pub(crate) fn observation_failed(&mut self, message: String) {
         // Repeated failures must never postpone an existing deadline.
         if self.observation_error.is_none() && self.catalog.is_some() {
-            self.observation_warning_at = Some(
-                std::time::Instant::now() + std::time::Duration::from_millis(750),
-            );
+            self.observation_warning_at =
+                Some(std::time::Instant::now() + std::time::Duration::from_millis(750));
         }
         self.observation_error = Some(message);
     }
@@ -908,7 +909,11 @@ impl App {
         }
     }
     pub fn tick_resource_dialog(&mut self, now: std::time::Instant) -> bool {
-        if self.resources.observation_warning_at.is_some_and(|deadline| now >= deadline) {
+        if self
+            .resources
+            .observation_warning_at
+            .is_some_and(|deadline| now >= deadline)
+        {
             self.resources.observation_warning_at = None;
             if self.resources.observation_error.is_some() {
                 self.bump_tree_version();
