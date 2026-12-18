@@ -2147,7 +2147,9 @@ async fn unopened_claude_with_truncated_custom_footer_stays_idle_and_refreshes_o
     // Deliberately no SetFocusedPane or SubscribePane: this agent is never opened.
     // A static fixture emits only once, so later evidence necessarily covers an
     // unchanged screen and exercises the classifier cache's observation refresh.
-    let last_observed = tokio::time::timeout(WAIT_TIMEOUT, async {
+    // Unchanged evidence is republished only every third of its 30 s freshness
+    // limit (see `ipc/evidence_refresh.rs`), so four observations take ~30 s.
+    let last_observed = tokio::time::timeout(WAIT_TIMEOUT * 2, async {
         let mut previous = None;
         let mut successful_checks = 0;
         loop {
