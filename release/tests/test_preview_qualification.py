@@ -1,6 +1,7 @@
 """Read-only Pages qualification gates with injected GitHub and source providers."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -56,10 +57,19 @@ class QualificationTests(unittest.TestCase):
         }
         return lambda path: responses[path]
 
-    def verify(self, provider):
-        with patch.object(qualification, 'source_changes', return_value=['release/install.sh']):
+    def verify(self, provider, *, repository=qualification.REPOSITORY,
+               ref='refs/heads/' + qualification.BRANCH):
+        # The simulated release run owns its context even on pull request runners.
+        with patch.dict(os.environ, GITHUB_REPOSITORY=repository, GITHUB_REF=ref), \
+                patch.object(qualification, 'source_changes', return_value=['release/install.sh']):
             return qualification.verify_run('123', self.source_sha, self.pages_sha,
                                             github=provider)
+
+    def test_rejects_foreign_repository_or_branch(self):
+        for context in ({'repository': 'other/ilium'}, {'ref': 'refs/heads/master'}):
+            with self.subTest(context=context), self.assertRaisesRegex(
+                    release_tool.ReleaseError, 'owning release branch'):
+                self.verify(self.provider(), **context)
 
     def test_success_requires_native_package_windows_jobs_and_retained_artifacts(self):
         result = self.verify(self.provider())
