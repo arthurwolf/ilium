@@ -162,6 +162,8 @@ pub(super) fn synthetic_agent(f: &Fixture) -> AgentIdentity {
     }
 }
 
+// The fixture creates a reservation through the Linux durable ledger.
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn restored_participant_navigation_requires_the_original_session_endpoint_and_pane() {
     let fixture = fixture(None).await;

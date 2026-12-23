@@ -7868,8 +7868,6 @@ async fn last_prompt_banner_updates_from_ordinary_typed_keystrokes_with_a_correc
         tui.screen_text()
     );
 
-    // Before any prompt is recorded, the reserved prompt slot stays blank.
-    // The terminal keeps its position when a prompt is submitted later.
     assert!(
         wait_until(
             || {
@@ -7877,25 +7875,17 @@ async fn last_prompt_banner_updates_from_ordinary_typed_keystrokes_with_a_correc
                     let Some(&toolbar_row) = rows_containing(screen, "⏹ Stop").first() else {
                         return false;
                     };
-                    let cols = screen.size().1;
-                    let rows: Vec<_> = screen.rows(0, cols).collect();
-                    let pane_rows: Vec<_> = screen.rows(70, cols.saturating_sub(71)).collect();
-                    let empty_slot = (toolbar_row + 2..toolbar_row + 7).all(|row| {
-                        pane_rows
-                            .get(row as usize)
-                            .is_some_and(|text| text.trim().is_empty())
-                    });
-                    empty_slot
-                        && rows
-                            .get((toolbar_row + 7) as usize)
-                            .is_some_and(|text| text.contains("Pursuing goal"))
+                    screen
+                        .rows(0, screen.size().1)
+                        .nth((toolbar_row + 2) as usize)
+                        .is_some_and(|text| text.contains("Pursuing goal"))
                         && rows_containing(screen, "last prompt").is_empty()
                 })
             },
             WAIT_TIMEOUT,
         )
         .await,
-        "with no prompt recorded yet, the reserved slot should be blank while terminal geometry remains fixed: {:?}",
+        "with no prompt recorded yet, terminal content should start immediately below the toolbar divider: {:?}",
         tui.screen_text()
     );
 
@@ -7971,8 +7961,7 @@ async fn last_prompt_banner_updates_from_ordinary_typed_keystrokes_with_a_correc
     assert!(exited, "typed-prompt TUI did not exit after cleanup");
 }
 
-/// A short prompt uses the same four reserved rows as the empty prompt slot.
-/// Its text occupies the first row while terminal content keeps its position.
+/// A short prompt opens the four-row banner and occupies its first row.
 #[tokio::test]
 async fn last_prompt_banner_keeps_fixed_slot_for_a_short_prompt() {
     let _windows_serial = windows_pty_serial_guard().await;

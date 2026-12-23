@@ -665,10 +665,9 @@ mod tests {
             .spawn()
             .expect("spawn owned process");
         let mut queried = false;
-        let Some(birth) = ilium_platform::process_control::capture_pty_process(child.id())
-            .unwrap()
-            .pidfs_inode()
-        else {
+        // A pidfs inode is comparable only while a process handle remains open.
+        let process = ilium_platform::process_control::capture_pty_process(child.id()).unwrap();
+        let Some(birth) = process.pidfs_inode() else {
             child.kill().expect("stop owned process");
             child.wait().expect("reap owned process");
             return;

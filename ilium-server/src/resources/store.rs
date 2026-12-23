@@ -723,6 +723,7 @@ mod process_tests {
                 .cleared
         );
     }
+    #[cfg(target_os = "linux")]
     #[test]
     fn custody_witness_refuses_missing_catalog_and_older_catalog() {
         let dir = durable_test_directory();
@@ -781,6 +782,7 @@ mod process_tests {
         // A protected legacy catalog requires explicit migration, not an automatic bootstrap.
         assert!(ResourceStore::new(&path).unwrap().snapshot().is_err());
     }
+    #[cfg(target_os = "linux")]
     #[test]
     fn custody_witness_uses_a_distinct_lock_for_extensionless_catalogs() {
         let dir = durable_test_directory();
@@ -823,6 +825,7 @@ mod process_tests {
             2
         );
     }
+    #[cfg(target_os = "linux")]
     #[test]
     fn custody_witness_ahead_of_catalog_requires_recovery() {
         let dir = durable_test_directory();
@@ -861,6 +864,7 @@ mod process_tests {
         drop(witness);
         assert!(ResourceStore::new(&path).unwrap().snapshot().is_err());
     }
+    #[cfg(target_os = "linux")]
     #[test]
     fn acknowledged_commit_roundtrips_and_retries() {
         let dir = durable_test_directory();

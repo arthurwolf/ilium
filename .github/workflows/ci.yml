@@ -120,6 +120,7 @@ jobs:
                     --setenv="CARGO_INCREMENTAL=$CARGO_INCREMENTAL" \
                     --setenv="CARGO_PROFILE_DEV_DEBUG=$CARGO_PROFILE_DEV_DEBUG" \
                     --setenv="CARGO_PROFILE_TEST_DEBUG=$CARGO_PROFILE_TEST_DEBUG" \
+                    --setenv="ILIUM_RESOURCE_TEST_ROOT=$RUNNER_TEMP/ilium-rq" \
                     --setenv="RUST_BACKTRACE=$RUST_BACKTRACE" \
                     /usr/bin/env cargo test --workspace --no-fail-fast --lib --bins
 
@@ -139,6 +140,7 @@ jobs:
                     --setenv="CARGO_INCREMENTAL=$CARGO_INCREMENTAL" \
                     --setenv="CARGO_PROFILE_DEV_DEBUG=$CARGO_PROFILE_DEV_DEBUG" \
                     --setenv="CARGO_PROFILE_TEST_DEBUG=$CARGO_PROFILE_TEST_DEBUG" \
+                    --setenv="ILIUM_RESOURCE_TEST_ROOT=$RUNNER_TEMP/ilium-rq" \
                     --setenv="RUST_BACKTRACE=$RUST_BACKTRACE" \
                     --setenv="RUST_TEST_THREADS=$RUST_TEST_THREADS" \
                     --setenv="ILIUM_PTY_SMOKE_BINARY=$ILIUM_PTY_SMOKE_BINARY" \
@@ -183,6 +185,8 @@ jobs:
             # stopping at the first failure, which is what makes this a porting
             # checklist rather than a one-bug-per-run drip.
             - name: cargo test (unit tests, parallel)
+              env:
+                ILIUM_RESOURCE_TEST_ROOT: ${{ runner.temp }}/ilium-rq
               run: cargo test --workspace --no-fail-fast --lib --bins
               if: always()
 
@@ -194,6 +198,7 @@ jobs:
               run: cargo test --workspace --no-fail-fast --test '*'
               if: always()
               env:
+                ILIUM_RESOURCE_TEST_ROOT: ${{ runner.temp }}/ilium-rq
                 # The Windows release lane also serializes process-heavy PTY
                 # tests; otherwise child Ilium processes can exhaust their
                 # runner stack while sibling tests spawn more processes.
@@ -284,6 +289,8 @@ jobs:
             # See the Linux job: report every crate rather than stopping at the
             # first failure.
             - name: cargo test (unit tests, parallel)
+              env:
+                ILIUM_RESOURCE_TEST_ROOT: ${{ runner.temp }}/ilium-rq
               run: cargo test --workspace --no-fail-fast --lib --bins
               if: always()
 
@@ -295,6 +302,7 @@ jobs:
               run: cargo test --workspace --no-fail-fast --test '*'
               if: always()
               env:
+                ILIUM_RESOURCE_TEST_ROOT: ${{ runner.temp }}/ilium-rq
                 # The process-heavy PTY tests need a private binary/evidence path
                 # and serialized execution so first-exec detection can settle.
                 RUST_TEST_THREADS: '1'
