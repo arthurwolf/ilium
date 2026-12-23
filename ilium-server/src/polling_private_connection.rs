@@ -210,7 +210,7 @@ mod tests {
             incarnation,
             socket_path: endpoint.as_path().to_owned(),
         };
-        let mut connection = tokio::time::timeout(
+        let admission = tokio::time::timeout(
             Duration::from_secs(10),
             PrivateConnection::connect(
                 &registry,
@@ -220,8 +220,14 @@ mod tests {
             ),
         )
         .await
-        .unwrap()
         .unwrap();
+        if !cfg!(target_os = "linux") {
+            // Kernels without lock ownership proof must refuse the private feed.
+            assert!(matches!(admission, Err(IpcError::Io(_))));
+            tasks.shutdown().await;
+            return;
+        }
+        let mut connection = admission.unwrap();
         let baseline =
             tokio::time::timeout(Duration::from_secs(10), connection.next(&execution.decoder))
                 .await

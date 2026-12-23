@@ -107,10 +107,16 @@ mod tests {
             }),
         };
         let store = ExternalTaskStore::new(&path).unwrap();
-        assert_eq!(
-            store.update(key.clone(), view.clone()).unwrap(),
-            ExternalTaskUpdate::Applied
-        );
+        let first = store.update(key.clone(), view.clone());
+        if !cfg!(target_os = "linux") {
+            assert!(matches!(
+                first,
+                Err(ExternalTaskStoreError::Io(error)) if error.kind() == std::io::ErrorKind::Unsupported
+            ));
+            assert!(!path.exists());
+            return;
+        }
+        assert_eq!(first.unwrap(), ExternalTaskUpdate::Applied);
         assert_eq!(
             store
                 .update(

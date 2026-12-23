@@ -633,21 +633,23 @@ fn inspect_record(
     ready: &mut Option<usize>,
     retry_after: &mut Option<Duration>,
     wakes: &mut Vec<Arc<dyn Fn() + Send + Sync>>,
-) {
+) -> bool {
     SUPERVISOR_VISITS.fetch_add(1, Ordering::Relaxed);
     if record.handle.is_finished() {
         // Main-body completion is a hint, not proof of finished native TLS.
         if ready.is_none() {
             *ready = Some(index); // Preserve one sole native join owner.
         }
-        return; // Never retain this finished record's wake in the reusable batch.
+        // Keep any other finished worker queued until its own join.
+        return *ready != Some(index);
     }
-    if record.state.body_done.load(Ordering::Acquire) {
+    let exiting = record.state.body_done.load(Ordering::Acquire);
+    if exiting {
         // The body returned but the OS thread is still exiting: look again shortly.
         *retry_after = Some(THREAD_EXIT_RETRY_INTERVAL);
     }
     if !record.state.stop.is_stopped() {
-        return; // Running uncancelled workers require no callback.
+        return exiting;
     }
     if !record.wake_sent {
         record.wake_sent = true; // Mark before invoking the callback outside the lock.
@@ -661,12 +663,13 @@ fn inspect_record(
             }));
         }
     }
+    exiting || (record.kind == WorkerKind::SynchronousIo && RETRY_SYNC_IO)
 }
 
 fn supervise(state: Arc<SupervisorState>, mut wakes: Vec<Arc<dyn Fn() + Send + Sync>>) {
-    // One reused wake batch and one reused dirty-id batch.
-    let mut changed: Vec<u64> = Vec::new();
-    let mut full = true; // The first pass and every unattributed wake sweep the registry.
+    // Keep retries by stable id because a native join can move another record.
+    let mut changed = Vec::with_capacity(MAX_OWNED_WORKERS);
+    let mut full = true;
     loop {
         let mut registry = state
             .registry
@@ -674,25 +677,25 @@ fn supervise(state: Arc<SupervisorState>, mut wakes: Vec<Arc<dyn Fn() + Send + S
             .unwrap_or_else(|error| error.into_inner());
         SUPERVISOR_PASSES.fetch_add(1, Ordering::Relaxed);
         full |= std::mem::take(&mut registry.full_sweep);
-        changed.clear();
-        changed.append(&mut registry.dirty); // Ids marked by body exits, cancels and registrations.
-        let mut ready = None; // Select at most one native join without allocating a retirement queue.
-        let mut retry_after = None::<Duration>; // Shortest retry owed to an unfinished case.
         if full {
-            for (index, record) in registry.records.iter_mut().enumerate() {
-                inspect_record(record, index, &mut ready, &mut retry_after, &mut wakes);
-            }
+            changed.clear();
+            changed.extend(registry.records.iter().map(|r| r.state.metadata.worker_id));
+            registry.dirty.clear();
         } else {
-            for id in changed.iter() {
-                let Some(&index) = registry.index.get(id) else {
-                    continue; // Already retired.
-                };
-                let record = &mut registry.records[index];
-                inspect_record(record, index, &mut ready, &mut retry_after, &mut wakes);
-            }
+            changed.append(&mut registry.dirty);
+            changed.sort_unstable();
+            changed.dedup();
         }
-        // A retirement or an outstanding retry may leave unvisited work: sweep next time.
-        full = ready.is_some() || retry_after.is_some();
+        full = false;
+        let mut ready = None;
+        let mut retry_after = None;
+        changed.retain(|id| {
+            let Some(&index) = registry.index.get(id) else {
+                return false;
+            };
+            let record = &mut registry.records[index];
+            inspect_record(record, index, &mut ready, &mut retry_after, &mut wakes)
+        });
         let joining = ready.map(|index| {
             // Remove one handle while preserving its occupied slot.
             let record = registry.records.swap_remove(index); // No allocation or native join occurs here.
@@ -722,7 +725,7 @@ fn supervise(state: Arc<SupervisorState>, mut wakes: Vec<Arc<dyn Fn() + Send + S
                         .wait_timeout(registry, retry_after.unwrap_or(SUPERVISOR_SAFETY_INTERVAL))
                         .unwrap_or_else(|error| error.into_inner());
                     drop(guard);
-                    full |= result.timed_out();
+                    full = result.timed_out() && retry_after.is_none();
                 }
             }
             continue; // Rescan only after notification or the existing interval.

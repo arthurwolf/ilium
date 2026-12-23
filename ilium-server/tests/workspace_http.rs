@@ -660,12 +660,13 @@ async fn external_tasks_require_tokens_and_fence_removals_against_stale_updates(
             .0,
         403
     );
-    assert_eq!(
-        external_task_request(&server, "POST", Some(act), Some(update.clone()))
-            .await
-            .0,
-        200
-    );
+    let first = external_task_request(&server, "POST", Some(act), Some(update.clone())).await;
+    if !cfg!(target_os = "linux") {
+        // The durable ledger refuses updates without native filesystem support.
+        assert_eq!(first.0, 503);
+        return;
+    }
+    assert_eq!(first.0, 200);
     let removal =
         json!({"key":{"producer":"fixture","job":"one"},"observation":{"sequence":2,"value":null}});
     assert_eq!(

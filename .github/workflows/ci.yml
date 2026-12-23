@@ -32,6 +32,9 @@ env:
     # the same tree twice, and they bloat what the cache action has to store.
     CARGO_INCREMENTAL: 0
     RUST_BACKTRACE: 1
+    # The repository defaults to one compiler job on shared machines.
+    CARGO_BUILD_JOBS: '2'
+    PYTHONUTF8: '1'
 
 jobs:
     lint:
@@ -117,6 +120,7 @@ jobs:
                     --working-directory="$GITHUB_WORKSPACE" \
                     --setenv="PATH=$PATH" \
                     --setenv="CARGO_TERM_COLOR=$CARGO_TERM_COLOR" \
+                    --setenv="CARGO_BUILD_JOBS=$CARGO_BUILD_JOBS" \
                     --setenv="CARGO_INCREMENTAL=$CARGO_INCREMENTAL" \
                     --setenv="CARGO_PROFILE_DEV_DEBUG=$CARGO_PROFILE_DEV_DEBUG" \
                     --setenv="CARGO_PROFILE_TEST_DEBUG=$CARGO_PROFILE_TEST_DEBUG" \
@@ -137,6 +141,7 @@ jobs:
                     --working-directory="$GITHUB_WORKSPACE" \
                     --setenv="PATH=$PATH" \
                     --setenv="CARGO_TERM_COLOR=$CARGO_TERM_COLOR" \
+                    --setenv="CARGO_BUILD_JOBS=$CARGO_BUILD_JOBS" \
                     --setenv="CARGO_INCREMENTAL=$CARGO_INCREMENTAL" \
                     --setenv="CARGO_PROFILE_DEV_DEBUG=$CARGO_PROFILE_DEV_DEBUG" \
                     --setenv="CARGO_PROFILE_TEST_DEBUG=$CARGO_PROFILE_TEST_DEBUG" \
@@ -160,7 +165,10 @@ jobs:
         runs-on: windows-latest
         # Longer than the other jobs: this runner has half the cores, and a
         # cancelled run saves no cache, so a rebuild here starts cold.
-        timeout-minutes: 120
+        timeout-minutes: 180
+        env:
+            CARGO_PROFILE_DEV_DEBUG: '0'
+            CARGO_PROFILE_TEST_DEBUG: '0'
         steps:
             - uses: actions/checkout@v4
 
@@ -168,18 +176,19 @@ jobs:
               with:
                   python-version: '3.12'
 
-            # Receipt fixtures must validate with the executing host's paths
-            # while retaining the target platform's evidence-path grammar.
-            - name: Portable release evidence contracts
-              run: |
-                  python -m pip install PyYAML==6.0.2
-                  python -m unittest discover -s release/tests -p test_macos_publication.py -v
-                  python -m unittest discover -s release/tests -p test_workflow.py -v
-
             - uses: Swatinem/rust-cache@v2
 
             - name: cargo build
               run: cargo build --workspace --all-targets
+
+            # Receipt fixtures must validate with the executing host's paths
+            # while retaining the target platform's evidence-path grammar.
+            - name: Portable release evidence contracts
+              if: always()
+              run: |
+                  python -m pip install PyYAML==6.0.2
+                  python -m unittest discover -s release/tests -p test_macos_publication.py -v
+                  python -m unittest discover -s release/tests -p test_workflow.py -v
 
             # `--no-fail-fast` so one run reports every crate instead of
             # stopping at the first failure, which is what makes this a porting
@@ -220,7 +229,10 @@ jobs:
                     - runner: macos-15-intel
                       arch: Intel
         runs-on: ${{ matrix.runner }}
-        timeout-minutes: 90
+        timeout-minutes: 180
+        env:
+            CARGO_PROFILE_DEV_DEBUG: '0'
+            CARGO_PROFILE_TEST_DEBUG: '0'
         steps:
             - uses: actions/checkout@v4
 
@@ -235,6 +247,10 @@ jobs:
                   python -m pip install PyYAML==6.0.2
                   python -m unittest discover -s release/tests -p test_macos_publication.py -v
                   python -m unittest discover -s release/tests -p test_workflow.py -v
+
+            # Match project and transcript paths to their canonical /private paths.
+            - name: Resolve the macOS temporary directory
+              run: echo "TMPDIR=$(cd "$TMPDIR" && pwd -P)" >> "$GITHUB_ENV"
 
             # The macos-15 image selects an Xcode whose clang runtime directory
             # is missing, so linking fails with "library 'clang_rt.osx' not

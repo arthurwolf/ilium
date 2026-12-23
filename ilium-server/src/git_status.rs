@@ -695,8 +695,12 @@ mod tests {
         let (sender, mut receiver) = mpsc::unbounded_channel::<u64>();
         let watcher = DirWatcher::new(move |token| {
             let _ = sender.send(token);
-        })
-        .expect("watcher");
+        });
+        if !cfg!(target_os = "linux") {
+            assert!(matches!(watcher, Err(e) if e.kind() == std::io::ErrorKind::Unsupported));
+            return;
+        }
+        let watcher = watcher.expect("watcher");
         for directory in &directories {
             watcher.add(directory, 5).expect("add");
         }

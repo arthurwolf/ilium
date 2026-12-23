@@ -679,8 +679,8 @@ async fn real_resource_dialog_queue_wait_and_display_only_grouping() {
         Some("test-device:tui")
     );
     click(&tui, "Synthetic GPU", 0);
-    screen(&tui, "No current owner or waiting requests.").await;
-    screen(&tui, "Enforced policy: exclusive").await;
+    screen(&tui, "No owner   0 waiting").await;
+    screen(&tui, "One owner at a time, in request order.").await;
     // The detail can render before its refresh finishes. Management actions
     // are deliberately refused while that request is pending. Re-click the
     // Edit action until its exact form appears; pointer retries cannot type
@@ -869,7 +869,7 @@ async fn real_resource_dialog_queue_wait_and_display_only_grouping() {
     // Grouping is a persisted presentation setting. Toggling it must not
     // change core parents, pane identities, or the active reservations.
     click(&tui, "Synthetic GPU revised", 0);
-    screen(&tui, "Enforced policy").await;
+    screen(&tui, "One owner at a time, in request order.").await;
     tui.write(b"g").unwrap();
     let deadline = tokio::time::Instant::now() + TIMEOUT;
     while ilium_client::config::load(&sandbox.config)
@@ -967,7 +967,7 @@ async fn real_resource_dialog_queue_wait_and_display_only_grouping() {
     // Toggle while the split is actually selected, then Escape must restore
     // both live children rather than opening a fabricated resource terminal.
     click(&tui, "Synthetic GPU revised", 0);
-    screen(&tui, "Enforced policy").await;
+    screen(&tui, "One owner at a time, in request order.").await;
     tui.write(b"g").unwrap();
     grouping_saved(&sandbox, false).await;
     tui.write(b"g").unwrap();
@@ -1168,7 +1168,7 @@ async fn independent_usb_boards_and_interrupted_wait_keep_authority() {
     screen(&tui, "Synthetic board alpha").await;
     screen(&tui, "Synthetic board beta").await;
     click(&tui, "Synthetic board alpha", 0);
-    screen(&tui, "Enforced policy").await;
+    screen(&tui, "One owner at a time, in request order.").await;
     tui.write(b"g").unwrap();
     let grouping_deadline = tokio::time::Instant::now() + TIMEOUT;
     while ilium_client::config::load(&sandbox.config)
@@ -1263,7 +1263,7 @@ async fn independent_usb_boards_and_interrupted_wait_keep_authority() {
     screen(&tui, "queue position 1").await;
     screen(&tui, "8 tasks").await;
     click(&tui, "queue position 1", 0);
-    screen(&tui, "Enforced policy").await;
+    screen(&tui, "One owner at a time, in request order.").await;
     screen(&tui, "BoardAlphaWaiter").await;
     write_frame(
         &mut control,
